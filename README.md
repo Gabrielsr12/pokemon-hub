@@ -50,7 +50,9 @@ git push -u origin main
 ## 3. Publicar na Vercel
 
 1. Em [vercel.com/new](https://vercel.com/new), importe o repositório `pokehub`.
-2. **Framework Preset**: Other. O `vercel.json` já define o comando de build e a pasta `public`.
+2. **Framework Preset**: Other. Deixe **Root Directory** vazio (a raiz do repositório). O `vercel.json` já define o comando de build e a pasta `public`.
+
+   Se você apontou o Root Directory para `public`, apague o **Build Command** (deixe vazio). O `public/config.js` já vem pronto no repositório com a URL e a chave publicável, então o site funciona sem build.
 3. Em **Environment Variables**, adicione:
    - `SUPABASE_URL` = `https://wandbntqhewnuotujfet.supabase.co`
    - `SUPABASE_PUBLISHABLE_KEY` = a chave publicável do projeto (Supabase > Project Settings > API Keys)
