@@ -588,7 +588,7 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
         <rect x="19" y="15" width="2" height="7" fill="#6cc35a"/><rect x="24" y="13" width="2" height="9" fill="#6cc35a"/><rect x="28" y="16" width="2" height="6" fill="#6cc35a"/>
         <rect x="1" y="24" width="30" height="1" fill="#2c6b2a"/><rect x="1" y="28" width="30" height="1" fill="#2c6b2a"/>
       </svg></span>
-      <span class="lbl">CAPTURA<span class="sub">15 Poké Bolas. Lance quando a grama se mexer.</span></span></button>
+      <span class="lbl">CAPTURA<span class="sub">30 Poké Bolas. Lance quando a grama se mexer.</span></span></button>
     <button class="mitem" data-go="pc"><span class="cur">▶</span>
       <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="3" y="3" width="26" height="20" fill="#1a1a1a"/><rect x="4" y="4" width="24" height="18" fill="#c9d6e8"/><rect x="6" y="6" width="20" height="13" fill="#1a1a1a"/>
@@ -717,7 +717,7 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
   <div class="sf">
     <div class="sf-top">
       <div class="sf-balls" id="sfballs" role="img" aria-label="Poké Bolas"></div>
-      <div class="sf-info"><span id="sfleft">15 / 15 POKE BOLAS</span><span id="sftimer">RECARGA: 12H APOS ACABAREM</span></div>
+      <div class="sf-info"><span id="sfleft">30 / 30 POKE BOLAS</span><span id="sftimer">RECARGA: 12H APOS ACABAREM</span></div>
       <button class="btn" id="sfpc">Abrir PC</button>
     </div>
     <div class="sf-field" id="sffield">
@@ -726,7 +726,7 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
       <div class="fieldmsg" id="sfmsg" aria-live="polite">Fique de olho na grama...</div>
     </div>
     <div class="sf-last"><h3>ULTIMAS CAPTURAS</h3><div class="sf-strip" id="sflast"></div></div>
-    <p class="note">Quando uma moita balançar, clique nela (ou aperte Espaço) para lançar uma Poké Bola. O Pokémon e a captura são sorteados na hora: os comuns aparecem mais e são mais fáceis de pegar; os lendários são raros e difíceis. Há 1 chance em 256 de aparecer um Pokémon brilhante. Você tem 15 Poké Bolas. Quando elas acabam, as 15 voltam 12 horas depois. Tudo que você pega vai para o PC.</p>
+    <p class="note">Quando uma moita balançar, clique nela (ou aperte Espaço) para lançar uma Poké Bola. O Pokémon e a captura são sorteados na hora: os comuns aparecem mais e são mais fáceis de pegar; os lendários são raros e difíceis. Há 1 chance em 256 de aparecer um Pokémon brilhante. Você tem 30 Poké Bolas. Quando elas acabam, as 30 voltam 12 horas depois. Tudo que você pega vai para o PC.</p>
   </div>
 </main>
 
@@ -1830,7 +1830,7 @@ const Rank = (() => {
 
 // ---------- jogo de captura (Poké Bolas, grama, sorteio) + PC do treinador
 const Safari = (() => {
-  const MAX = 15, REFILL_MS = 12 * 3600e3, LKEY = 'pokehub-safari';
+  const MAX = 30, REFILL_MS = 12 * 3600e3, LKEY = 'pokehub-safari';
   const C = { loaded:false, balls:MAX, refill:null, skew:0, catches:[], species:new Set(), busy:false, active:false, rustle:-1, rtimer:0, clock:0, err:false };
   const field = $('#sffield'), tuftsBox = $('#sftufts');
   const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
@@ -1885,7 +1885,7 @@ const Safari = (() => {
     if (d.balls === 0 && d.refill && d.refill <= Date.now()){ d.balls = MAX; d.refill = null; }
     if (d.balls <= 0) { setState(0, d.refill); return null; }
     const sp = pickSpecies(), cr = (S.species[sp] && S.species[sp].cr) || 45;
-    const shiny = Math.random() < 1 / 256, caught = Math.random() < .04 + .21 * cr / 255;
+    const shiny = Math.random() < 1 / 256, caught = Math.random() < 1.35 * (.04 + .21 * cr / 255);
     const shakes = caught ? 3 : Math.floor(Math.random() * 3);
     d.balls--; if (!d.balls) d.refill = Date.now() + REFILL_MS;
     const is_new = caught && !d.catches.some(c => c.species === sp);
@@ -2047,7 +2047,7 @@ const Safari = (() => {
   });
 
   function tick(){
-    if (C.balls <= 0 && C.refill && C.refill - now() <= 0 && !C.reloading){ C.reloading = true; load().finally(() => { C.reloading = false; if (C.balls > 0) msg('Suas 15 Poké Bolas voltaram! Fique de olho na grama.'); }); }
+    if (C.balls <= 0 && C.refill && C.refill - now() <= 0 && !C.reloading){ C.reloading = true; load().finally(() => { C.reloading = false; if (C.balls > 0) msg('Suas 30 Poké Bolas voltaram! Fique de olho na grama.'); }); }
     drawHud();
   }
   function enter(){

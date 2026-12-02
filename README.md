@@ -5,7 +5,7 @@ Hub de jogos Pokémon em estilo console retrô:
 - **Pokédex**: os 1.025 Pokémon e 326 formas, com status, tipos, fraquezas, habilidades, evoluções, golpes e entradas da Pokédex.
 - **Quem é esse Pokémon?**: adivinhe pela silhueta.
 - **Batalha de cartas**: 5 cartas contra a CPU, com escolha de golpes, efeitos e música.
-- **Captura**: 15 Poké Bolas para lançar quando a grama se mexer. Quando acabam, voltam 12 horas depois.
+- **Captura**: 30 Poké Bolas para lançar quando a grama se mexer. Quando acabam, voltam 12 horas depois.
 - **PC**: caixas com os Pokémon capturados, para afagar, dar apelido, escolher como parceiro ou soltar. A Pokédex marca os capturados e mostra "?" nos que faltam.
 - **Ranking**: perfil de treinador e placar online de cada jogo, salvos no Supabase.
 
@@ -24,7 +24,7 @@ vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 
 Projeto: **pokehub** (`wandbntqhewnuotujfet`, região São Paulo).
 
-Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql` e depois o de `supabase/migrations/0002_captura.sql` (cole e clique em **Run**). Os dois podem ser rodados de novo sem problema.
+Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql` e `0004_30_pokebolas.sql` (cole e clique em **Run**). Os três primeiros podem ser rodados de novo sem problema. O 0004 deve ser rodado uma vez só, porque ele dá 15 bolas extras a quem já jogava.
 
 O que ele cria:
 
@@ -83,7 +83,7 @@ Abre o site em `http://localhost:3000`.
 ## Chances da Captura
 
 - Os Pokémon comuns aparecem com mais frequência (peso = taxa de captura oficial + 15). Os lendários e míticos aparecem em cerca de 2,6% dos lançamentos.
-- A chance de capturar vai de 4% (lendários) a 25% (os mais comuns). Na média, 1 em cada 6 lançamentos captura.
+- A chance de capturar vai de 5,4% (lendários) a 33,75% (os mais comuns). Na média, cerca de 1 em cada 4,5 lançamentos captura (22%).
 - 1 chance em 256 de o Pokémon ser brilhante.
 
 Sem a configuração do Supabase, o site continua funcionando e guarda os recordes só no navegador.

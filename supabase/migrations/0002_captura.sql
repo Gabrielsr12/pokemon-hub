@@ -1,4 +1,4 @@
--- POKE HUB: jogo de captura (15 Poké Bolas, recarga 12 h depois que acabam) e PC do treinador
+-- POKE HUB: jogo de captura (30 Poké Bolas, recarga 12 h depois que acabam) e PC do treinador
 -- Rode depois do 0001_pokehub.sql. Pode ser rodado de novo sem problema.
 -- O sorteio do Pokémon e da captura acontece aqui no banco, então não dá para burlar pelo navegador.
 
@@ -144,7 +144,7 @@ on conflict (id) do update set capture_rate = excluded.capture_rate, legendary =
 -- 2) Poké Bolas de cada treinador
 create table if not exists public.pokehub_balls (
   profile_id uuid primary key references public.pokehub_profiles(id) on delete cascade,
-  balls int not null default 15 check (balls between 0 and 15),
+  balls int not null default 30 check (balls between 0 and 30),
   refill_at timestamptz,
   throws int not null default 0
 );
@@ -189,10 +189,10 @@ declare v_b int; v_r timestamptz;
 begin
   if not public.pokehub_check(p_profile, p_secret) then raise exception 'perfil invalido' using errcode = '42501'; end if;
   select b.balls, b.refill_at into v_b, v_r from public.pokehub_balls b where b.profile_id = p_profile;
-  if not found then return query select 15, null::timestamptz, now(); return; end if;
+  if not found then return query select 30, null::timestamptz, now(); return; end if;
   if v_b = 0 and v_r is not null and v_r <= now() then
-    update public.pokehub_balls b set balls = 15, refill_at = null where b.profile_id = p_profile;
-    v_b := 15; v_r := null;
+    update public.pokehub_balls b set balls = 30, refill_at = null where b.profile_id = p_profile;
+    v_b := 30; v_r := null;
   end if;
   return query select v_b, v_r, now();
 end $$;
@@ -210,7 +210,7 @@ begin
   if not public.pokehub_check(p_profile, p_secret) then raise exception 'perfil invalido' using errcode = '42501'; end if;
   insert into public.pokehub_balls as b (profile_id) values (p_profile) on conflict (profile_id) do nothing;
   select b.balls, b.refill_at into v_b, v_r from public.pokehub_balls b where b.profile_id = p_profile for update;
-  if v_b = 0 and v_r is not null and v_r <= now() then v_b := 15; v_r := null; end if;
+  if v_b = 0 and v_r is not null and v_r <= now() then v_b := 30; v_r := null; end if;
   if v_b <= 0 then
     return query select null::int, false, false, 0, 0, v_r, null::bigint, false, now(); return;
   end if;
@@ -222,7 +222,7 @@ begin
   where s.cum >= v_pick * s.tot order by s.cum limit 1;
 
   v_sh := random() < 1.0 / 256;                                -- brilhante: 1 em 256
-  v_ok := random() < 0.04 + 0.21 * v_cr / 255.0;               -- de 4% (lendários) a 25% (comuns)
+  v_ok := random() < 1.35 * (0.04 + 0.21 * v_cr / 255.0);      -- de 5,4% (lendários) a 33,75% (comuns)
   v_shk := case when v_ok then 3 else floor(random() * 3)::int end;
 
   v_b := v_b - 1;
