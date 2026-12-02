@@ -606,6 +606,23 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
   .hubdesc{min-height:0;padding:8px 10px}.hubdesc span{font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){.hubgrid .mitem{animation:none!important}}
+/* ===== scanlines só dentro das telas + cantos levemente arredondados ===== */
+body::after,.hub::before{display:none}
+.screen::after,.field::after,.sf-field::after,.arena::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 2px,transparent 2px 4px)}
+.screen::after{z-index:3}.field::after{z-index:20}.sf-field::after{z-index:35}.arena::after{z-index:9}
+.silwrap{overflow:hidden}
+.silwrap::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px)}
+.screen,.field,.sf-field,.arena,.pc-main,.pc-side,.final,.pbox{border-radius:14px}
+.card,.box,.fact,.tablewrap,.evonode,.mbtn,.pcard,.log,.sf-top,.rmine div,.rlist li,.rnote,.hubdesc,.sndpanel,.pchip,
+.hud,.ahud,.pc-msg,.pc-grid,.hubgrid .mitem .ico,.silwrap,.opts button{border-radius:10px}
+.btn,.tabsel button,.rtabs button,.icon,.chip,.search input,select,.mvbar input,.pbox input,.pc-rename input,.sndbtn,
+.sf-strip button,.pav button,.pc-box,.pc-slot,.card .pic,.pcard .art,.eff div,.mitem{border-radius:8px}
+.type,.pcard .res,.cls,.formtags span,.ability .hid,.capt,.card .mark.q,.newtag,.stat .bar,.stat .bar i,.hp,.hp i,.gbar{border-radius:4px}
+.ahud .hp,.ahud .hp i{border-radius:3px}
+.fieldmsg,.amsg{border-radius:0 0 10px 10px}
+.hubgrid .mitem .silwrap{border-radius:6px}
+.field .fieldmsg,.field .hud{z-index:21}.arena .amsg,.arena .ahud{z-index:10}
 </style>
 
 <section class="hub" id="hubview" hidden aria-label="Menu de jogos">
