@@ -5,6 +5,8 @@ Hub de jogos Pokémon em estilo console retrô:
 - **Pokédex**: os 1.025 Pokémon e 326 formas, com status, tipos, fraquezas, habilidades, evoluções, golpes e entradas da Pokédex.
 - **Quem é esse Pokémon?**: adivinhe pela silhueta.
 - **Batalha de cartas**: 5 cartas contra a CPU, com escolha de golpes, efeitos e música.
+- **Captura**: 15 Poké Bolas para lançar quando a grama se mexer. Quando acabam, voltam 12 horas depois.
+- **PC**: caixas com os Pokémon capturados, para afagar, dar apelido, escolher como parceiro ou soltar. A Pokédex marca os capturados e mostra "?" nos que faltam.
 - **Ranking**: perfil de treinador e placar online de cada jogo, salvos no Supabase.
 
 Os dados vêm da base oficial da [PokéAPI v2](https://github.com/PokeAPI/pokeapi) e estão em `public/data/`. O site é estático e não precisa de framework.
@@ -14,7 +16,7 @@ Os dados vêm da base oficial da [PokéAPI v2](https://github.com/PokeAPI/pokeap
 ```
 public/            site publicado (index.html + data/)
 scripts/           build-config.mjs gera public/config.js com a URL e a chave do Supabase
-supabase/          migrations/0001_pokehub.sql cria tabelas, regras (RLS) e funções
+supabase/          migrations/0001_pokehub.sql (perfis e ranking) e 0002_captura.sql (captura e PC)
 vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 ```
 
@@ -22,7 +24,7 @@ vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 
 Projeto: **pokehub** (`wandbntqhewnuotujfet`, região São Paulo).
 
-Se as tabelas ainda não existem, abra **SQL Editor** no painel do Supabase, cole o conteúdo de `supabase/migrations/0001_pokehub.sql` e clique em **Run**. O script pode ser rodado de novo sem problema.
+Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql` e depois o de `supabase/migrations/0002_captura.sql` (cole e clique em **Run**). Os dois podem ser rodados de novo sem problema.
 
 O que ele cria:
 
@@ -31,9 +33,12 @@ O que ele cria:
 | `pokehub_profiles` | apelido e avatar de cada treinador (o apelido é único) |
 | `pokehub_scores` | melhor pontuação e número de partidas por jogo |
 | `pokehub_leaderboard` | view com a posição de cada treinador em cada jogo |
-| `pokehub_create_profile`, `pokehub_update_profile`, `pokehub_submit_score` | únicas formas de gravar dados |
+| `pokehub_species` | taxa de captura oficial de cada espécie (usada no sorteio) |
+| `pokehub_balls` | Poké Bolas restantes e hora da recarga de cada treinador |
+| `pokehub_catches` | Pokémon capturados (o PC), com apelido e amizade |
+| `pokehub_create_profile`, `pokehub_update_profile`, `pokehub_submit_score`, `pokehub_safari_state`, `pokehub_safari_throw`, `pokehub_pc_action` | únicas formas de gravar dados |
 
-Segurança: qualquer pessoa pode **ler** o ranking, mas ninguém escreve direto nas tabelas. Cada perfil recebe um segredo aleatório que fica só no navegador do jogador. O banco guarda apenas o hash desse segredo e exige o segredo para atualizar o perfil ou enviar pontos. As funções também rejeitam pontuações fora do limite de cada jogo e nunca diminuem um recorde.
+Segurança: qualquer pessoa pode **ler** o ranking, mas ninguém escreve direto nas tabelas. Cada perfil recebe um segredo aleatório que fica só no navegador do jogador. O banco guarda apenas o hash desse segredo e exige o segredo para atualizar o perfil ou enviar pontos. As funções também rejeitam pontuações fora do limite de cada jogo e nunca diminuem um recorde. Na Captura, o banco sorteia o Pokémon, o brilho e se a captura deu certo, e controla as Poké Bolas e a recarga de 12 horas; o navegador só mostra o resultado.
 
 ## 2. Subir no GitHub
 
@@ -73,5 +78,12 @@ Abre o site em `http://localhost:3000`.
 - **Batalha**: 100 pontos por Pokémon da CPU nocauteado. Se você vencer, ganha mais 500, mais 150 por Pokémon seu de pé e até 200 pela vida que sobrou.
 - **Quem é esse Pokémon?**: maior sequência de acertos.
 - **Pokédex**: quantos Pokémon diferentes você já abriu na ficha.
+- **Captura**: quantas espécies diferentes você já capturou.
+
+## Chances da Captura
+
+- Os Pokémon comuns aparecem com mais frequência (peso = taxa de captura oficial + 15). Os lendários e míticos aparecem em cerca de 2,6% dos lançamentos.
+- A chance de capturar vai de 4% (lendários) a 25% (os mais comuns). Na média, 1 em cada 6 lançamentos captura.
+- 1 chance em 256 de o Pokémon ser brilhante.
 
 Sem a configuração do Supabase, o site continua funcionando e guarda os recordes só no navegador.

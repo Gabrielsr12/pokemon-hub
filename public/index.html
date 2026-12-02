@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="POKE HUB: Pokédex, Quem é esse Pokémon? e Batalha de cartas com ranking.">
+<meta name="description" content="POKE HUB: Pokédex, Quem é esse Pokémon?, Batalha de cartas, Captura com PC e ranking.">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -438,7 +438,7 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
 .rtabs{display:flex;gap:6px;flex-wrap:wrap}
 .rtabs button{font-family:"Press Start 2P",monospace;font-size:9px;padding:10px 12px;border:3px solid var(--line);background:var(--panel);color:var(--muted);box-shadow:3px 3px 0 #000;cursor:pointer}
 .rtabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.rmine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.rmine{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .rmine div{background:var(--panel);border:3px solid var(--line);box-shadow:3px 3px 0 #000;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .rmine b{font-family:"Press Start 2P",monospace;font-size:7px;line-height:1.6;color:var(--muted);font-weight:400}
 .rmine .num{font-size:30px;color:var(--accent);line-height:1}
@@ -452,6 +452,104 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
 .rnote{background:var(--panel);border:3px solid var(--line);padding:14px;color:var(--muted);font-size:15px}
 @media (max-width:620px){.rmine{grid-template-columns:1fr}.rlist li{grid-template-columns:34px 36px minmax(0,1fr) auto;gap:6px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* captura no campo de grama */
+.sf{max-width:980px;margin:18px auto 70px;display:flex;flex-direction:column;gap:14px}
+.sf-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--panel);border:3px solid var(--line);box-shadow:4px 4px 0 #000;padding:10px 12px}
+.sf-balls{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 260px;min-width:0}
+.sf-balls .ball{width:18px;height:18px;transition:filter .2s,opacity .2s}
+.sf-balls .ball.used{filter:grayscale(1) brightness(.6);opacity:.35}
+.sf-info{display:flex;flex-direction:column;gap:2px;font-family:var(--f-pix);font-size:9px;line-height:1.7;color:var(--accent);min-width:0}
+.sf-info #sftimer{color:var(--muted)}
+.sf-field{position:relative;width:100%;aspect-ratio:16/9;max-height:none;overflow:hidden;cursor:crosshair;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  background:linear-gradient(180deg,#5b8fd8 0 16%,#8fc0ee 16% 24%,#bfe0f6 24% 27%,#2c6b2a 27% 28.5%,#4f9a45 28.5%);border:4px solid #000;box-shadow:0 0 0 4px var(--line),8px 8px 0 4px #000}
+.sf-field::before{content:"";position:absolute;left:0;right:0;top:28.5%;bottom:0;background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 12px,transparent 12px 24px),
+  repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 12px,transparent 12px 24px);pointer-events:none}
+.sf-trees{position:absolute;left:0;right:0;top:13%;height:15%;background:
+  radial-gradient(circle at 12px 100%,#1f5a26 0 13px,transparent 14px) 0 0/34px 100% repeat-x,
+  radial-gradient(circle at 22px 100%,#2b7232 0 16px,transparent 17px) 9px 0/46px 100% repeat-x;image-rendering:pixelated;opacity:.95}
+.sf-cloud{position:absolute;height:10px;background:#fff;box-shadow:8px -8px 0 #fff,20px -8px 0 #fff,28px 0 0 #fff,-8px 0 0 #fff;width:30px;opacity:.9;animation:cloud 60s linear infinite}
+.sf-cloud.c2{top:9%;animation-duration:85s;animation-delay:-40s;transform:scale(.7)}
+.sf-cloud.c1{top:5%}
+@keyframes cloud{from{left:-15%}to{left:110%}}
+.tuft{position:absolute;width:clamp(44px,11%,96px);aspect-ratio:16/13;transform:translate(-50%,-100%);background:none;border:0;padding:0;cursor:crosshair}
+.tuft svg{width:100%;height:100%;display:block;transform-origin:50% 100%;image-rendering:pixelated}
+.tuft.rustle svg{animation:rustle .18s steps(2) infinite}
+@keyframes rustle{0%{transform:rotate(-11deg) skewX(-8deg) translateY(1px)}100%{transform:rotate(11deg) skewX(8deg) translateY(-3px)}}
+.sfball,.sf-balls .ball,.card .mark .ball,.capt .ball{--accent:#ef4a3f}
+.tuft:focus-visible{outline:3px dashed #ffd34d;outline-offset:2px}
+.sf-mon{position:absolute;transform:translate(-50%,-100%);image-rendering:pixelated;pointer-events:none;width:clamp(64px,15%,140px)}
+.sfball{position:absolute;left:0;top:0;width:22px;height:22px;pointer-events:none;z-index:30}
+.sf-p{position:absolute;left:0;top:0;width:6px;height:6px;pointer-events:none;z-index:31}
+.sf-heart{position:absolute;pointer-events:none;z-index:31;color:#ff6fa8;font-size:22px;text-shadow:2px 2px 0 #000}
+.sf-field .fieldmsg{z-index:40}
+.sf-field.empty .tuft{filter:saturate(.4) brightness(.8);cursor:not-allowed}
+.sf-last{display:flex;flex-direction:column;gap:8px}
+.sf-last h3,.pc-side h3{font-family:var(--f-pix);font-size:10px;color:var(--accent);line-height:1.6}
+.sf-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.sf-strip button{flex:none;width:92px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;background:var(--panel);border:3px solid var(--line);box-shadow:3px 3px 0 #000;color:var(--fg);cursor:pointer;font:inherit}
+.sf-strip button:hover{border-color:var(--accent)}
+.sf-strip img{height:56px;image-rendering:pixelated}
+.sf-strip span{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sf-strip .shiny,.pc-slot .shiny{color:#ffd34d}
+.star{font-style:normal;font-family:system-ui,'Segoe UI Symbol',sans-serif;color:#ffd34d}
+.newtag{font-family:var(--f-pix);font-size:7px;background:var(--red);color:#fff;padding:3px 4px}
+
+/* PC do treinador */
+.pc{max-width:1060px;margin:18px auto 70px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.pc-main{background:#c9d6e8;border:4px solid #000;box-shadow:0 0 0 4px var(--line),8px 8px 0 4px #000;padding:12px;display:flex;flex-direction:column;gap:10px;color:#141a33}
+.pc-head{display:flex;align-items:center;gap:8px}
+.pc-head .icon{background:#fff;border-color:#141a33;color:#141a33;font-family:var(--f-pix);font-size:10px}
+.pc-box{flex:1;text-align:center;font-family:var(--f-pix);font-size:11px;line-height:1.5;padding:10px 6px;background:#3c5fa8;color:#fff;border:3px solid #141a33;text-shadow:2px 2px 0 #141a33}
+.pc-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:10px;border:3px solid #141a33;
+  background:#7fb8e0 repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 10px,transparent 10px 20px)}
+.pc-slot{aspect-ratio:1;display:grid;place-items:center;position:relative;background:rgba(255,255,255,.35);border:3px solid transparent;cursor:pointer;padding:0;min-width:0}
+.pc-slot img{max-width:96%;max-height:96%;image-rendering:pixelated}
+.pc-slot:hover{border-color:#fff}
+.pc-slot[aria-selected="true"]{border-color:#d6312b;background:rgba(255,255,255,.7);box-shadow:2px 2px 0 #141a33}
+.pc-slot[aria-selected="true"] img{animation:bob .5s steps(2) infinite}
+.pc-slot.empty{cursor:default;background:rgba(255,255,255,.15)}
+.pc-slot .shiny{position:absolute;right:2px;top:0;font-size:14px;text-shadow:1px 1px 0 #000}
+.pc-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--f-pix);font-size:9px;line-height:1.6}
+.pc-tools select{font-size:14px}
+.pc-side{background:var(--panel);border:4px solid var(--accent);box-shadow:6px 6px 0 #000;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.pc-side .screen{max-width:240px;width:100%;margin:0 auto;background:radial-gradient(circle at 50% 60%,#bff3dd 0 20%,#3c8f73 60%,#163a33 100%)}
+.pc-side .screen img{width:78%;height:78%;object-fit:contain;image-rendering:pixelated}
+.pc-side .screen .scn{color:#fff;text-shadow:2px 2px 0 #000;font-family:var(--f-pix);font-size:9px}
+.pc-side h2{font-family:var(--f-display);font-size:28px;color:#fff;text-shadow:3px 3px 0 #000;overflow-wrap:anywhere}
+.pc-sub{color:var(--muted);font-size:15px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hearts{display:flex;gap:4px;align-items:center;font-size:20px;color:#ff6fa8;text-shadow:2px 2px 0 #000}
+.hearts .off{color:#3a4a7a}
+.hearts small{font-family:var(--f-pix);font-size:8px;color:var(--muted);margin-left:6px;text-shadow:none}
+.pc-act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pc-act .btn{width:100%}
+.pc-act .btn.danger{border-color:var(--bad);color:var(--bad)}
+.pc-act .btn.danger.armed{background:var(--bad);color:#fff}
+.pc-msg{background:#f4f1e4;color:#1a1a1a;border:3px solid #1a1a1a;font-family:var(--f-pix);font-size:9px;line-height:1.9;padding:10px 12px;min-height:52px}
+.pc-rename{display:flex;gap:8px}
+.pc-rename input{flex:1;min-width:0;font-size:17px;padding:8px;border:3px solid var(--line);background:var(--sunk);color:var(--fg);font-family:inherit}
+.pc-empty{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;padding:20px 6px}
+
+/* marcação de captura na Pokédex */
+.card .mark{position:absolute;top:8px;right:8px;width:20px;height:20px;display:grid;place-items:center;z-index:1}
+.card .mark.q{font-family:var(--f-pix);font-size:11px;color:var(--muted);background:var(--sunk);border:2px solid var(--line)}
+.card .mark .ball{width:16px;height:16px}
+.card.unk .pic img{filter:brightness(0);opacity:.55}
+.card.unk:hover .pic img{opacity:.8}
+.capt{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-pix);font-size:8px;line-height:1.6;padding:4px 6px;margin-top:6px;border:2px solid var(--line);background:var(--sunk);color:var(--muted)}
+.capt.yes{border-color:var(--good);color:var(--good)}
+.capt .ball{width:14px;height:14px}
+
+@media (max-width:760px){
+  .pc{grid-template-columns:1fr}
+  .pc-grid{gap:4px;padding:6px}
+  .sf-field{aspect-ratio:1/1}
+  .sf-field .fieldmsg{font-size:9px;padding:8px 10px}
+  .sf-info{font-size:8px}
+  .rmine{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (prefers-reduced-motion:reduce){.tuft.rustle svg{animation:rustle .5s steps(2) infinite!important}.sf-cloud{animation:none!important}}
 </style>
 
 <section class="hub" id="hubview" hidden aria-label="Menu de jogos">
@@ -480,6 +578,26 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
         <rect x="11" y="18" width="10" height="10" fill="#1a1a1a"/><rect x="12" y="19" width="8" height="4" fill="#ef4a3f"/><rect x="12" y="23" width="8" height="1" fill="#1a1a1a"/><rect x="12" y="24" width="8" height="3" fill="#f3f3f3"/><rect x="15" y="22" width="2" height="3" fill="#1a1a1a"/><rect x="15" y="23" width="2" height="1" fill="#fff"/>
       </svg></span>
       <span class="lbl">BATALHA DE CARTAS<span class="sub">5 cartas contra a CPU. Nocauteie todos para vencer.</span></span></button>
+    <button class="mitem" data-go="captura"><span class="cur">▶</span>
+      <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="10" y="2" width="12" height="2" fill="#1a1a1a"/><rect x="8" y="4" width="16" height="2" fill="#1a1a1a"/><rect x="6" y="6" width="20" height="8" fill="#1a1a1a"/>
+        <rect x="10" y="4" width="12" height="2" fill="#ef4a3f"/><rect x="8" y="6" width="16" height="6" fill="#ef4a3f"/><rect x="10" y="6" width="3" height="3" fill="#ffb3a8"/>
+        <rect x="6" y="12" width="20" height="2" fill="#1a1a1a"/><rect x="13" y="10" width="6" height="6" fill="#1a1a1a"/><rect x="14" y="11" width="4" height="4" fill="#fff"/>
+        <rect x="0" y="18" width="32" height="14" fill="#1a1a1a"/><rect x="1" y="19" width="30" height="12" fill="#3f8f37"/>
+        <rect x="2" y="16" width="2" height="6" fill="#6cc35a"/><rect x="6" y="14" width="2" height="8" fill="#6cc35a"/><rect x="11" y="16" width="2" height="6" fill="#6cc35a"/>
+        <rect x="19" y="15" width="2" height="7" fill="#6cc35a"/><rect x="24" y="13" width="2" height="9" fill="#6cc35a"/><rect x="28" y="16" width="2" height="6" fill="#6cc35a"/>
+        <rect x="1" y="24" width="30" height="1" fill="#2c6b2a"/><rect x="1" y="28" width="30" height="1" fill="#2c6b2a"/>
+      </svg></span>
+      <span class="lbl">CAPTURA<span class="sub">15 Poké Bolas. Lance quando a grama se mexer.</span></span></button>
+    <button class="mitem" data-go="pc"><span class="cur">▶</span>
+      <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="3" y="3" width="26" height="20" fill="#1a1a1a"/><rect x="4" y="4" width="24" height="18" fill="#c9d6e8"/><rect x="6" y="6" width="20" height="13" fill="#1a1a1a"/>
+        <rect x="7" y="7" width="18" height="11" fill="#3c5fa8"/><rect x="8" y="8" width="4" height="4" fill="#ffd34d"/><rect x="14" y="8" width="4" height="4" fill="#9ff0cc"/><rect x="20" y="8" width="4" height="4" fill="#ef4a3f"/>
+        <rect x="8" y="13" width="4" height="4" fill="#9ff0cc"/><rect x="14" y="13" width="4" height="4" fill="#ef4a3f"/><rect x="20" y="13" width="4" height="4" fill="#ffd34d"/>
+        <rect x="13" y="23" width="6" height="3" fill="#1a1a1a"/><rect x="7" y="26" width="18" height="4" fill="#1a1a1a"/><rect x="8" y="27" width="16" height="2" fill="#93a9da"/>
+        <rect x="22" y="20" width="2" height="1" fill="#4fdc7f"/>
+      </svg></span>
+      <span class="lbl">PC<span class="sub">Veja e cuide dos Pokémon que você capturou.</span></span></button>
     <button class="mitem" data-go="ranking"><span class="cur">▶</span>
       <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="8" y="4" width="16" height="2" fill="#1a1a1a"/><rect x="7" y="6" width="18" height="10" fill="#1a1a1a"/><rect x="8" y="6" width="16" height="9" fill="#ffd34d"/><rect x="10" y="7" width="3" height="6" fill="#fff3b0"/>
@@ -509,6 +627,8 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
         <button id="m-dex" aria-pressed="true">Pokédex</button>
         <button id="m-game" aria-pressed="false">Quem é esse Pokémon?</button>
         <button id="m-battle" aria-pressed="false">Batalha de cartas</button>
+        <button id="m-safari" aria-pressed="false">Captura</button>
+        <button id="m-pc" aria-pressed="false">PC</button>
         <button id="m-rank" aria-pressed="false">Ranking</button>
       </div>
     </div>
@@ -520,6 +640,7 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
         <option value="">Todas as categorias</option>
         <option value="L">Lendários</option><option value="M">Míticos</option><option value="B">Bebês</option>
         <option value="X">Mega Evoluções</option><option value="R">Formas regionais</option><option value="G">Gigantamax</option>
+        <option value="C">Capturados por mim</option><option value="N">Ainda não capturados</option>
       </select>
       <select id="sort" aria-label="Ordenar">
         <option value="id">Nº da Pokédex</option><option value="name">Nome (A–Z)</option><option value="tot">Total de status</option>
@@ -585,10 +706,39 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
 <main class="wrap" id="rankview" hidden>
   <div class="rank">
     <div class="rtabs" id="ranktabs" role="tablist">
-      <button role="tab" data-g="battle" aria-selected="true">Batalha</button><button role="tab" data-g="quiz" aria-selected="false">Quem é?</button><button role="tab" data-g="dex" aria-selected="false">Pokédex</button>
+      <button role="tab" data-g="battle" aria-selected="true">Batalha</button><button role="tab" data-g="quiz" aria-selected="false">Quem é?</button><button role="tab" data-g="dex" aria-selected="false">Pokédex</button><button role="tab" data-g="safari" aria-selected="false">Captura</button>
     </div>
     <div id="rankbody"></div>
-    <p class="note">Batalha: 100 pontos por Pokémon da CPU nocauteado e, se você vencer, mais 500, mais 150 por Pokémon seu de pé e até 200 pela vida que sobrou. Quem é?: maior sequência de acertos. Pokédex: quantos Pokémon diferentes você já abriu na ficha.</p>
+    <p class="note">Batalha: 100 pontos por Pokémon da CPU nocauteado e, se você vencer, mais 500, mais 150 por Pokémon seu de pé e até 200 pela vida que sobrou. Quem é?: maior sequência de acertos. Pokédex: quantos Pokémon diferentes você já abriu na ficha. Captura: quantas espécies diferentes você já capturou.</p>
+  </div>
+</main>
+
+<main class="wrap" id="safariview" hidden>
+  <div class="sf">
+    <div class="sf-top">
+      <div class="sf-balls" id="sfballs" role="img" aria-label="Poké Bolas"></div>
+      <div class="sf-info"><span id="sfleft">15 / 15 POKE BOLAS</span><span id="sftimer">RECARGA: 12H APOS ACABAREM</span></div>
+      <button class="btn" id="sfpc">Abrir PC</button>
+    </div>
+    <div class="sf-field" id="sffield">
+      <i class="sf-cloud c1"></i><i class="sf-cloud c2"></i><div class="sf-trees"></div>
+      <div id="sftufts"></div>
+      <div class="fieldmsg" id="sfmsg" aria-live="polite">Fique de olho na grama...</div>
+    </div>
+    <div class="sf-last"><h3>ULTIMAS CAPTURAS</h3><div class="sf-strip" id="sflast"></div></div>
+    <p class="note">Quando uma moita balançar, clique nela (ou aperte Espaço) para lançar uma Poké Bola. O Pokémon e a captura são sorteados na hora: os comuns aparecem mais e são mais fáceis de pegar; os lendários são raros e difíceis. Há 1 chance em 256 de aparecer um Pokémon brilhante. Você tem 15 Poké Bolas. Quando elas acabam, as 15 voltam 12 horas depois. Tudo que você pega vai para o PC.</p>
+  </div>
+</main>
+
+<main class="wrap" id="pcview" hidden>
+  <div class="pc">
+    <div class="pc-main">
+      <div class="pc-head"><button class="icon" id="pcprev" aria-label="Caixa anterior">◀</button><div class="pc-box" id="pcbox">CAIXA 1</div><button class="icon" id="pcnext" aria-label="Próxima caixa">▶</button></div>
+      <div class="pc-grid" id="pcgrid" role="listbox" aria-label="Pokémon da caixa"></div>
+      <div class="pc-tools"><span id="pccount">0 POKEMON</span>
+        <select id="pcsort" aria-label="Ordenar o PC"><option value="new">Mais recentes</option><option value="dex">Nº da Pokédex</option><option value="name">Nome</option><option value="fr">Amizade</option></select></div>
+    </div>
+    <aside class="pc-side" id="pcside" aria-live="polite"></aside>
   </div>
 </main>
 <div class="scrim" id="scrim" hidden></div>
@@ -659,6 +809,7 @@ async function boot(){
   [S.dict, S.species, S.chunks] = await Promise.all([dictP, specP, chP]);
   prog.style.width = '100%'; setTimeout(() => $('#prog').hidden = true, 400);
   applyFilters(); route();
+  Safari.load();
 }
 
 // ---------- filters
@@ -682,7 +833,9 @@ function applyFilters(){
     const [id,name,sid,types,,gen,flags,slug] = r;
     if (!showForms && flags.includes('F')) return false;
     if (S.gen && gen !== +S.gen) return false;
-    if (S.cat && !flags.includes(S.cat)) return false;
+    if (S.cat === 'C') { if (!Safari.has(sid)) return false; }
+    else if (S.cat === 'N') { if (Safari.has(sid)) return false; }
+    else if (S.cat && !flags.includes(S.cat)) return false;
     for (const t of S.types) if (!types.includes(t)) return false;
     if (q){
       if (/^\d+$/.test(q)) return String(sid).startsWith(q) || String(id) === q;
@@ -703,7 +856,7 @@ function applyFilters(){
 }
 function render(){
   const g = $('#grid'); const list = S.list; const shown = list.slice(0, S.limit);
-  $('#count').textContent = S.index.length ? `${list.length} de ${S.index.length} Pokémon e formas` : 'Carregando a Pokédex…';
+  $('#count').textContent = S.index.length ? `${list.length} de ${S.index.length} Pokémon e formas · capturados: ${Safari.count} de 1.025` : 'Carregando a Pokédex…';
   if (!list.length && S.index.length){ g.innerHTML = '<div class="empty">Nenhum Pokémon corresponde a esses filtros. Tente remover um tipo ou trocar a geração.</div>'; $('#morebtn').hidden = true; return; }
   g.innerHTML = shown.map(card).join('');
   $('#morebtn').hidden = list.length <= S.limit;
@@ -714,7 +867,8 @@ function card(r){
   const img = S.front[id] ? `<img src="${S.front[id]}" alt="" loading="lazy">` : '';
   const tag = flags.includes('M') ? 'Mítico' : flags.includes('L') ? 'Lendário' : flags.includes('X') ? 'Mega' : flags.includes('G') ? 'Gigantamax' : '';
   const tot = S.sort==='tot' ? stats.reduce((a,b)=>a+b,0) : S.sort[0]==='s' && S.sort!=='sort' ? stats[+S.sort[1]] : '';
-  return `<button class="card" data-id="${id}"><div class="pic">${img}</div>
+  const got = Safari.has(sid);
+  return `<button class="card ${got ? 'got' : 'unk'}" data-id="${id}"><span class="mark ${got ? '' : 'q'}" title="${got ? 'Capturado' : 'Ainda não capturado'}">${got ? '<span class="ball"></span>' : '?'}</span><div class="pic">${img}</div>
     ${tot!==''?`<span class="tot num">${tot}</span>`:''}
     <span class="no num">${pad(sid)}${tag?` · <span class="flag">${tag}</span>`:''}</span>
     <span class="nm">${esc(name)}</span><span class="types">${types.map(typeTag).join('')}</span></button>`;
@@ -745,6 +899,8 @@ function route(){
   if (h === 'jogo') { setMode('game'); return; }
   if (h === 'batalha') { setMode('battle'); return; }
   if (h === 'ranking') { setMode('ranking'); return; }
+  if (h === 'captura') { setMode('safari'); return; }
+  if (h === 'pc') { setMode('pc'); return; }
   const m = /^p(\d+)$/.exec(h);
   if (m && S.byId.has(+m[1])) { setMode('dex'); showDetail(+m[1]); } else if (h === 'dex') { setMode('dex'); closeDetail(true); } else { setMode('hub'); }
 }
@@ -804,6 +960,7 @@ async function showDetail(id){
         <h2>${esc(name)}</h2>
         <div class="gen">${esc(sp.g || '')} · Geração ${ROMAN[gen]} (${GEN_REG[gen]})${tag.length ? ' · <span class="flag">'+tag.join(' · ')+'</span>' : ''}</div>
         <div class="types">${types.map(typeTag).join('')}</div>
+        ${Safari.has(sid) ? '<span class="capt yes"><span class="ball"></span>CAPTURADO</span>' : '<span class="capt">? AINDA NAO CAPTURADO</span>'}
         <p class="dex">${esc(sp.ft[0]?.[1] || 'Sem descrição na Pokédex.')}</p>
         <div class="facts">
           <div class="fact"><b>Altura</b><span class="num">${(d.h/10).toFixed(1)} m</span></div>
@@ -984,23 +1141,31 @@ function tabForms(id, d, sp){
 
 // ---------- game
 const G = { score:0, streak:0, best:+(store.get('dex-best')||0), answer:null, done:false };
+const VIEWS = { dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview' };
+const TITLES = { dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR' };
+const TRACK = { hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc' };
+const TABS = { dex:'#m-dex', game:'#m-game', battle:'#m-battle', ranking:'#m-rank', safari:'#m-safari', pc:'#m-pc' };
 function setMode(m){
   if (m !== 'hub' && m !== 'ranking' && !Rank.me) { setMode('hub'); Rank.ask(() => setMode(m)); return; }
-  const hub = m === 'hub', game = m === 'game', battle = m === 'battle', dex = m === 'dex', ranking = m === 'ranking';
-  $('#rankview').hidden = !ranking;
+  const hub = m === 'hub';
+  for (const [k, v] of Object.entries(VIEWS)) $(v).hidden = k !== m;
   $('#hubview').hidden = !hub; document.querySelector('header.top').hidden = hub;
-  Music.play(hub || ranking ? 'hub' : dex ? 'dex' : game ? 'quiz' : 'battle');
-  if (hub) { $('#dexview').hidden = $('#gameview').hidden = $('#battleview').hidden = true; closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
-  $('#modeTitle').textContent = dex ? 'POKEDEX' : game ? 'QUEM E ESSE POKEMON?' : ranking ? 'RANKING' : 'BATALHA DE CARTAS';
-  $('#m-rank').setAttribute('aria-pressed', ranking); if (ranking) Rank.drawRanking();
-  $('#m-dex').setAttribute('aria-pressed', dex); $('#m-game').setAttribute('aria-pressed', game); $('#m-battle').setAttribute('aria-pressed', battle);
-  $('#hubview').hidden = true; document.querySelector('header.top').hidden = false;
+  Music.play(TRACK[m] || 'hub');
+  if (m !== 'safari') Safari.leave();
+  if (hub) { closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
+  $('#modeTitle').textContent = TITLES[m];
+  for (const [k, v] of Object.entries(TABS)) $(v).setAttribute('aria-pressed', k === m);
   $('#m-home').setAttribute('aria-pressed', false);
-  $('#dexview').hidden = !dex; $('#ctl').hidden = !dex; $('#typechips').hidden = !dex; $('#gameview').hidden = !game; $('#battleview').hidden = !battle;
-  if (!dex) closeDetail(true);
-  if (game && !G.answer) newRound();
-  if (battle && !B.started) newMatch();
+  $('#ctl').hidden = $('#typechips').hidden = m !== 'dex';
+  if (m !== 'dex') closeDetail(true);
+  if (m === 'ranking') Rank.drawRanking();
+  if (m === 'game' && !G.answer) newRound();
+  if (m === 'battle' && !B.started) newMatch();
+  if (m === 'safari') Safari.enter();
+  if (m === 'pc') PC.enter();
 }
+$('#m-safari').addEventListener('click', () => { location.hash = 'captura'; });
+$('#m-pc').addEventListener('click', () => { location.hash = 'pc'; });
 $('#m-dex').addEventListener('click', () => { location.hash = 'dex'; });
 $('#m-home').addEventListener('click', () => { location.hash = 'menu'; });
 $('#m-rank').addEventListener('click', () => { location.hash = 'ranking'; });
@@ -1433,7 +1598,13 @@ const Music = (() => {
     battle: { name:'Batalha', bpm:156, lead:'square', vol:.5,
       lead_: bars(`A4 . C5 . E5 . A5 - G5 . E5 . C5 . D5 E5 | F5 - - . E5 . C5 . A4 . C5 . F5 . E5 C5 | D5 - - . B4 . G4 . B4 . D5 . G5 - F5 D5 | E5 - - - G#5 - - - B5 - - - G#5 . E5 .`)
         .concat(bars(`A5 . E5 . C5 . E5 . A5 . B5 . C6 - B5 A5 | F5 . C5 . A4 . C5 . F5 . G5 . A5 - G5 F5 | G5 . D5 . B4 . D5 . G5 . A5 . B5 - A5 G5 | E5 . G#5 . B5 . E6 - D6 - B5 - G#5 - E5 -`)),
-      bass: pulse(['A','F','G','E','A','F','G','E'], 'r o r o r o r o r o r o r o r o'.split(' ')), drums:'k.h.s.h.k.k.s.hh' }
+      bass: pulse(['A','F','G','E','A','F','G','E'], 'r o r o r o r o r o r o r o r o'.split(' ')), drums:'k.h.s.h.k.k.s.hh' },
+    safari: { name:'Captura', bpm:124, lead:'square', vol:.5,
+      lead_: bars(`D5 . F#5 . A5 . F#5 . D5 . E5 . F#5 - - . | G5 . B5 . D6 . B5 . G5 . A5 . B5 - - . | A5 . F#5 . D5 . F#5 . E5 . C#5 . A4 - - . | B4 . D5 . F#5 . A5 . G5 - F#5 - E5 - D5 -`),
+      bass: pulse(['D','G','A','D'], 'r . o . r . o . r . o . r . o .'.split(' ')), drums:'k...h.h.k...h.h.' },
+    pc: { name:'PC', bpm:88, lead:'triangle', vol:.75,
+      lead_: bars(`C5 . E5 . G5 . E5 . C5 . E5 . G5 . B5 . | A4 . C5 . E5 . C5 . A4 . C5 . E5 . G5 . | F4 . A4 . C5 . A4 . F4 . A4 . C5 . E5 . | G4 . B4 . D5 . B4 . G4 . B4 . D5 - - .`),
+      bass: pulse(['C','A','F','G'], 'r - - - . . . . o - - - . . . .'.split(' ')), drums:'k.......h.......' }
   };
   let ctx = null, master = null, sfx = null, timer = 0, cur = null, step = 0, nextT = 0, noise = null;
   const st = { vol: +(store.get('snd-vol') ?? 45), muted: store.get('snd-mute') === '1', want: 'hub' };
@@ -1521,7 +1692,19 @@ const Music = (() => {
   document.addEventListener('pointerdown', e => { if (!$p.hidden && !box.contains(e.target)) { $p.hidden = true; box.querySelector('#sndbtn').setAttribute('aria-expanded', 'false'); } });
   draw();
   function blip(f = 660, d = .06){ if (!ctx || st.muted) return; const t = ctx.currentTime; const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(sfx); o.start(t); o.stop(t + d + .01); }
-  return { play, blip };
+  const FX = {
+    throw: [['square', 'A5', .05], ['square', 'E6', .07]], pop: [['triangle', 'C6', .05], ['triangle', 'G6', .08]],
+    drop: [['square', 'C4', .05]], wobble: [['square', 'A3', .05], ['square', 'E3', .06]], click: [['square', 'C7', .03], ['square', 'G6', .05]],
+    catch: [['square', 'C6', .09], ['square', 'E6', .09], ['square', 'G6', .09], ['square', 'C7', .25]],
+    escape: [['square', 'G5', .08], ['square', 'E5', .08], ['square', 'C5', .16]], shiny: [['triangle', 'E7', .05], ['triangle', 'B6', .05], ['triangle', 'E7', .05], ['triangle', 'G#7', .12]],
+    heart: [['triangle', 'E6', .07], ['triangle', 'G#6', .12]], pc: [['square', 'C5', .06], ['square', 'G5', .06], ['square', 'C6', .12]], nope: [['square', 'C3', .12]]
+  };
+  function fx(kind){
+    if (!ctx || st.muted || ctx.state !== 'running') return;
+    if (kind === 'rustle'){ const t = ctx.currentTime; for (let k = 0; k < 3; k++){ const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; f.type = 'bandpass'; f.frequency.value = 2600 + k * 500; const t0 = t + k * .09; g.gain.setValueAtTime(.0001, t0); g.gain.linearRampToValueAtTime(.18, t0 + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + .12); s.connect(f).connect(g).connect(sfx); s.start(t0); s.stop(t0 + .13); } return; }
+    let t = ctx.currentTime; for (const [type, n, d] of (FX[kind] || [])){ tone(type, freq(n), t, d, .12, sfx); t += d * .9; }
+  }
+  return { play, blip, fx };
 })();
 
 // ---------- perfil do treinador + ranking (Supabase)
@@ -1529,8 +1712,8 @@ const Rank = (() => {
   const CFG = window.POKEHUB_CONFIG || {};
   const online = !!(CFG.supabaseUrl && CFG.supabaseKey);
   const AVATARS = [25, 1, 4, 7, 133, 152, 155, 158, 252, 255, 258, 393];
-  const GAMES = { battle: 'Batalha de cartas', quiz: 'Quem é esse Pokémon?', dex: 'Pokédex' };
-  const UNIT = { battle: 'pontos', quiz: 'acertos seguidos', dex: 'Pokémon pesquisados' };
+  const GAMES = { battle: 'Batalha de cartas', quiz: 'Quem é esse Pokémon?', dex: 'Pokédex', safari: 'Captura' };
+  const UNIT = { battle: 'pontos', quiz: 'acertos seguidos', dex: 'Pokémon pesquisados', safari: 'espécies capturadas' };
   let me = null;
   try { me = JSON.parse(store.get('pokehub-profile') || 'null'); } catch (e) {}
   let localBest = {}; try { localBest = JSON.parse(store.get('pokehub-best') || '{}'); } catch (e) {}
@@ -1587,9 +1770,10 @@ const Rank = (() => {
       me.nickname = nick; me.avatar = pick;
       store.set('pokehub-profile', JSON.stringify(me));
       beep(880, .08); setTimeout(() => beep(1320, .1), 90);
-      const next = after; close(); drawChip(); if (next) next();
+      const next = after, wasNew = !editing; close(); drawChip(); if (wasNew) hooks.forEach(f => f()); if (next) next();
       if (online) syncLocal();
     } catch (err) {
+      console.warn('perfil', err && err.message);
       $('#perr').textContent = err.code === '23505' ? 'Esse apelido já está em uso. Escolha outro.' : 'Não foi possível salvar o perfil agora. Verifique a conexão e tente de novo.';
     } finally { $('#pok').disabled = false; }
   });
@@ -1609,7 +1793,13 @@ const Rank = (() => {
     if (!online || !me || !me.secret) return;
     try { await rpc('pokehub_submit_score', { p_profile: me.id, p_secret: me.secret, p_game: game, p_score: score, p_finished: finished }); } catch (e) { console.warn('ranking', e.message); }
   }
-  function syncLocal(){ for (const [g, v] of Object.entries(localBest)) if (v > 0) submit(g, v, false); }
+  function syncLocal(){ for (const [g, v] of Object.entries(localBest)) if (v > 0 && g !== 'safari') submit(g, v, false); }
+  const hooks = [];
+  async function setAvatar(av){
+    if (!me) return;
+    if (online && me.secret) await rpc('pokehub_update_profile', { p_profile: me.id, p_secret: me.secret, p_nickname: me.nickname, p_avatar: av });
+    me.avatar = av; store.set('pokehub-profile', JSON.stringify(me)); drawChip();
+  }
   let seenTimer = 0;
   function sawPokemon(sid){
     if (seen.has(sid)) return; seen.add(sid); store.set('pokehub-seen', JSON.stringify([...seen]));
@@ -1621,7 +1811,7 @@ const Rank = (() => {
   async function drawRanking(){
     const box = $('#rankbody'); if (!box) return;
     document.querySelectorAll('#ranktabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.g === tab));
-    const mine = `<div class="rmine">${Object.keys(GAMES).map(g => `<div><b>${GAMES[g]}</b><span class="num">${localBest[g] || (g === 'dex' ? seen.size : 0)}</span><small>${UNIT[g]}</small></div>`).join('')}</div>`;
+    const mine = `<div class="rmine">${Object.keys(GAMES).map(g => `<div><b>${GAMES[g]}</b><span class="num">${g === 'safari' ? Safari.count : localBest[g] || (g === 'dex' ? seen.size : 0)}</span><small>${UNIT[g]}</small></div>`).join('')}</div>`;
     if (!online) { box.innerHTML = mine + `<div class="rnote">O ranking online aparece quando o site está publicado com o Supabase configurado (veja o README do projeto). Aqui você vê os seus recordes deste navegador.</div>`; return; }
     box.innerHTML = mine + '<div class="rnote">Carregando ranking...</div>';
     try {
@@ -1635,7 +1825,345 @@ const Rank = (() => {
   }
   document.addEventListener('click', e => { const b = e.target.closest('#ranktabs [data-g]'); if (b) { tab = b.dataset.g; beep(660); drawRanking(); } });
 
-  return { get me(){ return me; }, ask, drawChip, submit, sawPokemon, drawRanking, online };
+  return { get me(){ return me; }, ask, drawChip, submit, sawPokemon, drawRanking, online, api, rpc, setAvatar, onProfile: f => hooks.push(f) };
+})();
+
+// ---------- jogo de captura (Poké Bolas, grama, sorteio) + PC do treinador
+const Safari = (() => {
+  const MAX = 15, REFILL_MS = 12 * 3600e3, LKEY = 'pokehub-safari';
+  const C = { loaded:false, balls:MAX, refill:null, skew:0, catches:[], species:new Set(), busy:false, active:false, rustle:-1, rtimer:0, clock:0, err:false };
+  const field = $('#sffield'), tuftsBox = $('#sftufts');
+  const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
+  const nameOf = sid => (S.byId.get(sid) || [0, '#' + sid])[1];
+  const label = c => c.nickname || nameOf(c.species);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  // ----- modo sem servidor (prévia): mesmo sorteio do banco, guardado no navegador
+  const blank = () => ({ balls: MAX, refill: null, catches: [], seq: 1 });
+  function lload(){ try { return JSON.parse(store.get(LKEY) || 'null') || blank(); } catch (e) { return blank(); } }
+  function lsave(d){ store.set(LKEY, JSON.stringify(d)); }
+  let cum = null;
+  function pickSpecies(){
+    if (!cum){ cum = []; let t = 0; for (let i = 1; i <= 1025; i++){ const sp = S.species && S.species[i]; t += ((sp && sp.cr) || 45) + 15; cum.push(t); } }
+    const r = Math.random() * cum[cum.length - 1]; let lo = 0, hi = cum.length - 1;
+    while (lo < hi){ const m = (lo + hi) >> 1; if (cum[m] >= r) hi = m; else lo = m + 1; }
+    return lo + 1;
+  }
+  function setState(b, refill, now){ C.balls = b; C.refill = refill ? (typeof refill === 'number' ? refill : Date.parse(refill)) : null; if (now) C.skew = Date.parse(now) - Date.now(); }
+  const now = () => Date.now() + C.skew;
+  function syncSpecies(){ C.species = new Set(C.catches.map(c => c.species)); }
+
+  async function load(){
+    if (!Rank.me) return;
+    C.err = false;
+    if (online()){
+      try {
+        const [st, rows] = await Promise.all([
+          Rank.rpc('pokehub_safari_state', { p_profile: Rank.me.id, p_secret: Rank.me.secret }),
+          Rank.api(`pokehub_catches?select=id,species,shiny,nickname,friendship,caught_at&profile_id=eq.${Rank.me.id}&order=caught_at.desc&limit=5000`)]);
+        const s = Array.isArray(st) ? st[0] : st;
+        setState(s.balls, s.refill_at, s.server_now); C.catches = rows || [];
+      } catch (e) { console.warn('captura', e.message); C.err = true; }
+    } else {
+      const d = lload();
+      if (d.balls === 0 && d.refill && d.refill <= Date.now()){ d.balls = MAX; d.refill = null; lsave(d); }
+      setState(d.balls, d.refill); C.skew = 0; C.catches = d.catches;
+    }
+    syncSpecies(); C.loaded = true;
+    render(); drawHud(); drawLast(); PC.refresh();
+  }
+
+  async function doThrow(){
+    if (online()){
+      const r = await Rank.rpc('pokehub_safari_throw', { p_profile: Rank.me.id, p_secret: Rank.me.secret });
+      const x = Array.isArray(r) ? r[0] : r; setState(x.balls, x.refill_at, x.server_now);
+      if (!x.species) return null;
+      if (x.caught) { C.catches.unshift({ id: x.catch_id, species: x.species, shiny: x.shiny, nickname: null, friendship: 0, caught_at: x.server_now }); C.species.add(x.species); }
+      return x;
+    }
+    const d = lload();
+    if (d.balls === 0 && d.refill && d.refill <= Date.now()){ d.balls = MAX; d.refill = null; }
+    if (d.balls <= 0) { setState(0, d.refill); return null; }
+    const sp = pickSpecies(), cr = (S.species[sp] && S.species[sp].cr) || 45;
+    const shiny = Math.random() < 1 / 256, caught = Math.random() < .04 + .21 * cr / 255;
+    const shakes = caught ? 3 : Math.floor(Math.random() * 3);
+    d.balls--; if (!d.balls) d.refill = Date.now() + REFILL_MS;
+    const is_new = caught && !d.catches.some(c => c.species === sp);
+    let id = null;
+    if (caught){ id = d.seq++; d.catches.unshift({ id, species: sp, shiny, nickname: null, friendship: 0, caught_at: new Date().toISOString() }); }
+    lsave(d); setState(d.balls, d.refill); C.catches = d.catches; syncSpecies();
+    if (caught) Rank.submit('safari', C.species.size, true);
+    return { species: sp, shiny, caught, shakes, balls: d.balls, catch_id: id, is_new };
+  }
+
+  async function act(c, action, value){
+    let f = 0;
+    if (online()) f = await Rank.rpc('pokehub_pc_action', { p_profile: Rank.me.id, p_secret: Rank.me.secret, p_catch: c.id, p_action: action, p_value: value ?? null });
+    else {
+      const d = lload(); const x = d.catches.find(k => k.id === c.id);
+      if (x){ if (action === 'pet') f = x.friendship = Math.min(255, (x.friendship || 0) + 5); if (action === 'rename') x.nickname = value || null; }
+      if (action === 'release') d.catches = d.catches.filter(k => k.id !== c.id);
+      lsave(d);
+    }
+    if (action === 'pet') c.friendship = typeof f === 'number' ? f : Math.min(255, c.friendship + 5);
+    if (action === 'rename') c.nickname = value || null;
+    if (action === 'release') C.catches = C.catches.filter(k => k.id !== c.id);
+    syncSpecies(); render(); drawLast();
+  }
+
+  // ----- campo
+  const TUFT = `<svg viewBox="0 0 16 13" shape-rendering="crispEdges" aria-hidden="true">
+    <rect x="1" y="3" width="2" height="7" fill="#173d17"/><rect x="2" y="4" width="1" height="6" fill="#6cc35a"/>
+    <rect x="4" y="0" width="3" height="10" fill="#173d17"/><rect x="5" y="1" width="1" height="9" fill="#8fe07a"/>
+    <rect x="8" y="2" width="2" height="8" fill="#173d17"/><rect x="8" y="3" width="1" height="7" fill="#6cc35a"/>
+    <rect x="11" y="0" width="2" height="10" fill="#173d17"/><rect x="11" y="1" width="1" height="9" fill="#8fe07a"/>
+    <rect x="13" y="4" width="2" height="6" fill="#173d17"/><rect x="13" y="5" width="1" height="5" fill="#6cc35a"/>
+    <rect x="0" y="8" width="16" height="5" fill="#173d17"/><rect x="1" y="8" width="14" height="4" fill="#3f8f37"/>
+    <rect x="2" y="9" width="3" height="1" fill="#6cc35a"/><rect x="8" y="10" width="4" height="1" fill="#2c6b2a"/></svg>`;
+  const SPOTS = [];
+  [[.41, .78, 0], [.59, .9, .5], [.78, 1, 0]].forEach(([y, sc, off]) => { for (let k = 0; k < 5; k++){ const i = SPOTS.length;
+    SPOTS.push({ x: .1 + .8 * (k + off) / 4.5 + Math.sin(i * 7.3) * .02, y: y + Math.cos(i * 3.1) * .02, sc, z: Math.round(y * 10), i }); } });
+  tuftsBox.innerHTML = SPOTS.map(s => `<button class="tuft" data-t="${s.i}" aria-label="Moita ${s.i + 1}" style="left:${(s.x * 100).toFixed(1)}%;top:${(s.y * 100).toFixed(1)}%;z-index:${s.z};scale:${s.sc}">${TUFT}</button>`).join('');
+  const tuft = i => tuftsBox.children[i];
+
+  function msg(t){ $('#sfmsg').textContent = t; }
+  function fmt(ms){ ms = Math.max(0, ms); const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3), s = Math.floor(ms % 60e3 / 1e3); return [h, m, s].map(v => String(v).padStart(2, '0')).join(':'); }
+  function drawHud(){
+    $('#sfballs').innerHTML = Array.from({ length: MAX }, (_, i) => `<span class="ball${i >= C.balls ? ' used' : ''}"></span>`).join('');
+    $('#sfballs').setAttribute('aria-label', `${C.balls} de ${MAX} Poké Bolas`);
+    $('#sfleft').textContent = `${C.balls} / ${MAX} POKE BOLAS · ${C.species.size} ESPECIES`;
+    const empty = C.balls <= 0;
+    field.classList.toggle('empty', empty);
+    $('#sftimer').textContent = empty && C.refill ? `NOVAS BOLAS EM ${fmt(C.refill - now())}` : C.err ? 'SEM CONEXAO COM O SERVIDOR' : 'RECARGA: 12H APOS ACABAREM';
+  }
+  function drawLast(){
+    const box = $('#sflast'); if (!box) return;
+    const last = C.catches.slice(0, 12);
+    box.innerHTML = last.length ? last.map(c => `<button data-c="${c.id}"><img src="${(c.shiny && S.shiny[c.species]) || S.front[c.species] || ''}" alt="">${c.shiny ? '<span class="shiny"><i class="star">★</i> brilhante</span>' : ''}<span>${esc(label(c))}</span></button>`).join('')
+      : '<p class="note" style="margin:0">Nenhuma captura ainda. Sua primeira está a uma moita de distância.</p>';
+  }
+  $('#sflast').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { PC.select(+b.dataset.c); location.hash = 'pc'; } });
+  $('#sfpc').addEventListener('click', () => { location.hash = 'pc'; });
+
+  function schedule(){
+    clearTimeout(C.rtimer);
+    if (!C.active || C.busy) return;
+    C.rtimer = setTimeout(() => {
+      if (!C.active || C.busy) return;
+      let i; do { i = Math.floor(Math.random() * SPOTS.length); } while (i === C.rustle && SPOTS.length > 1);
+      C.rustle = i; const t = tuft(i); t.classList.add('rustle'); Music.fx('rustle'); leaves(i);
+      const lt = setInterval(() => { if (C.rustle === i) leaves(i); }, 380);
+      C.rtimer = setTimeout(() => { clearInterval(lt); if (C.rustle === i) { t.classList.remove('rustle'); C.rustle = -1; } schedule(); }, 1500 + Math.random() * 700);
+      C.lt = lt;
+    }, 600 + Math.random() * 1700);
+  }
+  function stopRustle(){ clearTimeout(C.rtimer); clearInterval(C.lt); if (C.rustle >= 0) tuft(C.rustle).classList.remove('rustle'); C.rustle = -1; }
+
+  function pos(i){ const f = field.getBoundingClientRect(), r = tuft(i).getBoundingClientRect(); return { x: r.left - f.left + r.width / 2, y: r.top - f.top + r.height * .55, w: r.width, top: r.top - f.top, bot: r.bottom - f.top }; }
+  function particle(x, y, { col = '#6cc35a', dx = 0, dy = -40, life = 600, size = 6, html = null, cls = 'sf-p' } = {}){
+    const p = document.createElement('div'); p.className = cls; if (html) p.textContent = html; else { p.style.background = col; p.style.width = p.style.height = size + 'px'; }
+    field.appendChild(p);
+    p.animate([{ transform: `translate(${x}px,${y}px)`, opacity: 1 }, { transform: `translate(${x + dx}px,${y + dy}px)`, opacity: 0 }], { duration: life, easing: 'cubic-bezier(.2,.8,.4,1)', fill: 'forwards' }).finished.then(() => p.remove());
+  }
+  function leaves(i){ const p = pos(i); for (let k = 0; k < 4; k++) particle(p.x + (Math.random() - .5) * p.w * .6, p.top + p.w * .2, { col: Math.random() < .5 ? '#8fe07a' : '#3f8f37', dx: (Math.random() - .5) * 50, dy: -20 - Math.random() * 30, life: 500 + Math.random() * 300, size: 4 + Math.random() * 3 }); }
+  function burst(x, y, cols, n = 14, spread = 70){ for (let k = 0; k < n; k++){ const a = Math.PI * 2 * k / n + Math.random() * .3, d = spread * (.5 + Math.random() * .6); particle(x, y, { col: cols[k % cols.length], dx: Math.cos(a) * d, dy: Math.sin(a) * d, life: 500 + Math.random() * 300, size: 5 + Math.random() * 4 }); } }
+  function flash(){ const f = document.createElement('div'); f.style.cssText = 'position:absolute;inset:0;background:#fff;z-index:35;pointer-events:none'; field.appendChild(f); f.animate([{ opacity: .85 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).finished.then(() => f.remove()); }
+
+  async function throwAt(i){
+    if (C.busy || !Rank.me) return;
+    if (C.balls <= 0) { Music.fx('nope'); msg(C.refill ? `Suas Poké Bolas acabaram. Novas em ${fmt(C.refill - now())}.` : 'Suas Poké Bolas acabaram.'); return; }
+    if (i !== C.rustle) { Music.blip(220, .05); msg('Essa moita está parada. Espere a grama se mexer!'); return; }
+    C.busy = true; clearTimeout(C.rtimer); clearInterval(C.lt);
+    const p = pos(i), f = field.getBoundingClientRect();
+    const req = doThrow().catch(e => ({ error: e }));
+    // arremesso
+    Music.fx('throw'); msg('Vai, Poké Bola!');
+    const ball = document.createElement('div'); ball.className = 'ball sfball'; field.appendChild(ball);
+    const sx = f.width / 2, sy = f.height + 10, tx = p.x, ty = p.top + p.w * .15;
+    const kf = []; for (let k = 0; k <= 12; k++){ const t = k / 12; kf.push({ transform: `translate(${sx + (tx - sx) * t - 11}px,${sy + (ty - sy) * t - Math.sin(t * Math.PI) * f.height * .3 - 11}px) rotate(${t * 900}deg)` }); }
+    await ball.animate(kf, { duration: 620, easing: 'linear', fill: 'forwards' }).finished;
+    const r = await req;
+    tuft(i).classList.remove('rustle'); C.rustle = -1;
+    if (!r || r.error){
+      ball.animate([{ transform: `translate(${tx - 11}px,${ty - 11}px)` }, { transform: `translate(${tx - 11}px,${p.bot - 11}px)`, opacity: 0 }], { duration: 400, fill: 'forwards' }).finished.then(() => ball.remove());
+      msg(r && r.error ? 'Sem conexão com o servidor. A Poké Bola não foi gasta. Tente de novo.' : `Suas Poké Bolas acabaram. Novas em ${fmt(C.refill - now())}.`);
+      drawHud(); C.busy = false; schedule(); return;
+    }
+    drawHud();
+    const name = nameOf(r.species);
+    let src = S.front[r.species] || '';
+    if (r.shiny) { try { const sh = await getShiny(); src = sh[r.species] || src; } catch (e) {} }
+    // o Pokémon sai da grama
+    const mon = document.createElement('img'); mon.className = 'sf-mon'; mon.alt = name; mon.src = src;
+    mon.style.left = tx + 'px'; mon.style.top = (p.top + p.w * .55) + 'px'; mon.style.zIndex = 20; field.appendChild(mon);
+    flash(); Music.fx('pop');
+    await mon.animate([{ transform: 'translate(-50%,-100%) scale(.1)', filter: 'brightness(8)' }, { transform: 'translate(-50%,-100%) scale(1.15)', filter: 'brightness(3)', offset: .6 }, { transform: 'translate(-50%,-100%) scale(1)', filter: 'brightness(1)' }], { duration: 380, easing: 'ease-out', fill: 'forwards' }).finished;
+    if (r.shiny) { const mr = mon.getBoundingClientRect(); for (let k = 0; k < 3; k++) setTimeout(() => burst(tx, mr.top - f.top + mr.height / 2, ['#fff', '#ffd34d', '#9ff0cc'], 10, 60), k * 200); Music.fx('shiny'); }
+    msg(r.shiny ? `Um ${name} BRILHANTE saiu da grama!` : `Um ${name} selvagem saiu da grama!`);
+    await wait(r.shiny ? 1100 : 700);
+    // é puxado para dentro da bola
+    ball.animate([{ transform: `translate(${tx - 11}px,${ty - 11}px) rotate(0)` }, { transform: `translate(${tx - 11}px,${ty - 25}px) rotate(-20deg)` }], { duration: 300, fill: 'forwards' });
+    await mon.animate([{ transform: 'translate(-50%,-100%) scale(1)', filter: 'brightness(1)', opacity: 1 }, { transform: 'translate(-50%,-60%) scale(.05)', filter: 'brightness(6) sepia(1) hue-rotate(-40deg) saturate(6)', opacity: 0 }], { duration: 420, easing: 'ease-in', fill: 'forwards' }).finished;
+    // cai no chão
+    const gy = p.bot - 16;
+    Music.fx('drop');
+    await ball.animate([{ transform: `translate(${tx - 11}px,${ty - 25}px)` }, { transform: `translate(${tx - 11}px,${gy - 11}px)`, offset: .6 }, { transform: `translate(${tx - 11}px,${gy - 21}px)`, offset: .8 }, { transform: `translate(${tx - 11}px,${gy - 11}px)` }], { duration: 520, easing: 'ease-in', fill: 'forwards' }).finished;
+    msg('...');
+    for (let k = 0; k < r.shakes; k++){
+      await wait(420);
+      Music.fx('wobble');
+      await ball.animate([{ transform: `translate(${tx - 11}px,${gy - 11}px) rotate(0)` }, { transform: `translate(${tx - 14}px,${gy - 11}px) rotate(-28deg)` }, { transform: `translate(${tx - 8}px,${gy - 11}px) rotate(28deg)` }, { transform: `translate(${tx - 11}px,${gy - 11}px) rotate(0)` }], { duration: 420, easing: 'ease-in-out', fill: 'forwards' }).finished;
+      msg('.'.repeat(3 + (k + 1) * 2));
+    }
+    await wait(450);
+    if (r.caught){
+      Music.fx('click'); burst(tx, gy, ['#ffd34d', '#fff', '#ffd34d', '#ef4a3f'], 16, 60);
+      ball.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(.55)' }], { duration: 300, fill: 'forwards' });
+      await wait(250); Music.fx('catch');
+      msg(`Peguei! ${name} foi capturado${r.is_new ? ' e registrado na Pokédex!' : '!'} Ele foi para o PC.`);
+      drawLast(); render(); PC.refresh();
+      await wait(1500);
+      await ball.animate([{ opacity: 1, transform: `translate(${tx - 11}px,${gy - 11}px) scale(1)` }, { opacity: 0, transform: `translate(${tx - 11}px,${gy - 40}px) scale(.4)` }], { duration: 500, fill: 'forwards' }).finished;
+      ball.remove(); mon.remove();
+    } else {
+      flash(); Music.fx('escape'); ball.remove();
+      burst(tx, gy, ['#fff', '#ef4a3f'], 10, 40);
+      const dir = Math.random() < .5 ? -1 : 1;
+      await mon.animate([{ transform: 'translate(-50%,-60%) scale(.05)', filter: 'brightness(6)', opacity: 0 }, { transform: 'translate(-50%,-100%) scale(1)', filter: 'brightness(1)', opacity: 1 }], { duration: 300, fill: 'forwards' }).finished;
+      msg(r.shakes === 2 ? `Ah, não! Foi por pouco... ${name} escapou!` : `Ah, não! ${name} escapou!`);
+      await wait(400);
+      await mon.animate([{ transform: 'translate(-50%,-100%)' }, { transform: `translate(${-50 + dir * 40}%,-130%)`, offset: .25 }, { transform: `translate(${-50 + dir * 80}%,-100%)`, offset: .5 }, { transform: `translate(${-50 + dir * 300}%,-100%)`, opacity: 0 }], { duration: 900, easing: 'ease-in', fill: 'forwards' }).finished;
+      mon.remove();
+    }
+    drawHud();
+    if (C.balls <= 0) msg(`${r.caught ? `${name} foi para o PC. ` : ''}Suas Poké Bolas acabaram! Elas voltam em ${fmt(C.refill - now())}.`);
+    C.busy = false; schedule();
+  }
+  tuftsBox.addEventListener('click', e => { const t = e.target.closest('[data-t]'); if (t) throwAt(+t.dataset.t); });
+  field.addEventListener('click', e => { if (!e.target.closest('[data-t]') && !C.busy && C.rustle < 0 && e.target.closest('#sffield')) msg('Nada por aqui. Espere uma moita balançar!'); });
+  document.addEventListener('keydown', e => {
+    if (!C.active || e.repeat || e.target.matches('input,select,textarea')) return;
+    if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button')) { e.preventDefault(); if (C.rustle >= 0) throwAt(C.rustle); else if (C.balls > 0) msg('Espere uma moita balançar!'); }
+  });
+
+  function tick(){
+    if (C.balls <= 0 && C.refill && C.refill - now() <= 0 && !C.reloading){ C.reloading = true; load().finally(() => { C.reloading = false; if (C.balls > 0) msg('Suas 15 Poké Bolas voltaram! Fique de olho na grama.'); }); }
+    drawHud();
+  }
+  function enter(){
+    C.active = true; drawHud(); drawLast();
+    if (!C.loaded) load();
+    msg(C.balls > 0 ? 'Fique de olho na grama. Quando uma moita balançar, clique nela!' : `Suas Poké Bolas acabaram. Novas em ${fmt(C.refill - now())}.`);
+    clearInterval(C.clock); C.clock = setInterval(tick, 1000);
+    if (!C.busy) schedule();
+  }
+  function leave(){ C.active = false; stopRustle(); clearInterval(C.clock); }
+  Rank.onProfile(() => { C.loaded = false; load(); });
+
+  return { load, enter, leave, act, label, nameOf, has: sid => C.species.has(sid), get count(){ return C.species.size; }, get catches(){ return C.catches; }, get loaded(){ return C.loaded; } };
+})();
+
+const PC = (() => {
+  const P = { box: 0, sel: null, sort: 'new', booted: false, armed: 0 };
+  const PER = 30;
+  const side = $('#pcside');
+  function sorted(){
+    const l = Safari.catches.slice();
+    if (P.sort === 'dex') l.sort((a, b) => a.species - b.species || a.id - b.id);
+    else if (P.sort === 'name') l.sort((a, b) => Safari.label(a).localeCompare(Safari.label(b)));
+    else if (P.sort === 'fr') l.sort((a, b) => b.friendship - a.friendship || b.id - a.id);
+    return l;
+  }
+  const sprite = c => (c.shiny && S.shiny[c.species]) || S.front[c.species] || '';
+  function drawGrid(){
+    const l = sorted(), boxes = Math.max(1, Math.ceil(l.length / PER));
+    P.box = Math.min(P.box, boxes - 1);
+    $('#pcbox').textContent = `CAIXA ${P.box + 1} / ${boxes}`;
+    $('#pccount').textContent = `${l.length} POKEMON · ${Safari.count} ESPECIES`;
+    const page = l.slice(P.box * PER, P.box * PER + PER);
+    $('#pcgrid').innerHTML = Array.from({ length: PER }, (_, k) => { const c = page[k];
+      return c ? `<button class="pc-slot" role="option" data-c="${c.id}" aria-selected="${c.id === P.sel}" aria-label="${esc(Safari.label(c))}" title="${esc(Safari.label(c))}"><img src="${sprite(c)}" alt="">${c.shiny ? '<span class="shiny"><i class="star">★</i></span>' : ''}</button>`
+               : '<div class="pc-slot empty" aria-hidden="true"></div>'; }).join('');
+  }
+  function hearts(f){ const n = Math.round(f / 51); return `<div class="hearts" aria-label="Amizade ${f} de 255">${Array.from({ length: 5 }, (_, k) => `<span class="${k < n ? '' : 'off'}">♥</span>`).join('')}<small>${f}/255</small></div>`; }
+  function say(t){ const m = $('#pcmsg'); if (m) m.textContent = t; }
+  function drawSide(text){
+    const c = Safari.catches.find(k => k.id === P.sel);
+    if (!Safari.catches.length){
+      side.innerHTML = `<h3>PC DE ${esc((Rank.me && Rank.me.nickname || '').toUpperCase())}</h3><div class="pc-empty"><p class="pc-msg">O PC está vazio. Vá para a Captura e lance suas Poké Bolas!</p><button class="btn primary" id="pcgo">Ir para a Captura</button></div>`;
+      $('#pcgo').addEventListener('click', () => { location.hash = 'captura'; }); return;
+    }
+    if (!c){ side.innerHTML = `<h3>PC DE ${esc((Rank.me && Rank.me.nickname || '').toUpperCase())}</h3><p class="pc-msg" id="pcmsg">${esc(text || 'Escolha um Pokémon na caixa.')}</p>`; return; }
+    const r = S.byId.get(c.species) || [c.species, '#' + c.species, c.species, []];
+    const when = new Date(c.caught_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    side.innerHTML = `
+      <div class="screen"><span class="scn">${pad(c.species)}${c.shiny ? ' <i class="star">★</i>' : ''}</span><img id="pcimg" src="${sprite(c)}" alt="${esc(r[1])}"></div>
+      <h2>${esc(Safari.label(c))}</h2>
+      <div class="pc-sub">${c.nickname ? `<span>${esc(r[1])}</span>` : ''}${r[3].map(typeTag).join('')}${c.shiny ? '<span class="flag">Brilhante</span>' : ''}</div>
+      <div class="pc-sub">Capturado em ${when}</div>
+      ${hearts(c.friendship)}
+      <div class="pc-act" id="pcact">
+        <button class="btn primary" data-a="pet">Afagar</button>
+        <button class="btn" data-a="rename">Apelido</button>
+        <button class="btn" data-a="partner">Parceiro</button>
+        <button class="btn" data-a="dex">Pokédex</button>
+        <button class="btn danger" data-a="release" style="grid-column:1/-1">Soltar</button>
+      </div>
+      <p class="pc-msg" id="pcmsg">${esc(text || `${Safari.label(c)} está olhando para você.`)}</p>`;
+  }
+  function draw(text){ drawGrid(); drawSide(text); }
+  const LINES = ['{n} pulou de alegria!', '{n} parece feliz.', '{n} quer mais carinho!', '{n} se aconchegou em você.', '{n} soltou um gritinho feliz!'];
+  side.addEventListener('click', async e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const c = Safari.catches.find(k => k.id === P.sel); if (!c) return;
+    const a = b.dataset.a, n = Safari.label(c);
+    try {
+      if (a === 'pet'){
+        if (P.petBusy) return; P.petBusy = true;
+        const img = $('#pcimg'); img.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-14%)' }, { transform: 'translateY(0)' }, { transform: 'translateY(-8%)' }, { transform: 'translateY(0)' }], { duration: 600 });
+        const box = side.querySelector('.screen'); for (let k = 0; k < 5; k++){ const h = document.createElement('span'); h.className = 'sf-heart'; h.textContent = '♥'; h.style.left = (30 + Math.random() * 40) + '%'; h.style.top = '55%'; box.appendChild(h);
+          h.animate([{ transform: 'translateY(0) scale(.6)', opacity: 1 }, { transform: `translate(${(Math.random() - .5) * 60}px,-90px) scale(1.1)`, opacity: 0 }], { duration: 900 + k * 120, delay: k * 90, easing: 'ease-out', fill: 'forwards' }).finished.then(() => h.remove()); }
+        Music.fx('heart');
+        const before = c.friendship; await Safari.act(c, 'pet');
+        const line = c.friendship >= 255 && before < 255 ? `${n} adora você! Amizade no máximo.` : c.friendship >= 255 ? `${n} já adora você!` : LINES[Math.floor(Math.random() * LINES.length)].replace('{n}', n);
+        draw(line); P.petBusy = false;
+      } else if (a === 'rename'){
+        $('#pcact').innerHTML = `<div class="pc-rename" style="grid-column:1/-1"><input id="pcnick" maxlength="12" placeholder="${esc(Safari.nameOf(c.species))}" value="${esc(c.nickname || '')}" aria-label="Apelido"><button class="btn primary" data-a="save">OK</button></div><button class="btn" data-a="cancel" style="grid-column:1/-1">Cancelar</button>`;
+        say('Escolha um apelido de até 12 letras. Deixe vazio para usar o nome da espécie.'); $('#pcnick').focus();
+        $('#pcnick').addEventListener('keydown', ev => { if (ev.key === 'Enter') side.querySelector('[data-a="save"]').click(); if (ev.key === 'Escape') side.querySelector('[data-a="cancel"]').click(); });
+      } else if (a === 'save'){
+        const v = $('#pcnick').value.trim();
+        if (v && !/^[\p{L}\p{N}_ .-]{1,12}$/u.test(v)) { say('Use só letras, números, espaço, ponto, hífen ou _.'); return; }
+        await Safari.act(c, 'rename', v); Music.blip(990, .06); draw(v ? `Agora ele se chama ${v}!` : `O apelido foi removido.`);
+      } else if (a === 'cancel'){ draw();
+      } else if (a === 'partner'){
+        await Rank.setAvatar(c.species); Music.fx('click'); draw(`${n} agora é o seu parceiro no menu e no ranking!`);
+      } else if (a === 'dex'){ location.hash = 'p' + c.species;
+      } else if (a === 'release'){
+        if (!b.classList.contains('armed')){ b.classList.add('armed'); b.textContent = 'Toque de novo para soltar'; clearTimeout(P.armed); P.armed = setTimeout(() => { b.classList.remove('armed'); b.textContent = 'Soltar'; }, 3500); return; }
+        await Safari.act(c, 'release'); P.sel = null; Music.fx('escape'); draw(`${n} foi solto na natureza. Tchau, ${n}!`);
+      }
+    } catch (err) { P.petBusy = false; say('Não foi possível falar com o servidor agora. Tente de novo.'); console.warn('pc', err.message); }
+  });
+  $('#pcgrid').addEventListener('click', e => { const s = e.target.closest('[data-c]'); if (!s) return; P.sel = +s.dataset.c; Music.blip(880, .04); draw(); });
+  $('#pcgrid').addEventListener('keydown', e => {
+    const k = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 6, ArrowUp: -6 }[e.key]; if (!k) return; e.preventDefault();
+    const l = sorted(); let i = l.findIndex(c => c.id === P.sel); i = Math.max(0, Math.min(l.length - 1, (i < 0 ? 0 : i + k)));
+    P.sel = l[i].id; P.box = Math.floor(i / PER); draw(); const el = $(`#pcgrid [data-c="${P.sel}"]`); if (el) el.focus();
+  });
+  $('#pcprev').addEventListener('click', () => { const n = Math.max(1, Math.ceil(Safari.catches.length / PER)); P.box = (P.box - 1 + n) % n; Music.blip(660); drawGrid(); });
+  $('#pcnext').addEventListener('click', () => { const n = Math.max(1, Math.ceil(Safari.catches.length / PER)); P.box = (P.box + 1) % n; Music.blip(660); drawGrid(); });
+  $('#pcsort').addEventListener('change', e => { P.sort = e.target.value; P.box = 0; drawGrid(); });
+  async function enter(){
+    if (!Safari.loaded) await Safari.load();
+    if (Safari.catches.some(c => c.shiny)) { try { await getShiny(); } catch (e) {} }
+    if (!P.booted){ P.booted = true; Music.fx('pc'); }
+    if (P.sel == null && Safari.catches[0]) P.sel = Safari.catches[0].id;
+    const l = sorted(), i = l.findIndex(c => c.id === P.sel); if (i >= 0) P.box = Math.floor(i / PER);
+    draw(P.sel != null && !P.text ? `${Rank.me ? Rank.me.nickname : 'Você'} ligou o PC. Escolha um Pokémon para interagir.` : undefined);
+  }
+  function refresh(){ if (!$('#pcview').hidden) draw(); }
+  return { enter, refresh, select(id){ P.sel = id; } };
 })();
 
 S.tab = store.get('dex-tab') || 'sobre';
