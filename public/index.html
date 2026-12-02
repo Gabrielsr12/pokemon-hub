@@ -1,0 +1,1647 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="POKE HUB: Pokédex, Quem é esse Pokémon? e Batalha de cartas com ranking.">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Pokédex de Campo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;600;700&family=VT323&display=swap">
+<style>
+/* Layout: instrumento de campo — barra de controle fixa no topo, grade de fichas, painel de leitura que desliza da direita (tela cheia no celular). */
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --sunk:#e3e8ee; --line:#d2d9e1; --fg:#17202b; --muted:#5b6876;
+  --accent:#d1312a; --accent-ink:#ffffff; --screen:#1d2a33; --screen-fg:#bff3dd; --focus:#2b6fd6;
+  --f-display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+  --f-body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --t-normal:#9a9a7c; --t-fighting:#c03a2f; --t-flying:#8f8ae6; --t-poison:#9a429b; --t-ground:#d6b35a; --t-rock:#b49d3c;
+  --t-bug:#9aae22; --t-ghost:#6b569a; --t-steel:#9a9ac0; --t-fire:#ec7a33; --t-water:#5d8bea; --t-grass:#6bbf47;
+  --t-electric:#e9c428; --t-psychic:#ef5383; --t-ice:#86cfcf; --t-dragon:#6c3cf2; --t-dark:#6b5848; --t-fairy:#e08fae; --t-stellar:#3fa0b5; --t-unknown:#6b8f86;
+  --good:#2f9e5b; --bad:#d1452f; --warn:#c98a10;
+  --sky1:#bfe3f5; --sky2:#e9f6fb; --grass1:#a9d98b; --grass2:#7fbf62; --padc:#c9e6a6;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10161c; --panel:#18212a; --sunk:#0c1116; --line:#2a3642; --fg:#e7edf3; --muted:#93a2b1;
+  --accent:#ef4a3f; --accent-ink:#ffffff; --screen:#0a1217; --screen-fg:#9ff0cc; --focus:#6aa3ff;
+  --good:#47c07a; --bad:#f06a55; --warn:#e3a93a; --sky1:#1c2f45; --sky2:#2d4560; --grass1:#2f5a35; --grass2:#22432a; --padc:#3c6d44; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161c; --panel:#18212a; --sunk:#0c1116; --line:#2a3642; --fg:#e7edf3; --muted:#93a2b1;
+  --accent:#ef4a3f; --accent-ink:#ffffff; --screen:#0a1217; --screen-fg:#9ff0cc; --focus:#6aa3ff;
+  --good:#47c07a; --bad:#f06a55; --warn:#e3a93a; --sky1:#1c2f45; --sky2:#2d4560; --grass1:#2f5a35; --grass2:#22432a; --padc:#3c6d44; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--panel)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--panel);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-direction:column;gap:10px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lens{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#8fd0ff 0 18%,#2a8de0 40%,#11477a 100%);box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--accent);flex:none}
+.brand h1{font-size:22px;letter-spacing:.02em}
+.brand .src{color:var(--muted);font-size:12px}
+.brand .sp{flex:1}
+.tabsel{display:flex;gap:4px;background:var(--sunk);padding:3px;border-radius:8px}
+.tabsel button{border:0;background:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;color:var(--muted)}
+.tabsel button[aria-pressed="true"]{background:var(--panel);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search{flex:1 1 260px;min-width:0;position:relative}
+.search input{width:100%;padding:9px 12px 9px 34px;border:1px solid var(--line);border-radius:8px;background:var(--sunk)}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;fill:var(--muted)}
+select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--sunk);max-width:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip .dot{width:9px;height:9px;border-radius:50%}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.btn{border:1px solid var(--line);background:var(--panel);padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:13px;padding-block:14px 8px;flex-wrap:wrap}
+.progress{height:3px;background:var(--line);position:relative;overflow:hidden}
+.progress i{position:absolute;inset:0 auto 0 0;background:var(--accent);width:0;transition:width .2s}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding-bottom:40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:left;position:relative;transition:transform .12s,border-color .12s}
+.card:hover{transform:translateY(-2px);border-color:var(--muted)}
+.card .pic{height:96px;display:grid;place-items:center;background:var(--sunk);border-radius:7px}
+.card .pic img{max-height:80px;image-rendering:pixelated;transform:scale(1.15)}
+.card .no{font-size:11px;color:var(--muted)}
+.card .nm{font-weight:600;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+.card .tot{position:absolute;top:14px;right:14px;font-size:10px;color:var(--muted)}
+.types{display:flex;gap:4px;flex-wrap:wrap}
+.type{font-family:var(--f-display);font-weight:600;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#fff;padding:1px 8px;border-radius:4px;text-shadow:0 1px 1px rgba(0,0,0,.35);white-space:nowrap}
+.flag{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.empty{padding:40px 0;color:var(--muted);text-align:center}
+.more{display:flex;justify-content:center;padding-bottom:40px}
+
+/* detail drawer */
+.scrim{position:fixed;inset:0;background:rgba(5,10,15,.45);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100%);background:var(--bg);z-index:41;overflow-y:auto;box-shadow:-10px 0 40px rgba(0,0,0,.25);
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
+.dhead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.dhead .t{flex:1;min-width:0;font-family:var(--f-display);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer;display:grid;place-items:center;flex:none}
+.icon svg{width:16px;height:16px;fill:var(--fg)}
+.hero{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;padding:20px 16px}
+.screen{background:var(--screen);border-radius:14px;aspect-ratio:1;max-width:100%;display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:inset 0 0 0 6px rgba(255,255,255,.04)}
+.screen::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px);pointer-events:none}
+.screen img{width:88%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+.screen .scn{position:absolute;left:10px;top:8px;color:var(--screen-fg);font-family:var(--f-mono);font-size:12px}
+.screen .tog{position:absolute;right:8px;bottom:8px;display:flex;gap:4px}
+.screen .tog button{border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:var(--screen-fg);font-size:11px;padding:3px 8px;border-radius:5px;cursor:pointer}
+.screen .tog button[aria-pressed="true"]{background:var(--screen-fg);color:var(--screen)}
+.hero h2{font-size:30px;line-height:1.1}
+.hero .gen{color:var(--muted);margin:4px 0 10px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.fact b{display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.fact span{font-weight:600}
+.dtabs{display:flex;gap:2px;padding:0 16px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.dtabs button{border:0;background:none;padding:10px 12px;cursor:pointer;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;font-size:14px}
+.dtabs button[aria-selected="true"]{color:var(--fg);border-color:var(--accent)}
+.sec{padding:18px 16px 30px;display:flex;flex-direction:column;gap:20px}
+.sec h3{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.dex{font-size:15px;max-width:65ch}
+.dexlist{display:flex;flex-direction:column;gap:10px}
+.dexlist div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;font-size:14px}
+.dexlist b{color:var(--muted);font-weight:600;font-size:12px;padding-top:2px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 16px}
+.kv b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.gbar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:5px;background:var(--line)}
+.stat{display:grid;grid-template-columns:86px 40px minmax(0,1fr) 92px;align-items:center;gap:10px;padding:4px 0;font-size:14px}
+.stat .bar{height:10px;background:var(--sunk);border-radius:5px;overflow:hidden}
+.stat .bar i{display:block;height:100%;border-radius:5px}
+.stat .rng{color:var(--muted);font-size:12px;text-align:right}
+.eff{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px}
+.eff div{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--sunk);border-radius:6px;padding:4px 6px 4px 4px}
+.mult{font-family:var(--f-mono);font-size:13px;font-weight:600}
+.ability{display:flex;flex-direction:column;gap:3px;padding:12px 0;border-top:1px solid var(--line)}
+.ability:first-of-type{border-top:0;padding-top:0}
+.ability .hid{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--sunk);padding:1px 6px;border-radius:4px;margin-left:6px;color:var(--muted)}
+.ability p{margin:0;color:var(--muted);font-size:14px}
+.evo{display:flex;flex-direction:column;gap:8px}
+.evorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.evonode{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;min-width:96px}
+.evonode img{height:56px;image-rendering:pixelated}
+.evonode.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.evonode span{font-size:13px;font-weight:600}
+.evoarrow{display:flex;flex-direction:column;align-items:center;color:var(--muted);font-size:12px;max-width:180px;text-align:center}
+.evoarrow svg{width:22px;height:14px;fill:var(--muted)}
+.tree{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.branches{display:flex;flex-direction:column;gap:8px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:pointer;background:var(--sunk);position:sticky;top:0}
+td.desc{white-space:normal;min-width:220px;color:var(--muted);font-size:12.5px}
+tr:last-child td{border-bottom:0}
+.cls{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;background:var(--sunk)}
+.forms{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.forms .card{cursor:pointer}
+.formtags{display:flex;gap:6px;flex-wrap:wrap}
+.formtags span{background:var(--sunk);padding:2px 8px;border-radius:5px;font-size:12px}
+.mvbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.mvbar input{flex:1 1 180px;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--sunk)}
+.note{color:var(--muted);font-size:12.5px}
+
+/* game */
+.game{max-width:640px;margin:20px auto 60px;display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.game .screen{max-width:360px;width:100%;margin:0 auto}
+.game .screen img{transition:filter .4s}
+.game .screen img.sil{filter:brightness(0) drop-shadow(0 0 0 transparent)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-weight:600;cursor:pointer;font-size:15px}
+.opts button.ok{background:var(--good);color:#fff;border-color:var(--good)}
+.opts button.no{background:var(--bad);color:#fff;border-color:var(--bad)}
+.score{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;flex-wrap:wrap;gap:8px}
+.gamebar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+
+/* battle */
+.bt{max-width:980px;margin:18px auto 60px;display:flex;flex-direction:column;gap:14px}
+.bt-score{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bt-score .pts{font-family:var(--f-display);font-size:20px;font-weight:700;display:flex;gap:14px;align-items:center}
+.bt-score .pts .you{color:var(--good)} .bt-score .pts .cpu{color:var(--bad)}
+.field{position:relative;aspect-ratio:16/9;max-height:440px;width:100%;border-radius:14px;overflow:hidden;
+  background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 52%,var(--grass1) 52%,var(--grass2) 100%);border:1px solid var(--line)}
+.pad{position:absolute;border-radius:50%;background:var(--padc);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12)}
+.pad.cpu{width:34%;height:12%;right:7%;top:42%}
+.pad.you{width:40%;height:13%;left:5%;bottom:6%}
+.mon{position:absolute;image-rendering:pixelated;transition:transform .25s ease,opacity .4s,filter .2s}
+.mon.cpu{right:12%;top:12%;height:34%}
+.mon.you{left:12%;bottom:11%;height:34%}
+.mon.lunge-you{transform:translate(14%,-10%)} .mon.lunge-cpu{transform:translate(-14%,10%)}
+.mon.hit{animation:hit .45s steps(2) 1}
+.mon.faint{transform:translateY(40%);opacity:0}
+@keyframes hit{0%,100%{opacity:1}25%,75%{opacity:.15}50%{opacity:1}}
+.hud{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-width:0;width:min(44%,260px);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.hud.cpu{left:4%;top:6%} .hud.you{right:4%;bottom:32%}
+.hud .row{display:flex;justify-content:space-between;gap:6px;font-weight:600;font-size:13px}
+.hud .row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hp{height:8px;border-radius:4px;background:var(--sunk);overflow:hidden;margin-top:4px}
+.hp i{display:block;height:100%;width:100%;background:var(--good);transition:width .6s ease,background .3s}
+.hud .hpn{font-size:11px;color:var(--muted);text-align:right;margin-top:2px}
+.fieldmsg{position:absolute;inset:auto 0 0 0;padding:8px 12px;background:rgba(10,14,18,.78);color:#f1f5f8;font-weight:600;font-size:14px;min-height:38px}
+.log{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-height:150px;overflow-y:auto;font-size:13px;display:flex;flex-direction:column;gap:2px}
+.log .se{color:var(--good);font-weight:600} .log .nve{color:var(--warn);font-weight:600} .log .ko{color:var(--bad);font-weight:700}
+.hand{position:relative;height:300px;margin-top:6px;touch-action:manipulation;overflow-x:clip}
+.pcard{position:absolute;left:50%;bottom:52px;width:150px;margin-left:-75px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:4px;cursor:pointer;text-align:left;
+  transform-origin:50% 120%;transform:translateX(var(--x)) translateY(var(--y)) rotate(var(--r));transition:transform .22s cubic-bezier(.2,.8,.3,1.2),border-color .15s,box-shadow .2s,opacity .2s;box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:var(--z)}
+.pcard:hover:not(:disabled),.pcard:focus-visible:not(:disabled){transform:translateX(var(--x)) translateY(-46px) rotate(0deg) scale(1.08);border-color:var(--accent);z-index:20;box-shadow:0 14px 30px rgba(0,0,0,.3)}
+.pcard:disabled{cursor:default}
+.pcard.ko{filter:grayscale(1);opacity:.45}
+.pcard.onfield{border-color:var(--good);transform:translateX(var(--x)) translateY(calc(var(--y) + 26px)) rotate(var(--r))}
+.hand.locked .pcard:not(.ko):not(.onfield){opacity:.75}
+.pcard .art{height:72px;display:grid;place-items:center;background:var(--sunk);border-radius:8px}
+.pcard .art img{max-height:60px;image-rendering:pixelated}
+.pcard .nm{font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard .st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px;font-size:11px;color:var(--muted)}
+.pcard .st b{color:var(--fg);font-family:var(--f-mono);font-weight:500}
+.pcard .hp{height:6px;margin-top:2px}
+.pcard .res{position:absolute;top:6px;right:6px;font-size:10px;font-weight:800;letter-spacing:.05em;padding:1px 6px;border-radius:4px;color:#fff}
+.cpuhand{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:13px;flex-wrap:wrap}
+.ball{width:18px;height:18px;border-radius:50%;background:linear-gradient(180deg,var(--accent) 0 46%,#222 46% 54%,#f3f3f3 54%);border:2px solid #222;position:relative}
+.ball::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:#f3f3f3;border:2px solid #222;left:50%;top:50%;transform:translate(-50%,-50%)}
+.ball.gone{filter:grayscale(1);opacity:.3}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 12px;border-radius:10px;border:2px solid var(--line);background:var(--panel);cursor:pointer;text-align:left;position:relative;overflow:hidden;min-width:0}
+.mbtn::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--mt)}
+.mbtn:hover:not(:disabled){border-color:var(--mt);transform:translateY(-1px)}
+.mbtn:disabled{opacity:.5;cursor:default}
+.mbtn strong{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.mbtn .mi{font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mbtn .hint{font-weight:700}
+.prompt{font-weight:600;color:var(--muted);font-size:14px}
+.fxcanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.hud{z-index:4}.fieldmsg{z-index:5}
+.fxflash{position:absolute;inset:0;pointer-events:none;z-index:6;opacity:0}
+.fxball{position:absolute;left:0;top:0;width:22px;height:22px;z-index:4;pointer-events:none}
+.intro{position:absolute;inset:0;z-index:8;overflow:hidden;background:rgba(8,10,14,.55);opacity:0}
+.ibar{position:absolute;z-index:1;left:-15%;width:130%;height:50%;display:flex;align-items:center;box-shadow:0 0 0 3px #fff inset}
+.ibar.top{top:0;background:linear-gradient(90deg,#7a1410,#d1312a 60%,#ff6a3d);justify-content:flex-end;padding-right:30%}
+.ibar.bot{bottom:0;background:linear-gradient(90deg,#1d5fd1,#2a8de0 40%,#0d2f6b);justify-content:flex-start;padding-left:30%}
+.ibar span{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,7vw,64px);color:#fff;letter-spacing:.08em;text-shadow:0 3px 0 rgba(0,0,0,.35);transform:skewX(18deg)}
+.ivs{position:absolute;z-index:5;left:50%;top:50%;width:clamp(84px,20vw,170px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#1a2350 0 60%,#0b1530 100%);box-shadow:0 0 0 5px #ffd34d,0 0 0 10px #1a1a1a,0 0 40px 10px rgba(255,211,77,.55);font-family:"Press Start 2P",monospace;font-size:clamp(26px,6vw,56px);color:#ffd34d;text-shadow:4px 4px 0 #d6312b,0 0 18px rgba(255,211,77,.8);opacity:0;transform:translate(-50%,-50%)}
+.bt-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.final{text-align:center;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.final h2{font-size:26px}
+@media (max-width:620px){
+  .hand{height:250px}
+  .pcard{width:100px;margin-left:-50px;padding:6px;bottom:40px}
+  .pcard .art{height:52px}.pcard .art img{max-height:44px}
+  .pcard .st{display:none}
+  .moves{gap:6px}.mbtn{padding:7px 10px}.mbtn strong{font-size:14px}
+  .field{aspect-ratio:4/3}
+  .hud{width:52%;padding:4px 8px}.hud.you{bottom:30%}
+}
+@media (max-width:620px){
+  .top{position:static}
+  .brand .sp{display:none}
+  .hero{grid-template-columns:1fr}
+  .hero .screen{max-width:260px;width:100%;margin:0 auto}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  .stat{grid-template-columns:70px 34px minmax(0,1fr)}
+  .stat .rng{display:none}
+  .dexlist div{grid-template-columns:1fr;gap:0}
+}
+
+/* hub — tela de console retrô */
+.hub{--crt:#0b1530;--crt2:#16285a;--pix:"Press Start 2P",var(--f-mono);min-height:100vh;min-height:100dvh;background:radial-gradient(120% 90% at 50% 30%,var(--crt2),var(--crt) 70%,#050a18);color:#e9f1ff;position:relative;overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 40px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.hub::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 2px,transparent 2px 4px);pointer-events:none;z-index:2}
+.hub::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 120px rgba(0,0,0,.75);pointer-events:none;z-index:2}
+.stars{position:absolute;inset:0;pointer-events:none}
+.stars i{position:absolute;width:3px;height:3px;background:#fff;opacity:.6;animation:twinkle 2.4s steps(2) infinite}
+@keyframes twinkle{50%{opacity:.1}}
+.hub-title{font-family:var(--pix);text-align:center;line-height:1.5;position:relative;z-index:1;margin-top:6px}
+.hub-title h1{font-family:var(--pix);font-size:clamp(20px,5vw,40px);color:#ffd34d;text-shadow:4px 4px 0 #c0392b,8px 8px 0 #1a2350;letter-spacing:.04em}
+.hub-title p{margin:10px 0 0;font-size:clamp(9px,2.2vw,12px);color:#8fb4ff;letter-spacing:.1em}
+.menu{display:flex;flex-direction:column;gap:14px;width:min(560px,100%);position:relative;z-index:1}
+.mitem{display:grid;grid-template-columns:28px 92px minmax(0,1fr);align-items:center;gap:16px;padding:14px 18px;border:4px solid transparent;border-radius:6px;background:rgba(255,255,255,.03);
+  color:inherit;cursor:pointer;text-align:left;font:inherit;image-rendering:pixelated;transition:background .12s,border-color .12s,transform .12s}
+.mitem .cur{font-family:var(--pix);color:#ffd34d;font-size:18px;visibility:hidden}
+.mitem.sel{background:rgba(255,211,77,.1);border-color:#ffd34d;box-shadow:0 0 0 4px #1a2350,0 0 24px rgba(255,211,77,.35);transform:translateX(6px)}
+.mitem.sel .cur{visibility:visible;animation:blink .6s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.mitem .ico{width:92px;height:92px;display:grid;place-items:center}
+.mitem .ico svg,.mitem .ico .silwrap{width:100%;height:100%}
+.mitem.sel .ico{animation:bob .5s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.mitem .lbl{font-family:var(--pix);font-size:clamp(11px,2.6vw,15px);line-height:1.6;color:#fff;text-shadow:2px 2px 0 #1a2350}
+.mitem .sub{display:block;font-family:var(--f-body);font-size:13px;color:#9fb6e6;margin-top:6px;text-shadow:none;line-height:1.4}
+.silwrap{position:relative;display:grid;place-items:center;background:#1a2a66;border:4px solid #fff;border-radius:8px;box-shadow:4px 4px 0 #000}
+.silwrap img{max-width:78%;max-height:78%;filter:brightness(0);image-rendering:pixelated}
+.silwrap b{position:absolute;right:6px;top:2px;font-family:var(--pix);color:#ffd34d;font-size:20px;text-shadow:2px 2px 0 #000}
+.press{font-family:var(--pix);font-size:11px;color:#ffd34d;animation:blink 1s steps(2) infinite;position:relative;z-index:1;text-align:center;line-height:1.8}
+.hub-foot{font-family:var(--pix);font-size:9px;color:#6d86bf;position:relative;z-index:1;text-align:center;line-height:1.8}
+.parade{position:relative;z-index:1;width:min(560px,100%);height:56px;overflow:hidden}
+.parade img{position:absolute;bottom:0;height:48px;image-rendering:pixelated;animation:walk linear infinite}
+@keyframes walk{from{transform:translateX(-80px)}to{transform:translateX(640px)}}
+.home{font-weight:700}
+@media (max-width:620px){.mitem{grid-template-columns:18px 64px minmax(0,1fr);gap:10px;padding:10px}.mitem .ico{width:64px;height:64px}.mitem .cur{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.stars i,.mitem.sel .ico,.mitem.sel .cur,.press,.parade img{animation:none!important}}
+
+/* ===== tema retrô global: as telas dos jogos seguem o console do POKE HUB ===== */
+:root:root:root{
+  --bg:#0b1530; --panel:#13224d; --sunk:#0a1330; --line:#2f4486; --fg:#eef4ff; --muted:#93a9da;
+  --accent:#ffd34d; --accent-ink:#141a33; --screen:#050b1c; --screen-fg:#9ff0cc; --focus:#ffd34d;
+  --good:#4fdc7f; --bad:#ff5a4a; --warn:#ffb23d; --ink:#050a18; --red:#d6312b;
+  --sky1:#5b8fd8; --sky2:#a9cdf2; --grass1:#4f9a45; --grass2:#2f6b2c; --padc:#7cc06a;
+  --f-display:"Pixelify Sans","Press Start 2P",system-ui,sans-serif;
+  --f-body:"Pixelify Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"VT323",ui-monospace,Menlo,Consolas,monospace;
+  --f-pix:"Press Start 2P","Pixelify Sans",monospace;
+  color-scheme:dark}
+body{background:#0b1530 radial-gradient(120% 900px at 50% 0,#16285a,#0b1530 70%) no-repeat;color:var(--fg);font-size:16px;min-height:100vh}
+body::after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px);pointer-events:none;z-index:60}
+body::before{background:var(--ink)}
+.num{font-family:var(--f-mono);font-size:1.12em;letter-spacing:.02em}
+::selection{background:var(--accent);color:var(--accent-ink)}
+
+/* barra superior */
+.top{background:var(--ink);border-bottom:4px solid var(--accent);box-shadow:0 4px 0 #000}
+.brand h1{font-family:var(--f-pix);font-size:clamp(13px,2.4vw,20px);color:var(--accent);text-shadow:3px 3px 0 var(--red);letter-spacing:.04em;line-height:1.4}
+.brand .src{font-family:var(--f-pix);font-size:8px;color:#6d86bf;letter-spacing:.06em;margin-top:4px;line-height:1.6}
+.lens{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--red);image-rendering:pixelated}
+.tabsel{background:transparent;padding:0;gap:6px;border-radius:0;flex-wrap:wrap}
+.tabsel button{font-family:var(--f-pix);font-size:9px;line-height:1.4;padding:9px 10px;border-radius:0;color:var(--muted);border:3px solid var(--line);background:var(--panel);box-shadow:3px 3px 0 #000}
+.tabsel button:hover{color:#fff;border-color:var(--accent)}
+.tabsel button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:3px 3px 0 var(--red)}
+.tabsel button.home{color:var(--accent)}
+.progress{background:var(--ink)} .progress i{background:var(--accent)}
+
+/* controles */
+.search input,select,.mvbar input{border:3px solid var(--line);border-radius:0;background:var(--sunk);color:var(--fg);box-shadow:inset 2px 2px 0 #000}
+.search input:focus,select:focus,.mvbar input:focus{border-color:var(--accent);outline:none}
+.search svg{fill:var(--accent)}
+.chip{border:3px solid var(--line);border-radius:0;background:var(--panel);color:var(--fg);box-shadow:2px 2px 0 #000;font-weight:500}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip .dot{border-radius:0}
+.btn{border:3px solid var(--line);border-radius:0;background:var(--panel);color:var(--fg);box-shadow:3px 3px 0 #000;font-family:var(--f-pix);font-size:10px;line-height:1.4;padding:10px 12px}
+.btn:hover{border-color:var(--accent)} .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:3px 3px 0 var(--red)}
+.meta{color:var(--muted);font-family:var(--f-pix);font-size:9px;line-height:1.8;letter-spacing:.04em}
+.type{font-family:var(--f-pix);font-size:8px;letter-spacing:.02em;padding:4px 6px 3px;border-radius:0;box-shadow:2px 2px 0 rgba(0,0,0,.6);text-shadow:1px 1px 0 rgba(0,0,0,.6)}
+.flag{color:var(--accent);font-family:var(--f-pix);font-size:8px}
+
+/* grade da Pokédex */
+.card{background:var(--panel);border:3px solid var(--line);border-radius:0;box-shadow:4px 4px 0 #000;color:var(--fg)}
+.card:hover{transform:translate(-2px,-2px);border-color:var(--accent);box-shadow:6px 6px 0 #000}
+.card .pic{background:var(--sunk);border-radius:0;box-shadow:inset 2px 2px 0 #000}
+.card .nm{font-size:15px;font-weight:600}
+.card .no,.card .tot{color:var(--muted)}
+
+/* ficha */
+.scrim{background:rgba(2,5,14,.7)}
+.drawer{background:var(--bg);border-left:4px solid var(--accent);box-shadow:-8px 0 0 #000}
+.dhead{background:var(--ink);border-bottom:3px solid var(--line)}
+.dhead .t{font-family:var(--f-pix);font-size:11px;color:var(--accent);line-height:1.5}
+.icon{border:3px solid var(--line);border-radius:0;background:var(--panel);box-shadow:2px 2px 0 #000}
+.icon:hover{border-color:var(--accent)} .icon svg{fill:var(--fg)}
+.screen{border-radius:0;border:4px solid #000;box-shadow:0 0 0 4px var(--line),6px 6px 0 4px #000}
+.screen .tog button{border-radius:0;font-family:var(--f-pix);font-size:8px;padding:5px 6px}
+.hero h2{font-family:var(--f-display);font-size:34px;font-weight:700;color:#fff;text-shadow:3px 3px 0 #000}
+.fact,.box,.tablewrap{background:var(--panel);border:3px solid var(--line);border-radius:0;box-shadow:4px 4px 0 #000}
+.fact b,.kv b,.dexlist b{font-family:var(--f-pix);font-size:7.5px;line-height:1.6;letter-spacing:.04em;color:var(--muted)}
+.sec h3{font-family:var(--f-pix);font-size:10px;line-height:1.6;color:var(--accent);letter-spacing:.04em}
+.dtabs{border-bottom:3px solid var(--line);gap:4px;padding-top:6px}
+.dtabs button{font-family:var(--f-pix);font-size:8.5px;padding:10px 9px;color:var(--muted);border-bottom:0}
+.dtabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.stat .bar,.hp,.gbar{border-radius:0;background:var(--sunk);box-shadow:inset 1px 1px 0 #000}
+.stat .bar i,.hp i{border-radius:0}
+.eff div{background:var(--sunk);border-radius:0}
+.evonode{background:var(--panel);border:3px solid var(--line);border-radius:0;box-shadow:3px 3px 0 #000;color:var(--fg)}
+.evonode:hover{border-color:var(--accent)} .evonode.cur{border-color:var(--accent);box-shadow:3px 3px 0 var(--red)}
+th{font-family:var(--f-pix);font-size:7.5px;background:var(--ink);color:var(--accent)}
+td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
+.formtags span,.ability .hid{border-radius:0;background:var(--sunk)}
+.dex{color:#dbe6ff}
+
+/* quem é esse pokémon */
+.game{gap:18px}
+.score{font-family:var(--f-pix);font-size:9px;line-height:1.8;color:var(--accent)}
+.opts button{border:3px solid var(--line);border-radius:0;background:var(--panel);color:#fff;box-shadow:4px 4px 0 #000;font-size:17px;font-weight:600}
+.opts button:hover{border-color:var(--accent);transform:translate(-1px,-1px)}
+.opts button.ok{background:var(--good);border-color:var(--good);color:var(--accent-ink)}
+.opts button.no{background:var(--bad);border-color:var(--bad)}
+.game .screen .scn{font-family:var(--f-pix);font-size:10px}
+.game .screen{background:radial-gradient(circle at 50% 45%,#bfe6ff 0 18%,#5d9be8 45%,#1d4fa8 100%)}
+.game .screen .scn{color:#fff;text-shadow:2px 2px 0 #000}
+
+/* batalha */
+.bt-score .pts{font-family:var(--f-pix);font-size:12px;color:var(--accent)}
+.field{border:4px solid #000;border-radius:0;box-shadow:0 0 0 4px var(--line),8px 8px 0 4px #000;image-rendering:pixelated}
+.pad{border-radius:50%}
+.hud{background:#f4f1e4;color:#1a1a1a;border:3px solid #1a1a1a;border-radius:0;box-shadow:4px 4px 0 rgba(0,0,0,.5)}
+.hud .row{font-family:var(--f-pix);font-size:9px;line-height:1.6}
+.hud .hpn{color:#333}
+.hud .hp{background:#3a3a3a}
+.fieldmsg{background:#f4f1e4;color:#1a1a1a;border-top:4px solid #1a1a1a;font-family:var(--f-pix);font-size:10px;line-height:1.8;padding:10px 14px}
+.prompt{font-family:var(--f-pix);font-size:9px;line-height:1.9;color:var(--accent)}
+.mbtn{border:3px solid var(--line);border-radius:0;background:var(--panel);color:var(--fg);box-shadow:4px 4px 0 #000}
+.mbtn::before{width:8px}
+.mbtn strong{font-size:17px}
+.pcard{border:3px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg);box-shadow:4px 4px 0 #000}
+.pcard .art{border-radius:0;background:var(--sunk)}
+.pcard .res{border-radius:0;font-family:var(--f-pix);font-size:7px;padding:3px 5px}
+.pcard:hover:not(:disabled),.pcard:focus-visible:not(:disabled){box-shadow:6px 10px 0 #000}
+.log{background:var(--ink);border:3px solid var(--line);border-radius:0;color:#cfe0ff;font-size:15px}
+#bround{font-family:var(--f-pix);font-size:9px;line-height:1.8;color:var(--muted)}
+.final{background:var(--panel);border:4px solid var(--accent);border-radius:0;box-shadow:6px 6px 0 #000}
+.final h2{font-family:var(--f-pix);font-size:clamp(14px,3vw,22px);line-height:1.5;text-shadow:3px 3px 0 #000}
+.note{color:var(--muted)}
+.empty{font-family:var(--f-pix);font-size:10px;line-height:1.8}
+
+.sndbox{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.sndbtn{width:46px;height:46px;display:grid;place-items:center;background:#ffd34d;color:#141a33;border:3px solid #141a33;box-shadow:3px 3px 0 #d6312b;cursor:pointer;padding:0}
+.sndbtn svg{width:24px;height:24px;pointer-events:none}
+.sndbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #d6312b}
+.sndpanel{width:220px;background:#0b1530;color:#eef4ff;border:3px solid #ffd34d;box-shadow:5px 5px 0 #000;padding:12px;display:flex;flex-direction:column;gap:8px;font-family:"Pixelify Sans",system-ui,sans-serif}
+.sndtitle{font-family:"Press Start 2P",monospace;font-size:10px;color:#ffd34d}
+.sndnow{font-size:13px;color:#93a9da;line-height:1.3}
+.sndrow{display:flex;justify-content:space-between;font-size:14px}
+.sndpanel input[type=range]{width:100%;accent-color:#ffd34d}
+.sndpanel .btn{width:100%}
+
+/* perfil e ranking */
+.pchip{position:relative;z-index:1;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:3px solid #2f4486;padding:6px 10px;font-family:"Press Start 2P",monospace;font-size:8px;line-height:1.8;color:#93a9da}
+.pchip img{height:40px;image-rendering:pixelated}
+.pchip b{color:#fff;font-family:"Pixelify Sans",sans-serif;font-size:16px;font-weight:600}
+.pchip .btn{font-size:8px;padding:7px 8px}
+.pmodal{position:fixed;inset:0;z-index:80;background:rgba(2,5,14,.82);display:grid;place-items:center;padding:16px}
+.pbox{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#0b1530;color:#eef4ff;border:4px solid #ffd34d;box-shadow:8px 8px 0 #000;padding:18px;display:flex;flex-direction:column;gap:10px;font-family:"Pixelify Sans",system-ui,sans-serif}
+.pbox h2{font-family:"Press Start 2P",monospace;font-size:14px;color:#ffd34d;text-shadow:3px 3px 0 #d6312b;line-height:1.5}
+.pintro{margin:0;color:#93a9da;font-size:15px}
+.plabel{font-family:"Press Start 2P",monospace;font-size:8px;color:#93a9da;margin-top:4px}
+.pbox input{font-size:18px;padding:10px;border:3px solid #2f4486;background:#050b1c;color:#fff;border-radius:0;font-family:inherit}
+.pbox input:focus{outline:none;border-color:#ffd34d}
+.pav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.pav button{aspect-ratio:1;background:#13224d;border:3px solid #2f4486;display:grid;place-items:center;cursor:pointer;padding:2px}
+.pav button img{max-width:100%;max-height:100%;image-rendering:pixelated}
+.pav button:hover{border-color:#93a9da}.pav button.on{border-color:#ffd34d;background:#2a3a7a;box-shadow:2px 2px 0 #d6312b}
+.perr{color:#ff5a4a;min-height:1.2em;font-size:15px}
+.pact{display:flex;justify-content:space-between;gap:8px}
+.rank{max-width:720px;margin:20px auto 60px;display:flex;flex-direction:column;gap:14px}
+.rtabs{display:flex;gap:6px;flex-wrap:wrap}
+.rtabs button{font-family:"Press Start 2P",monospace;font-size:9px;padding:10px 12px;border:3px solid var(--line);background:var(--panel);color:var(--muted);box-shadow:3px 3px 0 #000;cursor:pointer}
+.rtabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.rmine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.rmine div{background:var(--panel);border:3px solid var(--line);box-shadow:3px 3px 0 #000;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.rmine b{font-family:"Press Start 2P",monospace;font-size:7px;line-height:1.6;color:var(--muted);font-weight:400}
+.rmine .num{font-size:30px;color:var(--accent);line-height:1}
+.rmine small{color:var(--muted);font-size:12px}
+.rlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rlist li{display:grid;grid-template-columns:44px 44px minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--panel);border:3px solid var(--line);box-shadow:3px 3px 0 #000;padding:4px 12px}
+.rlist li:nth-child(1) .rpos{color:#ffd34d}.rlist li:nth-child(2) .rpos{color:#d8e0f0}.rlist li:nth-child(3) .rpos{color:#e09a5a}
+.rlist li.me{border-color:var(--accent);background:#22337a}
+.rlist img{height:40px;image-rendering:pixelated}
+.rpos{font-size:26px;text-align:center}.rnick{font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rscore{font-size:26px;color:var(--accent)}
+.rnote{background:var(--panel);border:3px solid var(--line);padding:14px;color:var(--muted);font-size:15px}
+@media (max-width:620px){.rmine{grid-template-columns:1fr}.rlist li{grid-template-columns:34px 36px minmax(0,1fr) auto;gap:6px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<section class="hub" id="hubview" hidden aria-label="Menu de jogos">
+  <div class="stars" id="stars" aria-hidden="true"></div>
+  <div class="hub-title"><h1>POKE HUB</h1><p>SELECIONE UM JOGO</p></div>
+  <div class="pchip" id="pchip"></div>
+  <nav class="menu" id="menu">
+    <button class="mitem sel" data-go="dex"><span class="cur">▶</span>
+      <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="3" y="2" width="26" height="28" fill="#1a1a1a"/><rect x="4" y="3" width="24" height="26" fill="#d6312b"/><rect x="4" y="3" width="24" height="7" fill="#ef4a3f"/>
+        <rect x="6" y="4" width="6" height="6" fill="#fff"/><rect x="7" y="5" width="4" height="4" fill="#2a8de0"/><rect x="7" y="5" width="2" height="2" fill="#bfe6ff"/>
+        <rect x="14" y="5" width="2" height="2" fill="#e23b1b"/><rect x="17" y="5" width="2" height="2" fill="#ffd34d"/><rect x="20" y="5" width="2" height="2" fill="#5cc44a"/>
+        <rect x="4" y="10" width="24" height="1" fill="#1a1a1a"/>
+        <rect x="7" y="13" width="18" height="11" fill="#1a1a1a"/><rect x="8" y="14" width="16" height="9" fill="#9ff0cc"/>
+        <rect x="10" y="16" width="5" height="1" fill="#2d6b52"/><rect x="10" y="18" width="9" height="1" fill="#2d6b52"/><rect x="10" y="20" width="7" height="1" fill="#2d6b52"/>
+        <rect x="7" y="26" width="3" height="2" fill="#1a1a1a"/><rect x="21" y="26" width="4" height="1" fill="#1a1a1a"/><rect x="21" y="28" width="4" height="1" fill="#1a1a1a"/>
+      </svg></span>
+      <span class="lbl">POKEDEX<span class="sub">Consulte os 1.025 Pokémon: status, tipos, evoluções e golpes.</span></span></button>
+    <button class="mitem" data-go="jogo"><span class="cur">▶</span>
+      <span class="ico"><span class="silwrap"><img id="hubsil" alt=""><b>?</b></span></span>
+      <span class="lbl">QUEM E ESSE POKEMON?<span class="sub">Adivinhe o Pokémon pela silhueta.</span></span></button>
+    <button class="mitem" data-go="batalha"><span class="cur">▶</span>
+      <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <g transform="rotate(-14 11 17)"><rect x="3" y="6" width="14" height="20" fill="#1a1a1a"/><rect x="4" y="7" width="12" height="18" fill="#2a8de0"/><rect x="6" y="9" width="8" height="8" fill="#bfe6ff"/><rect x="6" y="19" width="8" height="1" fill="#fff"/><rect x="6" y="21" width="5" height="1" fill="#fff"/></g>
+        <g transform="rotate(14 21 17)"><rect x="15" y="6" width="14" height="20" fill="#1a1a1a"/><rect x="16" y="7" width="12" height="18" fill="#d6312b"/><rect x="18" y="9" width="8" height="8" fill="#ffd1c9"/><rect x="18" y="19" width="8" height="1" fill="#fff"/><rect x="18" y="21" width="5" height="1" fill="#fff"/></g>
+        <rect x="11" y="18" width="10" height="10" fill="#1a1a1a"/><rect x="12" y="19" width="8" height="4" fill="#ef4a3f"/><rect x="12" y="23" width="8" height="1" fill="#1a1a1a"/><rect x="12" y="24" width="8" height="3" fill="#f3f3f3"/><rect x="15" y="22" width="2" height="3" fill="#1a1a1a"/><rect x="15" y="23" width="2" height="1" fill="#fff"/>
+      </svg></span>
+      <span class="lbl">BATALHA DE CARTAS<span class="sub">5 cartas contra a CPU. Nocauteie todos para vencer.</span></span></button>
+    <button class="mitem" data-go="ranking"><span class="cur">▶</span>
+      <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="8" y="4" width="16" height="2" fill="#1a1a1a"/><rect x="7" y="6" width="18" height="10" fill="#1a1a1a"/><rect x="8" y="6" width="16" height="9" fill="#ffd34d"/><rect x="10" y="7" width="3" height="6" fill="#fff3b0"/>
+        <rect x="3" y="7" width="5" height="2" fill="#1a1a1a"/><rect x="3" y="9" width="2" height="4" fill="#1a1a1a"/><rect x="4" y="12" width="4" height="2" fill="#1a1a1a"/>
+        <rect x="24" y="7" width="5" height="2" fill="#1a1a1a"/><rect x="27" y="9" width="2" height="4" fill="#1a1a1a"/><rect x="24" y="12" width="4" height="2" fill="#1a1a1a"/>
+        <rect x="10" y="15" width="12" height="2" fill="#c99a1a"/><rect x="14" y="17" width="4" height="5" fill="#c99a1a"/><rect x="13" y="17" width="1" height="5" fill="#1a1a1a"/><rect x="18" y="17" width="1" height="5" fill="#1a1a1a"/>
+        <rect x="9" y="22" width="14" height="6" fill="#1a1a1a"/><rect x="10" y="23" width="12" height="4" fill="#d6312b"/><rect x="14" y="24" width="4" height="2" fill="#ffd34d"/>
+      </svg></span>
+      <span class="lbl">RANKING<span class="sub">Veja os melhores treinadores em cada jogo.</span></span></button>
+  </nav>
+  <div class="press" id="press">CARREGANDO...</div>
+  <div class="parade" id="parade" aria-hidden="true"></div>
+  <div class="hub-foot">↑ ↓ PARA ESCOLHER · ENTER PARA JOGAR<br>DADOS: POKEAPI V2</div>
+</section>
+<header class="top">
+  <div class="progress" id="prog"><i></i></div>
+  <div class="wrap">
+    <div class="brand">
+      <div class="lens" aria-hidden="true"></div>
+      <div>
+        <h1 id="modeTitle">POKEDEX</h1>
+        <div class="src">POKE HUB · DADOS POKEAPI V2</div>
+      </div>
+      <div class="sp"></div>
+      <div class="tabsel" role="group" aria-label="Modo">
+        <button id="m-home" class="home" aria-pressed="false">◀ Menu</button>
+        <button id="m-dex" aria-pressed="true">Pokédex</button>
+        <button id="m-game" aria-pressed="false">Quem é esse Pokémon?</button>
+        <button id="m-battle" aria-pressed="false">Batalha de cartas</button>
+        <button id="m-rank" aria-pressed="false">Ranking</button>
+      </div>
+    </div>
+    <div class="controls" id="ctl">
+      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg>
+        <input id="q" type="search" placeholder="Buscar por nome, número ou habilidade…" autocomplete="off" aria-label="Buscar"></label>
+      <select id="gen" aria-label="Geração"><option value="">Todas as gerações</option></select>
+      <select id="cat" aria-label="Categoria">
+        <option value="">Todas as categorias</option>
+        <option value="L">Lendários</option><option value="M">Míticos</option><option value="B">Bebês</option>
+        <option value="X">Mega Evoluções</option><option value="R">Formas regionais</option><option value="G">Gigantamax</option>
+      </select>
+      <select id="sort" aria-label="Ordenar">
+        <option value="id">Nº da Pokédex</option><option value="name">Nome (A–Z)</option><option value="tot">Total de status</option>
+        <option value="s0">PS</option><option value="s1">Ataque</option><option value="s2">Defesa</option>
+        <option value="s3">At. Especial</option><option value="s4">Def. Especial</option><option value="s5">Velocidade</option>
+      </select>
+      <label class="chip" style="cursor:pointer"><input id="forms" type="checkbox" style="margin:0"> Mostrar formas alternativas</label>
+    </div>
+    <div class="chips" id="typechips" aria-label="Filtrar por tipo"></div>
+  </div>
+</header>
+
+<main class="wrap" id="dexview">
+  <div class="meta"><span id="count">Carregando a Pokédex…</span><span id="hint">Clique num Pokémon para ver a ficha completa. Use ← → no painel para navegar.</span></div>
+  <div class="grid" id="grid"></div>
+  <div class="more"><button class="btn" id="morebtn" hidden>Mostrar mais</button></div>
+</main>
+
+<main class="wrap" id="gameview" hidden>
+  <div class="game">
+    <div class="score"><span id="gscore">Acertos: 0 · Sequência: 0</span><span id="gbest">Recorde: 0</span></div>
+    <div class="screen"><span class="scn">???</span><img id="gimg" class="sil" alt="Silhueta do Pokémon misterioso"></div>
+    <div class="opts" id="gopts"></div>
+    <div class="gamebar">
+      <select id="ggen" aria-label="Gerações do jogo"><option value="">Todas as gerações</option></select>
+      <button class="btn primary" id="gnext">Próximo</button>
+      <button class="btn" id="gopen" hidden>Ver ficha</button>
+    </div>
+  </div>
+</main>
+
+
+<main class="wrap" id="battleview" hidden>
+  <div class="bt">
+    <div class="bt-score">
+      <div class="pts"><span>Você</span><span class="cpuhand" id="bteamy"></span></div>
+      <div class="pts"><span class="cpuhand" id="bteamc"></span><span>CPU</span></div>
+    </div>
+    <div class="field" id="bfield">
+      <div class="pad cpu"></div><div class="pad you"></div>
+      <img class="mon cpu" id="bmc" alt="" hidden><img class="mon you" id="bmy" alt="" hidden>
+      <div class="hud cpu" id="bhc" hidden><div class="row"><span id="bnc"></span><span class="num">Nv. 50</span></div><div class="hp"><i id="bhpc"></i></div></div>
+      <div class="hud you" id="bhy" hidden><div class="row"><span id="bny"></span><span class="num">Nv. 50</span></div><div class="hp"><i id="bhpy"></i></div><div class="hpn num" id="bhpny"></div></div>
+      <canvas class="fxcanvas" id="bfx" aria-hidden="true"></canvas>
+      <div class="fieldmsg" id="bmsg" aria-live="polite">Preparando as cartas…</div>
+    </div>
+    <div class="prompt" id="bprompt"></div>
+    <div class="moves" id="bmoves"></div>
+    <div class="hand" id="bhand" aria-label="Sua mão de cartas"></div>
+    <div id="bfinal" hidden></div>
+    <div class="bt-bar">
+      <strong id="bround">Nocauteie os 5 Pokémon da CPU para vencer</strong>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <select id="bspeed" aria-label="Velocidade da batalha"><option value="1">Velocidade normal</option><option value="2">Rápida</option><option value="4">Muito rápida</option></select>
+        <button class="btn" id="bnew">Nova partida</button>
+      </div>
+    </div>
+    <div class="log" id="blog" aria-label="Registro da batalha"></div>
+    <p class="note">Cada lado tem 5 Pokémon aleatórios no nível 50, com até 4 golpes de ataque aprendidos por nível. A vida continua entre as trocas: você pode recolher um Pokémon e mandá-lo de volta depois, mas trocar gasta o seu turno. Um Pokémon que desmaia sai do jogo. O dano segue a fórmula dos jogos, com status, bônus do mesmo tipo (1,5×), vantagem de tipo (até 4×), crítico e precisão.</p>
+  </div>
+</main>
+
+<main class="wrap" id="rankview" hidden>
+  <div class="rank">
+    <div class="rtabs" id="ranktabs" role="tablist">
+      <button role="tab" data-g="battle" aria-selected="true">Batalha</button><button role="tab" data-g="quiz" aria-selected="false">Quem é?</button><button role="tab" data-g="dex" aria-selected="false">Pokédex</button>
+    </div>
+    <div id="rankbody"></div>
+    <p class="note">Batalha: 100 pontos por Pokémon da CPU nocauteado e, se você vencer, mais 500, mais 150 por Pokémon seu de pé e até 200 pela vida que sobrou. Quem é?: maior sequência de acertos. Pokédex: quantos Pokémon diferentes você já abriu na ficha.</p>
+  </div>
+</main>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Ficha do Pokémon" role="dialog">
+  <div class="dhead">
+    <button class="icon" id="dprev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg></button>
+    <button class="icon" id="dnext" aria-label="Próximo"><svg viewBox="0 0 24 24"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg></button>
+    <div class="t" id="dtitle"></div>
+    <button class="icon" id="dclose" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
+  </div>
+  <div id="dbody"></div>
+</aside>
+
+<script src="config.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => '#' + String(n).padStart(4, '0');
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+
+const TYPE_PT = {normal:'Normal',fighting:'Lutador',flying:'Voador',poison:'Venenoso',ground:'Terrestre',rock:'Pedra',bug:'Inseto',ghost:'Fantasma',steel:'Aço',fire:'Fogo',water:'Água',grass:'Planta',electric:'Elétrico',psychic:'Psíquico',ice:'Gelo',dragon:'Dragão',dark:'Sombrio',fairy:'Fada',stellar:'Estelar',unknown:'???',shadow:'Sombra'};
+const MAIN_TYPES = ['normal','fire','water','grass','electric','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy'];
+const STAT_PT = ['PS','Ataque','Defesa','At. Esp.','Def. Esp.','Velocidade'];
+const STAT_COL = ['#e0574a','#ef8d3a','#e8c23a','#5f8de8','#6bbf6a','#e46d9e'];
+const GEN_REG = ['','Kanto','Johto','Hoenn','Sinnoh','Unova','Kalos','Alola','Galar','Paldea'];
+const ROMAN = ['','I','II','III','IV','V','VI','VII','VIII','IX'];
+const METHOD = {1:'Nível',2:'Ovo',3:'Tutor',4:'MT/DT',5:'Especial',6:'Ovo (Light Ball)',7:'Purificação',8:'XD Sombrio',9:'XD Purificação',10:'Mudança de forma',11:'Zygarde Cube',12:'Treino',13:'Relembrar'};
+const CLS = {physical:'Físico',special:'Especial',status:'Status'};
+const GROWTH = {'slow':'Lenta','medium':'Média','fast':'Rápida','medium-slow':'Média-lenta','slow-then-very-fast':'Errática','fast-then-very-slow':'Flutuante'};
+const COLOR = {black:'Preto',blue:'Azul',brown:'Marrom',gray:'Cinza',green:'Verde',pink:'Rosa',purple:'Roxo',red:'Vermelho',white:'Branco',yellow:'Amarelo'};
+const HAB = {cave:'Caverna',forest:'Floresta',grassland:'Campo','mountain':'Montanha',rare:'Raro','rough-terrain':'Terreno acidentado',sea:'Mar',urban:'Urbano','waters-edge':'Beira d’água'};
+const SHAPE = {ball:'Bola',squiggle:'Serpentino',fish:'Peixe',arms:'Com braços',blob:'Amorfo',upright:'Ereto',legs:'Com pernas',quadruped:'Quadrúpede',wings:'Com asas',tentacles:'Tentáculos',heads:'Várias cabeças',humanoid:'Humanoide','bug-wings':'Inseto alado',armor:'Blindado'};
+const EGG = {'Amorphous':'Amorfo','Bug':'Inseto','Ditto':'Ditto','Dragon':'Dragão','Fairy':'Fada','Field':'Campo','Flying':'Voador','Grass':'Planta','Human-Like':'Humanoide','Mineral':'Mineral','Monster':'Monstro','Undiscovered':'Desconhecido','Water 1':'Água 1','Water 2':'Água 2','Water 3':'Água 3'};
+const LANG = {ja:'Japonês','ja-roma':'Japonês (romaji)',ko:'Coreano',zh:'Chinês',fr:'Francês',de:'Alemão',es:'Espanhol',it:'Italiano'};
+const tcol = t => `var(--t-${MAIN_TYPES.includes(t)||t==='stellar'?t:'unknown'})`;
+const typeTag = t => `<span class="type" style="background:${tcol(t)}">${esc(TYPE_PT[t]||t)}</span>`;
+
+const S = { index:[], byId:new Map(), front:{}, shiny:{}, species:null, dict:null, chunks:null, details:{}, art:{},
+  q:'', gen:'', cat:'', sort:'id', forms:false, types:new Set(), limit:120, list:[], cur:null, tab:'sobre', shinyView:false, artMode:'art' };
+
+// ---------- loading with real progress
+const prog = $('#prog i');
+let loaded = 0, total = 1;
+async function fetchJSON(url, track){
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(url + ' ' + res.status);
+  if (!track || !res.body) return res.json();
+  const reader = res.body.getReader(); const parts = [];
+  for(;;){ const {done, value} = await reader.read(); if (done) break; parts.push(value); loaded += value.length; prog.style.width = Math.min(98, loaded/total*100) + '%'; }
+  const blob = new Blob(parts); return JSON.parse(await blob.text());
+}
+const cache = {};
+const lazy = url => cache[url] || (cache[url] = fetchJSON(url));
+
+async function boot(){
+  if (!location.hash || location.hash === '#menu') setMode('hub');
+  total = 5.6e6;
+  const idxP = fetchJSON('data/index.json', true);
+  const frontP = fetchJSON('data/front.json', true);
+  const dictP = fetchJSON('data/dict.json', true);
+  const specP = fetchJSON('data/species.json', true);
+  const chP = fetchJSON('data/chunks.json', true);
+  S.index = await idxP;
+  for (const r of S.index) S.byId.set(r[0], r);
+  buildFilters(); applyFilters();
+  S.front = await frontP; render(); if (!$('#hubview').hidden) hubEnter();
+  [S.dict, S.species, S.chunks] = await Promise.all([dictP, specP, chP]);
+  prog.style.width = '100%'; setTimeout(() => $('#prog').hidden = true, 400);
+  applyFilters(); route();
+}
+
+// ---------- filters
+function buildFilters(){
+  const tc = $('#typechips');
+  tc.innerHTML = MAIN_TYPES.map(t => `<button class="chip" data-t="${t}" aria-pressed="false"><span class="dot" style="background:${tcol(t)}"></span>${TYPE_PT[t]}</button>`).join('');
+  tc.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if(!b) return; const t = b.dataset.t;
+    S.types.has(t) ? S.types.delete(t) : (S.types.size >= 2 ? (S.types.clear(), tc.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed','false')), S.types.add(t)) : S.types.add(t));
+    tc.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', S.types.has(x.dataset.t)));
+    S.limit = 120; applyFilters(); });
+  const genOpts = [1,2,3,4,5,6,7,8,9].map(g => `<option value="${g}">Geração ${ROMAN[g]} · ${GEN_REG[g]}</option>`).join('');
+  $('#gen').insertAdjacentHTML('beforeend', genOpts); $('#ggen').insertAdjacentHTML('beforeend', genOpts);
+}
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function applyFilters(){
+  const q = norm(S.q.trim());
+  let abil = null;
+  if (q.length >= 3 && S.dict){ abil = new Set(); for (const [id,a] of Object.entries(S.dict.abilities)) if (norm(a.n).includes(q)) abil.add(+id); }
+  const showForms = S.forms || ['X','R','G'].includes(S.cat) || (q && !/^\d+$/.test(q));
+  let list = S.index.filter(r => {
+    const [id,name,sid,types,,gen,flags,slug] = r;
+    if (!showForms && flags.includes('F')) return false;
+    if (S.gen && gen !== +S.gen) return false;
+    if (S.cat && !flags.includes(S.cat)) return false;
+    for (const t of S.types) if (!types.includes(t)) return false;
+    if (q){
+      if (/^\d+$/.test(q)) return String(sid).startsWith(q) || String(id) === q;
+      const hit = norm(name).includes(q) || slug.includes(q.replace(/\s+/g,'-'));
+      if (hit) return true;
+      if (abil && abil.size && S.cachedAbil){ const ab = S.cachedAbil.get(id); return ab ? ab.some(a => abil.has(a)) : false; }
+      return false;
+    }
+    return true;
+  });
+  const tot = r => r[4].reduce((a,b)=>a+b,0);
+  const so = S.sort;
+  if (so === 'name') list.sort((a,b) => a[1].localeCompare(b[1]));
+  else if (so === 'tot') list.sort((a,b) => tot(b)-tot(a) || a[2]-b[2]);
+  else if (so[0] === 's') { const k = +so[1]; list.sort((a,b) => b[4][k]-a[4][k] || a[2]-b[2]); }
+  else list.sort((a,b) => a[2]-b[2] || a[0]-b[0]);
+  S.list = list; render();
+}
+function render(){
+  const g = $('#grid'); const list = S.list; const shown = list.slice(0, S.limit);
+  $('#count').textContent = S.index.length ? `${list.length} de ${S.index.length} Pokémon e formas` : 'Carregando a Pokédex…';
+  if (!list.length && S.index.length){ g.innerHTML = '<div class="empty">Nenhum Pokémon corresponde a esses filtros. Tente remover um tipo ou trocar a geração.</div>'; $('#morebtn').hidden = true; return; }
+  g.innerHTML = shown.map(card).join('');
+  $('#morebtn').hidden = list.length <= S.limit;
+  $('#morebtn').textContent = `Mostrar mais (${list.length - S.limit} restantes)`;
+}
+function card(r){
+  const [id,name,sid,types,stats,,flags] = r;
+  const img = S.front[id] ? `<img src="${S.front[id]}" alt="" loading="lazy">` : '';
+  const tag = flags.includes('M') ? 'Mítico' : flags.includes('L') ? 'Lendário' : flags.includes('X') ? 'Mega' : flags.includes('G') ? 'Gigantamax' : '';
+  const tot = S.sort==='tot' ? stats.reduce((a,b)=>a+b,0) : S.sort[0]==='s' && S.sort!=='sort' ? stats[+S.sort[1]] : '';
+  return `<button class="card" data-id="${id}"><div class="pic">${img}</div>
+    ${tot!==''?`<span class="tot num">${tot}</span>`:''}
+    <span class="no num">${pad(sid)}${tag?` · <span class="flag">${tag}</span>`:''}</span>
+    <span class="nm">${esc(name)}</span><span class="types">${types.map(typeTag).join('')}</span></button>`;
+}
+
+let qTimer;
+$('#q').addEventListener('input', e => { clearTimeout(qTimer); qTimer = setTimeout(() => { S.q = e.target.value; S.limit = 120; ensureAbilIndex().then(applyFilters); }, 120); });
+$('#gen').addEventListener('change', e => { S.gen = e.target.value; S.limit = 120; applyFilters(); });
+$('#cat').addEventListener('change', e => { S.cat = e.target.value; S.limit = 120; applyFilters(); });
+$('#sort').addEventListener('change', e => { S.sort = e.target.value; applyFilters(); });
+$('#forms').addEventListener('change', e => { S.forms = e.target.checked; S.limit = 120; applyFilters(); });
+$('#morebtn').addEventListener('click', () => { S.limit += 240; render(); });
+$('#grid').addEventListener('click', e => { const c = e.target.closest('[data-id]'); if (c) openDex(+c.dataset.id); });
+
+// ability search needs all detail chunks; load them once on first text search
+let abilP = null;
+function ensureAbilIndex(){
+  if (!S.q || S.q.trim().length < 3 || /^\d+$/.test(S.q.trim()) || !S.chunks) return Promise.resolve();
+  if (!abilP) abilP = Promise.all([...new Set(Object.values(S.chunks))].map(c => lazy(`data/details-${c}.json`))).then(parts => {
+    S.cachedAbil = new Map(); for (const p of parts) for (const [id,d] of Object.entries(p)) { S.details[id] = d; S.cachedAbil.set(+id, d.ab.map(a=>a[0])); }
+  });
+  return abilP;
+}
+
+// ---------- routing
+function route(){
+  const h = location.hash.slice(1);
+  if (h === 'jogo') { setMode('game'); return; }
+  if (h === 'batalha') { setMode('battle'); return; }
+  if (h === 'ranking') { setMode('ranking'); return; }
+  const m = /^p(\d+)$/.exec(h);
+  if (m && S.byId.has(+m[1])) { setMode('dex'); showDetail(+m[1]); } else if (h === 'dex') { setMode('dex'); closeDetail(true); } else { setMode('hub'); }
+}
+window.addEventListener('hashchange', route);
+function openDex(id){ if (location.hash === '#p'+id) showDetail(id); else location.hash = 'p'+id; }
+
+// ---------- detail
+async function getDetail(id){
+  if (S.details[id]) return S.details[id];
+  const c = S.chunks[id]; const part = await lazy(`data/details-${c}.json`);
+  Object.assign(S.details, part); return S.details[id];
+}
+async function getArt(id){
+  const c = S.chunks[id]; const part = await lazy(`data/art-${c}.json`); return part[id];
+}
+async function getShiny(){ if (!S.shinyLoaded) { S.shiny = await lazy('data/shiny.json'); S.shinyLoaded = true; } return S.shiny; }
+
+function closeDetail(fromRoute){
+  $('#drawer').hidden = true; $('#scrim').hidden = true; document.body.style.overflow = '';
+  S.cur = null;
+  if (!fromRoute && /^#p\d+$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#dex');
+}
+$('#dclose').addEventListener('click', () => closeDetail()); $('#scrim').addEventListener('click', () => closeDetail());
+document.addEventListener('keydown', e => {
+  if ($('#drawer').hidden) return;
+  if (e.key === 'Escape') closeDetail();
+  if (e.target.matches('input,select')) return;
+  if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1);
+});
+$('#dprev').addEventListener('click', () => step(-1)); $('#dnext').addEventListener('click', () => step(1));
+function step(d){
+  const list = S.list.length ? S.list : S.index; let i = list.findIndex(r => r[0] === S.cur);
+  if (i < 0) { const cur = S.byId.get(S.cur); i = list.findIndex(r => r[2] >= cur[2]); }
+  const n = list[(i + d + list.length) % list.length]; if (n) openDex(n[0]);
+}
+
+async function showDetail(id){
+  S.cur = id; S.shinyView = false;
+  const r = S.byId.get(id); const [, name, sid, types, stats, gen, flags] = r;
+  Rank.sawPokemon(sid);
+  $('#drawer').hidden = false; $('#scrim').hidden = false; document.body.style.overflow = 'hidden';
+  $('#dtitle').textContent = `${pad(sid)} ${name}`;
+  $('#dbody').innerHTML = `<div class="sec"><div class="note">Carregando ficha…</div></div>`;
+  const [d, art] = await Promise.all([getDetail(id), getArt(id)]);
+  if (S.cur !== id) return;
+  const sp = S.species[sid];
+  S.curArt = art;
+  const tag = [sp.L&&'Lendário', sp.M&&'Mítico', sp.B&&'Bebê', flags.includes('X')&&'Mega Evolução', flags.includes('G')&&'Gigantamax', flags.includes('R')&&'Forma regional'].filter(Boolean);
+  const imgSrc = art || S.front[id] || '';
+  $('#dbody').innerHTML = `
+    <div class="hero">
+      <div class="screen" id="scr"><span class="scn">${pad(sid)}</span>
+        ${imgSrc ? `<img id="heroimg" src="${imgSrc}" alt="${esc(name)}">` : '<span class="note">Sem imagem</span>'}
+        <div class="tog"><button data-v="art" aria-pressed="true">Arte</button><button data-v="sprite" aria-pressed="false">Sprite</button><button data-v="shiny" aria-pressed="false">Shiny</button></div>
+      </div>
+      <div style="min-width:0">
+        <h2>${esc(name)}</h2>
+        <div class="gen">${esc(sp.g || '')} · Geração ${ROMAN[gen]} (${GEN_REG[gen]})${tag.length ? ' · <span class="flag">'+tag.join(' · ')+'</span>' : ''}</div>
+        <div class="types">${types.map(typeTag).join('')}</div>
+        <p class="dex">${esc(sp.ft[0]?.[1] || 'Sem descrição na Pokédex.')}</p>
+        <div class="facts">
+          <div class="fact"><b>Altura</b><span class="num">${(d.h/10).toFixed(1)} m</span></div>
+          <div class="fact"><b>Peso</b><span class="num">${(d.w/10).toFixed(1)} kg</span></div>
+          <div class="fact"><b>Total</b><span class="num">${stats.reduce((a,b)=>a+b,0)}</span></div>
+          <div class="fact"><b>Exp. base</b><span class="num">${d.xp ?? '—'}</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="dtabs" role="tablist">
+      ${[['sobre','Sobre'],['status','Status'],['tipos','Fraquezas'],['hab','Habilidades'],['evo','Evoluções'],['mov','Movimentos'],['formas','Formas']].map(([k,l]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${l}</button>`).join('')}
+    </div>
+    <div id="tabbody"></div>`;
+  $('#scr .tog').addEventListener('click', async e => {
+    const b = e.target.closest('[data-v]'); if (!b) return; const v = b.dataset.v; const img = $('#heroimg'); if (!img) return;
+    $('#scr .tog').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    if (v === 'art') { img.src = S.curArt || S.front[id]; img.style.imageRendering = ''; }
+    else if (v === 'sprite') { img.src = S.front[id] || S.curArt; img.style.imageRendering = 'pixelated'; }
+    else { const sh = await getShiny(); img.src = sh[id] || S.front[id]; img.style.imageRendering = 'pixelated'; }
+  });
+  $('.dtabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; S.tab = b.dataset.tab; store.set('dex-tab', S.tab);
+    document.querySelectorAll('.dtabs button').forEach(x => x.setAttribute('aria-selected', x === b)); renderTab(id, d, sp); });
+  renderTab(id, d, sp);
+  $('#drawer').scrollTop = 0;
+}
+
+function renderTab(id, d, sp){
+  const r = S.byId.get(id); const el = $('#tabbody');
+  const T = { sobre: tabAbout, status: tabStats, tipos: tabTypes, hab: tabAbilities, evo: tabEvo, mov: tabMoves, formas: tabForms }[S.tab] || tabAbout;
+  el.innerHTML = `<div class="sec">${T(id, d, sp, r)}</div>`;
+  if (S.tab === 'mov') wireMoves(d);
+  el.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => openDex(+b.dataset.go)));
+}
+
+function tabAbout(id, d, sp){
+  const gr = sp.gr;
+  const gender = gr < 0 ? '<span>Sem gênero</span>' : `<span class="num">♂ ${((8-gr)/8*100).toFixed(1)}% · ♀ ${(gr/8*100).toFixed(1)}%</span><div class="gbar"><i style="width:${(8-gr)/8*100}%;background:#5d8bea"></i><i style="width:${gr/8*100}%;background:#e46d9e"></i></div>`;
+  const names = Object.entries(sp.o).map(([k,v]) => `<div><b>${LANG[k]||k}</b><span>${esc(v)}</span></div>`).join('');
+  return `
+  <div><h3>Entradas da Pokédex</h3><div class="box dexlist">${sp.ft.length ? sp.ft.map(([g,t]) => `<div><b>${esc(g)}</b><span>${esc(t)}</span></div>`).join('') : '<span class="note">Nenhuma entrada registrada.</span>'}</div></div>
+  <div><h3>Criação e treino</h3><div class="box kv">
+    <div><b>Gênero</b>${gender}</div>
+    <div><b>Grupos de ovos</b>${esc(sp.eg.map(e=>EGG[e]||e).join(', ') || '—')}</div>
+    <div><b>Ciclos de eclosão</b><span class="num">${sp.hc ?? '—'}</span>${sp.hc!=null?` <span class="note">(~${(sp.hc*257).toLocaleString('pt-BR')} passos)</span>`:''}</div>
+    <div><b>Taxa de captura</b><span class="num">${sp.cr ?? '—'}</span> <span class="note">de 255</span></div>
+    <div><b>Amizade base</b><span class="num">${sp.bh ?? '—'}</span></div>
+    <div><b>Crescimento</b>${GROWTH[sp.grw]||sp.grw||'—'}</div>
+    <div><b>EVs concedidos</b>${d.ev.map((v,i)=>v?`${v} ${STAT_PT[i]}`:'').filter(Boolean).join(', ')||'—'}</div>
+    <div><b>Cor · Forma</b>${COLOR[sp.col]||sp.col||'—'} · ${SHAPE[sp.sh]||sp.sh||'—'}</div>
+    <div><b>Habitat</b>${HAB[sp.hab]||'—'}</div>
+    <div><b>Diferenças por gênero</b>${sp.gd?'Sim':'Não'}</div>
+  </div></div>
+  ${names ? `<div><h3>Nomes em outros idiomas</h3><div class="box kv">${names.replace(/<div><b>/g,'<div><b>')}</div></div>` : ''}`;
+}
+
+function tabStats(id, d, sp, r){
+  const st = r[4];
+  const calc = (b,i,lv=100) => i===0 ? (b===1?1:Math.floor((2*b+31+63)*lv/100)+lv+10) : Math.floor((Math.floor((2*b+31+63)*lv/100)+5)*1.1);
+  const calcMin = (b,i,lv=100) => i===0 ? (b===1?1:Math.floor(2*b*lv/100)+lv+10) : Math.floor((Math.floor(2*b*lv/100)+5)*0.9);
+  const rows = st.map((v,i) => `<div class="stat"><span>${STAT_PT[i]}</span><span class="num">${v}</span>
+    <span class="bar"><i style="width:${Math.min(100,v/200*100)}%;background:${STAT_COL[i]}"></i></span>
+    <span class="rng num">${calcMin(v,i)}–${calc(v,i)}</span></div>`).join('');
+  const tot = st.reduce((a,b)=>a+b,0);
+  return `<div><h3>Status base</h3><div class="box">${rows}
+    <div class="stat" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><b>Total</b><b class="num">${tot}</b><span></span><span class="rng">Nível 100</span></div></div>
+    <p class="note">A faixa à direita é o valor no nível 100: mínimo (0 IV, 0 EV, natureza negativa) e máximo (31 IV, 252 EV, natureza positiva).</p></div>`;
+}
+
+function defMult(types){
+  const out = {};
+  for (const atk of MAIN_TYPES){ let m = 1; for (const t of types) m *= (S.dict.chart[atk]?.[t] ?? 1); out[atk] = m; }
+  return out;
+}
+const multTxt = m => m === 0.25 ? '¼×' : m === 0.5 ? '½×' : m + '×';
+function tabTypes(id, d, sp, r){
+  const m = defMult(r[3]);
+  const groups = [[4,'Fraqueza 4×'],[2,'Fraco contra (2×)'],[0.5,'Resiste (½×)'],[0.25,'Resiste muito (¼×)'],[0,'Imune (0×)']];
+  const blocks = groups.map(([v,l]) => { const ts = MAIN_TYPES.filter(t => m[t] === v); return ts.length ? `<div><h3>${l}</h3><div class="eff">${ts.map(t => `<div>${typeTag(t)}<span class="mult" style="color:${v>1?'var(--bad)':'var(--good)'}">${multTxt(v)}</span></div>`).join('')}</div></div>` : ''; }).join('');
+  const atk = MAIN_TYPES.filter(t => r[3].some(own => (S.dict.chart[own]?.[t] ?? 1) > 1));
+  return `${blocks}<div><h3>Golpes do mesmo tipo são super efetivos contra</h3><div class="types">${atk.map(typeTag).join('') || '<span class="note">Nenhum tipo.</span>'}</div></div>
+    <div><h3>Dano recebido de cada tipo</h3><div class="eff">${MAIN_TYPES.map(t => `<div>${typeTag(t)}<span class="mult" style="color:${m[t]>1?'var(--bad)':m[t]<1?'var(--good)':'var(--muted)'}">${multTxt(m[t])}</span></div>`).join('')}</div></div>`;
+}
+
+function tabAbilities(id, d){
+  return `<div><h3>Habilidades</h3><div class="box">${d.ab.map(([a,h]) => { const x = S.dict.abilities[a] || {n:'?',e:'',f:''};
+    return `<div class="ability"><strong>${esc(x.n)}${h?'<span class="hid">Oculta</span>':''}</strong><p>${esc(x.e || x.f)}</p>${x.f && x.e ? `<p><em>${esc(x.f)}</em></p>` : ''}</div>`; }).join('')}</div>
+    <p class="note">Descrições em inglês, como fornecidas pela PokéAPI.</p></div>`;
+}
+
+const evoArrow = '<svg viewBox="0 0 22 14"><path d="M0 6h17V1l5 6-5 6V8H0z"/></svg>';
+function condTxt(c){
+  const p = [];
+  const tr = {'level-up':'Subir de nível',trade:'Troca','use-item':'Usar item',shed:'Espaço livre na equipe + Poké Ball',spin:'Girar com Doce','tower-of-darkness':'Torre da Escuridão','tower-of-waters':'Torre das Águas','three-critical-hits':'3 críticos numa batalha','take-damage':'Receber dano','agile-style-move':'Golpe em estilo ágil','strong-style-move':'Golpe em estilo forte','recoil-damage':'Receber dano de recuo','use-move':'Usar golpe','three-defeated-bisharp':'Derrotar 3 Bisharp líderes','gimmighoul-coins':'999 Moedas de Gimmighoul','meltan-candies':'400 Doces de Meltan','in-battle-level-up':'Subir de nível em batalha',unclassified:'Condição especial'};
+  if (c.level) p.push('Nível ' + c.level);
+  else if (c.trigger && !(c.trigger==='use-item' && c.item)) p.push(tr[c.trigger] || c.trigger);
+  if (c.item) p.push((c.trigger==='use-item'?'':'com ') + c.item);
+  if (c.held) p.push('segurando ' + c.held);
+  if (c.trigger==='trade' && c.level==null && !p.includes('Troca')) p.unshift('Troca');
+  if (c.tradeFor) p.push('por ' + c.tradeFor);
+  if (c.happiness) p.push('amizade alta');
+  if (c.affection) p.push('afeto alto');
+  if (c.beauty) p.push('beleza alta');
+  if (c.time) p.push({day:'de dia',night:'à noite',dusk:'ao entardecer'}[c.time] || c.time);
+  if (c.gender) p.push(c.gender==='female'?'fêmea':'macho');
+  if (c.move) p.push('sabendo ' + c.move);
+  if (c.moveType) p.push('com golpe ' + (TYPE_PT[c.moveType]||c.moveType));
+  if (c.usedMove) p.push(`usando ${c.usedMove}${c.moveCount?` ${c.moveCount}×`:''}`);
+  if (c.location) p.push('em ' + c.location);
+  if (c.party) p.push(c.party + ' na equipe');
+  if (c.partyType) p.push('Pokémon ' + (TYPE_PT[c.partyType]||'') + ' na equipe');
+  if (c.atkdef != null) p.push(c.atkdef>0?'Ataque > Defesa':c.atkdef<0?'Ataque < Defesa':'Ataque = Defesa');
+  if (c.rain) p.push('com chuva');
+  if (c.upside) p.push('console de cabeça para baixo');
+  if (c.steps) p.push(c.steps + ' passos');
+  if (c.damage) p.push(c.damage + ' de dano');
+  if (c.multi) p.push('no Union Circle');
+  if (c.rock) p.push('perto de rocha especial');
+  return p.join(', ');
+}
+function tabEvo(id, d, sp){
+  const chain = S.dict.chains[sp.ch] || [];
+  if (chain.length <= 1) return `<div><h3>Evoluções</h3><div class="box note">${esc(sp.n)} não evolui.</div></div>${megaBlock(sp)}`;
+  const kids = {}; let root = null;
+  for (const [s, from, conds] of chain) { if (from == null) root = s; else (kids[from] ||= []).push([s, conds]); }
+  const node = s => { const sx = S.species[s]; const pid = sx.def; const img = S.front[pid];
+    return `<button class="evonode${s===S.byId.get(S.cur)[2]?' cur':''}" data-go="${pid}">${img?`<img src="${img}" alt="">`:''}<span>${esc(sx.n)}</span><span class="note num">${pad(s)}</span></button>`; };
+  const uniq = conds => { const seen = new Set(); return conds.map(condTxt).filter(t => { const k = t; if (seen.has(k)) return false; seen.add(k); return true; }); };
+  const tree = s => { const ks = kids[s] || []; if (!ks.length) return node(s);
+    return `<div class="tree">${node(s)}<div class="branches">${ks.map(([k,conds]) => `<div class="tree"><div class="evoarrow">${evoArrow}<span>${uniq(conds).map(esc).join('<br>ou ') || '—'}</span></div>${tree(k)}</div>`).join('')}</div></div>`; };
+  return `<div><h3>Linha evolutiva</h3><div class="box evo" style="overflow-x:auto">${tree(root)}</div></div>${megaBlock(sp)}`;
+}
+function megaBlock(sp){
+  const v = sp.var.filter(p => p !== sp.def);
+  if (!v.length) return '';
+  return `<div><h3>Variedades desta espécie</h3><div class="forms">${v.map(p => S.byId.get(p)).filter(Boolean).map(card).join('').replace(/data-id=/g,'data-go=')}</div></div>`;
+}
+
+function tabMoves(id, d){
+  if (!d.mvs.length) return '<div><h3>Movimentos</h3><div class="box note">Sem dados de movimentos para esta forma.</div></div>';
+  return `<div><h3>Movimentos</h3>
+    <div class="mvbar"><input id="mvq" type="search" placeholder="Filtrar golpes por nome ou tipo…" aria-label="Filtrar golpes">
+      <select id="mvg" aria-label="Jogo">${d.mvs.map(([g],i) => `<option value="${i}">${esc(g)}</option>`).join('')}</select>
+      <select id="mvm" aria-label="Forma de aprender"></select></div>
+    <div class="tablewrap" id="mvt"></div>
+    <p class="note">Clique no cabeçalho para ordenar. Descrições dos golpes em inglês, como fornecidas pela PokéAPI.</p></div>`;
+}
+function wireMoves(d){
+  if (!d.mvs.length) return;
+  let sortK = 'lvl', dir = 1;
+  const fillMethods = () => {
+    const mv = d.mvs[+$('#mvg').value][1]; const prev = $('#mvm').value;
+    const methods = [...new Set(mv.map(m => m[1]))];
+    $('#mvm').innerHTML = methods.map(m => `<option value="${m}">${METHOD[m]||m} (${mv.filter(x=>x[1]===m).length})</option>`).join('') + `<option value="all">Todos (${mv.length})</option>`;
+    if ([...$('#mvm').options].some(o => o.value === prev)) $('#mvm').value = prev;
+  };
+  const draw = () => {
+    const q = norm($('#mvq').value); const m = $('#mvm').value; const mv = d.mvs[+$('#mvg').value][1];
+    let rows = mv.filter(x => (m==='all' || x[1]===+m)).map(([mid,meth,lv]) => ({...S.dict.moves[mid], mid, meth, lv})).filter(x => !q || norm(x.n).includes(q) || norm(TYPE_PT[x.t]||'').includes(q));
+    const key = {lvl:x=>x.meth*1000+x.lv, n:x=>x.n, t:x=>TYPE_PT[x.t], c:x=>x.c, p:x=>x.p??-1, a:x=>x.a??101, pp:x=>x.pp}[sortK];
+    rows.sort((a,b) => { const A=key(a),B=key(b); return (A<B?-1:A>B?1:0)*dir || a.n.localeCompare(b.n); });
+    $('#mvt').innerHTML = rows.length ? `<table><thead><tr>
+      <th data-k="lvl">${m==='1'?'Nv.':'Como'}</th><th data-k="n">Golpe</th><th data-k="t">Tipo</th><th data-k="c">Classe</th><th data-k="p">Poder</th><th data-k="a">Prec.</th><th data-k="pp">PP</th><th>Efeito</th></tr></thead><tbody>
+      ${rows.map(x => `<tr><td class="num">${x.meth===1?(x.lv||'Evo'):esc(METHOD[x.meth]||'')}</td><td><strong>${esc(x.n)}</strong></td><td>${typeTag(x.t)}</td><td><span class="cls">${CLS[x.c]||x.c}</span></td><td class="num">${x.p??'—'}</td><td class="num">${x.a!=null?x.a+'%':'—'}</td><td class="num">${x.pp??'—'}</td><td class="desc">${esc(x.e||x.f)}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="empty">Nenhum golpe encontrado.</div>';
+    $('#mvt thead')?.addEventListener('click', e => { const k = e.target.closest('[data-k]')?.dataset.k; if (!k) return; dir = sortK===k ? -dir : 1; sortK = k; draw(); });
+  };
+  fillMethods();
+  $('#mvq').addEventListener('input', draw); $('#mvm').addEventListener('change', draw);
+  $('#mvg').addEventListener('change', () => { fillMethods(); draw(); }); draw();
+}
+
+function tabForms(id, d, sp){
+  const v = sp.var.map(p => S.byId.get(p)).filter(Boolean);
+  return `<div><h3>Formas jogáveis (${v.length})</h3><div class="forms">${v.map(card).join('').replace(/data-id=/g,'data-go=')}</div></div>
+    ${d.cos.length ? `<div><h3>Variações visuais de ${esc(S.byId.get(id)[1])}</h3><div class="formtags">${d.cos.map(c=>`<span>${esc(c)}</span>`).join('')}</div></div>` : ''}
+    ${d.form ? `<p class="note">Esta ficha mostra a forma: ${esc(d.form)}.</p>` : ''}`;
+}
+
+// ---------- game
+const G = { score:0, streak:0, best:+(store.get('dex-best')||0), answer:null, done:false };
+function setMode(m){
+  if (m !== 'hub' && m !== 'ranking' && !Rank.me) { setMode('hub'); Rank.ask(() => setMode(m)); return; }
+  const hub = m === 'hub', game = m === 'game', battle = m === 'battle', dex = m === 'dex', ranking = m === 'ranking';
+  $('#rankview').hidden = !ranking;
+  $('#hubview').hidden = !hub; document.querySelector('header.top').hidden = hub;
+  Music.play(hub || ranking ? 'hub' : dex ? 'dex' : game ? 'quiz' : 'battle');
+  if (hub) { $('#dexview').hidden = $('#gameview').hidden = $('#battleview').hidden = true; closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
+  $('#modeTitle').textContent = dex ? 'POKEDEX' : game ? 'QUEM E ESSE POKEMON?' : ranking ? 'RANKING' : 'BATALHA DE CARTAS';
+  $('#m-rank').setAttribute('aria-pressed', ranking); if (ranking) Rank.drawRanking();
+  $('#m-dex').setAttribute('aria-pressed', dex); $('#m-game').setAttribute('aria-pressed', game); $('#m-battle').setAttribute('aria-pressed', battle);
+  $('#hubview').hidden = true; document.querySelector('header.top').hidden = false;
+  $('#m-home').setAttribute('aria-pressed', false);
+  $('#dexview').hidden = !dex; $('#ctl').hidden = !dex; $('#typechips').hidden = !dex; $('#gameview').hidden = !game; $('#battleview').hidden = !battle;
+  if (!dex) closeDetail(true);
+  if (game && !G.answer) newRound();
+  if (battle && !B.started) newMatch();
+}
+$('#m-dex').addEventListener('click', () => { location.hash = 'dex'; });
+$('#m-home').addEventListener('click', () => { location.hash = 'menu'; });
+$('#m-rank').addEventListener('click', () => { location.hash = 'ranking'; });
+// ---------- hub menu
+let hubSel = 0, actx = null;
+const items = () => [...document.querySelectorAll('#menu .mitem')];
+function beep(f = 660, d = 0.06){ Music.blip(f, d); }
+function hubSelect(i, sound = true){ const it = items(); i = (i + it.length) % it.length; if (i !== hubSel && sound) beep(660); hubSel = i; it.forEach((x, k) => x.classList.toggle('sel', k === i)); }
+function hubGo(i){ const it = items()[i]; beep(880, .08); setTimeout(() => beep(1320, .1), 90); setTimeout(() => { location.hash = it.dataset.go; }, 200); }
+$('#menu').addEventListener('mouseover', e => { const it = e.target.closest('.mitem'); if (it) hubSelect(items().indexOf(it)); });
+$('#menu').addEventListener('focusin', e => { const it = e.target.closest('.mitem'); if (it) hubSelect(items().indexOf(it), false); });
+$('#menu').addEventListener('click', e => { const it = e.target.closest('.mitem'); if (it) hubGo(items().indexOf(it)); });
+document.addEventListener('keydown', e => {
+  if ($('#hubview').hidden) return;
+  if (e.key === 'ArrowDown' || e.key === 's') { e.preventDefault(); hubSelect(hubSel + 1); items()[hubSel].focus({ preventScroll: true }); }
+  else if (e.key === 'ArrowUp' || e.key === 'w') { e.preventDefault(); hubSelect(hubSel - 1); items()[hubSel].focus({ preventScroll: true }); }
+  else if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.mitem')) { e.preventDefault(); hubGo(hubSel); }
+});
+(() => { const st = $('#stars'); let h = ''; for (let i = 0; i < 60; i++) h += `<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*2.4).toFixed(2)}s;${Math.random()<.3?'width:2px;height:2px':''}"></i>`; st.innerHTML = h; })();
+function hubEnter(){
+  Rank.drawChip();
+  const ids = S.index.filter(r => !r[6].includes('F') && S.front[r[0]]);
+  if (!ids.length) return;
+  const pick = () => ids[Math.floor(Math.random() * ids.length)][0];
+  $('#hubsil').src = S.front[pick()];
+  $('#parade').innerHTML = [0, 1, 2, 3].map(i => `<img src="${S.front[pick()]}" alt="" style="animation-duration:${9 + i * 2}s;animation-delay:-${i * 2.6}s">`).join('');
+  $('#press').textContent = S.dict ? 'PRESSIONE START' : 'CARREGANDO...';
+}
+$('#m-game').addEventListener('click', () => { location.hash = 'jogo'; });
+$('#m-battle').addEventListener('click', () => { location.hash = 'batalha'; });
+async function newRound(){
+  if (!S.chunks) return;
+  const g = $('#ggen').value;
+  const pool = S.index.filter(r => !r[6].includes('F') && (!g || r[5] === +g));
+  const pick = () => pool[Math.floor(Math.random()*pool.length)];
+  const ans = pick(); const opts = new Set([ans[0]]);
+  while (opts.size < 4 && opts.size < pool.length) opts.add(pick()[0]);
+  G.answer = ans; G.done = false;
+  const img = $('#gimg'); img.classList.add('sil'); img.src = (await getArt(ans[0])) || S.front[ans[0]];
+  $('#gameview .scn').textContent = '???'; $('#gopen').hidden = true;
+  $('#gopts').innerHTML = [...opts].sort(() => Math.random()-.5).map(id => `<button data-g="${id}">${esc(S.byId.get(id)[1])}</button>`).join('');
+  drawScore();
+}
+function drawScore(){ $('#gscore').textContent = `Acertos: ${G.score} · Sequência: ${G.streak}`; $('#gbest').textContent = `Recorde de sequência: ${G.best}`; }
+$('#gopts').addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (!b || G.done) return; G.done = true;
+  const ok = +b.dataset.g === G.answer[0];
+  $('#gopts').querySelectorAll('button').forEach(x => { if (+x.dataset.g === G.answer[0]) x.classList.add('ok'); else if (x === b) x.classList.add('no'); });
+  if (ok) { G.score++; G.streak++; if (G.streak > G.best) { G.best = G.streak; store.set('dex-best', G.best); Rank.submit('quiz', G.streak, false); } } else { if (G.streak > 0) Rank.submit('quiz', G.streak, true); G.streak = 0; }
+  $('#gimg').classList.remove('sil'); $('#gameview .scn').textContent = `${pad(G.answer[2])} ${G.answer[1]}`; $('#gopen').hidden = false; drawScore();
+});
+$('#gnext').addEventListener('click', newRound);
+$('#ggen').addEventListener('change', newRound);
+$('#gopen').addEventListener('click', () => { const id = G.answer[0]; G.answer = null; location.hash = 'p' + id; });
+
+
+// ---------- battle
+const B = { started:false, busy:false, phase:'idle', you:[], cpu:[], ay:null, ac:null, back:{} };
+let backP = null;
+const getBack = () => backP || (backP = lazy('data/back.json').catch(() => ({})));
+const sleep = ms => new Promise(r => setTimeout(r, ms / (+$('#bspeed').value || 1)));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function randomHand(n, exclude){
+  const pool = S.index.filter(r => !r[6].includes('F') && S.front[r[0]] && !exclude.has(r[0]));
+  const out = new Set(); while (out.size < n) out.add(pool[Math.floor(Math.random()*pool.length)][0]); return [...out];
+}
+const lv50 = (b, i) => i === 0 ? Math.floor((2*b+31)*50/100) + 60 : Math.floor((2*b+31)*50/100) + 5;
+async function fighter(id){
+  const r = S.byId.get(id); const d = await getDetail(id);
+  const set = (d.mvs.find(([, l]) => l.some(x => x[1] === 1)) || d.mvs[0] || ['', []])[1];
+  const learned = set.filter(x => x[1] === 1 && x[2] <= 50).sort((a, b) => b[2] - a[2]).map(x => x[0]);
+  const ids = []; for (const m of learned) { const mv = S.dict.moves[m]; if (mv && mv.p && mv.c !== 'status' && !ids.includes(m)) ids.push(m); if (ids.length >= 4) break; }
+  if (!ids.length) ids.push(33);
+  const st = r[4].map(lv50);
+  return { id, name: r[1], types: r[3], st, raw: r[4], hp: st[0], max: st[0], moves: ids.map(m => ({ id: m, ...S.dict.moves[m] })) };
+}
+const eff = (mt, types) => types.reduce((m, t) => m * (S.dict.chart[mt]?.[t] ?? 1), 1);
+function damage(a, d, mv, roll = true){
+  const phys = mv.c === 'physical';
+  const A = phys ? a.st[1] : a.st[3], D = phys ? d.st[2] : d.st[4];
+  const base = Math.floor(Math.floor(Math.floor(2*50/5 + 2) * mv.p * A / D) / 50) + 2;
+  const stab = a.types.includes(mv.t) ? 1.5 : 1, e = eff(mv.t, d.types);
+  const crit = roll && Math.random() < 1/16 ? 1.5 : 1;
+  const rnd = roll ? 0.85 + Math.random() * 0.15 : 0.925;
+  return { dmg: e === 0 ? 0 : Math.max(1, Math.floor(base * stab * e * crit * rnd)), e, crit: crit > 1 };
+}
+function pickMove(a, d){
+  const scored = a.moves.map(m => ({ m, v: damage(a, d, m, false).dmg * ((m.a ?? 100) / 100) })).sort((x, y) => y.v - x.v);
+  return Math.random() < 0.75 ? scored[0].m : scored[Math.floor(Math.random() * scored.length)].m;
+}
+function log(html){ const l = $('#blog'); l.insertAdjacentHTML('beforeend', `<div>${html}</div>`); l.scrollTop = l.scrollHeight; }
+function say(t){ $('#bmsg').textContent = t; }
+const hpCol = p => p > 50 ? 'var(--good)' : p > 20 ? 'var(--warn)' : 'var(--bad)';
+function setHP(side, f){
+  const pct = Math.max(0, f.hp / f.max * 100); const bar = $(side === 'you' ? '#bhpy' : '#bhpc');
+  bar.style.width = pct + '%'; bar.style.background = hpCol(pct);
+  if (side === 'you') $('#bhpny').textContent = `${Math.max(0, f.hp)} / ${f.max}`;
+}
+const alive = team => team.filter(f => f.hp > 0);
+
+// fan of cards
+function drawHand(){
+  const n = B.you.length, mid = (n - 1) / 2, narrow = innerWidth < 620;
+  const spread = narrow ? 44 : 118, rot = narrow ? 6 : 8;
+  const pickable = f => f.hp > 0 && f !== B.ay && !B.busy && (B.phase === 'pick' || B.phase === 'move');
+  $('#bhand').classList.toggle('locked', B.busy || B.phase === 'over');
+  $('#bhand').innerHTML = B.you.map((f, i) => {
+    const o = i - mid, pct = f.hp / f.max * 100;
+    const label = f.hp <= 0 ? '<span class="res" style="background:var(--bad)">FORA</span>' : f === B.ay ? '<span class="res" style="background:var(--good)">EM CAMPO</span>' : '';
+    return `<button class="pcard${f.hp <= 0 ? ' ko' : ''}${f === B.ay ? ' onfield' : ''}" data-b="${i}" ${pickable(f) ? '' : 'disabled'}
+      style="--x:${o * spread}px;--y:${Math.abs(o) ** 1.6 * 9}px;--r:${o * rot}deg;--z:${i + 1}" aria-label="${esc(f.name)}, ${f.hp} de ${f.max} PS">
+      ${label}<div class="art"><img src="${S.front[f.id]}" alt=""></div>
+      <span class="nm">${esc(f.name)}</span><span class="types">${f.types.map(typeTag).join('')}</span>
+      <div class="hp"><i style="width:${Math.max(0, pct)}%;background:${hpCol(pct)}"></i></div>
+      <div class="st"><span>PS <b>${Math.max(0, f.hp)}/${f.max}</b></span><span>Vel <b>${f.st[5]}</b></span><span>Atq <b>${f.st[1]}</b></span><span>At.E <b>${f.st[3]}</b></span></div></button>`;
+  }).join('');
+}
+function drawTeams(){
+  const balls = team => team.map(f => `<span class="ball${f.hp <= 0 ? ' gone' : ''}" title="${esc(f.name)}"></span>`).join('');
+  $('#bteamy').innerHTML = balls(B.you);
+  $('#bteamc').innerHTML = B.cpu.map(f => `<span class="ball${f.hp <= 0 ? ' gone' : ''}"></span>`).join('');
+}
+function drawMoves(){
+  const box = $('#bmoves');
+  if (B.phase !== 'move' || !B.ay || !B.ac) { box.innerHTML = ''; return; }
+  box.innerHTML = B.ay.moves.map((m, i) => {
+    const e = eff(m.t, B.ac.types); const stab = B.ay.types.includes(m.t);
+    const hint = e === 0 ? ['Sem efeito', 'var(--muted)'] : e > 1 ? ['Super efetivo', 'var(--good)'] : e < 1 ? ['Pouco efetivo', 'var(--warn)'] : ['Normal', 'var(--muted)'];
+    return `<button class="mbtn" data-m="${i}" style="--mt:${tcol(m.t)}" ${B.busy ? 'disabled' : ''}><strong>${esc(m.n)}</strong>
+      <span class="mi">${typeTag(m.t)}<span class="num">Poder ${m.p}${stab ? ' ×1,5' : ''}</span><span class="num">Prec. ${m.a != null ? m.a + '%' : '—'}</span><span class="hint" style="color:${hint[1]}">${hint[0]}</span></span></button>`;
+  }).join('');
+}
+function drawAll(){
+  drawHand(); drawTeams(); drawMoves();
+  const p = $('#bprompt');
+  p.textContent = B.phase === 'pick' ? (B.ay ? 'Seu Pokémon desmaiou. Escolha a próxima carta da sua mão.' : 'Escolha uma carta da sua mão para mandar ao campo.')
+    : B.phase === 'move' && !B.busy ? `O que ${B.ay.name} vai fazer? Escolha um ataque, ou clique em outra carta para trocar (gasta o turno).` : '';
+  $('#bround').textContent = `Seus Pokémon: ${alive(B.you).length} de 5 · CPU: ${alive(B.cpu).length} de 5`;
+}
+function showMon(side, f){
+  const img = side === 'you' ? $('#bmy') : $('#bmc');
+  img.getAnimations().forEach(a => a.cancel()); img.style.opacity = '';
+  img.classList.remove('faint', 'hit');
+  if (side === 'you') { const bk = B.back[f.id]; img.src = bk || S.front[f.id]; img.dataset.flip = bk ? '' : '1'; img.style.transform = bk ? '' : 'scaleX(-1)'; $('#bny').textContent = f.name; }
+  else { img.src = S.front[f.id]; img.dataset.flip = ''; img.style.transform = ''; $('#bnc').textContent = f.name; }
+  img.hidden = false; $(side === 'you' ? '#bhy' : '#bhc').hidden = false; setHP(side, f);
+}
+async function sendOut(side, f){ showMon(side, f); if (!reduced) await FX.throwBall(side, side === 'you' ? $('#bmy') : $('#bmc')); }
+async function newMatch(){
+  if (!S.dict) return;
+  B.started = true; B.busy = true; B.phase = 'idle'; B.ay = B.ac = null;
+  ['#bmc', '#bmy', '#bhc', '#bhy'].forEach(s => $(s).hidden = true);
+  $('#bfinal').hidden = true; $('#blog').innerHTML = ''; $('#bmoves').innerHTML = ''; say('Embaralhando as cartas…');
+  const yi = randomHand(5, new Set()), ci = randomHand(5, new Set(yi));
+  const [you, cpu, back] = await Promise.all([Promise.all(yi.map(fighter)), Promise.all(ci.map(fighter)), getBack()]);
+  B.you = you; B.cpu = cpu; B.back = back;
+  say('Uma batalha vai começar!'); if (!reduced) await FX.intro();
+  B.ac = B.cpu[Math.floor(Math.random() * 5)]; say(`A CPU mandou ${B.ac.name}!`); await sendOut('cpu', B.ac);
+  log(`<strong>Nova partida!</strong> A CPU mandou ${esc(B.ac.name)} para o campo.`);
+  say(`A CPU mandou ${B.ac.name}! Escolha o seu Pokémon.`);
+  B.busy = false; B.phase = 'pick'; drawAll();
+}
+$('#bnew').addEventListener('click', () => { if (!B.busy) newMatch(); });
+addEventListener('resize', () => { if (B.started && !$('#battleview').hidden) drawHand(); });
+$('#bhand').addEventListener('click', e => { const c = e.target.closest('[data-b]'); if (c && !c.disabled && !B.busy) chooseCard(B.you[+c.dataset.b]); });
+$('#bmoves').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b && !b.disabled && !B.busy) playTurn(B.ay.moves[+b.dataset.m]); });
+
+async function chooseCard(f){
+  if (B.phase === 'pick') {
+    B.busy = true; B.ay = f; drawAll();
+    say(`Vai, ${f.name}!`); log(`Você mandou ${esc(f.name)} para o campo.`); await sendOut('you', f);
+    await sleep(300); B.busy = false; B.phase = 'move'; drawAll();
+  } else if (B.phase === 'move') {
+    B.busy = true; const old = B.ay;
+    say(`Volte, ${old.name}! Vai, ${f.name}!`); log(`Você recolheu ${esc(old.name)} e mandou ${esc(f.name)}.`);
+    if (!reduced) await FX.recall($('#bmy'));
+    B.ay = f; drawAll(); await sendOut('you', f); await sleep(300);
+    await attack(B.ac, B.ay, pickMove(B.ac, B.ay), 'cpu');
+    await afterTurn();
+  }
+}
+async function playTurn(myMove){
+  B.busy = true; drawAll();
+  const Y = B.ay, C = B.ac, cm = pickMove(C, Y);
+  const yp = myMove.pr || 0, cp = cm.pr || 0;
+  const yFirst = yp !== cp ? yp > cp : Y.st[5] !== C.st[5] ? Y.st[5] > C.st[5] : Math.random() < .5;
+  const order = yFirst ? [[Y, C, myMove, 'you'], [C, Y, cm, 'cpu']] : [[C, Y, cm, 'cpu'], [Y, C, myMove, 'you']];
+  for (const [a, d, m, side] of order) { if (a.hp <= 0 || d.hp <= 0) break; await attack(a, d, m, side); }
+  await afterTurn();
+}
+async function afterTurn(){
+  if (B.ac.hp <= 0) {
+    const next = alive(B.cpu);
+    if (!next.length) return endMatch(true);
+    await sleep(400);
+    B.ac = next[Math.floor(Math.random() * next.length)];
+    say(`A CPU mandou ${B.ac.name}!`); log(`A CPU mandou ${esc(B.ac.name)} para o campo.`); await sendOut('cpu', B.ac); await sleep(300);
+  }
+  if (B.ay.hp <= 0) {
+    if (!alive(B.you).length) return endMatch(false);
+    B.phase = 'pick'; B.busy = false; say(`${B.ay.name} desmaiou. Escolha a próxima carta.`); drawAll(); return;
+  }
+  B.phase = 'move'; B.busy = false; say(`O que ${B.ay.name} vai fazer?`); drawAll();
+}
+async function attack(a, d, m, side){
+  const me = side === 'you' ? $('#bmy') : $('#bmc'); const them = side === 'you' ? $('#bmc') : $('#bmy');
+  const flip = me.dataset.flip ? ' scaleX(-1)' : '';
+  say(`${side === 'cpu' ? `${a.name} da CPU` : a.name} usou ${m.n}!`);
+  if (!reduced) { me.style.transform = (side === 'you' ? 'translate(14%,-10%)' : 'translate(-14%,10%)') + flip; await sleep(260); me.style.transform = flip.trim(); }
+  const missed = m.a != null && Math.random() * 100 >= m.a;
+  if (!reduced) await FX.move(m, me, them).catch(() => {}); else await sleep(250);
+  if (missed) { log(`${esc(a.name)} usou ${esc(m.n)}, mas errou!`); say(`${a.name} errou o ataque!`); await sleep(900); return; }
+  const r = damage(a, d, m);
+  d.hp = Math.max(0, d.hp - r.dmg);
+  if (r.e > 0 && !reduced) { them.classList.remove('hit'); void them.offsetWidth; them.classList.add('hit'); if (r.e > 1) FX.shake(r.e >= 4 ? 14 : 9); if (r.crit) FX.flash('#fff', .85); }
+  setHP(side === 'you' ? 'cpu' : 'you', d); if (side === 'cpu') drawHand();
+  let note = '';
+  if (r.e === 0) note = ' <span class="nve">Não teve efeito…</span>';
+  else if (r.e > 1) note = ` <span class="se">É super efetivo${r.e >= 4 ? ' (4×)' : ''}!</span>`;
+  else if (r.e < 1) note = ' <span class="nve">Não é muito efetivo…</span>';
+  log(`${side === 'cpu' ? 'CPU: ' : ''}${esc(a.name)} usou ${typeTag(m.t)} ${esc(m.n)} e causou ${r.dmg} de dano.${r.crit ? ' <strong>Golpe crítico!</strong>' : ''}${note}`);
+  if (r.e === 0) say('Não teve efeito…'); else if (r.e > 1) say('É super efetivo!'); else if (r.e < 1) say('Não é muito efetivo…'); else if (r.crit) say('Golpe crítico!');
+  await sleep(1000);
+  if (d.hp <= 0) { them.style.transform = ''; them.classList.add('faint'); log(`<span class="ko">${esc(d.name)} desmaiou!</span>`); say(`${d.name} desmaiou!`); drawTeams(); await sleep(1100); }
+}
+function endMatch(won){
+  B.phase = 'over'; B.busy = false; drawAll();
+  const f = $('#bfinal'); f.hidden = false;
+  const msg = won ? ['Você venceu a partida!', 'var(--good)', `Você nocauteou os 5 Pokémon da CPU com ${alive(B.you).length} dos seus ainda de pé.`]
+                  : ['A CPU venceu a partida', 'var(--bad)', `Todos os seus Pokémon desmaiaram. A CPU ainda tinha ${alive(B.cpu).length} de pé.`];
+  const kos = B.cpu.filter(x => x.hp <= 0).length, hpLeft = B.you.reduce((a, x) => a + Math.max(0, x.hp), 0) / B.you.reduce((a, x) => a + x.max, 0);
+  const pts = kos * 100 + (won ? 500 + alive(B.you).length * 150 + Math.round(hpLeft * 200) : 0);
+  Rank.submit('battle', pts, true);
+  f.innerHTML = `<div class="final"><h2 style="color:${msg[1]}">${msg[0]}</h2><span>${msg[2]}</span><span class="num" style="font-size:28px;color:var(--accent)">${pts} pontos</span><button class="btn primary" id="bagain">Jogar de novo com 5 cartas novas</button></div>`;
+  $('#bagain').addEventListener('click', newMatch);
+  say(msg[0]);
+}
+
+// ---------- battle effects
+const FX = (() => {
+  const field = $('#bfield'), cv = $('#bfx'), ctx = cv.getContext('2d');
+  let parts = [], raf = 0, W = 0, H = 0;
+  const spd = () => +$('#bspeed').value || 1;
+  function size(){ const r = field.getBoundingClientRect(); const dpr = devicePixelRatio || 1; W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function center(el){ const f = field.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - f.left + r.width / 2, y: r.top - f.top + r.height / 2, s: Math.max(30, r.height) }; }
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const PAL = {
+    fire:['#ffdf6b','#ff8a2a','#e23b1b'], water:['#bfe6ff','#4aa3ff','#1d5fd1'], grass:['#b9f07a','#5cc44a','#2f8a2f'], electric:['#ffffff','#fff36b','#ffc400'],
+    ice:['#ffffff','#bff4ff','#6fd3f0'], fighting:['#fff2d6','#f08a4b','#b8321f'], poison:['#f0b6ff','#b34fd6','#6d1f8c'], ground:['#f2d48a','#c79a45','#7a5626'],
+    flying:['#eef3ff','#7f9cf0','#4a64c8'], psychic:['#ffd1e6','#ff5fa2','#c2266b'], bug:['#e9ff9a','#a8c628','#5d7a12'], rock:['#e3d2a0','#a88d4a','#6b5628'],
+    ghost:['#d9c8ff','#7a5cc4','#2e1f5c'], dragon:['#c9b8ff','#7b4dff','#3a1fa8'], dark:['#9a8a7a','#4a3b30','#1a1410'], steel:['#ffffff','#cfd6e6','#8a93ad'],
+    fairy:['#ffffff','#ffc2dd','#f27db0'], normal:['#ffffff','#f1efe2','#bdb89a']
+  };
+  const SHAPE = { fire:'flame', water:'drop', grass:'leaf', electric:'spark', ice:'shard', fighting:'star', poison:'bubble', ground:'rock', flying:'feather',
+    psychic:'ring', bug:'dot', rock:'rock', ghost:'orb', dragon:'flame', dark:'crescent', steel:'shard', fairy:'sparkle', normal:'star' };
+
+  function drawShape(p, a){
+    const c = p.col; ctx.save(); ctx.globalAlpha = a; ctx.translate(p.x, p.y); ctx.rotate(p.rot || 0);
+    const s = p.size;
+    switch (p.shape){
+      case 'flame': case 'orb': { const g = ctx.createRadialGradient(0, 0, 0, 0, 0, s); g.addColorStop(0, p.pal[0]); g.addColorStop(.45, p.pal[1]); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, s, 0, 7); ctx.fill(); break; }
+      case 'drop': ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, -s); ctx.quadraticCurveTo(s * .8, s * .3, 0, s * .7); ctx.quadraticCurveTo(-s * .8, s * .3, 0, -s); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.arc(-s * .2, 0, s * .18, 0, 7); ctx.fill(); break;
+      case 'leaf': ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(0, 0, s, s * .42, 0, 0, 7); ctx.fill(); ctx.strokeStyle = p.pal[2]; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-s, 0); ctx.lineTo(s, 0); ctx.stroke(); break;
+      case 'shard': ctx.fillStyle = c; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s * .45, 0); ctx.lineTo(0, s); ctx.lineTo(-s * .45, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); break;
+      case 'star': case 'sparkle': { const n = p.shape === 'sparkle' ? 4 : 5, inner = p.shape === 'sparkle' ? .25 : .45; ctx.fillStyle = c; ctx.beginPath(); for (let i = 0; i < n * 2; i++){ const r = i % 2 ? s * inner : s, t = i * Math.PI / n; ctx.lineTo(Math.cos(t) * r, Math.sin(t) * r); } ctx.closePath(); ctx.fill(); break; }
+      case 'bubble': ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.fillStyle = p.pal[0] + '55'; ctx.beginPath(); ctx.arc(0, 0, s, 0, 7); ctx.fill(); ctx.stroke(); break;
+      case 'rock': ctx.fillStyle = c; ctx.strokeStyle = p.pal[2]; ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i < 7; i++){ const t = i / 7 * 6.283, r = s * (.7 + ((i * 37) % 10) / 30); ctx.lineTo(Math.cos(t) * r, Math.sin(t) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); break;
+      case 'feather': ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-s, 0); ctx.quadraticCurveTo(0, -s * .5, s, 0); ctx.stroke(); break;
+      case 'ring': ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, s, 0, 7); ctx.stroke(); break;
+      case 'dot': ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0, 0, s * .45, 0, 7); ctx.fill(); break;
+      case 'crescent': ctx.strokeStyle = c; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, 0, s, -1.1, 1.1); ctx.stroke(); break;
+      case 'spark': ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-s, 0); ctx.lineTo(s, 0); ctx.moveTo(0, -s); ctx.lineTo(0, s); ctx.stroke(); break;
+      case 'slashline': ctx.strokeStyle = c; ctx.lineWidth = p.w || 4; ctx.lineCap = 'round'; ctx.shadowColor = p.pal[1]; ctx.shadowBlur = 10; ctx.beginPath(); ctx.moveTo(-s, -s * .1); ctx.quadraticCurveTo(0, s * .25, s, -s * .1); ctx.stroke(); break;
+      case 'shock': ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, s, 0, 7); ctx.stroke(); break;
+      case 'jaw': ctx.fillStyle = '#fff'; ctx.strokeStyle = p.pal[2]; ctx.lineWidth = 2; for (let i = -2; i <= 2; i++){ ctx.beginPath(); ctx.moveTo(i * s * .35 - s * .15, 0); ctx.lineTo(i * s * .35, s * .5 * (p.flip || 1)); ctx.lineTo(i * s * .35 + s * .15, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); } break;
+    }
+    ctx.restore();
+  }
+  function loop(){
+    ctx.clearRect(0, 0, W, H);
+    const now = performance.now();
+    parts = parts.filter(p => {
+      const t = (now - p.t0) / p.life; if (t < 0) return true; if (t >= 1) return false;
+      if (p.update) p.update(p, t); else { p.x += p.vx; p.y += p.vy; p.vy += p.g || 0; p.rot = (p.rot || 0) + (p.vr || 0); }
+      if (p.draw) p.draw(p, t); else drawShape(p, p.fade === false ? 1 : 1 - t * t);
+      return true;
+    });
+    raf = parts.length ? requestAnimationFrame(loop) : 0;
+    if (!raf) ctx.clearRect(0, 0, W, H);
+  }
+  const add = p => { p.t0 = performance.now() + (p.delay || 0) / spd(); p.life /= spd(); parts.push(p); if (!raf) raf = requestAnimationFrame(loop); };
+  const wait = ms => new Promise(r => setTimeout(r, ms / spd()));
+
+  function kindOf(m){
+    const n = m.n.toLowerCase();
+    if (/beam|ray|cannon|blast|pulse|hyper voice|flamethrower|surf|hydro|thunderbolt|discharge|solar/.test(n) && m.c === 'special') return 'beam';
+    if (/bite|fang|crunch|jaw/.test(n)) return 'bite';
+    if (/slash|claw|cut|scissor|blade|razor|cross chop|fury|scratch|night slash|sacred sword/.test(n)) return 'slash';
+    if (m.t === 'ground' || /quake|bulldoze|magnitude|dig|stomp/.test(n)) return 'ground';
+    if (m.t === 'rock' || /meteor|hail|blizzard|rain|avalanche|icicle crash/.test(n)) return 'rain';
+    if ((m.t === 'psychic' || m.t === 'fairy' || m.t === 'ghost') && m.c === 'special') return 'aura';
+    if (m.t === 'electric' && /thunder|volt|bolt|spark|shock|zap/.test(n)) return 'bolt';
+    return m.c === 'special' ? 'projectile' : 'impact';
+  }
+  function bolt(a, b, pal, life, delay){
+    add({ life, delay, x: 0, y: 0, update(){}, draw(p, t){
+      ctx.save(); ctx.globalAlpha = 1 - t; ctx.strokeStyle = pal[1]; ctx.shadowColor = pal[2]; ctx.shadowBlur = 16; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); const n = 9; for (let i = 1; i < n; i++){ const k = i / n; ctx.lineTo(a.x + (b.x - a.x) * k + rnd(-18, 18), a.y + (b.y - a.y) * k + rnd(-18, 18)); } ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore(); } });
+  }
+
+  async function move(m, fromEl, toEl){
+    if (!W) size();
+    const a = center(fromEl), b = center(toEl), pal = PAL[m.t] || PAL.normal, shape = SHAPE[m.t] || 'star', k = kindOf(m);
+    const col = () => pal[Math.floor(Math.random() * 3)];
+    const base = { pal, shape };
+    if (k === 'projectile'){
+      for (let i = 0; i < 26; i++){ const dur = 560;
+        add({ ...base, col: col(), size: rnd(6, 13), life: dur, delay: i * 18, x: a.x, y: a.y, rot: rnd(0, 6), vr: rnd(-.2, .2),
+          update(p, t){ const e = t * t * (3 - 2 * t); p.x = a.x + (b.x - a.x) * e + Math.sin(t * 9 + i) * 10; p.y = a.y + (b.y - a.y) * e - Math.sin(t * Math.PI) * 40 + Math.cos(t * 7 + i) * 8; p.rot += p.vr; } }); }
+      await wait(620); burst(b, pal, shape, 18);
+    } else if (k === 'beam'){
+      add({ life: 760, x: 0, y: 0, update(){}, draw(p, t){
+        const grow = Math.min(1, t * 3), fade = t > .75 ? 1 - (t - .75) / .25 : 1, ex = a.x + (b.x - a.x) * grow, ey = a.y + (b.y - a.y) * grow;
+        ctx.save(); ctx.globalAlpha = fade; ctx.lineCap = 'round';
+        for (const [w, c] of [[22, pal[2]], [13, pal[1]], [5, pal[0]]]){ ctx.strokeStyle = c; ctx.lineWidth = w * (0.85 + Math.sin(t * 40) * .15); ctx.shadowColor = pal[1]; ctx.shadowBlur = 18; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(ex, ey); ctx.stroke(); }
+        ctx.restore(); } });
+      for (let i = 0; i < 20; i++) add({ ...base, col: col(), size: rnd(5, 10), life: 500, delay: 150 + i * 22, x: a.x, y: a.y,
+        update(p, t){ p.x = a.x + (b.x - a.x) * t + rnd(-6, 6); p.y = a.y + (b.y - a.y) * t + rnd(-6, 6); } });
+      await wait(420); burst(b, pal, shape, 22); await wait(250);
+    } else if (k === 'bolt'){
+      const sky = { x: b.x + rnd(-20, 20), y: -10 };
+      bolt(sky, b, pal, 420, 0); bolt(a, b, pal, 420, 120); bolt(sky, b, pal, 360, 260);
+      await wait(380); burst(b, pal, 'spark', 22); flash(pal[0], .5);
+    } else if (k === 'impact'){
+      await wait(80); burst(b, pal, shape, 16);
+      add({ pal, shape: 'shock', col: pal[1], size: 10, life: 420, x: b.x, y: b.y, update(p, t){ p.size = 10 + t * b.s * .7; } });
+      add({ pal, shape: 'star', col: '#fff', size: b.s * .28, life: 260, x: b.x + rnd(-10, 10), y: b.y + rnd(-10, 10), vr: .1, vx: 0, vy: 0 });
+    } else if (k === 'slash'){
+      for (let i = 0; i < 3; i++) add({ pal, shape: 'slashline', col: i === 1 ? '#fff' : pal[1], size: b.s * .55, w: 5, life: 320, delay: i * 90, x: b.x + (i - 1) * 14, y: b.y + (i - 1) * 14, rot: -.7 + i * .05,
+        update(p, t){ p.size = b.s * .55 * Math.min(1, t * 3); } });
+      await wait(250); burst(b, pal, shape, 10);
+    } else if (k === 'bite'){
+      add({ pal, shape: 'jaw', col: '#fff', size: b.s * .5, life: 420, x: b.x, y: b.y, update(p, t){ p.y = b.y - b.s * .35 * (1 - Math.min(1, t * 2.2)); } });
+      add({ pal, shape: 'jaw', col: '#fff', flip: -1, size: b.s * .5, life: 420, x: b.x, y: b.y, update(p, t){ p.y = b.y + b.s * .35 * (1 - Math.min(1, t * 2.2)); } });
+      await wait(240); burst(b, pal, shape, 12);
+    } else if (k === 'rain'){
+      for (let i = 0; i < 14; i++){ const tx = b.x + rnd(-b.s * .6, b.s * .6);
+        add({ ...base, shape: m.t === 'ice' ? 'shard' : (m.t === 'rock' ? 'rock' : shape), col: col(), size: rnd(8, 16), life: 520, delay: i * 45, x: tx, y: -20, vr: rnd(-.1, .1),
+          update(p, t){ p.y = -20 + (b.y + 10) * Math.min(1, t * 1.3); p.rot += p.vr; } }); }
+      await wait(560); burst(b, pal, shape, 14); shake(7);
+    } else if (k === 'ground'){
+      shake(12, 520);
+      for (let i = 0; i < 16; i++){ const x0 = b.x + rnd(-b.s * .8, b.s * .8), y0 = b.y + b.s * .55;
+        add({ ...base, shape: 'rock', col: col(), size: rnd(6, 13), life: 650, delay: i * 25, x: x0, y: y0, vx: rnd(-1.5, 1.5), vy: rnd(-7, -4), g: .35, vr: rnd(-.2, .2) }); }
+      await wait(500);
+    } else { // aura
+      for (let i = 0; i < 5; i++) add({ pal, shape: 'ring', col: pal[i % 3], size: 6, life: 600, delay: i * 110, x: b.x, y: b.y, update(p, t){ p.size = 6 + t * b.s * .9; } });
+      for (let i = 0; i < 14; i++){ const ang = rnd(0, 6.28);
+        add({ ...base, shape: m.t === 'ghost' ? 'orb' : 'sparkle', col: col(), size: rnd(5, 10), life: 700, delay: i * 30, x: b.x, y: b.y,
+          update(p, t){ const r = b.s * .8 * (1 - t); p.x = b.x + Math.cos(ang + t * 4) * r; p.y = b.y + Math.sin(ang + t * 4) * r; } }); }
+      await wait(650);
+    }
+    await wait(120);
+  }
+  function burst(at, pal, shape, n){
+    for (let i = 0; i < n; i++){ const ang = rnd(0, 6.28), v = rnd(2, 6);
+      add({ pal, shape, col: pal[Math.floor(Math.random() * 3)], size: rnd(5, 11), life: rnd(380, 600), x: at.x, y: at.y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, g: .08, vr: rnd(-.2, .2), rot: rnd(0, 6) }); }
+  }
+  function shake(px = 8, ms = 380){ field.animate([0, 1, 2, 3, 4, 5, 6].map(i => ({ transform: i === 6 ? 'none' : `translate(${(i % 2 ? -1 : 1) * px * (1 - i / 6)}px, ${(i % 3 - 1) * px * .4}px)` })), { duration: ms / spd() }); }
+  function flash(color = '#fff', strength = .8){ const d = document.createElement('div'); d.className = 'fxflash'; d.style.background = color; field.appendChild(d);
+    d.animate([{ opacity: strength }, { opacity: 0 }], { duration: 380 / spd(), easing: 'ease-out' }).finished.then(() => d.remove()); }
+
+  async function intro(cpuName){
+    const o = document.createElement('div'); o.className = 'intro';
+    o.innerHTML = `<div class="ibar top"><span>CPU</span></div><div class="ibar bot"><span>VOCÊ</span></div><div class="ivs">VS</div>`;
+    field.appendChild(o);
+    const d = 1 / spd();
+    o.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 * d, fill: 'forwards' });
+    o.querySelector('.top').animate([{ transform: 'translateX(110%) skewX(-18deg)' }, { transform: 'translateX(0) skewX(-18deg)' }], { duration: 420 * d, easing: 'cubic-bezier(.2,.9,.2,1.1)', fill: 'forwards' });
+    o.querySelector('.bot').animate([{ transform: 'translateX(-110%) skewX(-18deg)' }, { transform: 'translateX(0) skewX(-18deg)' }], { duration: 420 * d, easing: 'cubic-bezier(.2,.9,.2,1.1)', fill: 'forwards' });
+    await wait(380);
+    o.querySelector('.ivs').animate([{ transform: 'translate(-50%,-50%) scale(4) rotate(-20deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1) rotate(-8deg)', opacity: 1 }], { duration: 300 * d, easing: 'cubic-bezier(.3,1.6,.5,1)', fill: 'forwards' });
+    await wait(260); flash('#fff', .9); shake(10);
+    await wait(1000);
+    await o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 * d, fill: 'forwards' }).finished;
+    o.remove();
+  }
+  async function throwBall(side, img){
+    const f = field.getBoundingClientRect(), r = img.getBoundingClientRect();
+    const tx = r.left - f.left + r.width / 2, ty = r.top - f.top + r.height * .6;
+    const sx = side === 'you' ? -30 : f.width + 30, sy = side === 'you' ? f.height * .9 : f.height * .1;
+    const ball = document.createElement('div'); ball.className = 'ball fxball'; field.appendChild(ball);
+    const kf = []; for (let i = 0; i <= 10; i++){ const t = i / 10; kf.push({ transform: `translate(${sx + (tx - sx) * t - 11}px, ${sy + (ty - sy) * t - Math.sin(t * Math.PI) * f.height * .35 - 11}px) rotate(${t * 720}deg)` }); }
+    img.style.opacity = '0';
+    await ball.animate(kf, { duration: 620 / spd(), easing: 'linear', fill: 'forwards' }).finished;
+    ball.remove();
+    const pal = ['#ffffff', '#fff3b0', '#ffd34d'];
+    burst({ x: tx, y: ty }, pal, 'sparkle', 16);
+    add({ pal, shape: 'ring', col: '#fff', size: 4, life: 380, x: tx, y: ty, update(p, t){ p.size = 4 + t * 70; } });
+    img.style.opacity = '';
+    const flip = img.dataset.flip ? ' scaleX(-1)' : '';
+    await img.animate([{ transform: 'scale(0.1)' + flip, filter: 'brightness(8)' }, { transform: 'scale(1.1)' + flip, filter: 'brightness(3)', offset: .6 }, { transform: 'scale(1)' + flip, filter: 'brightness(1)' }], { duration: 480 / spd(), easing: 'ease-out' }).finished;
+  }
+  async function recall(img){
+    const flip = img.dataset.flip ? ' scaleX(-1)' : '';
+    await img.animate([{ transform: 'scale(1)' + flip, filter: 'brightness(1)' }, { transform: 'scale(0.1)' + flip, filter: 'brightness(8) sepia(1) hue-rotate(-40deg) saturate(6)', opacity: 0 }], { duration: 420 / spd(), easing: 'ease-in', fill: 'forwards' }).finished;
+  }
+  addEventListener('resize', () => { W = 0; });
+  return { move, shake, flash, intro, throwBall, recall, size };
+})();
+
+// ---------- música chiptune original + controle de som
+const Music = (() => {
+  const NOTE = { C:0, 'C#':1, D:2, 'D#':3, E:4, F:5, 'F#':6, G:7, 'G#':8, A:9, 'A#':10, B:11 };
+  const freq = n => { const m = /^([A-G]#?)(\d)$/.exec(n); return 440 * Math.pow(2, (NOTE[m[1]] + (+m[2] + 1) * 12 - 69) / 12); };
+  // bars: 16 steps; token = note, "-" sustain, "." rest
+  const bars = str => str.trim().split('|').flatMap(b => b.trim().split(/\s+/));
+  const pulse = (roots, pat) => roots.flatMap(r => pat.map(p => p === '.' ? '.' : p === '-' ? '-' : (p === 'r' ? r + '2' : r + '3')));
+  const TRACKS = {
+    hub: { name:'Menu', bpm:112, lead:'square', vol:.55,
+      lead_: bars(`E5 . G5 . C6 - - . B5 . G5 . E5 - - . | C5 . E5 . A5 - - . G5 . E5 . C5 - - . | F5 . A5 . C6 - - . A5 . F5 . A5 - G5 . | D5 - G5 - B5 - - . A5 . G5 . D5 - - .`),
+      bass: pulse(['C','A','F','G'], 'r - . . o - . . r - . . o - . .'.split(' ')), drums:'k...h...k...h...' },
+    dex: { name:'Pokédex', bpm:96, lead:'triangle', vol:.75,
+      lead_: bars(`A4 . C5 . F5 . C5 . A4 . C5 . F5 . A5 . | A4 . D5 . F5 . D5 . A4 . D5 . F5 . A5 . | A#4 . D5 . F5 . D5 . A#4 . D5 . F5 . A#5 . | C5 . E5 . G5 . E5 . C5 . E5 . G5 . C6 .`),
+      bass: pulse(['F','D','A#','C'], 'r - - - . . . . o - - - . . . .'.split(' ')), drums:'k.......k.......' },
+    quiz: { name:'Quem é esse Pokémon?', bpm:132, lead:'square', vol:.5,
+      lead_: bars(`G5 . D5 . B4 . D5 . G5 . A5 . B5 - - . | E5 . B4 . G4 . B4 . E5 . F#5 . G5 - - . | C5 . E5 . G5 . E5 . C6 - B5 . A5 - G5 . | D5 - F#5 - A5 - D6 - C6 - A5 - F#5 - D5 -`),
+      bass: pulse(['G','E','C','D'], 'r . o . r . o . r . o . r . o .'.split(' ')), drums:'k.h.s.h.k.h.s.hh' },
+    battle: { name:'Batalha', bpm:156, lead:'square', vol:.5,
+      lead_: bars(`A4 . C5 . E5 . A5 - G5 . E5 . C5 . D5 E5 | F5 - - . E5 . C5 . A4 . C5 . F5 . E5 C5 | D5 - - . B4 . G4 . B4 . D5 . G5 - F5 D5 | E5 - - - G#5 - - - B5 - - - G#5 . E5 .`)
+        .concat(bars(`A5 . E5 . C5 . E5 . A5 . B5 . C6 - B5 A5 | F5 . C5 . A4 . C5 . F5 . G5 . A5 - G5 F5 | G5 . D5 . B4 . D5 . G5 . A5 . B5 - A5 G5 | E5 . G#5 . B5 . E6 - D6 - B5 - G#5 - E5 -`)),
+      bass: pulse(['A','F','G','E','A','F','G','E'], 'r o r o r o r o r o r o r o r o'.split(' ')), drums:'k.h.s.h.k.k.s.hh' }
+  };
+  let ctx = null, master = null, sfx = null, timer = 0, cur = null, step = 0, nextT = 0, noise = null;
+  const st = { vol: +(store.get('snd-vol') ?? 45), muted: store.get('snd-mute') === '1', want: 'hub' };
+  const level = () => st.muted ? 0 : st.vol / 100;
+  function init(){
+    if (ctx) return true;
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return false; }
+    master = ctx.createGain(); master.gain.value = level() * .35; master.connect(ctx.destination);
+    sfx = ctx.createGain(); sfx.gain.value = st.muted ? 0 : .6; sfx.connect(ctx.destination);
+    noise = ctx.createBuffer(1, ctx.sampleRate * .5, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return true;
+  }
+  function tone(type, f, t, dur, v, dest){
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.setValueAtTime(v, t + dur * .7); g.gain.linearRampToValueAtTime(0, t + dur);
+    o.connect(g).connect(dest); o.start(t); o.stop(t + dur + .02);
+  }
+  function drum(kind, t){
+    if (kind === 'k'){ const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(40, t + .12); g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .15); o.connect(g).connect(master); o.start(t); o.stop(t + .16); return; }
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise;
+    f.type = kind === 'h' ? 'highpass' : 'bandpass'; f.frequency.value = kind === 'h' ? 7000 : 1800;
+    const len = kind === 'h' ? .04 : .12; g.gain.setValueAtTime(kind === 'h' ? .25 : .5, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+    s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + len + .01);
+  }
+  function holdLen(seq, i){ let n = 1; while (seq[(i + n) % seq.length] === '-' && n < 16) n++; return n; }
+  function tick(){
+    const T = TRACKS[cur]; if (!T) return;
+    const sp = 60 / T.bpm / 4;
+    while (nextT < ctx.currentTime + .15){
+      const L = T.lead_, B = T.bass, i = step;
+      const ln = L[i % L.length]; if (ln && ln !== '.' && ln !== '-') tone(T.lead, freq(ln), nextT, holdLen(L, i % L.length) * sp * .95, .16 * T.vol, master);
+      const bn = B[i % B.length]; if (bn && bn !== '.' && bn !== '-') tone('triangle', freq(bn), nextT, holdLen(B, i % B.length) * sp * .9, .32, master);
+      const dk = T.drums[i % 16]; if (dk !== '.') drum(dk, nextT);
+      nextT += sp; step++;
+    }
+  }
+  function play(name){
+    st.want = name;
+    if (!ctx || ctx.state !== 'running' || st.muted) { stop(); return; }
+    if (cur === name && timer) return;
+    stop(); cur = name; step = 0; nextT = ctx.currentTime + .08;
+    timer = setInterval(tick, 30); tick(); draw();
+  }
+  function stop(){ clearInterval(timer); timer = 0; cur = null; }
+  function apply(){
+    store.set('snd-vol', st.vol); store.set('snd-mute', st.muted ? '1' : '0');
+    if (master) master.gain.setTargetAtTime(level() * .35, ctx.currentTime, .05);
+    if (sfx) sfx.gain.setTargetAtTime(st.muted ? 0 : .6, ctx.currentTime, .05);
+    if (st.muted) stop(); else play(st.want);
+    draw();
+  }
+  function unlock(){
+    if (!init()) return;
+    const go = () => { if (!st.muted) play(st.want); draw(); };
+    if (ctx.state === 'suspended') ctx.resume().then(go).catch(() => {}); else go();
+  }
+  addEventListener('pointerdown', unlock, { capture: true });
+  addEventListener('keydown', unlock, { capture: true });
+  document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else ctx.resume(); });
+
+  // UI
+  const box = document.createElement('div'); box.className = 'sndbox';
+  box.innerHTML = `<div class="sndpanel" id="sndpanel" hidden>
+      <div class="sndtitle">SOM</div>
+      <div class="sndnow" id="sndnow"></div>
+      <label class="sndrow" for="sndvol"><span>Volume</span><span class="num" id="sndpct"></span></label>
+      <input type="range" id="sndvol" min="0" max="100" step="5" aria-label="Volume da música">
+      <button class="btn" id="sndmute"></button>
+    </div>
+    <button class="sndbtn" id="sndbtn" aria-label="Controle de som" aria-expanded="false"></button>`;
+  document.body.appendChild(box);
+  const $p = box.querySelector('#sndpanel');
+  function draw(){
+    const on = !st.muted && st.vol > 0;
+    box.querySelector('#sndbtn').innerHTML = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/>${on ? '<path d="M11 5h1v6h-1zM13 3h1v10h-1z" fill="currentColor"/>' : '<path d="M11 5l1-1 1 1 1-1 1 1-1 1 1 1-1 1-1-1-1 1-1-1 1-1z" fill="currentColor"/>'}</svg>`;
+    box.querySelector('#sndvol').value = st.vol;
+    box.querySelector('#sndpct').textContent = st.vol + '%';
+    box.querySelector('#sndmute').textContent = st.muted ? 'Ligar som' : 'Desligar som';
+    const T = TRACKS[st.want];
+    box.querySelector('#sndnow').textContent = st.muted ? 'Som desligado' : !ctx || ctx.state !== 'running' ? 'Clique em qualquer lugar para tocar' : `Tocando: ${T ? T.name : ''}`;
+  }
+  box.querySelector('#sndbtn').addEventListener('click', () => { $p.hidden = !$p.hidden; box.querySelector('#sndbtn').setAttribute('aria-expanded', !$p.hidden); draw(); });
+  box.querySelector('#sndvol').addEventListener('input', e => { st.vol = +e.target.value; if (st.vol > 0 && st.muted) st.muted = false; apply(); });
+  box.querySelector('#sndmute').addEventListener('click', () => { st.muted = !st.muted; apply(); });
+  document.addEventListener('pointerdown', e => { if (!$p.hidden && !box.contains(e.target)) { $p.hidden = true; box.querySelector('#sndbtn').setAttribute('aria-expanded', 'false'); } });
+  draw();
+  function blip(f = 660, d = .06){ if (!ctx || st.muted) return; const t = ctx.currentTime; const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(sfx); o.start(t); o.stop(t + d + .01); }
+  return { play, blip };
+})();
+
+// ---------- perfil do treinador + ranking (Supabase)
+const Rank = (() => {
+  const CFG = window.POKEHUB_CONFIG || {};
+  const online = !!(CFG.supabaseUrl && CFG.supabaseKey);
+  const AVATARS = [25, 1, 4, 7, 133, 152, 155, 158, 252, 255, 258, 393];
+  const GAMES = { battle: 'Batalha de cartas', quiz: 'Quem é esse Pokémon?', dex: 'Pokédex' };
+  const UNIT = { battle: 'pontos', quiz: 'acertos seguidos', dex: 'Pokémon pesquisados' };
+  let me = null;
+  try { me = JSON.parse(store.get('pokehub-profile') || 'null'); } catch (e) {}
+  let localBest = {}; try { localBest = JSON.parse(store.get('pokehub-best') || '{}'); } catch (e) {}
+  let seen = new Set(); try { seen = new Set(JSON.parse(store.get('pokehub-seen') || '[]')); } catch (e) {}
+
+  async function api(path, opts = {}){
+    const headers = { apikey: CFG.supabaseKey, 'Content-Type': 'application/json' };
+    if (/^eyJ/.test(CFG.supabaseKey)) headers.Authorization = 'Bearer ' + CFG.supabaseKey;
+    const res = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + path, { ...opts, headers: { ...headers, ...(opts.headers || {}) } });
+    const txt = await res.text(); let body = null; try { body = txt ? JSON.parse(txt) : null; } catch (e) {}
+    if (!res.ok) { const err = new Error((body && body.message) || res.statusText); err.code = body && body.code; throw err; }
+    return body;
+  }
+  const rpc = (fn, args) => api('rpc/' + fn, { method: 'POST', body: JSON.stringify(args) });
+
+  // ----- modal de perfil
+  const modal = document.createElement('div'); modal.className = 'pmodal'; modal.hidden = true;
+  modal.innerHTML = `<div class="pbox" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+    <h2 id="ptitle">NOVO TREINADOR</h2>
+    <p class="pintro" id="pintro">Crie seu perfil para entrar no ranking. Ele fica salvo neste navegador.</p>
+    <label for="pnick" class="plabel">Apelido</label>
+    <input id="pnick" maxlength="16" autocomplete="nickname" placeholder="Ex.: Gabriel" spellcheck="false">
+    <div class="plabel">Escolha seu parceiro</div>
+    <div class="pav" id="pav"></div>
+    <div class="perr" id="perr" role="alert"></div>
+    <div class="pact"><button class="btn" id="pcancel">Voltar</button><button class="btn primary" id="pok">Começar</button></div>
+  </div>`;
+  document.body.appendChild(modal);
+  let pick = AVATARS[0], after = null, editing = false;
+  function drawAv(){
+    $('#pav').innerHTML = AVATARS.map(a => `<button class="${a === pick ? 'on' : ''}" data-av="${a}" aria-label="${esc(S.byId.get(a)?.[1] || '')}" aria-pressed="${a === pick}">${S.front[a] ? `<img src="${S.front[a]}" alt="">` : a}</button>`).join('');
+  }
+  $('#pav').addEventListener('click', e => { const b = e.target.closest('[data-av]'); if (b) { pick = +b.dataset.av; drawAv(); beep(990, .04); } });
+  function ask(next, edit = false){
+    after = next; editing = edit;
+    $('#ptitle').textContent = edit ? 'EDITAR PERFIL' : 'NOVO TREINADOR';
+    $('#pintro').textContent = online ? 'Crie seu perfil para entrar no ranking. Ele fica salvo neste navegador.' : 'Crie seu perfil. Nesta versão os recordes ficam só neste navegador; o ranking online funciona na versão publicada na Vercel.';
+    $('#pnick').value = me ? me.nickname : ''; pick = me ? me.avatar : AVATARS[0];
+    $('#perr').textContent = ''; drawAv(); modal.hidden = false; setTimeout(() => $('#pnick').focus(), 30);
+  }
+  function close(){ modal.hidden = true; after = null; }
+  $('#pcancel').addEventListener('click', () => { const wasEdit = editing; close(); if (!wasEdit && location.hash !== '#menu' && location.hash !== '') location.hash = 'menu'; });
+  modal.addEventListener('keydown', e => { if (e.key === 'Escape') $('#pcancel').click(); if (e.key === 'Enter' && e.target.id === 'pnick') $('#pok').click(); e.stopPropagation(); });
+  $('#pok').addEventListener('click', async () => {
+    const nick = $('#pnick').value.trim();
+    if (nick.length < 3) { $('#perr').textContent = 'O apelido precisa ter pelo menos 3 letras.'; return; }
+    if (!/^[\p{L}\p{N}_ .-]+$/u.test(nick)) { $('#perr').textContent = 'Use só letras, números, espaço, ponto, hífen ou _.'; return; }
+    $('#pok').disabled = true; $('#perr').textContent = '';
+    try {
+      if (online) {
+        if (me && me.secret) await rpc('pokehub_update_profile', { p_profile: me.id, p_secret: me.secret, p_nickname: nick, p_avatar: pick });
+        else { const r = await rpc('pokehub_create_profile', { p_nickname: nick, p_avatar: pick }); const row = Array.isArray(r) ? r[0] : r; me = { id: row.id, secret: row.secret }; }
+      } else if (!me) me = { id: 'local' };
+      me.nickname = nick; me.avatar = pick;
+      store.set('pokehub-profile', JSON.stringify(me));
+      beep(880, .08); setTimeout(() => beep(1320, .1), 90);
+      const next = after; close(); drawChip(); if (next) next();
+      if (online) syncLocal();
+    } catch (err) {
+      $('#perr').textContent = err.code === '23505' ? 'Esse apelido já está em uso. Escolha outro.' : 'Não foi possível salvar o perfil agora. Verifique a conexão e tente de novo.';
+    } finally { $('#pok').disabled = false; }
+  });
+
+  // ----- chip no hub
+  function drawChip(){
+    const c = $('#pchip'); if (!c) return;
+    c.innerHTML = me ? `${S.front[me.avatar] ? `<img src="${S.front[me.avatar]}" alt="">` : ''}<span>TREINADOR<br><b>${esc(me.nickname)}</b></span><button class="btn" id="pedit">Editar</button>`
+                     : `<span>SEM PERFIL</span><button class="btn primary" id="pnew">Criar perfil</button>`;
+    c.querySelector('button').addEventListener('click', () => ask(null, !!me));
+  }
+
+  // ----- pontuação
+  async function submit(game, score, finished = true){
+    score = Math.max(0, Math.round(score));
+    if (score > (localBest[game] || 0)) { localBest[game] = score; store.set('pokehub-best', JSON.stringify(localBest)); }
+    if (!online || !me || !me.secret) return;
+    try { await rpc('pokehub_submit_score', { p_profile: me.id, p_secret: me.secret, p_game: game, p_score: score, p_finished: finished }); } catch (e) { console.warn('ranking', e.message); }
+  }
+  function syncLocal(){ for (const [g, v] of Object.entries(localBest)) if (v > 0) submit(g, v, false); }
+  let seenTimer = 0;
+  function sawPokemon(sid){
+    if (seen.has(sid)) return; seen.add(sid); store.set('pokehub-seen', JSON.stringify([...seen]));
+    clearTimeout(seenTimer); seenTimer = setTimeout(() => submit('dex', seen.size, false), 1500);
+  }
+
+  // ----- tela de ranking
+  let tab = 'battle';
+  async function drawRanking(){
+    const box = $('#rankbody'); if (!box) return;
+    document.querySelectorAll('#ranktabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.g === tab));
+    const mine = `<div class="rmine">${Object.keys(GAMES).map(g => `<div><b>${GAMES[g]}</b><span class="num">${localBest[g] || (g === 'dex' ? seen.size : 0)}</span><small>${UNIT[g]}</small></div>`).join('')}</div>`;
+    if (!online) { box.innerHTML = mine + `<div class="rnote">O ranking online aparece quando o site está publicado com o Supabase configurado (veja o README do projeto). Aqui você vê os seus recordes deste navegador.</div>`; return; }
+    box.innerHTML = mine + '<div class="rnote">Carregando ranking...</div>';
+    try {
+      const rows = await api(`pokehub_leaderboard?select=profile_id,nickname,avatar,best,position&game=eq.${tab}&order=best.desc,updated_at.asc&limit=50`);
+      if (tab !== tab) return;
+      box.innerHTML = mine + (rows.length ? `<ol class="rlist">${rows.map(r => `<li class="${me && r.profile_id === me.id ? 'me' : ''}">
+          <span class="rpos num">${r.position}</span>${S.front[r.avatar] ? `<img src="${S.front[r.avatar]}" alt="">` : '<span></span>'}
+          <span class="rnick">${esc(r.nickname)}</span><span class="rscore num">${r.best}</span></li>`).join('')}</ol>`
+        : `<div class="rnote">Ninguém pontuou em ${GAMES[tab]} ainda. Seja o primeiro!</div>`);
+    } catch (e) { box.innerHTML = mine + '<div class="rnote">Não foi possível carregar o ranking agora. Tente de novo em instantes.</div>'; }
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('#ranktabs [data-g]'); if (b) { tab = b.dataset.g; beep(660); drawRanking(); } });
+
+  return { get me(){ return me; }, ask, drawChip, submit, sawPokemon, drawRanking, online };
+})();
+
+S.tab = store.get('dex-tab') || 'sobre';
+boot().catch(err => { $('#count').textContent = 'Não foi possível carregar os dados. Recarregue a página para tentar de novo.'; console.error(err); });
+})();
+</script>
+
+</body>
+</html>
