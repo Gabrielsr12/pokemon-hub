@@ -7,6 +7,7 @@ Hub de jogos Pokémon em estilo console retrô:
 - **Batalha de cartas**: 5 cartas contra a CPU, com escolha de golpes, efeitos e música.
 - **Captura**: 30 Poké Bolas para lançar quando a grama se mexer. Quando acabam, voltam 12 horas depois.
 - **Market**: loja onde você troca PokéMoedas por Poké, Great e Ultra Balls para não esperar a recarga.
+- **Bag**: bolsa com os itens de batalha (Oran Berry, Sitrus Berry, Potion, Super Potion e Revive) e as Poké Bolas.
 - **PC**: caixas com os Pokémon capturados, para afagar, dar apelido, escolher como parceiro ou soltar. A Pokédex marca os capturados e mostra "?" nos que faltam.
 - **Ranking**: perfil de treinador e placar online de cada jogo, salvos no Supabase.
 
@@ -25,7 +26,7 @@ vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 
 Projeto: **pokehub** (`wandbntqhewnuotujfet`, região São Paulo).
 
-Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql` e `0007_chave_login.sql` (cole e clique em **Run**). Todos podem ser rodados de novo sem problema, menos o 0004, que deve ser rodado uma vez só, porque ele dá 15 bolas extras a quem já jogava.
+Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql` e `0008_bolsa_itens.sql` (cole e clique em **Run**). Todos podem ser rodados de novo sem problema, menos o 0004, que deve ser rodado uma vez só, porque ele dá 15 bolas extras a quem já jogava.
 
 O que ele cria:
 
@@ -38,8 +39,9 @@ O que ele cria:
 | `pokehub_balls` | Poké Bolas restantes e hora da recarga de cada treinador |
 | `pokehub_catches` | Pokémon capturados (o PC), com apelido e amizade |
 | `pokehub_wallet` | PokéMoedas de cada treinador e os limites do dia (ninguém lê direto) |
+| `pokehub_bag` | itens de batalha de cada treinador (ninguém lê direto) |
 | `pokehub_sessions` | um segredo para cada navegador que entrou com apelido + chave (ninguém lê direto) |
-| `pokehub_create_profile`, `pokehub_update_profile`, `pokehub_submit_score`, `pokehub_safari_state`, `pokehub_safari_throw`, `pokehub_pc_action`, `pokehub_wallet_state`, `pokehub_battle_start`, `pokehub_coins_win`, `pokehub_market_buy`, `pokehub_set_key`, `pokehub_key_status`, `pokehub_login`, `pokehub_logout` | únicas formas de gravar dados |
+| `pokehub_create_profile`, `pokehub_update_profile`, `pokehub_submit_score`, `pokehub_safari_state`, `pokehub_safari_throw`, `pokehub_pc_action`, `pokehub_wallet_state`, `pokehub_battle_start`, `pokehub_coins_win`, `pokehub_market_buy`, `pokehub_set_key`, `pokehub_key_status`, `pokehub_login`, `pokehub_logout`, `pokehub_bag_state`, `pokehub_bag_use`, `pokehub_market_item` | únicas formas de gravar dados |
 
 Segurança: qualquer pessoa pode **ler** o ranking, mas ninguém escreve direto nas tabelas. Cada perfil recebe um segredo aleatório que fica só no navegador do jogador. O banco guarda apenas o hash desse segredo e exige o segredo para atualizar o perfil ou enviar pontos. Para jogar em outro navegador, o treinador cria uma chave de segurança (guardada só como hash bcrypt) e entra com apelido + chave; o banco então dá um segredo novo àquele navegador. Cinco chaves erradas seguidas travam o login daquele apelido por 15 minutos, e trocar a chave desconecta os outros navegadores. As funções também rejeitam pontuações fora do limite de cada jogo e nunca diminuem um recorde. Na Captura, o banco sorteia o Pokémon, o brilho e se a captura deu certo, e controla as Poké Bolas e a recarga de 12 horas; o navegador só mostra o resultado.
 
@@ -107,3 +109,18 @@ Abre o site em `http://localhost:3000`.
 - Saldo, recompensas e compras ficam no banco (`pokehub_coins_win`, `pokehub_market_buy`), então não dá para criar moedas pelo navegador.
 
 Sem a configuração do Supabase, o site continua funcionando e guarda os recordes só no navegador.
+
+## Bag e itens de batalha
+
+| Item | Efeito | Preço |
+|---|---|---|
+| Oran Berry | cura 30 PS | 20 |
+| Sitrus Berry | cura 1/4 dos PS máximos | 40 |
+| Potion | cura 50 PS | 40 |
+| Super Potion | cura 100 PS | 80 |
+| Revive | revive com metade dos PS | 150 |
+
+- Máximo de 10 de cada na Bag. Todo treinador ganha 3 Oran Berries e 1 Potion.
+- Na Batalha de cartas, na sua vez: BOLSA, escolha o item e depois a carta. Usar um item gasta o turno.
+- Na Captura, 12% das moitas que não trazem bola escondem um item de batalha (Oran 35%, Sitrus 20%, Potion 25%, Super Potion 13%, Revive 7%). A bola lançada volta.
+- Tudo fica no banco (`0008_bolsa_itens.sql`).

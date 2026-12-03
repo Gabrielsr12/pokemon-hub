@@ -651,10 +651,6 @@ body::after,.hub::before{display:none}
 .cointoast{position:fixed;left:50%;top:86px;z-index:76;display:flex;align-items:center;gap:8px;padding:9px 14px;background:#0b1530;border:3px solid #ffd34d;border-radius:10px;
   box-shadow:4px 4px 0 #000;font-family:"Press Start 2P",monospace;font-size:10px;line-height:1.4;color:#ffd34d;pointer-events:none;white-space:nowrap}
 .sf-coins{display:flex;align-items:center;gap:6px}.sf-coins .coinval{color:var(--accent)}
-.hubgrid .side.right{gap:10px}
-.hubgrid .side.right .mitem{gap:8px;padding-block:8px}
-.hubgrid .side.right .mitem .ico{width:86px;height:86px;padding:10px}
-.hubgrid .side.right .mitem:nth-child(4){animation-delay:-3.1s}
 .mk{max-width:980px;margin:18px auto 70px;display:flex;flex-direction:column;gap:14px}
 .mk-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px}
 .mk-wallet,.mk-bag{background:var(--panel);border:3px solid var(--line);box-shadow:4px 4px 0 #000;padding:12px 14px;border-radius:10px;min-width:0}
@@ -698,8 +694,6 @@ body::after,.hub::before{display:none}
 .mk-how li span.g{font-family:var(--f-pix);font-size:9px;color:var(--accent)}
 .mk-today{margin-top:10px;font-family:var(--f-pix);font-size:7px;line-height:1.7;color:var(--muted)}
 @media (max-width:760px){
-  .hubgrid .side.right .mitem{width:24%}
-  .hubgrid .side.right .mitem .ico{width:min(72px,100%);height:auto;padding:8px}
   .mk-top{grid-template-columns:1fr}
   .mk-shelf{grid-template-columns:1fr;padding-top:28px}
   .mk-item{display:grid;grid-template-columns:64px minmax(0,1fr);text-align:left;align-items:center;column-gap:12px}
@@ -710,6 +704,98 @@ body::after,.hub::before{display:none}
   .mk-how ul{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){.mk-item .ball{animation:none!important}}
+
+/* ===== menu: minijogos em destaque + atalhos pequenos ao lado do perfil ===== */
+.hubgrid .side.right{gap:18px}
+.hubgrid .mitem .ico{width:122px;height:122px;padding:14px}
+.hubgrid .mitem .lbl{font-size:11px}
+.hub-bar{position:relative;z-index:1;display:flex;align-items:stretch;justify-content:center;gap:10px;flex-wrap:wrap;width:min(1120px,100%)}
+.hub-bar .pchip{flex:0 1 auto;min-width:0}
+.hub-bar .quick{display:flex;gap:8px}
+.hub-bar .quick .mitem{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:76px;min-width:0;padding:6px 4px 5px;border:3px solid #2f4486;border-radius:10px;background:rgba(255,255,255,.04);box-shadow:3px 3px 0 #000;transform:none;text-align:center}
+.hub-bar .quick .mitem .cur,.hub-bar .quick .mitem .sub{display:none}
+.hub-bar .quick .mitem .ico{width:34px;height:34px;padding:0}
+.hub-bar .quick .mitem .lbl{font-size:7px;line-height:1.4;text-shadow:1px 1px 0 #1a2350}
+.hub-bar .quick .mitem.sel{border-color:#ffd34d;background:rgba(255,211,77,.12);box-shadow:3px 3px 0 #d6312b;transform:none}
+.hub-bar .quick .mitem.sel .ico{animation:none}
+.hub-bar .quick .mitem.sel .lbl{color:#ffd34d}
+.hub-bar .quick .mitem:focus-visible{outline:3px dashed #ffd34d;outline-offset:2px}
+@media (max-width:760px){
+  .hub-bar{gap:8px}
+  .hub-bar .pchip{flex:1 1 100%;justify-content:center;flex-wrap:wrap}
+  .hub-bar .quick{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .hub-bar .quick .mitem{width:auto;padding:6px 2px 5px}
+  .hub-bar .quick .mitem .ico{width:30px;height:30px}
+  .hubgrid .mitem,.hubgrid .side.right .mitem{width:48%}
+  .hubgrid .mitem .ico{width:min(96px,100%);height:auto;aspect-ratio:1;padding:10px}
+  .hubgrid .mitem .lbl{font-size:8px}
+  .hubgrid .side{justify-content:space-around}
+}
+
+/* ===== Bag + itens de batalha ===== */
+.iico{display:inline-grid;place-items:center;width:22px;height:22px;flex:none}
+.iico svg{width:100%;height:100%;image-rendering:pixelated}
+.iico .ball{width:18px;height:18px;--accent:#ef4a3f}
+.bitems:empty{display:none}
+.bitems .ibtn{display:flex;align-items:center;gap:8px;font-family:var(--f-pix);font-size:9px;line-height:1.3;color:var(--fg);background:var(--panel);border:3px solid var(--line);border-radius:10px;box-shadow:3px 3px 0 #000;padding:7px 10px;cursor:pointer;text-align:left;min-width:0}
+.bitems .ibtn b{color:var(--accent);font-weight:400;margin-left:auto}
+.bitems .ibtn:hover:not(:disabled){border-color:var(--accent)}
+.bitems .ibtn:disabled{opacity:.4;cursor:default}
+.bitems .bagbtn{width:100%;justify-content:center;font-size:10px;padding:9px 12px;border-color:#c96a1c;background:linear-gradient(180deg,#2a2d5e,#1b1f48)}
+.bitems .bagbtn b{margin-left:6px}
+.bitems .ilist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bitems .ibtn .inm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.bitems .iclose{justify-content:center;color:var(--muted)}
+.bitems .ipick{display:flex;align-items:center;gap:10px;font-family:var(--f-pix);font-size:9px;line-height:1.5;color:var(--accent);background:rgba(255,211,77,.08);border:3px dashed var(--accent);border-radius:10px;padding:6px 8px 6px 12px}
+.bitems .ipick span:nth-child(2){flex:1;min-width:0}
+.bitems .ipick .btn{font-size:8px;padding:8px 10px}
+.pcard.target{border-color:var(--good)!important;box-shadow:0 0 0 3px var(--good),4px 4px 0 #000!important;animation:tpulse 1s steps(2) infinite}
+.pcard.ko.target{filter:none;opacity:1}
+@keyframes tpulse{50%{box-shadow:0 0 0 3px #9ff0cc,4px 4px 0 #000}}
+.sf-bitem{width:34px;height:34px}.sf-bitem svg{width:100%;height:100%;image-rendering:pixelated}
+.sf-bagbtn{display:flex;align-items:center;gap:6px}.sf-bagbtn .iico{width:18px;height:18px}
+.sf-bagbtn.bump{animation:bump .5s steps(4)}
+.mk-awning.green{background:repeating-linear-gradient(90deg,#3f9a45 0 34px,#f3f3f3 34px 68px)}
+.mk-awning.green::after{background:radial-gradient(circle at 17px 0,#3f9a45 0 10px,transparent 11px) 0 0/68px 10px repeat-x,radial-gradient(circle at 51px 0,#f3f3f3 0 10px,transparent 11px) 0 0/68px 10px repeat-x}
+.mk-shelf.items{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.mk-item .mk-ico{width:54px;height:54px;display:grid;place-items:center;animation:hfloat 3s ease-in-out infinite}
+.mk-item .mk-ico svg{width:100%;height:100%;image-rendering:pixelated}
+.mk-item:nth-child(2n) .mk-ico{animation-delay:-1.4s}
+.bg{max-width:980px;margin:18px auto 14px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:start}
+.bg-side{display:flex;flex-direction:column;gap:10px;background:var(--panel);border:3px solid var(--line);border-radius:14px;box-shadow:4px 4px 0 #000;padding:14px}
+.bg-art{width:140px;height:140px;align-self:center;animation:hfloat 3.4s ease-in-out infinite}
+.bg-art svg{width:100%;height:100%;image-rendering:pixelated}
+.bg-who{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border:3px solid var(--line);border-radius:10px;padding:8px 10px}
+.bg-who small{font-family:var(--f-pix);font-size:7px;line-height:1.6;color:var(--muted)}
+.bg-who span{display:flex;align-items:center;gap:6px}
+.bg-who b{font-family:var(--f-pix);font-size:12px;color:var(--accent);font-weight:400}
+.bg-side .btn{width:100%}
+.bg-main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.bg-pocket{background:var(--panel);border:3px solid var(--line);border-radius:14px;box-shadow:4px 4px 0 #000;padding:12px}
+.bg-pocket h3{display:flex;justify-content:space-between;gap:8px;font-family:var(--f-pix);font-size:10px;line-height:1.5;color:var(--accent);margin:0 0 10px;font-weight:400}
+.bg-pocket h3 small{font-size:7px;color:var(--muted)}
+.bg-list{display:flex;flex-direction:column;gap:6px}
+.bg-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:8px 12px;background:var(--bg);border:3px solid var(--line);border-radius:10px;color:var(--fg);text-align:left;font:inherit}
+button.bg-row{cursor:pointer}
+button.bg-row:hover,.bg-row.on{border-color:var(--accent)}
+.bg-row.on{box-shadow:3px 3px 0 var(--red)}
+.bg-row .iico{width:36px;height:36px}.bg-row .iico .ball{width:26px;height:26px}
+.bg-row.none{opacity:.5}
+.bg-nm{display:flex;flex-direction:column;gap:4px;min-width:0}
+.bg-nm b{font-family:var(--f-pix);font-size:9px;line-height:1.4;font-weight:400}
+.bg-nm span{font-size:14px;color:var(--muted);line-height:1.3}
+.bg-n{font-family:var(--f-pix);font-size:13px;color:var(--accent)}.bg-n small{font-size:7px;color:var(--muted)}
+.bg-note{max-width:980px;margin:0 auto 70px}
+@media (max-width:760px){
+  .bg{grid-template-columns:1fr}
+  .bg-side{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;align-items:center}
+  .bg-art{width:84px;height:84px;grid-row:span 2}
+  .bg-side .btn{grid-column:1 / -1}
+  .bg-row{grid-template-columns:34px minmax(0,1fr) auto;gap:10px;padding:8px}
+  .mk-shelf.items{grid-template-columns:1fr}
+  .mk-item .mk-ico{grid-row:span 3;justify-self:center}
+}
+@media (prefers-reduced-motion:reduce){.mk-item .mk-ico,.bg-art,.pcard.target{animation:none!important}}
 
 /* batalha no celular: mão em grade (sem leque), tudo tocável e cabendo na tela */
 .pcard .tmini{display:none}
@@ -732,6 +818,13 @@ body::after,.hub::before{display:none}
   #battleview .prompt:empty{display:none}
   #battleview .moves{gap:8px}
   #battleview .moves:empty{display:none}
+  #battleview .bitems .ilist{gap:6px}
+  #battleview .bitems .ibtn{font-size:7px;padding:6px 6px;gap:5px;box-shadow:2px 2px 0 #000}
+  #battleview .bitems .ibtn .iico{width:18px;height:18px}
+  #battleview .bitems .ilist .ibtn{flex-wrap:wrap;row-gap:4px}
+  #battleview .bitems .ilist .ibtn .inm{order:3;flex:1 1 100%;white-space:normal;font-size:6px;line-height:1.3}
+  #battleview .bitems .bagbtn{font-size:9px;padding:8px}
+  #battleview .bitems .ipick{font-size:7px;padding:5px 6px 5px 8px;gap:6px}
   #battleview .mbtn{padding:7px 8px 7px 14px;gap:3px;box-shadow:3px 3px 0 #000;min-height:52px;justify-content:center}
   #battleview .mbtn strong{font-size:15px}
   #battleview .mbtn .mi{font-size:11px;gap:5px}
@@ -781,7 +874,51 @@ body::after,.hub::before{display:none}
 <section class="hub" id="hubview" hidden aria-label="Menu de jogos">
   <div class="stars" id="stars" aria-hidden="true"></div>
   <div class="hub-title"><h1>POKE HUB</h1><p>SELECIONE UM JOGO</p></div>
-  <div class="pchip" id="pchip"></div>
+  <div class="hub-bar">
+    <div class="pchip" id="pchip"></div>
+    <nav class="quick" aria-label="Treinador">
+    <button class="mitem" data-go="pc"><span class="cur">▶</span>
+      <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="3" y="3" width="26" height="20" fill="#1a1a1a"/><rect x="4" y="4" width="24" height="18" fill="#c9d6e8"/><rect x="6" y="6" width="20" height="13" fill="#1a1a1a"/>
+        <rect x="7" y="7" width="18" height="11" fill="#3c5fa8"/><rect x="8" y="8" width="4" height="4" fill="#ffd34d"/><rect x="14" y="8" width="4" height="4" fill="#9ff0cc"/><rect x="20" y="8" width="4" height="4" fill="#ef4a3f"/>
+        <rect x="8" y="13" width="4" height="4" fill="#9ff0cc"/><rect x="14" y="13" width="4" height="4" fill="#ef4a3f"/><rect x="20" y="13" width="4" height="4" fill="#ffd34d"/>
+        <rect x="13" y="23" width="6" height="3" fill="#1a1a1a"/><rect x="7" y="26" width="18" height="4" fill="#1a1a1a"/><rect x="8" y="27" width="16" height="2" fill="#93a9da"/>
+        <rect x="22" y="20" width="2" height="1" fill="#4fdc7f"/>
+      </svg></span>
+      <span class="lbl">PC<span class="sub">Veja e cuide dos Pokémon que você capturou.</span></span></button>
+    <button class="mitem" data-go="market"><span class="cur">▶</span>
+      <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="2" y="3" width="28" height="10" fill="#1a1a1a"/>
+        <rect x="3" y="4" width="4" height="7" fill="#ef4a3f"/><rect x="7" y="4" width="4" height="7" fill="#f3f3f3"/><rect x="11" y="4" width="4" height="7" fill="#ef4a3f"/><rect x="15" y="4" width="4" height="7" fill="#f3f3f3"/>
+        <rect x="19" y="4" width="4" height="7" fill="#ef4a3f"/><rect x="23" y="4" width="4" height="7" fill="#f3f3f3"/><rect x="27" y="4" width="2" height="7" fill="#ef4a3f"/>
+        <rect x="3" y="11" width="4" height="2" fill="#ef4a3f"/><rect x="11" y="11" width="4" height="2" fill="#ef4a3f"/><rect x="19" y="11" width="4" height="2" fill="#ef4a3f"/><rect x="27" y="11" width="2" height="2" fill="#ef4a3f"/>
+        <rect x="4" y="13" width="2" height="9" fill="#1a1a1a"/><rect x="26" y="13" width="2" height="9" fill="#1a1a1a"/>
+        <rect x="9" y="14" width="6" height="2" fill="#1a1a1a"/><rect x="8" y="16" width="8" height="5" fill="#1a1a1a"/><rect x="9" y="16" width="6" height="2" fill="#ef4a3f"/><rect x="9" y="19" width="6" height="1" fill="#f3f3f3"/><rect x="11" y="17" width="2" height="2" fill="#fff"/>
+        <rect x="18" y="14" width="7" height="7" fill="#1a1a1a"/><rect x="19" y="15" width="5" height="5" fill="#ffd34d"/><rect x="20" y="16" width="1" height="3" fill="#c99a1a"/><rect x="21" y="16" width="2" height="1" fill="#c99a1a"/><rect x="21" y="18" width="1" height="1" fill="#c99a1a"/><rect x="22" y="17" width="1" height="1" fill="#c99a1a"/>
+        <rect x="2" y="21" width="28" height="9" fill="#1a1a1a"/><rect x="3" y="22" width="26" height="7" fill="#c98a3a"/><rect x="3" y="22" width="26" height="2" fill="#e8b062"/><rect x="3" y="26" width="26" height="1" fill="#9a5f22"/>
+      </svg></span>
+      <span class="lbl">MARKET<span class="sub">Troque PokéMoedas por Poké, Great e Ultra Balls.</span></span></button>
+    <button class="mitem" data-go="bolsa"><span class="cur">▶</span>
+      <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="11" y="2" width="10" height="2" fill="#1a1a1a"/><rect x="9" y="4" width="3" height="5" fill="#1a1a1a"/><rect x="20" y="4" width="3" height="5" fill="#1a1a1a"/>
+        <rect x="4" y="8" width="24" height="22" fill="#1a1a1a"/><rect x="5" y="9" width="22" height="20" fill="#e0862f"/>
+        <rect x="5" y="9" width="22" height="8" fill="#c96a1c"/><rect x="7" y="10" width="4" height="2" fill="#f0a65a"/><rect x="5" y="17" width="22" height="1" fill="#1a1a1a"/>
+        <rect x="14" y="14" width="4" height="6" fill="#1a1a1a"/><rect x="15" y="15" width="2" height="4" fill="#ffd34d"/>
+        <rect x="8" y="21" width="16" height="7" fill="#1a1a1a"/><rect x="9" y="22" width="14" height="5" fill="#c96a1c"/><rect x="9" y="22" width="14" height="1" fill="#f0a65a"/>
+        <rect x="2" y="13" width="2" height="12" fill="#1a1a1a"/><rect x="28" y="13" width="2" height="12" fill="#1a1a1a"/>
+      </svg></span>
+      <span class="lbl">BAG<span class="sub">Sua bolsa: Berries, Potions, Revives e Poké Bolas.</span></span></button>
+    <button class="mitem" data-go="ranking"><span class="cur">▶</span>
+      <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="8" y="4" width="16" height="2" fill="#1a1a1a"/><rect x="7" y="6" width="18" height="10" fill="#1a1a1a"/><rect x="8" y="6" width="16" height="9" fill="#ffd34d"/><rect x="10" y="7" width="3" height="6" fill="#fff3b0"/>
+        <rect x="3" y="7" width="5" height="2" fill="#1a1a1a"/><rect x="3" y="9" width="2" height="4" fill="#1a1a1a"/><rect x="4" y="12" width="4" height="2" fill="#1a1a1a"/>
+        <rect x="24" y="7" width="5" height="2" fill="#1a1a1a"/><rect x="27" y="9" width="2" height="4" fill="#1a1a1a"/><rect x="24" y="12" width="4" height="2" fill="#1a1a1a"/>
+        <rect x="10" y="15" width="12" height="2" fill="#c99a1a"/><rect x="14" y="17" width="4" height="5" fill="#c99a1a"/><rect x="13" y="17" width="1" height="5" fill="#1a1a1a"/><rect x="18" y="17" width="1" height="5" fill="#1a1a1a"/>
+        <rect x="9" y="22" width="14" height="6" fill="#1a1a1a"/><rect x="10" y="23" width="12" height="4" fill="#d6312b"/><rect x="14" y="24" width="4" height="2" fill="#ffd34d"/>
+      </svg></span>
+      <span class="lbl">RANK<span class="sub">Veja os melhores treinadores em cada jogo.</span></span></button>
+    </nav>
+  </div>
   <div class="hubgrid" id="menu">
     <nav class="menu side left" aria-label="Jogos">
     <button class="mitem sel" data-go="dex"><span class="cur">▶</span>
@@ -798,13 +935,6 @@ body::after,.hub::before{display:none}
     <button class="mitem" data-go="jogo"><span class="cur">▶</span>
       <span class="ico"><span class="silwrap"><img id="hubsil" alt=""><b>?</b></span></span>
       <span class="lbl">QUEM E ESSE POKEMON?<span class="sub">Adivinhe o Pokémon pela silhueta.</span></span></button>
-    <button class="mitem" data-go="batalha"><span class="cur">▶</span>
-      <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
-        <g transform="rotate(-14 11 17)"><rect x="3" y="6" width="14" height="20" fill="#1a1a1a"/><rect x="4" y="7" width="12" height="18" fill="#2a8de0"/><rect x="6" y="9" width="8" height="8" fill="#bfe6ff"/><rect x="6" y="19" width="8" height="1" fill="#fff"/><rect x="6" y="21" width="5" height="1" fill="#fff"/></g>
-        <g transform="rotate(14 21 17)"><rect x="15" y="6" width="14" height="20" fill="#1a1a1a"/><rect x="16" y="7" width="12" height="18" fill="#d6312b"/><rect x="18" y="9" width="8" height="8" fill="#ffd1c9"/><rect x="18" y="19" width="8" height="1" fill="#fff"/><rect x="18" y="21" width="5" height="1" fill="#fff"/></g>
-        <rect x="11" y="18" width="10" height="10" fill="#1a1a1a"/><rect x="12" y="19" width="8" height="4" fill="#ef4a3f"/><rect x="12" y="23" width="8" height="1" fill="#1a1a1a"/><rect x="12" y="24" width="8" height="3" fill="#f3f3f3"/><rect x="15" y="22" width="2" height="3" fill="#1a1a1a"/><rect x="15" y="23" width="2" height="1" fill="#fff"/>
-      </svg></span>
-      <span class="lbl">BATALHA DE CARTAS<span class="sub">5 cartas contra a CPU. Nocauteie todos para vencer.</span></span></button>
     </nav>
     <div class="arena-wrap">
       <div class="arena" id="arena" aria-hidden="true">
@@ -817,6 +947,13 @@ body::after,.hub::before{display:none}
       <div class="hubdesc" id="hubdesc" aria-live="polite"><b>POKEDEX</b><span>Consulte os 1.025 Pokémon.</span></div>
     </div>
     <nav class="menu side right" aria-label="Mais jogos">
+    <button class="mitem" data-go="batalha"><span class="cur">▶</span>
+      <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <g transform="rotate(-14 11 17)"><rect x="3" y="6" width="14" height="20" fill="#1a1a1a"/><rect x="4" y="7" width="12" height="18" fill="#2a8de0"/><rect x="6" y="9" width="8" height="8" fill="#bfe6ff"/><rect x="6" y="19" width="8" height="1" fill="#fff"/><rect x="6" y="21" width="5" height="1" fill="#fff"/></g>
+        <g transform="rotate(14 21 17)"><rect x="15" y="6" width="14" height="20" fill="#1a1a1a"/><rect x="16" y="7" width="12" height="18" fill="#d6312b"/><rect x="18" y="9" width="8" height="8" fill="#ffd1c9"/><rect x="18" y="19" width="8" height="1" fill="#fff"/><rect x="18" y="21" width="5" height="1" fill="#fff"/></g>
+        <rect x="11" y="18" width="10" height="10" fill="#1a1a1a"/><rect x="12" y="19" width="8" height="4" fill="#ef4a3f"/><rect x="12" y="23" width="8" height="1" fill="#1a1a1a"/><rect x="12" y="24" width="8" height="3" fill="#f3f3f3"/><rect x="15" y="22" width="2" height="3" fill="#1a1a1a"/><rect x="15" y="23" width="2" height="1" fill="#fff"/>
+      </svg></span>
+      <span class="lbl">BATALHA DE CARTAS<span class="sub">5 cartas contra a CPU. Nocauteie todos para vencer.</span></span></button>
     <button class="mitem" data-go="captura"><span class="cur">▶</span>
       <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="10" y="2" width="12" height="2" fill="#1a1a1a"/><rect x="8" y="4" width="16" height="2" fill="#1a1a1a"/><rect x="6" y="6" width="20" height="8" fill="#1a1a1a"/>
@@ -828,36 +965,6 @@ body::after,.hub::before{display:none}
         <rect x="1" y="24" width="30" height="1" fill="#2c6b2a"/><rect x="1" y="28" width="30" height="1" fill="#2c6b2a"/>
       </svg></span>
       <span class="lbl">CAPTURA<span class="sub">30 Poké Bolas. Lance quando a grama se mexer.</span></span></button>
-    <button class="mitem" data-go="market"><span class="cur">▶</span>
-      <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="2" y="3" width="28" height="10" fill="#1a1a1a"/>
-        <rect x="3" y="4" width="4" height="7" fill="#ef4a3f"/><rect x="7" y="4" width="4" height="7" fill="#f3f3f3"/><rect x="11" y="4" width="4" height="7" fill="#ef4a3f"/><rect x="15" y="4" width="4" height="7" fill="#f3f3f3"/>
-        <rect x="19" y="4" width="4" height="7" fill="#ef4a3f"/><rect x="23" y="4" width="4" height="7" fill="#f3f3f3"/><rect x="27" y="4" width="2" height="7" fill="#ef4a3f"/>
-        <rect x="3" y="11" width="4" height="2" fill="#ef4a3f"/><rect x="11" y="11" width="4" height="2" fill="#ef4a3f"/><rect x="19" y="11" width="4" height="2" fill="#ef4a3f"/><rect x="27" y="11" width="2" height="2" fill="#ef4a3f"/>
-        <rect x="4" y="13" width="2" height="9" fill="#1a1a1a"/><rect x="26" y="13" width="2" height="9" fill="#1a1a1a"/>
-        <rect x="9" y="14" width="6" height="2" fill="#1a1a1a"/><rect x="8" y="16" width="8" height="5" fill="#1a1a1a"/><rect x="9" y="16" width="6" height="2" fill="#ef4a3f"/><rect x="9" y="19" width="6" height="1" fill="#f3f3f3"/><rect x="11" y="17" width="2" height="2" fill="#fff"/>
-        <rect x="18" y="14" width="7" height="7" fill="#1a1a1a"/><rect x="19" y="15" width="5" height="5" fill="#ffd34d"/><rect x="20" y="16" width="1" height="3" fill="#c99a1a"/><rect x="21" y="16" width="2" height="1" fill="#c99a1a"/><rect x="21" y="18" width="1" height="1" fill="#c99a1a"/><rect x="22" y="17" width="1" height="1" fill="#c99a1a"/>
-        <rect x="2" y="21" width="28" height="9" fill="#1a1a1a"/><rect x="3" y="22" width="26" height="7" fill="#c98a3a"/><rect x="3" y="22" width="26" height="2" fill="#e8b062"/><rect x="3" y="26" width="26" height="1" fill="#9a5f22"/>
-      </svg></span>
-      <span class="lbl">MARKET<span class="sub">Troque PokéMoedas por Poké, Great e Ultra Balls.</span></span></button>
-    <button class="mitem" data-go="pc"><span class="cur">▶</span>
-      <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="3" y="3" width="26" height="20" fill="#1a1a1a"/><rect x="4" y="4" width="24" height="18" fill="#c9d6e8"/><rect x="6" y="6" width="20" height="13" fill="#1a1a1a"/>
-        <rect x="7" y="7" width="18" height="11" fill="#3c5fa8"/><rect x="8" y="8" width="4" height="4" fill="#ffd34d"/><rect x="14" y="8" width="4" height="4" fill="#9ff0cc"/><rect x="20" y="8" width="4" height="4" fill="#ef4a3f"/>
-        <rect x="8" y="13" width="4" height="4" fill="#9ff0cc"/><rect x="14" y="13" width="4" height="4" fill="#ef4a3f"/><rect x="20" y="13" width="4" height="4" fill="#ffd34d"/>
-        <rect x="13" y="23" width="6" height="3" fill="#1a1a1a"/><rect x="7" y="26" width="18" height="4" fill="#1a1a1a"/><rect x="8" y="27" width="16" height="2" fill="#93a9da"/>
-        <rect x="22" y="20" width="2" height="1" fill="#4fdc7f"/>
-      </svg></span>
-      <span class="lbl">PC<span class="sub">Veja e cuide dos Pokémon que você capturou.</span></span></button>
-    <button class="mitem" data-go="ranking"><span class="cur">▶</span>
-      <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="8" y="4" width="16" height="2" fill="#1a1a1a"/><rect x="7" y="6" width="18" height="10" fill="#1a1a1a"/><rect x="8" y="6" width="16" height="9" fill="#ffd34d"/><rect x="10" y="7" width="3" height="6" fill="#fff3b0"/>
-        <rect x="3" y="7" width="5" height="2" fill="#1a1a1a"/><rect x="3" y="9" width="2" height="4" fill="#1a1a1a"/><rect x="4" y="12" width="4" height="2" fill="#1a1a1a"/>
-        <rect x="24" y="7" width="5" height="2" fill="#1a1a1a"/><rect x="27" y="9" width="2" height="4" fill="#1a1a1a"/><rect x="24" y="12" width="4" height="2" fill="#1a1a1a"/>
-        <rect x="10" y="15" width="12" height="2" fill="#c99a1a"/><rect x="14" y="17" width="4" height="5" fill="#c99a1a"/><rect x="13" y="17" width="1" height="5" fill="#1a1a1a"/><rect x="18" y="17" width="1" height="5" fill="#1a1a1a"/>
-        <rect x="9" y="22" width="14" height="6" fill="#1a1a1a"/><rect x="10" y="23" width="12" height="4" fill="#d6312b"/><rect x="14" y="24" width="4" height="2" fill="#ffd34d"/>
-      </svg></span>
-      <span class="lbl">RANKING<span class="sub">Veja os melhores treinadores em cada jogo.</span></span></button>
     </nav>
   </div>
   <div class="press" id="press">CARREGANDO...</div>
@@ -882,6 +989,7 @@ body::after,.hub::before{display:none}
         <button id="m-pc" aria-pressed="false">PC</button>
         <button id="m-market" aria-pressed="false">Market</button>
         <button id="m-rank" aria-pressed="false">Ranking</button>
+        <button id="m-bag" aria-pressed="false">Bolsa</button>
       </div>
     </div>
     <div class="controls" id="ctl">
@@ -941,6 +1049,7 @@ body::after,.hub::before{display:none}
     </div>
     <div class="prompt" id="bprompt"></div>
     <div class="moves" id="bmoves"></div>
+    <div class="bitems" id="bitems"></div>
     <div class="hand" id="bhand" aria-label="Sua mão de cartas"></div>
     <div id="bfinal" hidden></div>
     <div class="bt-bar">
@@ -951,7 +1060,7 @@ body::after,.hub::before{display:none}
       </div>
     </div>
     <div class="log" id="blog" aria-label="Registro da batalha"></div>
-    <p class="note">Cada lado tem 5 Pokémon aleatórios no nível 50, com até 4 golpes de ataque aprendidos por nível. A vida continua entre as trocas: você pode recolher um Pokémon e mandá-lo de volta depois, mas trocar gasta o seu turno. Um Pokémon que desmaia sai do jogo. O dano segue a fórmula dos jogos, com status, bônus do mesmo tipo (1,5×), vantagem de tipo (até 4×), crítico e precisão.</p>
+    <p class="note">Cada lado tem 5 Pokémon aleatórios no nível 50, com até 4 golpes de ataque aprendidos por nível. A vida continua entre as trocas: você pode recolher um Pokémon e mandá-lo de volta depois, mas trocar gasta o seu turno. Um Pokémon que desmaia sai do jogo, a não ser que você use um Revive. Na sua vez, toque em BOLSA para usar Berries, Potions e Revives: escolha o item e depois a carta. Usar um item também gasta o turno. O dano segue a fórmula dos jogos, com status, bônus do mesmo tipo (1,5×), vantagem de tipo (até 4×), crítico e precisão.</p>
   </div>
 </main>
 
@@ -976,6 +1085,14 @@ body::after,.hub::before{display:none}
         <button data-b="ultra" aria-pressed="false" title="Ultra Ball: chance de captura x2 (tecla 3)"><span class="ball ultra"></span>ULTRA <b>0</b></button>
       </div>
       <button class="btn sf-coins" id="sfmarket" title="Comprar bolas no Market"><i class="coin" aria-hidden="true"></i><span class="coinval">...</span> · Market</button>
+      <button class="btn sf-bagbtn" id="sfbag" title="Abrir a Bag"><span class="iico" aria-hidden="true"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="11" y="2" width="10" height="2" fill="#1a1a1a"/><rect x="9" y="4" width="3" height="5" fill="#1a1a1a"/><rect x="20" y="4" width="3" height="5" fill="#1a1a1a"/>
+        <rect x="4" y="8" width="24" height="22" fill="#1a1a1a"/><rect x="5" y="9" width="22" height="20" fill="#e0862f"/>
+        <rect x="5" y="9" width="22" height="8" fill="#c96a1c"/><rect x="7" y="10" width="4" height="2" fill="#f0a65a"/><rect x="5" y="17" width="22" height="1" fill="#1a1a1a"/>
+        <rect x="14" y="14" width="4" height="6" fill="#1a1a1a"/><rect x="15" y="15" width="2" height="4" fill="#ffd34d"/>
+        <rect x="8" y="21" width="16" height="7" fill="#1a1a1a"/><rect x="9" y="22" width="14" height="5" fill="#c96a1c"/><rect x="9" y="22" width="14" height="1" fill="#f0a65a"/>
+        <rect x="2" y="13" width="2" height="12" fill="#1a1a1a"/><rect x="28" y="13" width="2" height="12" fill="#1a1a1a"/>
+      </svg></span>Bag</button>
       <button class="btn" id="sfpc">Abrir PC</button>
     </div>
     <div class="sf-field" id="sffield">
@@ -986,6 +1103,7 @@ body::after,.hub::before{display:none}
     <div class="sf-last"><h3>ULTIMAS CAPTURAS</h3><div class="sf-strip" id="sflast"></div></div>
     <p class="note">Quando uma moita balançar, clique nela (ou aperte Espaço) para lançar uma Poké Bola. O Pokémon e a captura são sorteados na hora: os comuns aparecem mais e são mais fáceis de pegar; os lendários são raros e difíceis. Há 1 chance em 256 de aparecer um Pokémon brilhante. Você tem 30 Poké Bolas. Quando elas acabam, as 30 voltam 12 horas depois. Tudo que você pega vai para o PC.</p>
     <p class="note">Itens na grama: se você tiver menos de 30 bolas, às vezes a moita esconde uma Poké Bola (16,8% das moitas), uma Great Ball (5,3%) ou uma Ultra Ball (1,9%) em vez de um Pokémon. Acertou a moita, o item é seu na hora e a bola lançada volta para a bolsa. A bolsa nunca passa de 30 bolas; com ela cheia, só aparecem Pokémon. Escolha a bola no topo (ou aperte 1, 2 e 3): a Great Ball aumenta a chance de captura em 1,5 vez e a Ultra Ball dobra.</p>
+    <p class="note">Itens de batalha: algumas moitas escondem uma Oran Berry, Sitrus Berry, Potion, Super Potion ou Revive. Eles vão para a Bag (até 10 de cada) e servem na Batalha de cartas. A bola lançada também volta para a bolsa.</p>
   </div>
 </main>
 
@@ -996,8 +1114,9 @@ body::after,.hub::before{display:none}
       <div class="mk-bag"><small>SUA BOLSA</small><div class="sf-balls" id="mkballs" role="img"></div>
         <div class="mk-baginfo"><span id="mkbagtxt">30 / 30 BOLAS</span><span id="mktimer"></span></div></div>
     </div>
-    <div class="mk-msg" id="mkmsg" aria-live="polite">Bem-vindo ao Market! Escolha a bola e a quantidade.</div>
+    <div class="mk-msg" id="mkmsg" aria-live="polite">Bem-vindo ao Market! Escolha o item e a quantidade.</div>
     <div class="mk-store"><div class="mk-awning"></div><div class="mk-sign">POKE MARKET</div><div class="mk-shelf" id="mkshelf"></div></div>
+    <div class="mk-store"><div class="mk-awning green"></div><div class="mk-sign">ITENS DE BATALHA</div><div class="mk-shelf items" id="mkitems"></div></div>
     <div class="mk-how"><h3>COMO GANHAR POKEMOEDAS</h3>
       <ul>
         <li><b>QUEM E ESSE POKEMON?</b><span class="g">+5 por acerto</span><span>Até 300 moedas por dia.</span></li>
@@ -1006,8 +1125,39 @@ body::after,.hub::before{display:none}
       </ul>
       <div class="mk-today" id="mktoday"></div>
     </div>
-    <p class="note">A bolsa guarda no máximo 30 bolas no total. Comprar quando as bolas acabaram cancela a espera da recarga; se elas acabarem de novo, a recarga grátis de 12 horas recomeça. Todo treinador começa com 100 PokéMoedas. O saldo e as compras ficam no servidor.</p>
+    <p class="note">Os itens de batalha vão para a Bag (no máximo 10 de cada) e são usados na Batalha de cartas. A bolsa guarda no máximo 30 bolas no total. Comprar quando as bolas acabaram cancela a espera da recarga; se elas acabarem de novo, a recarga grátis de 12 horas recomeça. Todo treinador começa com 100 PokéMoedas. O saldo e as compras ficam no servidor.</p>
   </div>
+</main>
+
+<main class="wrap" id="bagview" hidden>
+  <div class="bg">
+    <aside class="bg-side">
+      <div class="bg-art"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="11" y="2" width="10" height="2" fill="#1a1a1a"/><rect x="9" y="4" width="3" height="5" fill="#1a1a1a"/><rect x="20" y="4" width="3" height="5" fill="#1a1a1a"/>
+        <rect x="4" y="8" width="24" height="22" fill="#1a1a1a"/><rect x="5" y="9" width="22" height="20" fill="#e0862f"/>
+        <rect x="5" y="9" width="22" height="8" fill="#c96a1c"/><rect x="7" y="10" width="4" height="2" fill="#f0a65a"/><rect x="5" y="17" width="22" height="1" fill="#1a1a1a"/>
+        <rect x="14" y="14" width="4" height="6" fill="#1a1a1a"/><rect x="15" y="15" width="2" height="4" fill="#ffd34d"/>
+        <rect x="8" y="21" width="16" height="7" fill="#1a1a1a"/><rect x="9" y="22" width="14" height="5" fill="#c96a1c"/><rect x="9" y="22" width="14" height="1" fill="#f0a65a"/>
+        <rect x="2" y="13" width="2" height="12" fill="#1a1a1a"/><rect x="28" y="13" width="2" height="12" fill="#1a1a1a"/>
+      </svg></div>
+      <div class="bg-who"><small>POKEMOEDAS</small><span><i class="coin" aria-hidden="true"></i><b class="coinval">...</b></span></div>
+      <div class="bg-who"><small>ITENS NA BAG</small><b id="bgtotal">0</b></div>
+      <button class="btn primary" id="bgmarket">Comprar no Market</button>
+      <button class="btn" id="bgbattle">Ir para a Batalha</button>
+    </aside>
+    <div class="bg-main">
+      <div class="bg-pocket">
+        <h3>ITENS DE BATALHA <small>ATE 10 DE CADA</small></h3>
+        <div class="bg-list" id="bgitems" role="list"></div>
+      </div>
+      <div class="bg-pocket">
+        <h3>POKE BOLAS <small id="bgballtxt">0 / 30</small></h3>
+        <div class="bg-list" id="bgballs" role="list"></div>
+      </div>
+      <div class="mk-msg" id="bgmsg" aria-live="polite">Toque num item para ver o que ele faz.</div>
+    </div>
+  </div>
+  <p class="note bg-note">Use os itens na Batalha de cartas: na sua vez, toque em BOLSA, escolha o item e depois a carta. Usar um item gasta o turno, como trocar de Pokémon. Você acha itens nas moitas da Captura e compra no Market com PokéMoedas.</p>
 </main>
 
 <main class="wrap" id="pcview" hidden>
@@ -1182,6 +1332,7 @@ function route(){
   if (h === 'captura') { setMode('safari'); return; }
   if (h === 'pc') { setMode('pc'); return; }
   if (h === 'market') { setMode('market'); return; }
+  if (h === 'bolsa') { setMode('bag'); return; }
   const m = /^p(\d+)$/.exec(h);
   if (m && S.byId.has(+m[1])) { setMode('dex'); showDetail(+m[1]); } else if (h === 'dex') { setMode('dex'); closeDetail(true); } else { setMode('hub'); }
 }
@@ -1422,10 +1573,10 @@ function tabForms(id, d, sp){
 
 // ---------- game
 const G = { score:0, streak:0, best:+(store.get('dex-best')||0), answer:null, done:false };
-const VIEWS = { dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview' };
-const TITLES = { dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKE MARKET' };
-const TRACK = { hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc' };
-const TABS = { dex:'#m-dex', game:'#m-game', battle:'#m-battle', ranking:'#m-rank', safari:'#m-safari', pc:'#m-pc', market:'#m-market' };
+const VIEWS = { dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview' };
+const TITLES = { dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKE MARKET', bag:'BAG' };
+const TRACK = { hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc' };
+const TABS = { dex:'#m-dex', game:'#m-game', battle:'#m-battle', ranking:'#m-rank', safari:'#m-safari', pc:'#m-pc', market:'#m-market', bag:'#m-bag' };
 function setMode(m){
   if (m !== 'hub' && m !== 'ranking' && !Rank.me) { setMode('hub'); Rank.ask(() => setMode(m)); return; }
   const hub = m === 'hub';
@@ -1434,7 +1585,7 @@ function setMode(m){
   Music.play(TRACK[m] || 'hub');
   if (m !== 'safari') Safari.leave();
   if (!hub) Arena.stop();
-  if (hub) { Market.leave(); closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
+  if (hub) { Market.leave(); Bag.leave(); closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
   $('#modeTitle').textContent = TITLES[m];
   for (const [k, v] of Object.entries(TABS)) $(v).setAttribute('aria-pressed', k === m);
   $('#m-home').setAttribute('aria-pressed', false);
@@ -1446,7 +1597,9 @@ function setMode(m){
   if (m === 'safari') Safari.enter();
   if (m === 'pc') PC.enter();
   if (m === 'market') Market.enter(); else Market.leave();
+  if (m === 'bag') Bag.enter(); else Bag.leave();
 }
+$('#m-bag').addEventListener('click', () => { location.hash = 'bolsa'; });
 $('#m-safari').addEventListener('click', () => { location.hash = 'captura'; });
 $('#m-pc').addEventListener('click', () => { location.hash = 'pc'; });
 $('#m-market').addEventListener('click', () => { location.hash = 'market'; });
@@ -1455,7 +1608,8 @@ $('#m-home').addEventListener('click', () => { location.hash = 'menu'; });
 $('#m-rank').addEventListener('click', () => { location.hash = 'ranking'; });
 // ---------- hub menu
 let hubSel = 0, actx = null;
-const items = () => [...document.querySelectorAll('#menu .mitem')];
+const items = () => [...document.querySelectorAll('#hubview .mitem')];
+hubSel = Math.max(0, items().findIndex(x => x.dataset.go === 'dex'));
 function beep(f = 660, d = 0.06){ Music.blip(f, d); }
 function hubSelect(i, sound = true){ const it = items(); i = (i + it.length) % it.length; if (i !== hubSel && sound) beep(660); hubSel = i; it.forEach((x, k) => x.classList.toggle('sel', k === i));
   const l = it[i].querySelector('.lbl'); $('#hubdesc b').textContent = l.firstChild.textContent.trim(); $('#hubdesc span').textContent = l.querySelector('.sub').textContent; }
@@ -1466,9 +1620,9 @@ function hubMove(dx, dy){
   if (best < 0) return; hubSelect(best); it[best].focus({ preventScroll: true });
 }
 function hubGo(i){ const it = items()[i]; beep(880, .08); setTimeout(() => beep(1320, .1), 90); setTimeout(() => { location.hash = it.dataset.go; }, 200); }
-$('#menu').addEventListener('mouseover', e => { const it = e.target.closest('.mitem'); if (it) hubSelect(items().indexOf(it)); });
-$('#menu').addEventListener('focusin', e => { const it = e.target.closest('.mitem'); if (it) hubSelect(items().indexOf(it), false); });
-$('#menu').addEventListener('click', e => { const it = e.target.closest('.mitem'); if (it) hubGo(items().indexOf(it)); });
+$('#hubview').addEventListener('mouseover', e => { const it = e.target.closest('.mitem'); if (it) hubSelect(items().indexOf(it)); });
+$('#hubview').addEventListener('focusin', e => { const it = e.target.closest('.mitem'); if (it) hubSelect(items().indexOf(it), false); });
+$('#hubview').addEventListener('click', e => { const it = e.target.closest('.mitem'); if (it) hubGo(items().indexOf(it)); });
 document.addEventListener('keydown', e => {
   if ($('#hubview').hidden) return;
   const dir = { ArrowDown: [0, 1], s: [0, 1], ArrowUp: [0, -1], w: [0, -1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] }[e.key];
@@ -1588,7 +1742,7 @@ $('#gopen').addEventListener('click', () => { const id = G.answer[0]; G.answer =
 
 
 // ---------- battle
-const B = { started:false, busy:false, phase:'idle', you:[], cpu:[], ay:null, ac:null, back:{} };
+const B = { started:false, busy:false, phase:'idle', you:[], cpu:[], ay:null, ac:null, back:{}, item:null, bagOpen:false };
 let backP = null;
 const getBack = () => backP || (backP = lazy('data/back.json').catch(() => ({})));
 const sleep = ms => new Promise(r => setTimeout(r, ms / (+$('#bspeed').value || 1)));
@@ -1635,12 +1789,12 @@ const alive = team => team.filter(f => f.hp > 0);
 function drawHand(){
   const n = B.you.length, mid = (n - 1) / 2, narrow = innerWidth < 620;
   const spread = narrow ? 44 : 118, rot = narrow ? 6 : 8;
-  const pickable = f => f.hp > 0 && f !== B.ay && !B.busy && (B.phase === 'pick' || B.phase === 'move');
+  const pickable = f => B.item ? !B.busy && canUse(B.item, f) : f.hp > 0 && f !== B.ay && !B.busy && (B.phase === 'pick' || B.phase === 'move');
   $('#bhand').classList.toggle('locked', B.busy || B.phase === 'over');
   $('#bhand').innerHTML = B.you.map((f, i) => {
     const o = i - mid, pct = f.hp / f.max * 100;
     const label = f.hp <= 0 ? '<span class="res" style="background:var(--bad)">FORA</span>' : f === B.ay ? '<span class="res" style="background:var(--good)">EM CAMPO</span>' : '';
-    return `<button class="pcard${f.hp <= 0 ? ' ko' : ''}${f === B.ay ? ' onfield' : ''}" data-b="${i}" ${pickable(f) ? '' : 'disabled'}
+    return `<button class="pcard${f.hp <= 0 ? ' ko' : ''}${f === B.ay ? ' onfield' : ''}${B.item && pickable(f) ? ' target' : ''}" data-b="${i}" ${pickable(f) ? '' : 'disabled'}
       style="--x:${o * spread}px;--y:${Math.abs(o) ** 1.6 * 9}px;--r:${o * rot}deg;--z:${i + 1}" aria-label="${esc(f.name)}, ${f.hp} de ${f.max} PS">
       ${label}<div class="art"><img src="${S.front[f.id]}" alt=""></div>
       <span class="nm">${esc(f.name)}</span><span class="types">${f.types.map(typeTag).join('')}</span><span class="tmini">${f.types.map(t => `<i style="background:${tcol(t)}">${esc((TYPE_PT[t]||t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').slice(0,3).toUpperCase())}</i>`).join('')}</span>
@@ -1663,11 +1817,54 @@ function drawMoves(){
       <span class="mi">${typeTag(m.t)}<span class="num">Poder ${m.p}${stab ? ' ×1,5' : ''}</span><span class="num">Prec. ${m.a != null ? m.a + '%' : '—'}</span><span class="hint${e === 1 ? ' n' : ''}" style="color:${hint[1]}">${hint[0]}</span></span></button>`;
   }).join('');
 }
+// itens da Bag na batalha: escolher o item, depois a carta; gasta o turno
+const canUse = (k, f) => { const it = ITEMS[k]; return !!it && (it.revive ? f.hp <= 0 : f.hp > 0 && f.hp < f.max); };
+function drawItems(){
+  const box = $('#bitems');
+  if (B.phase !== 'move' || !B.ay || !B.ac || (B.busy && !B.item)) { box.innerHTML = ''; return; }
+  if (B.item) {
+    const it = ITEMS[B.item];
+    box.innerHTML = `<div class="ipick"><span class="iico" aria-hidden="true">${it.icon}</span><span>${esc(it.pix)}: ESCOLHA A CARTA</span><button class="btn" data-icancel>Cancelar</button></div>`;
+    return;
+  }
+  if (!B.bagOpen) {
+    box.innerHTML = `<button class="ibtn bagbtn" data-bag ${B.busy ? 'disabled' : ''}><span class="iico" aria-hidden="true">${BAG_ICON}</span>BOLSA <b>${Bag.total()}</b></button>`;
+    return;
+  }
+  box.innerHTML = `<div class="ilist">${ITEM_KEYS.map(k => { const it = ITEMS[k], n = Bag.count(k);
+    return `<button class="ibtn" data-it="${k}" ${n ? '' : 'disabled'} title="${esc(it.desc)}"><span class="iico" aria-hidden="true">${it.icon}</span><span class="inm">${esc(it.pix)}</span><b>x${n}</b></button>`; }).join('')}
+    <button class="ibtn iclose" data-bag>FECHAR</button></div>`;
+}
+$('#bitems').addEventListener('click', e => {
+  if (B.busy) return;
+  if (e.target.closest('[data-icancel]')) { B.item = null; Music.blip(330, .05); drawAll(); return; }
+  if (e.target.closest('[data-bag]')) { B.bagOpen = !B.bagOpen; Music.blip(B.bagOpen ? 880 : 440, .05); drawAll(); return; }
+  const b = e.target.closest('[data-it]'); if (!b || b.disabled) return;
+  const k = b.dataset.it;
+  if (!B.you.some(f => canUse(k, f))) { Music.fx('nope'); say(ITEMS[k].revive ? 'Nenhum Pokémon seu desmaiou.' : 'Seus Pokémon estão com os PS cheios.'); return; }
+  B.item = k; Music.blip(880, .05); say(`Em qual Pokémon você vai usar ${ITEMS[k].name}?`); drawAll();
+});
+async function useItem(f){
+  const k = B.item, it = ITEMS[k]; if (!it || !canUse(k, f)) return;
+  B.busy = true; B.item = null; B.bagOpen = false; drawAll();
+  try { await Bag.use(k); }
+  catch (e) { Music.fx('nope'); say(/sem item/.test(e.message || '') ? `Você não tem mais ${it.name}.` : 'Sem conexão com o servidor. O item não foi gasto.'); B.busy = false; drawAll(); return; }
+  const before = Math.max(0, f.hp);
+  f.hp = it.revive ? Math.max(1, Math.floor(f.max * it.revive)) : Math.min(f.max, f.hp + (it.heal || Math.max(1, Math.floor(f.max * it.pct))));
+  Music.fx('item');
+  if (f === B.ay) { setHP('you', f); if (!reduced) $('#bmy').animate([{ filter: 'brightness(1)' }, { filter: 'brightness(2.2) drop-shadow(0 0 8px #9ff0cc)' }, { filter: 'brightness(1)' }], { duration: 800 }); }
+  say(it.revive ? `${f.name} voltou para a luta com ${f.hp} PS!` : `${f.name} recuperou ${f.hp - before} PS!`);
+  log(`Você usou ${esc(it.name)} em ${esc(f.name)}: ${it.revive ? `voltou para a luta com ${f.hp} PS.` : `+${f.hp - before} PS.`}`);
+  drawAll(); await sleep(1000);
+  await attack(B.ac, B.ay, pickMove(B.ac, B.ay), 'cpu');
+  await afterTurn();
+}
 function drawAll(){
-  drawHand(); drawTeams(); drawMoves();
+  drawHand(); drawTeams(); drawMoves(); drawItems();
   const p = $('#bprompt');
-  p.textContent = B.phase === 'pick' ? (B.ay ? 'Seu Pokémon desmaiou. Escolha a próxima carta da sua mão.' : 'Escolha uma carta da sua mão para mandar ao campo.')
-    : B.phase === 'move' && !B.busy ? `O que ${B.ay.name} vai fazer? Escolha um ataque, ou escolha outra carta para trocar (gasta o turno).` : '';
+  p.textContent = B.item ? `Toque na carta que vai receber ${ITEMS[B.item].name}.`
+    : B.phase === 'pick' ? (B.ay ? 'Seu Pokémon desmaiou. Escolha a próxima carta da sua mão.' : 'Escolha uma carta da sua mão para mandar ao campo.')
+    : B.phase === 'move' && !B.busy ? `O que ${B.ay.name} vai fazer? Ataque, use um item da BOLSA ou troque de carta (gasta o turno).` : '';
   $('#bround').textContent = `Seus Pokémon: ${alive(B.you).length} de 5 · CPU: ${alive(B.cpu).length} de 5`;
 }
 function showMon(side, f){
@@ -1681,7 +1878,7 @@ function showMon(side, f){
 async function sendOut(side, f){ showMon(side, f); if (!reduced) await FX.throwBall(side, side === 'you' ? $('#bmy') : $('#bmc')); }
 async function newMatch(){
   if (!S.dict) return;
-  B.started = true; B.busy = true; B.phase = 'idle'; B.ay = B.ac = null;
+  B.started = true; B.busy = true; B.phase = 'idle'; B.ay = B.ac = null; B.item = null; B.bagOpen = false;
   ['#bmc', '#bmy', '#bhc', '#bhy'].forEach(s => $(s).hidden = true);
   $('#bfinal').hidden = true; $('#blog').innerHTML = ''; $('#bmoves').innerHTML = ''; say('Embaralhando as cartas…');
   const yi = randomHand(5, new Set()), ci = randomHand(5, new Set(yi));
@@ -1696,10 +1893,11 @@ async function newMatch(){
 }
 $('#bnew').addEventListener('click', () => { if (!B.busy) newMatch(); });
 addEventListener('resize', () => { if (B.started && !$('#battleview').hidden) drawHand(); });
-$('#bhand').addEventListener('click', e => { const c = e.target.closest('[data-b]'); if (c && !c.disabled && !B.busy) chooseCard(B.you[+c.dataset.b]); });
-$('#bmoves').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b && !b.disabled && !B.busy) playTurn(B.ay.moves[+b.dataset.m]); });
+$('#bhand').addEventListener('click', e => { const c = e.target.closest('[data-b]'); if (c && !c.disabled && !B.busy) { if (B.item) useItem(B.you[+c.dataset.b]); else chooseCard(B.you[+c.dataset.b]); } });
+$('#bmoves').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b && !b.disabled && !B.busy) { B.item = null; B.bagOpen = false; playTurn(B.ay.moves[+b.dataset.m]); } });
 
 async function chooseCard(f){
+  B.bagOpen = false;
   if (B.phase === 'pick') {
     B.busy = true; B.ay = f; drawAll();
     say(`Vai, ${f.name}!`); log(`Você mandou ${esc(f.name)} para o campo.`); await sendOut('you', f);
@@ -2331,7 +2529,7 @@ const Safari = (() => {
     if (online()){
       const r = await Rank.rpc('pokehub_safari_throw', { p_profile: Rank.me.id, p_secret: Rank.me.secret, p_ball: usable() });
       const x = Array.isArray(r) ? r[0] : r; setState(x.balls, x.great, x.ultra, x.refill_at, x.server_now);
-      if (x.item) return x;
+      if (x.item) { if (ITEMS[x.item]) Bag.found(x.item, true); return x; }
       if (!x.species) return null;
       if (x.caught) { Market.caught(x, true); C.catches.unshift({ id: x.catch_id, species: x.species, shiny: x.shiny, nickname: null, friendship: 0, caught_at: x.server_now }); C.species.add(x.species); }
       return x;
@@ -2345,6 +2543,11 @@ const Safari = (() => {
       const q = Math.random(), item = q < .7 ? 'poke' : q < .92 ? 'great' : 'ultra';
       d[KEY[item]]++; d.refill = null; lsave(d); setState(d.balls, d.great, d.ultra, null);
       return { species: null, item, balls: d.balls, great: d.great, ultra: d.ultra };
+    }
+    // item de batalha na moita (12%), se ainda cabe aquele item (máx. 10)
+    if (Math.random() < .12){
+      const q = Math.random(), k = q < .35 ? 'oran' : q < .55 ? 'sitrus' : q < .8 ? 'potion' : q < .93 ? 'superpotion' : 'revive';
+      if (Bag.found(k, false)) return { species: null, item: k, balls: d.balls, great: d.great, ultra: d.ultra };
     }
     const sp = pickSpecies(), cr = (S.species[sp] && S.species[sp].cr) || 45;
     const shiny = Math.random() < 1 / 256, caught = Math.random() < 1.35 * (.04 + .21 * cr / 255) * BONUS[used];
@@ -2411,6 +2614,7 @@ const Safari = (() => {
   $('#sflast').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { PC.select(+b.dataset.c); location.hash = 'pc'; } });
   $('#sfpc').addEventListener('click', () => { location.hash = 'pc'; });
   $('#sfmarket').addEventListener('click', () => { location.hash = 'market'; });
+  $('#sfbag').addEventListener('click', () => { location.hash = 'bolsa'; });
 
   function schedule(){
     clearTimeout(C.rtimer);
@@ -2510,21 +2714,22 @@ const Safari = (() => {
   }
   // a moita tinha um item: ele sai da grama, vai para a bolsa e a bola lançada volta
   async function foundItem(item, ball, p, f, tx, ty, sx, sy){
-    const it = document.createElement('div'); it.className = `ball sf-item ${item === 'poke' ? '' : item}`; field.appendChild(it);
+    const bi = ITEMS[item];
+    const it = document.createElement('div'); it.className = bi ? 'sf-item sf-bitem' : `ball sf-item ${item === 'poke' ? '' : item}`; if (bi) it.innerHTML = bi.icon; field.appendChild(it);
     flash(); Music.fx('pop'); burst(tx, ty, ['#ffd34d', '#fff', '#9ff0cc'], 14, 60);
     ball.animate([{ transform: `translate(${tx - 11}px,${ty - 11}px)` }, { transform: `translate(${tx - 11}px,${p.bot - 11}px)`, opacity: .9 }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
     await it.animate([{ transform: `translate(${tx - 17}px,${p.top + p.w * .3 - 17}px) scale(.2)`, opacity: 0 }, { transform: `translate(${tx - 17}px,${p.top - 34}px) scale(1.3)`, opacity: 1, offset: .6 }, { transform: `translate(${tx - 17}px,${p.top - 26}px) scale(1)`, opacity: 1 }], { duration: 520, easing: 'ease-out', fill: 'forwards' }).finished;
     Music.fx('item');
-    const a = item === 'ultra' ? 'uma Ultra Ball' : item === 'great' ? 'uma Great Ball' : 'uma Poké Bola';
-    msg(`Você achou ${a} escondida na grama! Ela foi para a bolsa.`);
+    const a = bi ? `uma ${bi.name}` : item === 'ultra' ? 'uma Ultra Ball' : item === 'great' ? 'uma Great Ball' : 'uma Poké Bola';
+    msg(bi ? `Você achou ${a} escondida na grama! Ela foi para a Bag e serve na Batalha.` : `Você achou ${a} escondida na grama! Ela foi para a bolsa.`);
     for (let k = 0; k < 2; k++) setTimeout(() => burst(tx, p.top - 10, ['#fff', '#ffd34d'], 8, 40), 150 + k * 250);
     await wait(900);
-    const box = $('#sfpick [data-b="' + item + '"]').getBoundingClientRect();
+    const dest = bi ? $('#sfbag') : $('#sfpick [data-b="' + item + '"]'), box = dest.getBoundingClientRect();
     const hx = box.left - f.left + box.width / 2, hy = box.top - f.top + box.height / 2;
     ball.animate([{ transform: `translate(${tx - 11}px,${p.bot - 11}px)`, opacity: .9 }, { transform: `translate(${sx - 11}px,${sy - 11}px)`, opacity: 0 }], { duration: 600, easing: 'ease-in', fill: 'forwards' }).finished.then(() => ball.remove());
     await it.animate([{ transform: `translate(${tx - 17}px,${p.top - 26}px) scale(1)`, opacity: 1 }, { transform: `translate(${hx - 17}px,${hy - 17}px) scale(.5)`, opacity: .2 }], { duration: 650, easing: 'ease-in', fill: 'forwards' }).finished;
     it.remove(); drawHud(); Music.fx('click');
-    const btn = $('#sfpick [data-b="' + item + '"]'); btn.classList.remove('bump'); void btn.offsetWidth; btn.classList.add('bump');
+    const btn = dest; btn.classList.remove('bump'); void btn.offsetWidth; btn.classList.add('bump');
     await wait(400);
   }
   function pick(b){ if (!C[KEY[b]]) { Music.fx('nope'); msg(`Você não tem ${b === 'poke' ? 'Poké Bolas' : BALL[b] + 's'}.`); return; } C.ball = b; Music.blip(880, .05); drawHud(); msg(`${BALL[b]} pronta${b === 'poke' ? '' : ` (chance de captura x${String(BONUS[b]).replace('.', ',')})`}. Espere a grama se mexer!`); }
@@ -2668,16 +2873,110 @@ const PC = (() => {
 })();
 
 // ---------- PokéMoedas + Market (saldo e compras no servidor; sem servidor, no navegador)
+// ---------- itens de batalha (mesmos valores da migração 0008)
+function berryIcon(c, hi, lo){ return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="0" width="2" height="4" fill="#1a1a1a"/><rect x="9" y="1" width="5" height="3" fill="#1a1a1a"/><rect x="10" y="2" width="3" height="1" fill="#5cc44a"/>
+  <rect x="5" y="3" width="6" height="1" fill="#1a1a1a"/><rect x="3" y="4" width="10" height="1" fill="#1a1a1a"/><rect x="2" y="5" width="12" height="8" fill="#1a1a1a"/><rect x="1" y="6" width="14" height="6" fill="#1a1a1a"/><rect x="3" y="13" width="10" height="1" fill="#1a1a1a"/><rect x="5" y="14" width="6" height="1" fill="#1a1a1a"/>
+  <rect x="5" y="4" width="6" height="1" fill="${c}"/><rect x="3" y="5" width="10" height="8" fill="${c}"/><rect x="2" y="6" width="12" height="6" fill="${c}"/><rect x="5" y="13" width="6" height="1" fill="${lo}"/><rect x="3" y="11" width="10" height="2" fill="${lo}"/>
+  <rect x="4" y="6" width="2" height="2" fill="${hi}"/><rect x="4" y="8" width="1" height="1" fill="${hi}"/></svg>`; }
+function bottleIcon(c, hi){ return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="5" y="0" width="6" height="4" fill="#1a1a1a"/><rect x="6" y="1" width="4" height="2" fill="#c9d6e8"/><rect x="6" y="1" width="1" height="2" fill="#fff"/>
+  <rect x="2" y="4" width="12" height="12" fill="#1a1a1a"/><rect x="3" y="5" width="10" height="10" fill="${c}"/><rect x="4" y="6" width="2" height="3" fill="${hi}"/>
+  <rect x="3" y="9" width="10" height="3" fill="#f3f3f3"/><rect x="7" y="9" width="2" height="3" fill="${c}"/><rect x="6" y="10" width="4" height="1" fill="${c}"/></svg>`; }
+const REVIVE_ICON = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><polygon points="8,0 15,8 8,16 1,8" fill="#1a1a1a"/><polygon points="8,2 13,8 8,14 3,8" fill="#ffd34d"/><polygon points="8,2 8,8 3,8" fill="#fff3b0"/><polygon points="8,8 13,8 8,14" fill="#e0a91f"/><rect x="7" y="7" width="2" height="2" fill="#fff"/></svg>`;
+const ITEMS = {
+  oran: { name: 'Oran Berry', pix: 'ORAN BERRY', heal: 30, price: 20, desc: 'Cura 30 PS de um Pokémon.', icon: berryIcon('#3b6fe0', '#9fc2ff', '#2449a8') },
+  sitrus: { name: 'Sitrus Berry', pix: 'SITRUS BERRY', pct: .25, price: 40, desc: 'Cura 1/4 dos PS máximos de um Pokémon.', icon: berryIcon('#f2c53d', '#fff3b0', '#c9971c') },
+  potion: { name: 'Potion', pix: 'POTION', heal: 50, price: 40, desc: 'Cura 50 PS de um Pokémon.', icon: bottleIcon('#9b55d6', '#d9b3ff') },
+  superpotion: { name: 'Super Potion', pix: 'SUPER POTION', heal: 100, price: 80, desc: 'Cura 100 PS de um Pokémon.', icon: bottleIcon('#ef7d22', '#ffc27a') },
+  revive: { name: 'Revive', pix: 'REVIVE', revive: .5, price: 150, desc: 'Traz de volta um Pokémon que desmaiou, com metade dos PS.', icon: REVIVE_ICON }
+};
+const ITEM_KEYS = Object.keys(ITEMS);
+const BAG_ICON = `<svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true"><rect x="11" y="2" width="10" height="2" fill="#1a1a1a"/><rect x="9" y="4" width="3" height="5" fill="#1a1a1a"/><rect x="20" y="4" width="3" height="5" fill="#1a1a1a"/><rect x="4" y="8" width="24" height="22" fill="#1a1a1a"/><rect x="5" y="9" width="22" height="20" fill="#e0862f"/><rect x="5" y="9" width="22" height="8" fill="#c96a1c"/><rect x="7" y="10" width="4" height="2" fill="#f0a65a"/><rect x="5" y="17" width="22" height="1" fill="#1a1a1a"/><rect x="14" y="14" width="4" height="6" fill="#1a1a1a"/><rect x="15" y="15" width="2" height="4" fill="#ffd34d"/><rect x="8" y="21" width="16" height="7" fill="#1a1a1a"/><rect x="9" y="22" width="14" height="5" fill="#c96a1c"/><rect x="9" y="22" width="14" height="1" fill="#f0a65a"/><rect x="2" y="13" width="2" height="12" fill="#1a1a1a"/><rect x="28" y="13" width="2" height="12" fill="#1a1a1a"/></svg>`;
+
+// ---------- Bag: itens de batalha guardados no servidor (sem servidor, no navegador)
+const Bag = (() => {
+  const MAXI = 10, LKEY = 'pokehub-bag', GIFT = { oran: 3, sitrus: 0, potion: 1, superpotion: 0, revive: 0 };
+  const Q = { have: { ...GIFT }, loaded: false, err: false, active: false, sel: null };
+  const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
+  const ids = () => ({ p_profile: Rank.me.id, p_secret: Rank.me.secret });
+  const one = x => Array.isArray(x) ? x[0] : x;
+  function lload(){
+    let d = null; try { d = JSON.parse(store.get(LKEY) || 'null'); } catch (e) {}
+    if (!d || typeof d !== 'object') d = { ...GIFT };
+    for (const k of ITEM_KEYS) d[k] = Math.max(0, Math.min(MAXI, Math.floor(+d[k] || 0)));
+    return d;
+  }
+  const lsave = d => store.set(LKEY, JSON.stringify(d));
+  function set(r){ for (const k of ITEM_KEYS) Q.have[k] = Math.max(0, +r[k] || 0); Q.loaded = true; paint(); }
+  const count = k => Q.have[k] || 0;
+  const total = () => ITEM_KEYS.reduce((a, k) => a + count(k), 0);
+
+  async function load(){
+    if (!Rank.me) return;
+    Q.err = false;
+    if (online()) { try { set(one(await Rank.rpc('pokehub_bag_state', ids()))); } catch (e) { console.warn('bag', e.message); Q.err = true; paint(); } }
+    else { const d = lload(); lsave(d); set(d); }
+  }
+  // usar na batalha: tira 1 da bolsa (lança erro se não tiver)
+  async function use(k){
+    if (online()) { set(one(await Rank.rpc('pokehub_bag_use', { ...ids(), p_item: k }))); return; }
+    const d = lload(); if (d[k] < 1) throw new Error('sem item'); d[k]--; lsave(d); set(d);
+  }
+  // compra no Market: online devolve o saldo novo de moedas; sem servidor o Market cobra
+  async function buy(k, qty){
+    if (online()) { const r = one(await Rank.rpc('pokehub_market_item', { ...ids(), p_item: k, p_qty: qty })); set(r); return r.coins; }
+    const d = lload(); if (d[k] + qty > MAXI) throw new Error('bolsa cheia'); d[k] += qty; lsave(d); set(d); return null;
+  }
+  // achado na grama: no servidor já foi guardado; sem servidor guarda aqui (false se não cabe)
+  function found(k, server){
+    if (server) { Q.have[k] = Math.min(MAXI, count(k) + 1); paint(); return true; }
+    const d = lload(); if (d[k] >= MAXI) return false; d[k]++; lsave(d); set(d); return true;
+  }
+
+  // ----- tela da Bag
+  const msg = t => { $('#bgmsg').textContent = t; };
+  function paint(){
+    if (B.started && !$('#battleview').hidden && !B.busy) drawItems();
+    if (Q.active) draw();
+  }
+  function draw(){
+    $('#bgtotal').textContent = total();
+    $('#bgitems').innerHTML = ITEM_KEYS.map(k => { const it = ITEMS[k], n = count(k);
+      return `<button class="bg-row${n ? '' : ' none'}${Q.sel === k ? ' on' : ''}" data-k="${k}" role="listitem"><span class="iico" aria-hidden="true">${it.icon}</span>
+        <span class="bg-nm"><b>${esc(it.pix)}</b><span>${esc(it.desc)}</span></span><span class="bg-n">x${n}<small>/${MAXI}</small></span></button>`; }).join('');
+    const bag = Safari.bag(), tb = bag.balls + bag.great + bag.ultra;
+    $('#bgballtxt').textContent = `${tb} / 30`;
+    $('#bgballs').innerHTML = [['poke', 'POKE BOLA', bag.balls, 'Chance de captura normal.'], ['great', 'GREAT BALL', bag.great, 'Chance de captura 1,5 vez maior.'], ['ultra', 'ULTRA BALL', bag.ultra, 'Dobra a chance de captura.']]
+      .map(([b, nm, n, d]) => `<div class="bg-row${n ? '' : ' none'}" role="listitem"><span class="iico" aria-hidden="true"><span class="ball${b === 'poke' ? '' : ' ' + b}"></span></span>
+        <span class="bg-nm"><b>${nm}</b><span>${d} Usada na Captura.</span></span><span class="bg-n">x${n}</span></div>`).join('');
+  }
+  $('#bgitems').addEventListener('click', e => {
+    const r = e.target.closest('[data-k]'); if (!r) return; const it = ITEMS[r.dataset.k], n = count(r.dataset.k);
+    Q.sel = r.dataset.k; Music.blip(660, .04); draw();
+    msg(`${it.name}: ${it.desc} ${n ? `Você tem ${n}. Use na Batalha de cartas tocando em BOLSA na sua vez.` : 'Você não tem nenhuma. Ache nas moitas da Captura ou compre no Market.'}`);
+  });
+  $('#bgmarket').addEventListener('click', () => { location.hash = 'market'; });
+  $('#bgbattle').addEventListener('click', () => { location.hash = 'batalha'; });
+  async function enter(){
+    Q.active = true; Q.sel = null; draw(); msg(Q.err ? 'Sem conexão com o servidor. Tente de novo em instantes.' : 'Toque num item para ver o que ele faz.');
+    await Promise.all([load(), Rank.me ? Safari.load() : null]); draw();
+    try { Market.load(); } catch (e) {}
+  }
+  function leave(){ Q.active = false; }
+  Rank.onProfile(() => { load(); });
+  if (Rank.me) load();
+  return { load, use, buy, found, count, total, enter, leave, MAXI };
+})();
+
 const Market = (() => {
   const MAX = 30, LKEY = 'pokehub-wallet';
   const PRICE = { poke: 20, great: 50, ultra: 100 };
   const RULE = { quiz: { gain: 5, cap: 300, cool: 1500 }, battle: { gain: 100, cap: 1000, min: 15000, ttl: 3 * 3600e3 } };
-  const ITEMS = [
+  const BALLS = [
     { b: 'poke', name: 'POKE BOLA', plural: 'Poké Bolas', one: 'Poké Bola', desc: 'A bola de sempre. Chance de captura normal.' },
     { b: 'great', name: 'GREAT BALL', plural: 'Great Balls', one: 'Great Ball', desc: 'Chance de captura 1,5 vez maior.' },
     { b: 'ultra', name: 'ULTRA BALL', plural: 'Ultra Balls', one: 'Ultra Ball', desc: 'Dobra a chance de captura. Boa para os raros.' }];
   const KEY = { poke: 'balls', great: 'great', ultra: 'ultra' };
-  const M = { coins: null, quiz: 0, battle: 0, qty: { poke: 1, great: 1, ultra: 1 }, busy: false, clock: 0, active: false };
+  const M = { coins: null, quiz: 0, battle: 0, qty: { poke: 1, great: 1, ultra: 1, oran: 1, sitrus: 1, potion: 1, superpotion: 1, revive: 1 }, busy: false, clock: 0, active: false };
   const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
   const ids = () => ({ p_profile: Rank.me.id, p_secret: Rank.me.secret });
   const one = x => Array.isArray(x) ? x[0] : x;
@@ -2773,7 +3072,7 @@ const Market = (() => {
     $('#mkbagtxt').textContent = `${tot} / ${MAX} BOLAS · ${space ? `CABEM MAIS ${space}` : 'BOLSA CHEIA'}`;
     drawTimer();
     const coins = M.coins ?? 0;
-    $('#mkshelf').innerHTML = ITEMS.map(it => {
+    $('#mkshelf').innerHTML = BALLS.map(it => {
       const p = PRICE[it.b], q = M.qty[it.b] = Math.max(1, Math.min(M.qty[it.b], Math.max(1, space))), cost = p * q;
       const canBuy = space > 0 && coins >= cost && M.coins != null && !M.busy;
       const maxAfford = Math.min(space, Math.floor(coins / p));
@@ -2787,6 +3086,22 @@ const Market = (() => {
           <button data-q="1" aria-label="Mais uma" ${q >= space ? 'disabled' : ''}>+</button>
           <button class="max" data-q="max" ${maxAfford > 1 && maxAfford !== q ? '' : 'disabled'}>MAX</button></div>
         <button class="btn primary mk-buy" data-buy="${it.b}" ${canBuy ? '' : 'disabled'}>Comprar por <i class="coin" aria-hidden="true"></i>${fmtN(cost)}</button>
+      </div>`; }).join('');
+    $('#mkitems').innerHTML = ITEM_KEYS.map(k => {
+      const it = ITEMS[k], p = it.price, room = Math.max(0, Bag.MAXI - Bag.count(k));
+      const q = M.qty[k] = Math.max(1, Math.min(M.qty[k], Math.max(1, room))), cost = p * q;
+      const canBuy = room > 0 && coins >= cost && M.coins != null && !M.busy;
+      const maxAfford = Math.min(room, Math.floor(coins / p));
+      return `<div class="mk-item" data-k="${k}">
+        <span class="mk-ico" aria-hidden="true">${it.icon}</span>
+        <h3>${esc(it.pix)}</h3><p>${esc(it.desc)}</p>
+        <div class="mk-price"><i class="coin" aria-hidden="true"></i>${p} <small>CADA</small></div>
+        <div class="mk-own">NA BAG: ${Bag.count(k)} / ${Bag.MAXI}</div>
+        <div class="mk-qty" role="group" aria-label="Quantidade de ${esc(it.name)}">
+          <button data-q="-1" aria-label="Menos um" ${q <= 1 ? 'disabled' : ''}>-</button><span class="n num" aria-live="polite">${q}</span>
+          <button data-q="1" aria-label="Mais um" ${q >= room ? 'disabled' : ''}>+</button>
+          <button class="max" data-q="max" ${maxAfford > 1 && maxAfford !== q ? '' : 'disabled'}>MAX</button></div>
+        <button class="btn primary mk-buy" data-buy="${k}" ${canBuy ? '' : 'disabled'}>${room ? `Comprar por <i class="coin" aria-hidden="true"></i>${fmtN(cost)}` : 'Bag cheia (10)'}</button>
       </div>`; }).join('');
     $('#mktoday').textContent = `HOJE: ${M.quiz}/${RULE.quiz.cap} MOEDAS NO QUIZ · ${M.battle}/${RULE.battle.cap} NA BATALHA`;
   }
@@ -2805,8 +3120,41 @@ const Market = (() => {
     const bt = e.target.closest('[data-buy]'); if (!bt || bt.disabled) return;
     buy(b, M.qty[b]);
   });
+  $('#mkitems').addEventListener('click', async e => {
+    const it = e.target.closest('[data-k]'); if (!it || M.busy) return;
+    const k = it.dataset.k, room = Bag.MAXI - Bag.count(k);
+    const q = e.target.closest('[data-q]');
+    if (q && !q.disabled) {
+      M.qty[k] = q.dataset.q === 'max' ? Math.max(1, Math.min(room, Math.floor((M.coins || 0) / ITEMS[k].price))) : M.qty[k] + +q.dataset.q;
+      Music.blip(660, .04); draw(); $(`#mkitems [data-k="${k}"] [data-q="${q.dataset.q}"]`)?.focus(); return;
+    }
+    const bt = e.target.closest('[data-buy]'); if (!bt || bt.disabled) return;
+    buyItem(k, M.qty[k]);
+  });
+  async function buyItem(k, qty){
+    const it = ITEMS[k], cost = it.price * qty;
+    M.busy = true; draw(); msg('Registrando a compra...');
+    try {
+      if (online()) M.coins = await Bag.buy(k, qty);
+      else {
+        const d = lload(); if (d.coins < cost) throw new Error('moedas insuficientes');
+        await Bag.buy(k, qty); d.coins -= cost; lsave(d); M.coins = d.coins;
+      }
+      M.busy = false; M.qty[k] = 1; paint();
+      Music.fx('item');
+      const card = $(`#mkitems [data-k="${k}"]`); if (card) { card.classList.remove('bump'); void card.offsetWidth; card.classList.add('bump'); }
+      msg(`Obrigado! Você comprou ${qty} ${it.name} por ${fmtN(cost)} PokéMoedas. ${qty === 1 ? 'O item já está' : 'Os itens já estão'} na Bag.`);
+    } catch (e) {
+      M.busy = false; Music.fx('nope');
+      const m = String(e.message || '');
+      if (/bolsa cheia/.test(m)) { msg('A Bag guarda no máximo 10 de cada item.'); Bag.load(); }
+      else if (/moedas insuficientes/.test(m)) { msg('PokéMoedas insuficientes. Vença no Quem é esse Pokémon?, na Batalha ou capture Pokémon para ganhar mais.'); load(); }
+      else msg('Sem conexão com o servidor. Nada foi cobrado. Tente de novo.');
+      draw();
+    }
+  }
   async function buy(b, qty){
-    const it = ITEMS.find(x => x.b === b), cost = PRICE[b] * qty;
+    const it = BALLS.find(x => x.b === b), cost = PRICE[b] * qty;
     M.busy = true; draw(); msg('Registrando a compra...');
     try {
       if (online()) {
@@ -2832,8 +3180,8 @@ const Market = (() => {
 
   async function enter(){
     M.active = true; draw();
-    msg('Bem-vindo ao Market! Escolha a bola e a quantidade.');
-    if (Rank.me) await Safari.load();   // bolsa sempre atualizada ao abrir a loja
+    msg('Bem-vindo ao Market! Escolha o item e a quantidade.');
+    if (Rank.me) await Promise.all([Safari.load(), Bag.load()]);   // bolsa sempre atualizada ao abrir a loja
     await load();
     clearInterval(M.clock); M.clock = setInterval(() => { if (M.active) { const b = Safari.bag(); if (!(b.balls + b.great + b.ultra) && b.refill && b.refill <= b.now && !M.reloading) { M.reloading = true; Safari.load().finally(() => { M.reloading = false; draw(); }); } drawTimer(); } }, 1000);
   }
