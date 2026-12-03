@@ -24,7 +24,7 @@ vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 
 Projeto: **pokehub** (`wandbntqhewnuotujfet`, região São Paulo).
 
-Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql` e `0004_30_pokebolas.sql` (cole e clique em **Run**). Os três primeiros podem ser rodados de novo sem problema. O 0004 deve ser rodado uma vez só, porque ele dá 15 bolas extras a quem já jogava.
+Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql` e `0005_itens_na_grama.sql` (cole e clique em **Run**). Todos podem ser rodados de novo sem problema, menos o 0004, que deve ser rodado uma vez só, porque ele dá 15 bolas extras a quem já jogava.
 
 O que ele cria:
 
@@ -85,5 +85,13 @@ Abre o site em `http://localhost:3000`.
 - Os Pokémon comuns aparecem com mais frequência (peso = taxa de captura oficial + 15). Os lendários e míticos aparecem em cerca de 2,6% dos lançamentos.
 - A chance de capturar vai de 5,4% (lendários) a 33,75% (os mais comuns). Na média, cerca de 1 em cada 4,5 lançamentos captura (22%).
 - 1 chance em 256 de o Pokémon ser brilhante.
+
+## Itens na grama
+
+- Só aparecem se o treinador tiver menos de 30 bolas no total (Poké + Great + Ultra). Com 30, a moita sempre traz um Pokémon.
+- Com espaço na bolsa, 12% das moitas trazem um item em vez de Pokémon: Poké Bola (70% dos itens, 8,4% das moitas), Great Ball (22%, 2,64%) ou Ultra Ball (8%, 0,96%).
+- Lançar uma bola numa moita com item pega o item sempre, e a bola lançada volta para a bolsa. O total nunca passa de 30.
+- O jogador escolhe a bola no topo (ou teclas 1, 2 e 3). Great Ball multiplica a chance de captura por 1,5 e Ultra Ball por 2.
+- O banco sorteia tudo (`pokehub_safari_throw` com `p_ball`), então não dá para trapacear pelo navegador.
 
 Sem a configuração do Supabase, o site continua funcionando e guarda os recordes só no navegador.

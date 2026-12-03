@@ -477,7 +477,18 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
 .tuft svg{width:100%;height:100%;display:block;transform-origin:50% 100%;image-rendering:pixelated}
 .tuft.rustle svg{animation:rustle .18s steps(2) infinite}
 @keyframes rustle{0%{transform:rotate(-11deg) skewX(-8deg) translateY(1px)}100%{transform:rotate(11deg) skewX(8deg) translateY(-3px)}}
-.sfball,.sf-balls .ball,.card .mark .ball,.capt .ball{--accent:#ef4a3f}
+.sfball,.sf-balls .ball,.card .mark .ball,.capt .ball,.sf-pick .ball,.sf-item{--accent:#ef4a3f}
+.ball.great{background:radial-gradient(circle at 16% 34%,#ef4a3f 0 11%,transparent 12%),radial-gradient(circle at 84% 34%,#ef4a3f 0 11%,transparent 12%),linear-gradient(180deg,#2f74e8 0 46%,#222 46% 54%,#f3f3f3 54%)}
+.ball.ultra{background:linear-gradient(90deg,transparent 0 20%,#ffd34d 20% 34%,transparent 34% 66%,#ffd34d 66% 80%,transparent 80%) 0 0/100% 44% no-repeat,linear-gradient(180deg,#2b2b2b 0 46%,#111 46% 54%,#f3f3f3 54%)}
+.sf-pick{display:flex;gap:6px;flex-wrap:wrap}
+.sf-pick button{display:flex;align-items:center;gap:6px;padding:6px 9px;background:var(--bg);border:3px solid var(--line);box-shadow:3px 3px 0 #000;color:var(--fg);font-family:var(--f-pix);font-size:8px;line-height:1.4;cursor:pointer}
+.sf-pick button .ball{width:16px;height:16px;flex:none}
+.sf-pick button b{font-weight:400;color:var(--accent)}
+.sf-pick button[aria-pressed="true"]{border-color:var(--accent);background:#22337a}
+.sf-pick button:disabled{opacity:.4;cursor:not-allowed}
+.sf-pick button.bump{animation:bump .5s steps(4)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+.sf-item{position:absolute;left:0;top:0;width:34px;height:34px;pointer-events:none;z-index:32}
 .tuft:focus-visible{outline:3px dashed #ffd34d;outline-offset:2px}
 .sf-mon{position:absolute;transform:translate(-50%,-100%);image-rendering:pixelated;pointer-events:none;width:clamp(64px,15%,140px)}
 .sfball{position:absolute;left:0;top:0;width:22px;height:22px;pointer-events:none;z-index:30}
@@ -803,7 +814,12 @@ body::after,.hub::before{display:none}
   <div class="sf">
     <div class="sf-top">
       <div class="sf-balls" id="sfballs" role="img" aria-label="Poké Bolas"></div>
-      <div class="sf-info"><span id="sfleft">30 / 30 POKE BOLAS</span><span id="sftimer">RECARGA: 12H APOS ACABAREM</span></div>
+      <div class="sf-info"><span id="sfleft">30 / 30 BOLAS</span><span id="sftimer">RECARGA: 12H APOS ACABAREM</span></div>
+      <div class="sf-pick" id="sfpick" role="group" aria-label="Escolher a bola (teclas 1, 2 e 3)">
+        <button data-b="poke" aria-pressed="true" title="Poké Bola (tecla 1)"><span class="ball"></span>POKE <b>0</b></button>
+        <button data-b="great" aria-pressed="false" title="Great Ball: chance de captura x1,5 (tecla 2)"><span class="ball great"></span>GREAT <b>0</b></button>
+        <button data-b="ultra" aria-pressed="false" title="Ultra Ball: chance de captura x2 (tecla 3)"><span class="ball ultra"></span>ULTRA <b>0</b></button>
+      </div>
       <button class="btn" id="sfpc">Abrir PC</button>
     </div>
     <div class="sf-field" id="sffield">
@@ -813,6 +829,7 @@ body::after,.hub::before{display:none}
     </div>
     <div class="sf-last"><h3>ULTIMAS CAPTURAS</h3><div class="sf-strip" id="sflast"></div></div>
     <p class="note">Quando uma moita balançar, clique nela (ou aperte Espaço) para lançar uma Poké Bola. O Pokémon e a captura são sorteados na hora: os comuns aparecem mais e são mais fáceis de pegar; os lendários são raros e difíceis. Há 1 chance em 256 de aparecer um Pokémon brilhante. Você tem 30 Poké Bolas. Quando elas acabam, as 30 voltam 12 horas depois. Tudo que você pega vai para o PC.</p>
+    <p class="note">Itens na grama: se você tiver menos de 30 bolas, às vezes a moita esconde uma Poké Bola (8,4% das moitas), uma Great Ball (2,6%) ou uma Ultra Ball (1%) em vez de um Pokémon. Acertou a moita, o item é seu na hora e a bola lançada volta para a bolsa. A bolsa nunca passa de 30 bolas; com ela cheia, só aparecem Pokémon. Escolha a bola no topo (ou aperte 1, 2 e 3): a Great Ball aumenta a chance de captura em 1,5 vez e a Ultra Ball dobra.</p>
   </div>
 </main>
 
@@ -1865,7 +1882,8 @@ const Music = (() => {
     drop: [['square', 'C4', .05]], wobble: [['square', 'A3', .05], ['square', 'E3', .06]], click: [['square', 'C7', .03], ['square', 'G6', .05]],
     catch: [['square', 'C6', .09], ['square', 'E6', .09], ['square', 'G6', .09], ['square', 'C7', .25]],
     escape: [['square', 'G5', .08], ['square', 'E5', .08], ['square', 'C5', .16]], shiny: [['triangle', 'E7', .05], ['triangle', 'B6', .05], ['triangle', 'E7', .05], ['triangle', 'G#7', .12]],
-    heart: [['triangle', 'E6', .07], ['triangle', 'G#6', .12]], pc: [['square', 'C5', .06], ['square', 'G5', .06], ['square', 'C6', .12]], nope: [['square', 'C3', .12]]
+    heart: [['triangle', 'E6', .07], ['triangle', 'G#6', .12]], pc: [['square', 'C5', .06], ['square', 'G5', .06], ['square', 'C6', .12]], nope: [['square', 'C3', .12]],
+    item: [['square', 'G5', .06], ['square', 'C6', .06], ['square', 'E6', .06], ['square', 'G6', .06], ['square', 'C7', .22]]
   };
   function fx(kind){
     if (!ctx || st.muted || ctx.state !== 'running') return;
@@ -1999,7 +2017,12 @@ const Rank = (() => {
 // ---------- jogo de captura (Poké Bolas, grama, sorteio) + PC do treinador
 const Safari = (() => {
   const MAX = 30, REFILL_MS = 12 * 3600e3, LKEY = 'pokehub-safari';
-  const C = { loaded:false, balls:MAX, refill:null, skew:0, catches:[], species:new Set(), busy:false, active:false, rustle:-1, rtimer:0, clock:0, err:false };
+  const C = { loaded:false, balls:MAX, great:0, ultra:0, ball:'poke', refill:null, skew:0, catches:[], species:new Set(), busy:false, active:false, rustle:-1, rtimer:0, clock:0, err:false };
+  const BALL = { poke: 'Poké Bola', great: 'Great Ball', ultra: 'Ultra Ball' }, BONUS = { poke: 1, great: 1.5, ultra: 2 };
+  const KEY = { poke: 'balls', great: 'great', ultra: 'ultra' };
+  const total = () => C.balls + C.great + C.ultra;
+  // bola que será lançada: a escolhida, ou outra se ela acabou (mesma regra do banco)
+  const usable = () => C[KEY[C.ball]] > 0 ? C.ball : C.balls > 0 ? 'poke' : C.great > 0 ? 'great' : 'ultra';
   const field = $('#sffield'), tuftsBox = $('#sftufts');
   const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
   const nameOf = sid => (S.byId.get(sid) || [0, '#' + sid])[1];
@@ -2007,8 +2030,9 @@ const Safari = (() => {
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
   // ----- modo sem servidor (prévia): mesmo sorteio do banco, guardado no navegador
-  const blank = () => ({ balls: MAX, refill: null, catches: [], seq: 1 });
-  function lload(){ try { return JSON.parse(store.get(LKEY) || 'null') || blank(); } catch (e) { return blank(); } }
+  const blank = () => ({ balls: MAX, great: 0, ultra: 0, refill: null, catches: [], seq: 1 });
+  function lload(){ let d; try { d = JSON.parse(store.get(LKEY) || 'null') || blank(); } catch (e) { d = blank(); } d.great = d.great || 0; d.ultra = d.ultra || 0; return d; }
+  const ltotal = d => d.balls + d.great + d.ultra;
   function lsave(d){ store.set(LKEY, JSON.stringify(d)); }
   let cum = null;
   function pickSpecies(){
@@ -2017,7 +2041,7 @@ const Safari = (() => {
     while (lo < hi){ const m = (lo + hi) >> 1; if (cum[m] >= r) hi = m; else lo = m + 1; }
     return lo + 1;
   }
-  function setState(b, refill, now){ C.balls = b; C.refill = refill ? (typeof refill === 'number' ? refill : Date.parse(refill)) : null; if (now) C.skew = Date.parse(now) - Date.now(); }
+  function setState(b, g, u, refill, now){ C.balls = b; C.great = g || 0; C.ultra = u || 0; C.refill = refill ? (typeof refill === 'number' ? refill : Date.parse(refill)) : null; if (now) C.skew = Date.parse(now) - Date.now(); }
   const now = () => Date.now() + C.skew;
   function syncSpecies(){ C.species = new Set(C.catches.map(c => c.species)); }
 
@@ -2030,12 +2054,12 @@ const Safari = (() => {
           Rank.rpc('pokehub_safari_state', { p_profile: Rank.me.id, p_secret: Rank.me.secret }),
           Rank.api(`pokehub_catches?select=id,species,shiny,nickname,friendship,caught_at&profile_id=eq.${Rank.me.id}&order=caught_at.desc&limit=5000`)]);
         const s = Array.isArray(st) ? st[0] : st;
-        setState(s.balls, s.refill_at, s.server_now); C.catches = rows || [];
+        setState(s.balls, s.great, s.ultra, s.refill_at, s.server_now); C.catches = rows || [];
       } catch (e) { console.warn('captura', e.message); C.err = true; }
     } else {
       const d = lload();
-      if (d.balls === 0 && d.refill && d.refill <= Date.now()){ d.balls = MAX; d.refill = null; lsave(d); }
-      setState(d.balls, d.refill); C.skew = 0; C.catches = d.catches;
+      if (!ltotal(d) && d.refill && d.refill <= Date.now()){ d.balls = MAX; d.great = d.ultra = 0; d.refill = null; lsave(d); }
+      setState(d.balls, d.great, d.ultra, d.refill); C.skew = 0; C.catches = d.catches;
     }
     syncSpecies(); C.loaded = true;
     render(); drawHud(); drawLast(); PC.refresh();
@@ -2043,25 +2067,33 @@ const Safari = (() => {
 
   async function doThrow(){
     if (online()){
-      const r = await Rank.rpc('pokehub_safari_throw', { p_profile: Rank.me.id, p_secret: Rank.me.secret });
-      const x = Array.isArray(r) ? r[0] : r; setState(x.balls, x.refill_at, x.server_now);
+      const r = await Rank.rpc('pokehub_safari_throw', { p_profile: Rank.me.id, p_secret: Rank.me.secret, p_ball: usable() });
+      const x = Array.isArray(r) ? r[0] : r; setState(x.balls, x.great, x.ultra, x.refill_at, x.server_now);
+      if (x.item) return x;
       if (!x.species) return null;
       if (x.caught) { C.catches.unshift({ id: x.catch_id, species: x.species, shiny: x.shiny, nickname: null, friendship: 0, caught_at: x.server_now }); C.species.add(x.species); }
       return x;
     }
     const d = lload();
-    if (d.balls === 0 && d.refill && d.refill <= Date.now()){ d.balls = MAX; d.refill = null; }
-    if (d.balls <= 0) { setState(0, d.refill); return null; }
+    if (!ltotal(d) && d.refill && d.refill <= Date.now()){ d.balls = MAX; d.great = d.ultra = 0; d.refill = null; }
+    if (ltotal(d) <= 0) { setState(0, 0, 0, d.refill); return null; }
+    let used = usable(); if (!d[KEY[used]]) used = d.balls ? 'poke' : d.great ? 'great' : 'ultra';
+    // item na moita: só com espaço na bolsa (12%: Poké 70%, Great 22%, Ultra 8%)
+    if (ltotal(d) < MAX && Math.random() < .12){
+      const q = Math.random(), item = q < .7 ? 'poke' : q < .92 ? 'great' : 'ultra';
+      d[KEY[item]]++; d.refill = null; lsave(d); setState(d.balls, d.great, d.ultra, null);
+      return { species: null, item, balls: d.balls, great: d.great, ultra: d.ultra };
+    }
     const sp = pickSpecies(), cr = (S.species[sp] && S.species[sp].cr) || 45;
-    const shiny = Math.random() < 1 / 256, caught = Math.random() < 1.35 * (.04 + .21 * cr / 255);
+    const shiny = Math.random() < 1 / 256, caught = Math.random() < 1.35 * (.04 + .21 * cr / 255) * BONUS[used];
     const shakes = caught ? 3 : Math.floor(Math.random() * 3);
-    d.balls--; if (!d.balls) d.refill = Date.now() + REFILL_MS;
+    d[KEY[used]]--; if (!ltotal(d)) d.refill = Date.now() + REFILL_MS;
     const is_new = caught && !d.catches.some(c => c.species === sp);
     let id = null;
     if (caught){ id = d.seq++; d.catches.unshift({ id, species: sp, shiny, nickname: null, friendship: 0, caught_at: new Date().toISOString() }); }
-    lsave(d); setState(d.balls, d.refill); C.catches = d.catches; syncSpecies();
+    lsave(d); setState(d.balls, d.great, d.ultra, d.refill); C.catches = d.catches; syncSpecies();
     if (caught) Rank.submit('safari', C.species.size, true);
-    return { species: sp, shiny, caught, shakes, balls: d.balls, catch_id: id, is_new };
+    return { species: sp, shiny, caught, shakes, balls: d.balls, great: d.great, ultra: d.ultra, catch_id: id, is_new, used };
   }
 
   async function act(c, action, value){
@@ -2097,10 +2129,14 @@ const Safari = (() => {
   function msg(t){ $('#sfmsg').textContent = t; }
   function fmt(ms){ ms = Math.max(0, ms); const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3), s = Math.floor(ms % 60e3 / 1e3); return [h, m, s].map(v => String(v).padStart(2, '0')).join(':'); }
   function drawHud(){
-    $('#sfballs').innerHTML = Array.from({ length: MAX }, (_, i) => `<span class="ball${i >= C.balls ? ' used' : ''}"></span>`).join('');
-    $('#sfballs').setAttribute('aria-label', `${C.balls} de ${MAX} Poké Bolas`);
-    $('#sfleft').textContent = `${C.balls} / ${MAX} POKE BOLAS · ${C.species.size} ESPECIES`;
-    const empty = C.balls <= 0;
+    const g1 = C.balls, g2 = g1 + C.great, g3 = g2 + C.ultra;
+    $('#sfballs').innerHTML = Array.from({ length: MAX }, (_, i) => `<span class="ball${i < g1 ? '' : i < g2 ? ' great' : i < g3 ? ' ultra' : ' used'}"></span>`).join('');
+    $('#sfballs').setAttribute('aria-label', `${g3} de ${MAX} bolas: ${C.balls} Poké Bolas, ${C.great} Great Balls e ${C.ultra} Ultra Balls`);
+    $('#sfleft').textContent = `${g3} / ${MAX} BOLAS · ${C.species.size} ESPECIES`;
+    if (g3 && !C[KEY[C.ball]]) C.ball = usable();   // a escolhida acabou: passa para a que tiver
+    const cur = C.ball;
+    $('#sfpick').querySelectorAll('[data-b]').forEach(b => { const n = C[KEY[b.dataset.b]]; b.querySelector('b').textContent = n; b.disabled = !n; b.setAttribute('aria-pressed', String(b.dataset.b === cur)); });
+    const empty = g3 <= 0;
     field.classList.toggle('empty', empty);
     $('#sftimer').textContent = empty && C.refill ? `NOVAS BOLAS EM ${fmt(C.refill - now())}` : C.err ? 'SEM CONEXAO COM O SERVIDOR' : 'RECARGA: 12H APOS ACABAREM';
   }
@@ -2139,14 +2175,15 @@ const Safari = (() => {
 
   async function throwAt(i){
     if (C.busy || !Rank.me) return;
-    if (C.balls <= 0) { Music.fx('nope'); msg(C.refill ? `Suas Poké Bolas acabaram. Novas em ${fmt(C.refill - now())}.` : 'Suas Poké Bolas acabaram.'); return; }
+    if (total() <= 0) { Music.fx('nope'); msg(C.refill ? `Suas Poké Bolas acabaram. Novas em ${fmt(C.refill - now())}.` : 'Suas Poké Bolas acabaram.'); return; }
     if (i !== C.rustle) { Music.blip(220, .05); msg('Essa moita está parada. Espere a grama se mexer!'); return; }
     C.busy = true; clearTimeout(C.rtimer); clearInterval(C.lt);
     const p = pos(i), f = field.getBoundingClientRect();
+    const kind = usable();
     const req = doThrow().catch(e => ({ error: e }));
     // arremesso
-    Music.fx('throw'); msg('Vai, Poké Bola!');
-    const ball = document.createElement('div'); ball.className = 'ball sfball'; field.appendChild(ball);
+    Music.fx('throw'); msg(`Vai, ${BALL[kind]}!`);
+    const ball = document.createElement('div'); ball.className = `ball sfball ${kind === 'poke' ? '' : kind}`; field.appendChild(ball);
     const sx = f.width / 2, sy = f.height + 10, tx = p.x, ty = p.top + p.w * .15;
     const kf = []; for (let k = 0; k <= 12; k++){ const t = k / 12; kf.push({ transform: `translate(${sx + (tx - sx) * t - 11}px,${sy + (ty - sy) * t - Math.sin(t * Math.PI) * f.height * .3 - 11}px) rotate(${t * 900}deg)` }); }
     await ball.animate(kf, { duration: 620, easing: 'linear', fill: 'forwards' }).finished;
@@ -2157,6 +2194,7 @@ const Safari = (() => {
       msg(r && r.error ? 'Sem conexão com o servidor. A Poké Bola não foi gasta. Tente de novo.' : `Suas Poké Bolas acabaram. Novas em ${fmt(C.refill - now())}.`);
       drawHud(); C.busy = false; schedule(); return;
     }
+    if (r.item){ await foundItem(r.item, ball, p, f, tx, ty, sx, sy); C.busy = false; schedule(); return; }
     drawHud();
     const name = nameOf(r.species);
     let src = S.front[r.species] || '';
@@ -2204,24 +2242,46 @@ const Safari = (() => {
       mon.remove();
     }
     drawHud();
-    if (C.balls <= 0) msg(`${r.caught ? `${name} foi para o PC. ` : ''}Suas Poké Bolas acabaram! Elas voltam em ${fmt(C.refill - now())}.`);
+    if (total() <= 0) msg(`${r.caught ? `${name} foi para o PC. ` : ''}Suas Poké Bolas acabaram! Elas voltam em ${fmt(C.refill - now())}.`);
     C.busy = false; schedule();
   }
+  // a moita tinha um item: ele sai da grama, vai para a bolsa e a bola lançada volta
+  async function foundItem(item, ball, p, f, tx, ty, sx, sy){
+    const it = document.createElement('div'); it.className = `ball sf-item ${item === 'poke' ? '' : item}`; field.appendChild(it);
+    flash(); Music.fx('pop'); burst(tx, ty, ['#ffd34d', '#fff', '#9ff0cc'], 14, 60);
+    ball.animate([{ transform: `translate(${tx - 11}px,${ty - 11}px)` }, { transform: `translate(${tx - 11}px,${p.bot - 11}px)`, opacity: .9 }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
+    await it.animate([{ transform: `translate(${tx - 17}px,${p.top + p.w * .3 - 17}px) scale(.2)`, opacity: 0 }, { transform: `translate(${tx - 17}px,${p.top - 34}px) scale(1.3)`, opacity: 1, offset: .6 }, { transform: `translate(${tx - 17}px,${p.top - 26}px) scale(1)`, opacity: 1 }], { duration: 520, easing: 'ease-out', fill: 'forwards' }).finished;
+    Music.fx('item');
+    const a = item === 'ultra' ? 'uma Ultra Ball' : item === 'great' ? 'uma Great Ball' : 'uma Poké Bola';
+    msg(`Você achou ${a} escondida na grama! Ela foi para a bolsa.`);
+    for (let k = 0; k < 2; k++) setTimeout(() => burst(tx, p.top - 10, ['#fff', '#ffd34d'], 8, 40), 150 + k * 250);
+    await wait(900);
+    const box = $('#sfpick [data-b="' + item + '"]').getBoundingClientRect();
+    const hx = box.left - f.left + box.width / 2, hy = box.top - f.top + box.height / 2;
+    ball.animate([{ transform: `translate(${tx - 11}px,${p.bot - 11}px)`, opacity: .9 }, { transform: `translate(${sx - 11}px,${sy - 11}px)`, opacity: 0 }], { duration: 600, easing: 'ease-in', fill: 'forwards' }).finished.then(() => ball.remove());
+    await it.animate([{ transform: `translate(${tx - 17}px,${p.top - 26}px) scale(1)`, opacity: 1 }, { transform: `translate(${hx - 17}px,${hy - 17}px) scale(.5)`, opacity: .2 }], { duration: 650, easing: 'ease-in', fill: 'forwards' }).finished;
+    it.remove(); drawHud(); Music.fx('click');
+    const btn = $('#sfpick [data-b="' + item + '"]'); btn.classList.remove('bump'); void btn.offsetWidth; btn.classList.add('bump');
+    await wait(400);
+  }
+  function pick(b){ if (!C[KEY[b]]) { Music.fx('nope'); msg(`Você não tem ${b === 'poke' ? 'Poké Bolas' : BALL[b] + 's'}.`); return; } C.ball = b; Music.blip(880, .05); drawHud(); msg(`${BALL[b]} pronta${b === 'poke' ? '' : ` (chance de captura x${String(BONUS[b]).replace('.', ',')})`}. Espere a grama se mexer!`); }
+  $('#sfpick').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b && !b.disabled) pick(b.dataset.b); });
   tuftsBox.addEventListener('click', e => { const t = e.target.closest('[data-t]'); if (t) throwAt(+t.dataset.t); });
   field.addEventListener('click', e => { if (!e.target.closest('[data-t]') && !C.busy && C.rustle < 0 && e.target.closest('#sffield')) msg('Nada por aqui. Espere uma moita balançar!'); });
   document.addEventListener('keydown', e => {
     if (!C.active || e.repeat || e.target.matches('input,select,textarea')) return;
-    if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button')) { e.preventDefault(); if (C.rustle >= 0) throwAt(C.rustle); else if (C.balls > 0) msg('Espere uma moita balançar!'); }
+    if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button')) { e.preventDefault(); if (C.rustle >= 0) throwAt(C.rustle); else if (total() > 0) msg('Espere uma moita balançar!'); }
+    const nb = { '1': 'poke', '2': 'great', '3': 'ultra' }[e.key]; if (nb && !C.busy) pick(nb);
   });
 
   function tick(){
-    if (C.balls <= 0 && C.refill && C.refill - now() <= 0 && !C.reloading){ C.reloading = true; load().finally(() => { C.reloading = false; if (C.balls > 0) msg('Suas 30 Poké Bolas voltaram! Fique de olho na grama.'); }); }
+    if (total() <= 0 && C.refill && C.refill - now() <= 0 && !C.reloading){ C.reloading = true; load().finally(() => { C.reloading = false; if (total() > 0) msg('Suas 30 Poké Bolas voltaram! Fique de olho na grama.'); }); }
     drawHud();
   }
   function enter(){
     C.active = true; drawHud(); drawLast();
     if (!C.loaded) load();
-    msg(C.balls > 0 ? 'Fique de olho na grama. Quando uma moita balançar, clique nela!' : `Suas Poké Bolas acabaram. Novas em ${fmt(C.refill - now())}.`);
+    msg(total() > 0 ? 'Fique de olho na grama. Quando uma moita balançar, clique nela!' : `Suas Poké Bolas acabaram. Novas em ${fmt(C.refill - now())}.`);
     clearInterval(C.clock); C.clock = setInterval(tick, 1000);
     if (!C.busy) schedule();
   }
