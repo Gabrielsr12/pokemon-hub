@@ -6,6 +6,7 @@ Hub de jogos Pokémon em estilo console retrô:
 - **Quem é esse Pokémon?**: adivinhe pela silhueta.
 - **Batalha de cartas**: 5 cartas contra a CPU, com escolha de golpes, efeitos e música.
 - **Captura**: 30 Poké Bolas para lançar quando a grama se mexer. Quando acabam, voltam 12 horas depois.
+- **Market**: loja onde você troca PokéMoedas por Poké, Great e Ultra Balls para não esperar a recarga.
 - **PC**: caixas com os Pokémon capturados, para afagar, dar apelido, escolher como parceiro ou soltar. A Pokédex marca os capturados e mostra "?" nos que faltam.
 - **Ranking**: perfil de treinador e placar online de cada jogo, salvos no Supabase.
 
@@ -24,7 +25,7 @@ vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 
 Projeto: **pokehub** (`wandbntqhewnuotujfet`, região São Paulo).
 
-Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql` e `0005_itens_na_grama.sql` (cole e clique em **Run**). Todos podem ser rodados de novo sem problema, menos o 0004, que deve ser rodado uma vez só, porque ele dá 15 bolas extras a quem já jogava.
+Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql` e `0006_pokemoedas_market.sql` (cole e clique em **Run**). Todos podem ser rodados de novo sem problema, menos o 0004, que deve ser rodado uma vez só, porque ele dá 15 bolas extras a quem já jogava.
 
 O que ele cria:
 
@@ -36,7 +37,8 @@ O que ele cria:
 | `pokehub_species` | taxa de captura oficial de cada espécie (usada no sorteio) |
 | `pokehub_balls` | Poké Bolas restantes e hora da recarga de cada treinador |
 | `pokehub_catches` | Pokémon capturados (o PC), com apelido e amizade |
-| `pokehub_create_profile`, `pokehub_update_profile`, `pokehub_submit_score`, `pokehub_safari_state`, `pokehub_safari_throw`, `pokehub_pc_action` | únicas formas de gravar dados |
+| `pokehub_wallet` | PokéMoedas de cada treinador e os limites do dia (ninguém lê direto) |
+| `pokehub_create_profile`, `pokehub_update_profile`, `pokehub_submit_score`, `pokehub_safari_state`, `pokehub_safari_throw`, `pokehub_pc_action`, `pokehub_wallet_state`, `pokehub_battle_start`, `pokehub_coins_win`, `pokehub_market_buy` | únicas formas de gravar dados |
 
 Segurança: qualquer pessoa pode **ler** o ranking, mas ninguém escreve direto nas tabelas. Cada perfil recebe um segredo aleatório que fica só no navegador do jogador. O banco guarda apenas o hash desse segredo e exige o segredo para atualizar o perfil ou enviar pontos. As funções também rejeitam pontuações fora do limite de cada jogo e nunca diminuem um recorde. Na Captura, o banco sorteia o Pokémon, o brilho e se a captura deu certo, e controla as Poké Bolas e a recarga de 12 horas; o navegador só mostra o resultado.
 
@@ -93,5 +95,14 @@ Abre o site em `http://localhost:3000`.
 - Lançar uma bola numa moita com item pega o item sempre, e a bola lançada volta para a bolsa. O total nunca passa de 30.
 - O jogador escolhe a bola no topo (ou teclas 1, 2 e 3). Great Ball multiplica a chance de captura por 1,5 e Ultra Ball por 2.
 - O banco sorteia tudo (`pokehub_safari_throw` com `p_ball`), então não dá para trapacear pelo navegador.
+
+## PokéMoedas e Market
+
+- **Quem é esse Pokémon?**: 5 moedas por acerto (até 300 por dia, no máximo 1 acerto pago a cada 1,5 s).
+- **Batalha de cartas**: 100 moedas por vitória (até 1.000 por dia). A partida é aberta no servidor e precisa durar pelo menos 15 s; cada partida paga uma vez só.
+- **Captura**: 10 moedas por Pokémon capturado, +15 se for uma espécie nova no PC e +50 se for brilhante. Quem paga é um gatilho no banco, na hora da captura.
+- Todo treinador começa com 100 moedas. O dia dos limites vira à meia-noite de Brasília.
+- **Preços**: Poké Ball 20, Great Ball 50, Ultra Ball 100 (cada). A bolsa continua com no máximo 30 bolas no total. Comprar com a bolsa vazia cancela a espera da recarga; se as bolas acabarem de novo, a recarga grátis de 12 horas recomeça.
+- Saldo, recompensas e compras ficam no banco (`pokehub_coins_win`, `pokehub_market_buy`), então não dá para criar moedas pelo navegador.
 
 Sem a configuração do Supabase, o site continua funcionando e guarda os recordes só no navegador.
