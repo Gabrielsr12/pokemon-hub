@@ -89,7 +89,7 @@ Abre o site em `http://localhost:3000`.
 ## Itens na grama
 
 - Só aparecem se o treinador tiver menos de 30 bolas no total (Poké + Great + Ultra). Com 30, a moita sempre traz um Pokémon.
-- Com espaço na bolsa, 12% das moitas trazem um item em vez de Pokémon: Poké Bola (70% dos itens, 8,4% das moitas), Great Ball (22%, 2,64%) ou Ultra Ball (8%, 0,96%).
+- Com espaço na bolsa, 24% das moitas trazem um item em vez de Pokémon: Poké Bola (70% dos itens, 16,8% das moitas), Great Ball (22%, 5,28%) ou Ultra Ball (8%, 1,92%).
 - Lançar uma bola numa moita com item pega o item sempre, e a bola lançada volta para a bolsa. O total nunca passa de 30.
 - O jogador escolhe a bola no topo (ou teclas 1, 2 e 3). Great Ball multiplica a chance de captura por 1,5 e Ultra Ball por 2.
 - O banco sorteia tudo (`pokehub_safari_throw` com `p_ball`), então não dá para trapacear pelo navegador.

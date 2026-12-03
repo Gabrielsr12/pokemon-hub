@@ -829,7 +829,7 @@ body::after,.hub::before{display:none}
     </div>
     <div class="sf-last"><h3>ULTIMAS CAPTURAS</h3><div class="sf-strip" id="sflast"></div></div>
     <p class="note">Quando uma moita balançar, clique nela (ou aperte Espaço) para lançar uma Poké Bola. O Pokémon e a captura são sorteados na hora: os comuns aparecem mais e são mais fáceis de pegar; os lendários são raros e difíceis. Há 1 chance em 256 de aparecer um Pokémon brilhante. Você tem 30 Poké Bolas. Quando elas acabam, as 30 voltam 12 horas depois. Tudo que você pega vai para o PC.</p>
-    <p class="note">Itens na grama: se você tiver menos de 30 bolas, às vezes a moita esconde uma Poké Bola (8,4% das moitas), uma Great Ball (2,6%) ou uma Ultra Ball (1%) em vez de um Pokémon. Acertou a moita, o item é seu na hora e a bola lançada volta para a bolsa. A bolsa nunca passa de 30 bolas; com ela cheia, só aparecem Pokémon. Escolha a bola no topo (ou aperte 1, 2 e 3): a Great Ball aumenta a chance de captura em 1,5 vez e a Ultra Ball dobra.</p>
+    <p class="note">Itens na grama: se você tiver menos de 30 bolas, às vezes a moita esconde uma Poké Bola (16,8% das moitas), uma Great Ball (5,3%) ou uma Ultra Ball (1,9%) em vez de um Pokémon. Acertou a moita, o item é seu na hora e a bola lançada volta para a bolsa. A bolsa nunca passa de 30 bolas; com ela cheia, só aparecem Pokémon. Escolha a bola no topo (ou aperte 1, 2 e 3): a Great Ball aumenta a chance de captura em 1,5 vez e a Ultra Ball dobra.</p>
   </div>
 </main>
 
@@ -2078,8 +2078,8 @@ const Safari = (() => {
     if (!ltotal(d) && d.refill && d.refill <= Date.now()){ d.balls = MAX; d.great = d.ultra = 0; d.refill = null; }
     if (ltotal(d) <= 0) { setState(0, 0, 0, d.refill); return null; }
     let used = usable(); if (!d[KEY[used]]) used = d.balls ? 'poke' : d.great ? 'great' : 'ultra';
-    // item na moita: só com espaço na bolsa (12%: Poké 70%, Great 22%, Ultra 8%)
-    if (ltotal(d) < MAX && Math.random() < .12){
+    // item na moita: só com espaço na bolsa (24%: Poké 70%, Great 22%, Ultra 8%)
+    if (ltotal(d) < MAX && Math.random() < .24){
       const q = Math.random(), item = q < .7 ? 'poke' : q < .92 ? 'great' : 'ultra';
       d[KEY[item]]++; d.refill = null; lsave(d); setState(d.balls, d.great, d.ultra, null);
       return { species: null, item, balls: d.balls, great: d.great, ultra: d.ultra };

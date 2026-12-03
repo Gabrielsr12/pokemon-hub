@@ -4,8 +4,8 @@
 -- Regras (tudo sorteado aqui no banco, o navegador só mostra o resultado):
 --   * Só aparece item se o treinador tiver menos de 30 bolas no total (Poké + Great + Ultra).
 --     Com 30 bolas, a moita sempre traz um Pokémon.
---   * Com espaço, 12% das moitas trazem um item: Poké Ball 70%, Great Ball 22%, Ultra Ball 8%
---     (ou seja 8,4%, 2,64% e 0,96% de cada lançamento).
+--   * Com espaço, 24% das moitas trazem um item: Poké Ball 70%, Great Ball 22%, Ultra Ball 8%
+--     (ou seja 16,8%, 5,28% e 1,92% de cada lançamento).
 --   * Lançar uma bola numa moita com item pega o item 100% das vezes e a bola lançada volta
 --     para a bolsa (não é gasta). O total nunca passa de 30.
 --   * Great Ball multiplica a chance de captura por 1,5 e Ultra Ball por 2 (como nos jogos).
@@ -71,7 +71,7 @@ begin
   end if;
 
   -- item na moita: só com espaço na bolsa (menos de 30 no total)
-  if v_b + v_g + v_u < 30 and random() < 0.12 then
+  if v_b + v_g + v_u < 30 and random() < 0.24 then
     v_roll := random();
     v_item := case when v_roll < 0.70 then 'poke' when v_roll < 0.92 then 'great' else 'ultra' end;
     if v_item = 'poke' then v_b := v_b + 1; elsif v_item = 'great' then v_g := v_g + 1; else v_u := v_u + 1; end if;
