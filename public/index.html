@@ -434,6 +434,12 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
 .pav button:hover{border-color:#93a9da}.pav button.on{border-color:#ffd34d;background:#2a3a7a;box-shadow:2px 2px 0 #d6312b}
 .perr{color:#ff5a4a;min-height:1.2em;font-size:15px}
 .pact{display:flex;justify-content:space-between;gap:8px}
+.pkeyrow{display:flex;gap:6px}.pkeyrow input{flex:1;min-width:0}.pkeyrow .btn{font-size:8px;padding:0 10px}
+.phint{margin:0;color:#93a9da;font-size:13px}
+.plink{background:none;border:0;color:#ffd34d;font-family:inherit;font-size:15px;text-decoration:underline;cursor:pointer;padding:4px 0;text-align:center}
+.plink.pout{color:#ff8a7a;font-size:13px}
+.pkeywrap,#pavwrap{display:flex;flex-direction:column;gap:10px}.pkeywrap[hidden],#pavwrap[hidden],.plink[hidden]{display:none}
+.pchip #plogin{margin-left:-4px}
 .rank{max-width:720px;margin:20px auto 60px;display:flex;flex-direction:column;gap:14px}
 .rtabs{display:flex;gap:6px;flex-wrap:wrap}
 .rtabs button{font-family:"Press Start 2P",monospace;font-size:9px;padding:10px 12px;border:3px solid var(--line);background:var(--panel);color:var(--muted);box-shadow:3px 3px 0 #000;cursor:pointer}
@@ -704,6 +710,72 @@ body::after,.hub::before{display:none}
   .mk-how ul{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){.mk-item .ball{animation:none!important}}
+
+/* batalha no celular: mão em grade (sem leque), tudo tocável e cabendo na tela */
+.pcard .tmini{display:none}
+@media (hover:none){
+  .pcard:hover:not(:disabled):not(:focus-visible){transform:translateX(var(--x)) translateY(var(--y)) rotate(var(--r));box-shadow:4px 4px 0 #000;border-color:var(--line);z-index:var(--z)}
+  .pcard.onfield:hover{border-color:var(--good);transform:translateX(var(--x)) translateY(calc(var(--y) + 26px)) rotate(var(--r))}
+}
+@media (max-width:760px),(max-height:500px){
+  #battleview .bt{margin:8px auto calc(84px + env(safe-area-inset-bottom,0px));gap:10px}
+  #battleview .bt-score{flex-wrap:nowrap;gap:6px}
+  #battleview .bt-score .pts{font-size:9px;gap:6px}
+  #battleview .cpuhand{gap:3px;flex-wrap:nowrap}
+  #battleview .cpuhand .ball{width:13px;height:13px;border-width:2px}
+  #battleview .cpuhand .ball::after{width:3px;height:3px;border-width:1px}
+  #battleview .fieldmsg{font-size:9px;line-height:1.7;padding:7px 10px;min-height:0}
+  #battleview .hud{padding:3px 6px;box-shadow:2px 2px 0 rgba(0,0,0,.5)}
+  #battleview .hud .row{font-size:8px}
+  #battleview .hud .hpn{font-size:10px;margin-top:0}
+  #battleview .prompt{font-size:8px;line-height:1.8}
+  #battleview .prompt:empty{display:none}
+  #battleview .moves{gap:8px}
+  #battleview .moves:empty{display:none}
+  #battleview .mbtn{padding:7px 8px 7px 14px;gap:3px;box-shadow:3px 3px 0 #000;min-height:52px;justify-content:center}
+  #battleview .mbtn strong{font-size:15px}
+  #battleview .mbtn .mi{font-size:11px;gap:5px}
+  #battleview .mbtn .mi .type{font-size:6px;padding:3px 4px 2px}
+  #battleview .mbtn .mi .num + .num,#battleview .mbtn .mi .hint.n{display:none}
+  #battleview .mbtn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+  #battleview .hand{height:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0;overflow:visible;max-width:620px;width:100%;margin-inline:auto}
+  #battleview .pcard{position:relative;left:auto;bottom:auto;width:auto;min-width:0;margin:0;padding:4px 4px 5px;gap:3px;transform:none!important;z-index:auto!important;
+    box-shadow:3px 3px 0 #000;border-width:2px;transition:border-color .15s,opacity .2s}
+  #battleview .pcard:not(:disabled){border-color:var(--accent)}
+  #battleview .pcard:active:not(:disabled){transform:translate(2px,2px)!important;box-shadow:1px 1px 0 #000}
+  #battleview .pcard.onfield{border-color:var(--good);box-shadow:0 0 0 2px var(--good),3px 3px 0 #000}
+  #battleview .pcard .art{height:44px;border-radius:4px}
+  #battleview .pcard .art img{max-height:40px}
+  #battleview .pcard .nm{font-size:10px;text-align:center}
+  #battleview .pcard .types{display:none}
+  #battleview .pcard .tmini{display:flex;gap:2px;justify-content:center}
+  #battleview .pcard .tmini i{font-style:normal;font-family:var(--f-pix);font-size:6px;line-height:1;color:#fff;padding:3px 2px 2px;text-shadow:1px 1px 0 rgba(0,0,0,.6);border-radius:2px}
+  #battleview .pcard .hp{height:5px;margin-top:1px}
+  #battleview .pcard .st{display:block;font-size:9px;text-align:center;line-height:1.1}
+  #battleview .pcard .st span:not(:first-child){display:none}
+  #battleview .pcard .res{left:2px;right:2px;top:2px;text-align:center;font-size:5px;padding:3px 1px;z-index:1}
+  #battleview .bt-bar{gap:8px}
+  #battleview #bround{font-size:8px;flex:1 1 100%}
+  #battleview .bt-bar > div{flex:1 1 100%}
+  #battleview .bt-bar select,#battleview .bt-bar .btn{flex:1 1 0;min-width:0}
+  #battleview .log{max-height:120px;font-size:13px}
+  #battleview .note{font-size:12px}
+  #battleview .final h2{font-size:14px}
+  #battleview .final .btn{width:100%}
+}
+@media (max-width:380px){
+  #battleview .pcard .nm{font-size:9px}
+  #battleview .mbtn strong{font-size:13px}
+  #battleview .mbtn .mi .hint{font-size:10px}
+}
+@media (max-width:760px) and (orientation:portrait){
+  #battleview .field{aspect-ratio:16/11}
+  body:has(#battleview:not([hidden])) .sndbtn{width:38px;height:38px;opacity:.9}
+  body:has(#battleview:not([hidden])) .sndbtn svg{width:20px;height:20px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  #battleview .field{aspect-ratio:auto;height:min(62vh,300px);max-height:none}
+}
 </style>
 
 <section class="hub" id="hubview" hidden aria-label="Menu de jogos">
@@ -1571,7 +1643,7 @@ function drawHand(){
     return `<button class="pcard${f.hp <= 0 ? ' ko' : ''}${f === B.ay ? ' onfield' : ''}" data-b="${i}" ${pickable(f) ? '' : 'disabled'}
       style="--x:${o * spread}px;--y:${Math.abs(o) ** 1.6 * 9}px;--r:${o * rot}deg;--z:${i + 1}" aria-label="${esc(f.name)}, ${f.hp} de ${f.max} PS">
       ${label}<div class="art"><img src="${S.front[f.id]}" alt=""></div>
-      <span class="nm">${esc(f.name)}</span><span class="types">${f.types.map(typeTag).join('')}</span>
+      <span class="nm">${esc(f.name)}</span><span class="types">${f.types.map(typeTag).join('')}</span><span class="tmini">${f.types.map(t => `<i style="background:${tcol(t)}">${esc((TYPE_PT[t]||t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').slice(0,3).toUpperCase())}</i>`).join('')}</span>
       <div class="hp"><i style="width:${Math.max(0, pct)}%;background:${hpCol(pct)}"></i></div>
       <div class="st"><span>PS <b>${Math.max(0, f.hp)}/${f.max}</b></span><span>Vel <b>${f.st[5]}</b></span><span>Atq <b>${f.st[1]}</b></span><span>At.E <b>${f.st[3]}</b></span></div></button>`;
   }).join('');
@@ -1588,14 +1660,14 @@ function drawMoves(){
     const e = eff(m.t, B.ac.types); const stab = B.ay.types.includes(m.t);
     const hint = e === 0 ? ['Sem efeito', 'var(--muted)'] : e > 1 ? ['Super efetivo', 'var(--good)'] : e < 1 ? ['Pouco efetivo', 'var(--warn)'] : ['Normal', 'var(--muted)'];
     return `<button class="mbtn" data-m="${i}" style="--mt:${tcol(m.t)}" ${B.busy ? 'disabled' : ''}><strong>${esc(m.n)}</strong>
-      <span class="mi">${typeTag(m.t)}<span class="num">Poder ${m.p}${stab ? ' ×1,5' : ''}</span><span class="num">Prec. ${m.a != null ? m.a + '%' : '—'}</span><span class="hint" style="color:${hint[1]}">${hint[0]}</span></span></button>`;
+      <span class="mi">${typeTag(m.t)}<span class="num">Poder ${m.p}${stab ? ' ×1,5' : ''}</span><span class="num">Prec. ${m.a != null ? m.a + '%' : '—'}</span><span class="hint${e === 1 ? ' n' : ''}" style="color:${hint[1]}">${hint[0]}</span></span></button>`;
   }).join('');
 }
 function drawAll(){
   drawHand(); drawTeams(); drawMoves();
   const p = $('#bprompt');
   p.textContent = B.phase === 'pick' ? (B.ay ? 'Seu Pokémon desmaiou. Escolha a próxima carta da sua mão.' : 'Escolha uma carta da sua mão para mandar ao campo.')
-    : B.phase === 'move' && !B.busy ? `O que ${B.ay.name} vai fazer? Escolha um ataque, ou clique em outra carta para trocar (gasta o turno).` : '';
+    : B.phase === 'move' && !B.busy ? `O que ${B.ay.name} vai fazer? Escolha um ataque, ou escolha outra carta para trocar (gasta o turno).` : '';
   $('#bround').textContent = `Seus Pokémon: ${alive(B.you).length} de 5 · CPU: ${alive(B.cpu).length} de 5`;
 }
 function showMon(side, f){
@@ -1620,6 +1692,7 @@ async function newMatch(){
   log(`<strong>Nova partida!</strong> A CPU mandou ${esc(B.ac.name)} para o campo.`);
   say(`A CPU mandou ${B.ac.name}! Escolha o seu Pokémon.`);
   B.busy = false; B.phase = 'pick'; drawAll();
+  if (matchMedia('(max-width:760px),(max-height:500px)').matches) { const t = $('#battleview .bt').getBoundingClientRect().top + scrollY - 6; scrollTo({ top: t, behavior: reduced ? 'auto' : 'smooth' }); }
 }
 $('#bnew').addEventListener('click', () => { if (!B.busy) newMatch(); });
 addEventListener('resize', () => { if (B.started && !$('#battleview').hidden) drawHand(); });
@@ -2025,61 +2098,139 @@ const Rank = (() => {
   }
   const rpc = (fn, args) => api('rpc/' + fn, { method: 'POST', body: JSON.stringify(args) });
 
-  // ----- modal de perfil
+  // ----- modal de perfil (criar, editar, entrar com apelido + chave)
   const modal = document.createElement('div'); modal.className = 'pmodal'; modal.hidden = true;
   modal.innerHTML = `<div class="pbox" role="dialog" aria-modal="true" aria-labelledby="ptitle">
     <h2 id="ptitle">NOVO TREINADOR</h2>
-    <p class="pintro" id="pintro">Crie seu perfil para entrar no ranking. Ele fica salvo neste navegador.</p>
+    <p class="pintro" id="pintro">Crie seu perfil para entrar no ranking.</p>
     <label for="pnick" class="plabel">Apelido</label>
-    <input id="pnick" maxlength="16" autocomplete="nickname" placeholder="Ex.: Gabriel" spellcheck="false">
-    <div class="plabel">Escolha seu parceiro</div>
-    <div class="pav" id="pav"></div>
+    <input id="pnick" maxlength="16" autocomplete="username" placeholder="Ex.: Gabriel" spellcheck="false" autocapitalize="off">
+    <div id="pkeywrap" class="pkeywrap">
+      <label for="pkey" class="plabel" id="pkeylbl">Chave de segurança</label>
+      <div class="pkeyrow"><input id="pkey" type="password" maxlength="64" autocomplete="new-password" spellcheck="false" autocapitalize="off"><button type="button" class="btn" id="pshow" aria-pressed="false">Ver</button></div>
+      <p class="phint" id="pkeyhint"></p>
+    </div>
+    <div id="pavwrap"><div class="plabel">Escolha seu parceiro</div><div class="pav" id="pav"></div></div>
     <div class="perr" id="perr" role="alert"></div>
     <div class="pact"><button class="btn" id="pcancel">Voltar</button><button class="btn primary" id="pok">Começar</button></div>
+    <button type="button" class="plink" id="pswitch"></button>
+    <button type="button" class="plink pout" id="pout">Sair desta conta neste navegador</button>
   </div>`;
   document.body.appendChild(modal);
-  let pick = AVATARS[0], after = null, editing = false;
+  let pick = AVATARS[0], after = null, editing = false, mode = 'new', outArmed = false;
+  const saveMe = () => store.set('pokehub-profile', JSON.stringify(me));
   function drawAv(){
     $('#pav').innerHTML = AVATARS.map(a => `<button class="${a === pick ? 'on' : ''}" data-av="${a}" aria-label="${esc(S.byId.get(a)?.[1] || '')}" aria-pressed="${a === pick}">${S.front[a] ? `<img src="${S.front[a]}" alt="">` : a}</button>`).join('');
   }
   $('#pav').addEventListener('click', e => { const b = e.target.closest('[data-av]'); if (b) { pick = +b.dataset.av; drawAv(); beep(990, .04); } });
-  function ask(next, edit = false){
-    after = next; editing = edit;
-    $('#ptitle').textContent = edit ? 'EDITAR PERFIL' : 'NOVO TREINADOR';
-    $('#pintro').textContent = online ? 'Crie seu perfil para entrar no ranking. Ele fica salvo neste navegador.' : 'Crie seu perfil. Nesta versão os recordes ficam só neste navegador; o ranking online funciona na versão publicada na Vercel.';
-    $('#pnick').value = me ? me.nickname : ''; pick = me ? me.avatar : AVATARS[0];
-    $('#perr').textContent = ''; drawAv(); modal.hidden = false; setTimeout(() => $('#pnick').focus(), 30);
+  $('#pshow').addEventListener('click', () => { const k = $('#pkey'), show = k.type === 'password'; k.type = show ? 'text' : 'password'; $('#pshow').textContent = show ? 'Ocultar' : 'Ver'; $('#pshow').setAttribute('aria-pressed', show); });
+  // mode: 'new' (criar perfil), 'edit' (editar o perfil deste navegador), 'login' (entrar com apelido + chave)
+  function modeTo(m){
+    mode = m; editing = m === 'edit'; outArmed = false;
+    const T = { new: 'NOVO TREINADOR', edit: 'EDITAR PERFIL', login: 'ENTRAR NA CONTA' };
+    $('#ptitle').textContent = T[m];
+    $('#pintro').textContent = !online ? 'Crie seu perfil. Nesta versão os recordes ficam só neste navegador; o ranking online funciona na versão publicada na Vercel.'
+      : m === 'login' ? 'Digite o apelido e a chave de segurança da sua conta. Seus Pokémon, moedas e recordes vêm junto.'
+      : m === 'new' ? 'Crie seu perfil para entrar no ranking. Com a chave de segurança você entra nesta conta em qualquer navegador.'
+      : 'Mude o apelido, o parceiro ou a chave de segurança.';
+    $('#pkeywrap').hidden = !online;
+    $('#pavwrap').hidden = m === 'login';
+    $('#pswitch').hidden = !online || m === 'edit';
+    $('#pswitch').textContent = m === 'login' ? 'Ainda não tenho conta: criar perfil' : 'Já tenho conta: entrar com apelido e chave';
+    $('#pout').hidden = !online || m !== 'edit';
+    $('#pout').textContent = 'Sair desta conta neste navegador';
+    $('#pok').textContent = m === 'login' ? 'Entrar' : m === 'edit' ? 'Salvar' : 'Começar';
+    const k = $('#pkey'); k.value = ''; k.type = 'password'; $('#pshow').textContent = 'Ver';
+    k.autocomplete = m === 'login' ? 'current-password' : 'new-password';
+    $('#pkeylbl').textContent = m === 'edit' ? (me && me.hasKey ? 'Nova chave de segurança' : 'Crie sua chave de segurança') : 'Chave de segurança';
+    k.placeholder = m === 'edit' && me && me.hasKey ? 'Deixe em branco para manter' : m === 'login' ? '' : '6 ou mais caracteres';
+    $('#pkeyhint').textContent = m === 'login' ? 'Esqueceu a chave? Abra o jogo no navegador onde você já joga e crie uma nova em Editar.'
+      : m === 'edit' && !(me && me.hasKey) ? 'Sua conta ainda não tem chave. Crie uma para poder entrar nela em outro celular ou computador.'
+      : 'Guarde a chave: é com ela e o apelido que você entra em outro navegador.';
+    $('#perr').textContent = '';
+  }
+  function ask(next, edit = false, login = false){
+    after = next;
+    modeTo(edit ? 'edit' : login ? 'login' : 'new');
+    $('#pnick').value = me && edit ? me.nickname : ''; pick = me ? me.avatar : AVATARS[0];
+    drawAv(); modal.hidden = false; setTimeout(() => $('#pnick').focus(), 30);
   }
   function close(){ modal.hidden = true; after = null; }
+  $('#pswitch').addEventListener('click', () => { modeTo(mode === 'login' ? 'new' : 'login'); beep(660); $('#pnick').focus(); });
   $('#pcancel').addEventListener('click', () => { const wasEdit = editing; close(); if (!wasEdit && location.hash !== '#menu' && location.hash !== '') location.hash = 'menu'; });
-  modal.addEventListener('keydown', e => { if (e.key === 'Escape') $('#pcancel').click(); if (e.key === 'Enter' && e.target.id === 'pnick') $('#pok').click(); e.stopPropagation(); });
+  modal.addEventListener('keydown', e => { if (e.key === 'Escape') $('#pcancel').click(); if (e.key === 'Enter' && (e.target.id === 'pnick' || e.target.id === 'pkey')) $('#pok').click(); e.stopPropagation(); });
+  $('#pout').addEventListener('click', async () => {
+    if (!me) return;
+    if (!outArmed) {
+      outArmed = true;
+      $('#pout').textContent = me.hasKey ? 'Toque de novo para sair' : 'Sem chave você não volta a esta conta! Toque de novo para sair mesmo assim';
+      return;
+    }
+    try { if (me.secret) await rpc('pokehub_logout', { p_profile: me.id, p_secret: me.secret }); } catch (e) {}
+    try { localStorage.removeItem('pokehub-profile'); } catch (e) {}
+    location.hash = 'menu'; location.reload();
+  });
+  function finish(){
+    saveMe(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
+    const next = after, wasNew = !editing; close(); drawChip(); if (wasNew) hooks.forEach(f => f()); if (next) next();
+  }
+  const keyOk = k => k.length >= 6 && k.length <= 64;
   $('#pok').addEventListener('click', async () => {
-    const nick = $('#pnick').value.trim();
+    const nick = $('#pnick').value.trim(), key = $('#pkey').value;
     if (nick.length < 3) { $('#perr').textContent = 'O apelido precisa ter pelo menos 3 letras.'; return; }
     if (!/^[\p{L}\p{N}_ .-]+$/u.test(nick)) { $('#perr').textContent = 'Use só letras, números, espaço, ponto, hífen ou _.'; return; }
+    if (online && mode === 'login' && !key) { $('#perr').textContent = 'Digite a sua chave de segurança.'; return; }
+    if (online && mode === 'new' && !keyOk(key)) { $('#perr').textContent = 'A chave precisa ter de 6 a 64 caracteres.'; return; }
+    if (online && mode === 'edit' && key && !keyOk(key)) { $('#perr').textContent = 'A chave precisa ter de 6 a 64 caracteres.'; return; }
     $('#pok').disabled = true; $('#perr').textContent = '';
     try {
+      if (online && mode === 'login') {
+        const r = await rpc('pokehub_login', { p_nickname: nick, p_key: key }); const row = Array.isArray(r) ? r[0] : r;
+        if (!row || row.status !== 'ok') {
+          $('#perr').textContent = !row ? 'Não foi possível entrar agora.'
+            : row.status === 'locked' ? `Muitas tentativas erradas. Espere ${Math.max(1, Math.ceil(row.wait_s / 60))} min e tente de novo.`
+            : row.status === 'nokey' ? 'Essa conta ainda não tem chave. Crie a chave em Editar, no navegador onde você já joga.'
+            : 'Apelido ou chave errados.';
+          beep(220, .12); return;
+        }
+        me = { id: row.id, secret: row.secret, nickname: row.nickname, avatar: row.avatar, hasKey: true };
+        editing = false; finish(); return;
+      }
       if (online) {
-        if (me && me.secret) await rpc('pokehub_update_profile', { p_profile: me.id, p_secret: me.secret, p_nickname: nick, p_avatar: pick });
-        else { const r = await rpc('pokehub_create_profile', { p_nickname: nick, p_avatar: pick }); const row = Array.isArray(r) ? r[0] : r; me = { id: row.id, secret: row.secret }; }
+        if (mode === 'edit' && me && me.secret) await rpc('pokehub_update_profile', { p_profile: me.id, p_secret: me.secret, p_nickname: nick, p_avatar: pick });
+        else { const r = await rpc('pokehub_create_profile', { p_nickname: nick, p_avatar: pick }); const row = Array.isArray(r) ? r[0] : r; me = { id: row.id, secret: row.secret, hasKey: false }; }
+        me.nickname = nick; me.avatar = pick; saveMe();
+        if (key) {
+          try { await rpc('pokehub_set_key', { p_profile: me.id, p_secret: me.secret, p_key: key }); me.hasKey = true; }
+          catch (err) {
+            console.warn('chave', err && err.message);
+            if (mode === 'edit') { $('#perr').textContent = 'O perfil foi salvo, mas a chave não. Tente de novo em instantes.'; drawChip(); return; }
+          }
+        }
       } else if (!me) me = { id: 'local' };
-      me.nickname = nick; me.avatar = pick;
-      store.set('pokehub-profile', JSON.stringify(me));
-      beep(880, .08); setTimeout(() => beep(1320, .1), 90);
-      const next = after, wasNew = !editing; close(); drawChip(); if (wasNew) hooks.forEach(f => f()); if (next) next();
+      if (!online) { me.nickname = nick; me.avatar = pick; }
+      finish();
       if (online) syncLocal();
     } catch (err) {
       console.warn('perfil', err && err.message);
-      $('#perr').textContent = err.code === '23505' ? 'Esse apelido já está em uso. Escolha outro.' : 'Não foi possível salvar o perfil agora. Verifique a conexão e tente de novo.';
+      $('#perr').textContent = err.code === '23505' ? 'Esse apelido já está em uso. Se a conta é sua, toque em "Já tenho conta" abaixo.' : 'Não foi possível salvar o perfil agora. Verifique a conexão e tente de novo.';
     } finally { $('#pok').disabled = false; }
   });
+  // perfis antigos: descobre se já têm chave (para o botão "Criar chave" aparecer)
+  async function checkKey(){
+    if (!online || !me || !me.secret || me.hasKey) return;
+    try { const has = await rpc('pokehub_key_status', { p_profile: me.id, p_secret: me.secret }); me.hasKey = !!has; saveMe(); drawChip(); } catch (e) {}
+  }
+  setTimeout(checkKey, 800);
 
   // ----- chip no hub
   function drawChip(){
     const c = $('#pchip'); if (!c) return;
-    c.innerHTML = me ? `${S.front[me.avatar] ? `<img src="${S.front[me.avatar]}" alt="">` : ''}<span>TREINADOR<br><b>${esc(me.nickname)}</b></span><span class="pcoins" title="PokéMoedas"><i class="coin" aria-hidden="true"></i><b class="coinval">...</b></span><button class="btn" id="pedit">Editar</button>`
-                     : `<span>SEM PERFIL</span><button class="btn primary" id="pnew">Criar perfil</button>`;
-    c.querySelector('button').addEventListener('click', () => ask(null, !!me));
+    const needKey = online && me && me.hasKey === false;
+    c.innerHTML = me ? `${S.front[me.avatar] ? `<img src="${S.front[me.avatar]}" alt="">` : ''}<span>TREINADOR<br><b>${esc(me.nickname)}</b></span><span class="pcoins" title="PokéMoedas"><i class="coin" aria-hidden="true"></i><b class="coinval">...</b></span><button class="btn${needKey ? ' primary' : ''}" id="pedit">${needKey ? 'Criar chave' : 'Editar'}</button>`
+                     : `<span>SEM PERFIL</span><button class="btn primary" id="pnew">Criar perfil</button>${online ? '<button class="btn" id="plogin">Entrar</button>' : ''}`;
+    c.querySelector('#pedit, #pnew').addEventListener('click', () => ask(null, !!me));
+    const lg = c.querySelector('#plogin'); if (lg) lg.addEventListener('click', () => ask(null, false, true));
     try { Market.paint(); } catch (e) {}
   }
 
