@@ -1070,7 +1070,7 @@ button.bg-row:hover,.bg-row.on{border-color:var(--accent)}
       <button role="tab" data-g="battle" aria-selected="true">Batalha</button><button role="tab" data-g="quiz" aria-selected="false">Quem é?</button><button role="tab" data-g="dex" aria-selected="false">Pokédex</button><button role="tab" data-g="safari" aria-selected="false">Captura</button>
     </div>
     <div id="rankbody"></div>
-    <p class="note">Batalha: 100 pontos por Pokémon da CPU nocauteado e, se você vencer, mais 500, mais 150 por Pokémon seu de pé e até 200 pela vida que sobrou. Quem é?: maior sequência de acertos. Pokédex: quantos Pokémon diferentes você já abriu na ficha. Captura: quantas espécies diferentes você já capturou.</p>
+    <p class="note">Batalha: 100 pontos por Pokémon da CPU nocauteado e, se você vencer, mais 500, mais 150 por Pokémon seu de pé e até 200 pela vida que sobrou. Quem é?: maior sequência de acertos. Pokédex: quantos Pokémon diferentes você já abriu na ficha. Captura: quantas espécies diferentes estão no seu PC agora (soltar a última de uma espécie tira o ponto).</p>
   </div>
 </main>
 
@@ -1572,7 +1572,7 @@ function tabForms(id, d, sp){
 }
 
 // ---------- game
-const G = { score:0, streak:0, best:+(store.get('dex-best')||0), answer:null, done:false };
+const G = { score:0, streak:0, answer:null, done:false };
 const VIEWS = { dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview' };
 const TITLES = { dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKE MARKET', bag:'BAG' };
 const TRACK = { hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc' };
@@ -1728,12 +1728,12 @@ async function newRound(){
   $('#gopts').innerHTML = [...opts].sort(() => Math.random()-.5).map(id => `<button data-g="${id}">${esc(S.byId.get(id)[1])}</button>`).join('');
   drawScore();
 }
-function drawScore(){ $('#gscore').textContent = `Acertos: ${G.score} · Sequência: ${G.streak}`; $('#gbest').textContent = `Recorde de sequência: ${G.best}`; }
+function drawScore(){ $('#gscore').textContent = `Acertos: ${G.score} · Sequência: ${G.streak}`; const gb = $('#gbest'); if (gb) gb.textContent = `Recorde de sequência: ${(() => { try { return Rank.best('quiz'); } catch (e) { return 0; } })()}`; }
 $('#gopts').addEventListener('click', e => {
   const b = e.target.closest('[data-g]'); if (!b || G.done) return; G.done = true;
   const ok = +b.dataset.g === G.answer[0];
   $('#gopts').querySelectorAll('button').forEach(x => { if (+x.dataset.g === G.answer[0]) x.classList.add('ok'); else if (x === b) x.classList.add('no'); });
-  if (ok) { Market.win('quiz'); G.score++; G.streak++; if (G.streak > G.best) { G.best = G.streak; store.set('dex-best', G.best); Rank.submit('quiz', G.streak, false); } } else { if (G.streak > 0) Rank.submit('quiz', G.streak, true); G.streak = 0; }
+  if (ok) { Market.win('quiz'); G.score++; G.streak++; if (G.streak > Rank.best('quiz')) Rank.submit('quiz', G.streak, false); } else { if (G.streak > 0) Rank.submit('quiz', G.streak, true); G.streak = 0; }
   $('#gimg').classList.remove('sil'); $('#gameview .scn').textContent = `${pad(G.answer[2])} ${G.answer[1]}`; $('#gopen').hidden = false; drawScore();
 });
 $('#gnext').addEventListener('click', newRound);
@@ -2283,8 +2283,19 @@ const Rank = (() => {
   const UNIT = { battle: 'pontos', quiz: 'acertos seguidos', dex: 'Pokémon pesquisados', safari: 'espécies capturadas' };
   let me = null;
   try { me = JSON.parse(store.get('pokehub-profile') || 'null'); } catch (e) {}
-  let localBest = {}; try { localBest = JSON.parse(store.get('pokehub-best') || '{}'); } catch (e) {}
-  let seen = new Set(); try { seen = new Set(JSON.parse(store.get('pokehub-seen') || '[]')); } catch (e) {}
+  // recordes e Pokédex guardados por conta: cada perfil tem as suas chaves neste navegador
+  let localBest = {}, seen = new Set();
+  const pkey = n => n + ':' + (me && me.id || 'local');
+  function loadLocal(){
+    // versão antiga guardava tudo junto no navegador: passa uma vez para o perfil que está aqui agora
+    if (me && store.get('pokehub-best') != null && store.get(pkey('pokehub-best')) == null) {
+      store.set(pkey('pokehub-best'), store.get('pokehub-best')); store.set(pkey('pokehub-seen'), store.get('pokehub-seen') || '[]');
+      try { localStorage.removeItem('pokehub-best'); localStorage.removeItem('pokehub-seen'); localStorage.removeItem('dex-best'); } catch (e) {}
+    }
+    try { localBest = JSON.parse(store.get(pkey('pokehub-best')) || '{}') || {}; } catch (e) { localBest = {}; }
+    try { seen = new Set(JSON.parse(store.get(pkey('pokehub-seen')) || '[]')); } catch (e) { seen = new Set(); }
+  }
+  loadLocal();
 
   async function api(path, opts = {}){
     const headers = { apikey: CFG.supabaseKey, 'Content-Type': 'application/json' };
@@ -2370,7 +2381,7 @@ const Rank = (() => {
   });
   function finish(){
     saveMe(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
-    const next = after, wasNew = !editing; close(); drawChip(); if (wasNew) hooks.forEach(f => f()); if (next) next();
+    const next = after, wasNew = !editing; close(); drawChip(); if (wasNew) { loadLocal(); pullScores(); pushSeen(); hooks.forEach(f => f()); } if (next) next();
   }
   const keyOk = k => k.length >= 6 && k.length <= 64;
   $('#pok').addEventListener('click', async () => {
@@ -2408,7 +2419,6 @@ const Rank = (() => {
       } else if (!me) me = { id: 'local' };
       if (!online) { me.nickname = nick; me.avatar = pick; }
       finish();
-      if (online) syncLocal();
     } catch (err) {
       console.warn('perfil', err && err.message);
       $('#perr').textContent = err.code === '23505' ? 'Esse apelido já está em uso. Se a conta é sua, toque em "Já tenho conta" abaixo.' : 'Não foi possível salvar o perfil agora. Verifique a conexão e tente de novo.';
@@ -2435,11 +2445,25 @@ const Rank = (() => {
   // ----- pontuação
   async function submit(game, score, finished = true){
     score = Math.max(0, Math.round(score));
-    if (score > (localBest[game] || 0)) { localBest[game] = score; store.set('pokehub-best', JSON.stringify(localBest)); }
-    if (!online || !me || !me.secret) return;
+    if (score > (localBest[game] || 0)) { localBest[game] = score; store.set(pkey('pokehub-best'), JSON.stringify(localBest)); }
+    if (!online || !me || !me.secret || game === 'dex' || game === 'safari') return;   // Pokédex e Captura são contados no banco
     try { await rpc('pokehub_submit_score', { p_profile: me.id, p_secret: me.secret, p_game: game, p_score: score, p_finished: finished }); } catch (e) { console.warn('ranking', e.message); }
   }
-  function syncLocal(){ for (const [g, v] of Object.entries(localBest)) if (v > 0 && g !== 'safari') submit(g, v, false); }
+  // recordes da conta que estão no servidor (valem em qualquer navegador)
+  let server = null;
+  async function pullScores(){
+    server = null;
+    if (!online || !me || !me.id) return null;
+    try {
+      const rows = await api(`pokehub_scores?select=game,best&profile_id=eq.${me.id}`);
+      server = {}; for (const r of rows || []) server[r.game] = r.best;
+      for (const g of ['quiz', 'battle']) if ((server[g] || 0) > (localBest[g] || 0)) localBest[g] = server[g];
+      store.set(pkey('pokehub-best'), JSON.stringify(localBest));
+      try { drawScore(); } catch (e) {}
+    } catch (e) { console.warn('ranking', e.message); }
+    return server;
+  }
+  const best = g => localBest[g] || 0;
   const hooks = [];
   async function setAvatar(av){
     if (!me) return;
@@ -2447,22 +2471,33 @@ const Rank = (() => {
     me.avatar = av; store.set('pokehub-profile', JSON.stringify(me)); drawChip();
   }
   let seenTimer = 0;
-  function sawPokemon(sid){
-    if (seen.has(sid)) return; seen.add(sid); store.set('pokehub-seen', JSON.stringify([...seen]));
-    clearTimeout(seenTimer); seenTimer = setTimeout(() => submit('dex', seen.size, false), 1500);
+  async function pushSeen(){
+    if (!online || !me || !me.secret || !seen.size) return;
+    try { const n = await rpc('pokehub_dex_seen', { p_profile: me.id, p_secret: me.secret, p_species: [...seen] }); if (server) server.dex = n; }
+    catch (e) { console.warn('pokedex', e.message); }
   }
+  function sawPokemon(sid){
+    if (!me || seen.has(sid)) return; seen.add(sid); store.set(pkey('pokehub-seen'), JSON.stringify([...seen]));
+    submit('dex', seen.size, false);
+    clearTimeout(seenTimer); seenTimer = setTimeout(pushSeen, 1500);
+  }
+  if (me) setTimeout(() => { pullScores(); pushSeen(); }, 900);
 
   // ----- tela de ranking
   let tab = 'battle';
   async function drawRanking(){
     const box = $('#rankbody'); if (!box) return;
     document.querySelectorAll('#ranktabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.g === tab));
-    const mine = `<div class="rmine">${Object.keys(GAMES).map(g => `<div><b>${GAMES[g]}</b><span class="num">${g === 'safari' ? Safari.count : localBest[g] || (g === 'dex' ? seen.size : 0)}</span><small>${UNIT[g]}</small></div>`).join('')}</div>`;
+    const want = tab;
+    if (online && me) await pullScores();
+    if (want !== tab) return;
+    const val = g => g === 'safari' ? Safari.count : server && g in server ? server[g] : g === 'dex' ? seen.size : localBest[g] || 0;
+    const mine = `<div class="rmine">${Object.keys(GAMES).map(g => `<div><b>${GAMES[g]}</b><span class="num">${val(g)}</span><small>${UNIT[g]}</small></div>`).join('')}</div>`;
     if (!online) { box.innerHTML = mine + `<div class="rnote">O ranking online aparece quando o site está publicado com o Supabase configurado (veja o README do projeto). Aqui você vê os seus recordes deste navegador.</div>`; return; }
     box.innerHTML = mine + '<div class="rnote">Carregando ranking...</div>';
     try {
       const rows = await api(`pokehub_leaderboard?select=profile_id,nickname,avatar,best,position&game=eq.${tab}&order=best.desc,updated_at.asc&limit=50`);
-      if (tab !== tab) return;
+      if (want !== tab) return;   // trocou de aba enquanto carregava
       box.innerHTML = mine + (rows.length ? `<ol class="rlist">${rows.map(r => `<li class="${me && r.profile_id === me.id ? 'me' : ''}">
           <span class="rpos num">${r.position}</span>${S.front[r.avatar] ? `<img src="${S.front[r.avatar]}" alt="">` : '<span></span>'}
           <span class="rnick">${esc(r.nickname)}</span><span class="rscore num">${r.best}</span></li>`).join('')}</ol>`
@@ -2471,7 +2506,7 @@ const Rank = (() => {
   }
   document.addEventListener('click', e => { const b = e.target.closest('#ranktabs [data-g]'); if (b) { tab = b.dataset.g; beep(660); drawRanking(); } });
 
-  return { get me(){ return me; }, ask, drawChip, submit, sawPokemon, drawRanking, online, api, rpc, setAvatar, onProfile: f => hooks.push(f) };
+  return { get me(){ return me; }, ask, drawChip, submit, sawPokemon, drawRanking, online, api, rpc, setAvatar, best, onProfile: f => hooks.push(f) };
 })();
 
 // ---------- jogo de captura (Poké Bolas, grama, sorteio) + PC do treinador
