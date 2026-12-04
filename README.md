@@ -19,7 +19,7 @@ Os dados vêm da base oficial da [PokéAPI v2](https://github.com/PokeAPI/pokeap
 ```
 public/            site publicado (index.html + data/)
 scripts/           build-config.mjs gera public/config.js com a URL e a chave do Supabase
-supabase/          migrations/0001 a 0011, o banco inteiro (rode em ordem no SQL Editor)
+supabase/          migrations/0001 a 0012, o banco inteiro (rode em ordem no SQL Editor)
 vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 ```
 
@@ -27,7 +27,7 @@ vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 
 Projeto: **pokehub** (`wandbntqhewnuotujfet`, região São Paulo).
 
-Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql` e `0011_ovo_ginasios.sql` (cole e clique em **Run**).
+Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql` e `0012_avatar_treinador.sql` (cole e clique em **Run**).
 
 O 0002, o 0003 e o 0004 devem ser rodados uma vez só: o 0004 dá 15 bolas extras a quem já jogava, o 0002 dá erro se for rodado depois do 0005, e o 0003 recria uma versão antiga da Captura (o 0010 apaga essa versão se ela existir). Do 0005 em diante, todos podem ser rodados de novo sem problema.
 
@@ -168,3 +168,22 @@ Sem a configuração do Supabase, o site continua funcionando e guarda os record
 - **PC**: o Supabase entrega no máximo 1.000 linhas por pedido, então quem tivesse mais de 1.000 Pokémon via só parte do PC. Agora o site busca em páginas.
 - **Ranking**: o quadro "seus recordes" da Captura usa o número do banco.
 - **Banco** (`0010_revisao_geral.sql`): limite real de 1.950 pontos na Batalha, remoção de uma versão antiga da Captura e um índice novo no PC.
+
+## Sprites de treinadores, itens, insígnias e cenários
+
+O site usa imagens direto dos repositórios públicos, sem copiar milhares de arquivos para `public/`:
+
+| O quê | Onde aparece | De onde vem |
+|---|---|---|
+| Itens (Oran, Sitrus, Potion, Super Potion, Revive) | Bag, Market, Batalha (BOLSA), moitas da Captura | `raw.githubusercontent.com/PokeAPI/sprites/.../sprites/items/` |
+| Poké, Great e Ultra Ball | Market, Bag, seletor e lançamento da Captura, lançamento na Batalha, ficha da Pokédex | idem (`poke-ball`, `great-ball`, `ultra-ball`) |
+| Insígnias dos 8 ginásios | mapa, estojo, prêmio, chip do perfil | `.../sprites/badges/1..8.png` (mesma ordem de tipos dos ginásios) |
+| Ícones de tipo | etiquetas de tipo na Pokédex e nas cartas | `.../sprites/types/generation-viii/sword-shield/small/` |
+| Treinadores | líderes de ginásio, oponentes da partida livre (18 classes), tela VS, 36 avatares de perfil | `play.pokemonshowdown.com/sprites/trainers/` (alguns com segunda opção no pokemythology.net) |
+| Cenários da batalha | um por tipo de ginásio e 10 sorteados na partida livre | `play.pokemonshowdown.com/fx/bg-*.png/jpg` |
+
+Se alguma imagem não carregar, o site volta sozinho para o desenho antigo (SVG/CSS) daquele item, insígnia ou cenário, e para uma silhueta pixelada no lugar do treinador. Nada trava.
+
+Sobre o pokemythology.net: cerca de 60% das imagens da página de treinadores são do Serebii por `http://` (o navegador bloqueia em site `https`) e o resto não tem nomes, então ele entra só como segunda opção para Lucas, Dawn, Hilbert, Hilda, Cheren, Bianca e N.
+
+Avatares de treinador são guardados como 2001 + posição na lista `TRAINER_AVATARS` do `index.html` (`0012_avatar_treinador.sql` libera esses números no banco). Não mude a ordem dessa lista, só acrescente no fim.

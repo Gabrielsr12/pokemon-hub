@@ -998,6 +998,56 @@ button.bg-row:hover,.bg-row.on{border-color:var(--accent)}
   .eg-nest{width:60%}
 }
 @media (prefers-reduced-motion:reduce){.gym-walked,.gnode.next .gico,.gme,.eg-stage.ready .eg-egg,.eggtag.ready,.eg-hatch,.gbadge.on svg{animation:none}}
+
+/* sprites externos (PokeAPI/sprites e Showdown) com plano B */
+img.spr{image-rendering:pixelated;object-fit:contain}
+.iico img.spr,.sf-bitem img.spr,.mk-ico img.spr,.bg-art img.spr{width:100%;height:100%;transform:scale(1.5)}
+.ball.has-spr{background:none!important;border-color:transparent!important;border-radius:0}
+.ball.has-spr::after{display:none}
+.ball .bspr{position:absolute;inset:-50%;width:200%;height:200%;image-rendering:pixelated;object-fit:contain;pointer-events:none}
+.ball.used .bspr,.ball.gone .bspr{filter:grayscale(1)}
+.mk-item .ball .bspr{inset:-40%;width:180%;height:180%}
+.type .tico{width:1.5em;height:1.5em;vertical-align:-.45em;margin:-.3em .35em -.3em -.2em;image-rendering:auto}
+#battleview .mbtn .type .tico,.tmini .tico,.gi-txt .type .tico{display:none}
+/* insígnias */
+img.bdg{width:100%;height:100%;object-fit:contain;image-rendering:auto}
+img.bdg.off{filter:brightness(0) opacity(.45)}
+.pbadges img.bdg{display:block}
+.gnode .gico img.bdg{filter:drop-shadow(1px 1px 0 rgba(0,0,0,.6))}
+.gbadge img.bdg{width:min(46px,100%);aspect-ratio:1;height:auto}
+.gbadge.on img.bdg{filter:drop-shadow(0 0 4px rgba(255,255,255,.35));animation:shine 2.4s steps(3) infinite}
+.gymrew-badge img.bdg{filter:drop-shadow(0 0 10px rgba(255,211,77,.8))}
+.sprfb{width:100%;height:100%}
+/* treinadores */
+.trspr{image-rendering:pixelated;object-fit:contain}
+svg.trspr,svg.sprfb.trspr{display:block}
+.pchip img.avtr,.pchip svg.trspr{height:44px;width:44px;flex:none}
+.rlist img.avtr,.rlist svg.trspr{height:42px;width:42px}
+.pav{grid-auto-rows:auto}
+.pavh{grid-column:1/-1;font-family:var(--f-pix);font-size:8px;color:#93a9da;margin-top:4px}
+.pav button img.avtr,.pav button svg.trspr{width:100%;height:100%}
+.gme img,.gme svg{width:100%;height:100%;image-rendering:pixelated;display:block}
+.gi-leader{width:72px;height:72px;flex:none;display:grid;place-items:center;background:radial-gradient(circle at 50% 70%,color-mix(in srgb,var(--c) 55%,transparent) 0 45%,transparent 70%);border-radius:50%}
+.gi-leader .trspr{width:100%;height:100%}
+.gi-leader.lock .trspr{filter:brightness(0) opacity(.5)}
+#bfoe{display:inline-flex;align-items:center;gap:4px}
+#bfoe .foespr{width:34px;height:34px;flex:none;margin:-8px 0}
+.ibar .itr{width:clamp(70px,18vw,140px);height:clamp(70px,18vw,140px);flex:none;transform:skewX(18deg);filter:drop-shadow(3px 3px 0 rgba(0,0,0,.45));object-fit:contain;image-rendering:pixelated}
+.ibar.top .itr{margin-left:10px}.ibar.bot .itr{margin-right:10px}
+.ibar span{max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ibar.top{padding-right:30%}.ibar.bot{padding-left:30%}
+/* cenários da batalha (Showdown); sem imagem fica o céu e grama de antes */
+#bfield.has-scene{background:var(--scene) center 62%/cover no-repeat,#5d8f4a}
+#bfield.has-scene .pad{opacity:.7}
+@media (max-width:760px),(max-height:500px){
+  .ibar span{font-size:clamp(18px,5.5vw,40px)}
+  .gi-leader{width:56px;height:56px}
+  #bfoe .foespr{width:28px;height:28px}
+}
+@media (prefers-reduced-motion:reduce){.gbadge.on img.bdg{animation:none}}
+.gym-info{grid-template-columns:64px 72px minmax(0,1fr) auto}
+@media (max-width:760px){.gym-info{grid-template-columns:52px 56px minmax(0,1fr)}.gym-info .btn{grid-column:1 / -1}}
+@media (max-width:360px){.gym-info{grid-template-columns:44px 48px minmax(0,1fr)}.gi-badge{width:44px;height:44px;padding:4px}.gi-leader{width:48px;height:48px}}
 </style>
 
 <section class="hub" id="hubview" hidden aria-label="Menu de jogos">
@@ -1229,9 +1279,9 @@ button.bg-row:hover,.bg-row.on{border-color:var(--accent)}
       <div class="sf-balls" id="sfballs" role="img" aria-label="Poké Bolas"></div>
       <div class="sf-info"><span id="sfleft">30 / 30 BOLAS</span><span id="sftimer">RECARGA: 12H APOS ACABAREM</span></div>
       <div class="sf-pick" id="sfpick" role="group" aria-label="Escolher a bola (teclas 1, 2 e 3)">
-        <button data-b="poke" aria-pressed="true" title="Poké Bola (tecla 1)"><span class="ball"></span>POKE <b>0</b></button>
-        <button data-b="great" aria-pressed="false" title="Great Ball: chance de captura x1,5 (tecla 2)"><span class="ball great"></span>GREAT <b>0</b></button>
-        <button data-b="ultra" aria-pressed="false" title="Ultra Ball: chance de captura x2 (tecla 3)"><span class="ball ultra"></span>ULTRA <b>0</b></button>
+        <button data-b="poke" aria-pressed="true" title="Poké Bola (tecla 1)"><span class="ball" data-spr="poke"></span>POKE <b>0</b></button>
+        <button data-b="great" aria-pressed="false" title="Great Ball: chance de captura x1,5 (tecla 2)"><span class="ball great" data-spr="great"></span>GREAT <b>0</b></button>
+        <button data-b="ultra" aria-pressed="false" title="Ultra Ball: chance de captura x2 (tecla 3)"><span class="ball ultra" data-spr="ultra"></span>ULTRA <b>0</b></button>
       </div>
       <button class="btn sf-coins" id="sfmarket" title="Comprar bolas no Market"><i class="coin" aria-hidden="true"></i><span class="coinval">...</span> · Market</button>
       <button class="btn sf-bagbtn" id="sfbag" title="Abrir a Bag"><span class="iico" aria-hidden="true"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
@@ -1381,7 +1431,67 @@ const SHAPE = {ball:'Bola',squiggle:'Serpentino',fish:'Peixe',arms:'Com braços'
 const EGG = {'Amorphous':'Amorfo','Bug':'Inseto','Ditto':'Ditto','Dragon':'Dragão','Fairy':'Fada','Field':'Campo','Flying':'Voador','Grass':'Planta','Human-Like':'Humanoide','Mineral':'Mineral','Monster':'Monstro','Undiscovered':'Desconhecido','Water 1':'Água 1','Water 2':'Água 2','Water 3':'Água 3'};
 const LANG = {ja:'Japonês','ja-roma':'Japonês (romaji)',ko:'Coreano',zh:'Chinês',fr:'Francês',de:'Alemão',es:'Espanhol',it:'Italiano'};
 const tcol = t => `var(--t-${MAIN_TYPES.includes(t)||t==='stellar'?t:'unknown'})`;
-const typeTag = t => `<span class="type" style="background:${tcol(t)}">${esc(TYPE_PT[t]||t)}</span>`;
+const typeTag = t => `<span class="type" style="background:${tcol(t)}">${SPR.typeIco(t) ? `<img class="tico" src="${SPR.typeIco(t)}" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.remove()">` : ''}${esc(TYPE_PT[t]||t)}</span>`;
+
+// ---------- Sprites externos: PokeAPI/sprites (itens, insígnias, tipos) e Pokémon Showdown (treinadores, cenários).
+// Toda imagem externa tem plano B: outra URL (data-alt) ou o desenho antigo em SVG/CSS (data-fb). Nada quebra se um site cair.
+const SPR = (() => {
+  const PK = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/';
+  const PS = 'https://play.pokemonshowdown.com/';
+  const MY = 'https://www.pokemythology.net/conteudo/imgs/sprites/';
+  const TYPE_ID = { normal: 1, fighting: 2, flying: 3, poison: 4, ground: 5, rock: 6, bug: 7, ghost: 8, steel: 9, fire: 10, water: 11, grass: 12, electric: 13, psychic: 14, ice: 15, dragon: 16, dark: 17, fairy: 18 };
+  // sprites que o pokemythology hospeda no próprio site (https); viram segunda opção se o Showdown falhar
+  const MYALT = { lucas: 'Lucasplatinum.png', dawn: 'Dawnplatinum.png', hilbert: 'sprite_hilbert.png', hilda: 'sprite_hilda.png', cheren: 'sprite_cheren1.png', bianca: 'sprite_bianca1.png', n: 'sprite_n1.png' };
+  const FB = new Map(); let fbn = 0;
+  const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  // guarda um HTML de reserva e devolve a chave (o mesmo HTML reaproveita a mesma chave)
+  const fbKey = new Map();
+  function fb(html){ if (!html) return ''; let k = fbKey.get(html); if (!k) { k = 'f' + (++fbn); fbKey.set(html, k); FB.set(k, html); } return k; }
+  function img(src, o = {}){
+    const k = fb(o.fb || '');
+    return `<img class="spr${o.cls ? ' ' + o.cls : ''}" src="${attr(src)}" alt="${attr(o.alt || '')}"${o.alt ? '' : ' aria-hidden="true"'} decoding="async"${o.lazy ? ' loading="lazy"' : ''} draggable="false"${o.alt2 ? ` data-alt="${attr(o.alt2)}"` : ''}${k ? ` data-fb="${k}"` : ''}${o.style ? ` style="${attr(o.style)}"` : ''} onerror="SPR.fail(this)">`;
+  }
+  function fail(el){
+    if (!el || el.dataset.dead) return;
+    const alt = el.dataset.alt;
+    if (alt) { delete el.dataset.alt; el.src = alt; return; }
+    el.dataset.dead = '1';
+    const html = FB.get(el.dataset.fb);
+    if (html) { const t = document.createElement('template'); t.innerHTML = html.trim(); const n = t.content.firstElementChild; if (n) { n.classList.add('sprfb', ...[...el.classList].filter(c => c !== 'spr')); el.replaceWith(n); return; } }
+    el.remove();
+  }
+  const item = slug => PK + 'items/' + slug + '.png';
+  const badge = n => PK + 'badges/' + n + '.png';
+  const typeIco = t => TYPE_ID[t] ? PK + 'types/generation-viii/sword-shield/small/' + TYPE_ID[t] + '.png' : '';
+  const trainer = name => PS + 'sprites/trainers/' + name + '.png';
+  const trainerAlt = name => MYALT[name] ? MY + MYALT[name] : '';
+  const bg = file => PS + 'fx/' + file;
+  // retrato de treinador; sem imagem, vira uma silhueta pixelada
+  const TR_FB = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="6" height="2" fill="#d6312b"/><rect x="4" y="3" width="8" height="1" fill="#1a1a1a"/><rect x="5" y="4" width="6" height="4" fill="#f2c79a"/><rect x="6" y="5" width="1" height="1" fill="#1a1a1a"/><rect x="9" y="5" width="1" height="1" fill="#1a1a1a"/><rect x="4" y="8" width="8" height="5" fill="#2f74e8"/><rect x="3" y="9" width="1" height="3" fill="#f2c79a"/><rect x="12" y="9" width="1" height="3" fill="#f2c79a"/><rect x="5" y="13" width="2" height="3" fill="#1a1a1a"/><rect x="9" y="13" width="2" height="3" fill="#1a1a1a"/></svg>`;
+  const trainerImg = (name, o = {}) => img(trainer(name), { fb: TR_FB, alt2: trainerAlt(name), ...o, cls: 'trspr' + (o.cls ? ' ' + o.cls : '') });
+  // bola: o desenho em CSS fica por baixo e some só quando o sprite carregar
+  const ballImg = kind => `<img class="bspr" src="${item(kind + '-ball')}" alt="" aria-hidden="true" decoding="async" draggable="false" onload="this.parentNode&&this.parentNode.classList.add('has-spr')" onerror="this.remove()">`;
+  // pré-carrega um cenário e só aplica se a imagem existir
+  function setBg(el, file){
+    if (!el) return; const url = bg(file); el.dataset.bg = file;
+    const im = new Image(); im.onload = () => { if (el.dataset.bg === file) { el.style.setProperty('--scene', `url("${url}")`); el.classList.add('has-scene'); } };
+    im.onerror = () => { if (el.dataset.bg === file) clearBg(el); }; im.src = url;
+  }
+  function clearBg(el){ if (!el) return; delete el.dataset.bg; el.style.removeProperty('--scene'); el.classList.remove('has-scene'); }
+  return { img, fail, fb, item, badge, typeIco, trainer, trainerImg, ballImg, bg, setBg, clearBg, TR_FB };
+})();
+window.SPR = SPR; // os onerror inline dos <img> procuram SPR no escopo global
+// avatares de treinador: perfil guarda 2001 + posição nesta lista (NÃO mudar a ordem; só acrescentar no fim)
+const TRAINER_AVATARS = ['red', 'blue', 'ethan', 'lyra', 'lucas', 'dawn', 'hilbert', 'hilda', 'nate', 'rosa', 'cheren', 'bianca',
+  'silver', 'n', 'steven', 'cynthia', 'wallace', 'lance', 'youngster', 'lass', 'hiker', 'acetrainer', 'acetrainerf', 'fisherman',
+  'swimmer', 'psychic', 'blackbelt', 'beauty', 'camper', 'picnicker', 'gentleman', 'scientist', 'sailor', 'nurse', 'rocketgrunt', 'rocketgruntf'];
+document.querySelectorAll('[data-spr]').forEach(e => { e.innerHTML = SPR.ballImg(e.dataset.spr); });
+const isTrainerAv = a => a >= 2001 && a < 2001 + TRAINER_AVATARS.length;
+// HTML do avatar (Pokémon do pacote local ou treinador do Showdown)
+function avatarImg(a, cls = '', alt = ''){
+  if (isTrainerAv(a)) return SPR.trainerImg(TRAINER_AVATARS[a - 2001], { cls: 'avtr' + (cls ? ' ' + cls : ''), alt });
+  return S.front[a] ? `<img${cls ? ` class="${cls}"` : ''} src="${S.front[a]}" alt="${alt}">` : '';
+}
 
 const S = { index:[], byId:new Map(), front:{}, shiny:{}, species:null, dict:null, chunks:null, details:{}, art:{},
   q:'', gen:'', cat:'', sort:'id', forms:false, types:new Set(), limit:120, list:[], cur:null, tab:'sobre', shinyView:false, artMode:'art' };
@@ -1570,7 +1680,7 @@ async function showDetail(id){
         <h2>${esc(name)}</h2>
         <div class="gen">${esc(sp.g || '')} · Geração ${ROMAN[gen]} (${GEN_REG[gen]})${tag.length ? ' · <span class="flag">'+tag.join(' · ')+'</span>' : ''}</div>
         <div class="types">${types.map(typeTag).join('')}</div>
-        ${Safari.has(sid) ? '<span class="capt yes"><span class="ball"></span>CAPTURADO</span>' : '<span class="capt">? AINDA NAO CAPTURADO</span>'}
+        ${Safari.has(sid) ? `<span class="capt yes"><span class="ball">${SPR.ballImg('poke')}</span>CAPTURADO</span>` : '<span class="capt">? AINDA NAO CAPTURADO</span>'}
         <p class="dex">${esc(sp.ft[0]?.[1] || 'Sem descrição na Pokédex.')}</p>
         <div class="facts">
           <div class="fact"><b>Altura</b><span class="num">${(d.h/10).toFixed(1)} m</span></div>
@@ -1936,7 +2046,17 @@ $('#gopen').addEventListener('click', () => { const id = G.answer[0]; G.answer =
 
 // ---------- battle
 const B = { started:false, busy:false, phase:'idle', you:[], cpu:[], ay:null, ac:null, back:{}, item:null, bagOpen:false, gym:null };
-const foe = () => B.gym ? `Líder ${GYMS[B.gym - 1].leader}` : 'A CPU';
+// oponentes da batalha livre: classe de treinador (sprite do Showdown) e cenário sorteados a cada partida
+const FOES = [
+  { spr: 'youngster', name: 'Jovem Léo' }, { spr: 'lass', name: 'Moça Bia' }, { spr: 'hiker', name: 'Montanhista Beto' },
+  { spr: 'fisherman', name: 'Pescador Zé' }, { spr: 'swimmerf', name: 'Nadadora Lia' }, { spr: 'camper', name: 'Campista Davi' },
+  { spr: 'picnicker', name: 'Campista Ana' }, { spr: 'acetrainer', name: 'Ás Rafa' }, { spr: 'acetrainerf', name: 'Ás Carla' },
+  { spr: 'blackbelt', name: 'Faixa-preta Kenji' }, { spr: 'beauty', name: 'Beldade Luna' }, { spr: 'psychic', name: 'Médium Caio' },
+  { spr: 'scientist', name: 'Cientista Otto' }, { spr: 'sailor', name: 'Marinheiro Gil' }, { spr: 'gentleman', name: 'Cavalheiro Hugo' },
+  { spr: 'pokemaniac', name: 'Pokémaníaco Nico' }, { spr: 'psychicf', name: 'Médium Sol' }, { spr: 'scientistf', name: 'Cientista Vera' }];
+const FREE_BGS = ['bg-meadow.jpg', 'bg-route.png', 'bg-city.jpg', 'bg-river.png', 'bg-beach.jpg', 'bg-forest.jpg', 'bg-mountain.png', 'bg-earthycave.jpg', 'bg-desert.jpg', 'bg-icecave.jpg'];
+const foe = () => B.gym ? `Líder ${GYMS[B.gym - 1].leader}` : B.foeT ? B.foeT.name : 'A CPU';
+const foeSpr = () => B.gym ? GYMS[B.gym - 1].spr : B.foeT ? B.foeT.spr : 'unknown';
 const whenIdle = async () => { while (B.busy) await new Promise(r => setTimeout(r, 120)); };
 let backP = null;
 const getBack = () => backP || (backP = lazy('data/back.json').catch(() => ({})));
@@ -2060,7 +2180,7 @@ function drawAll(){
   p.textContent = B.item ? `Toque na carta que vai receber ${ITEMS[B.item].name}.`
     : B.phase === 'pick' ? (B.ay ? 'Seu Pokémon desmaiou. Escolha a próxima carta da sua mão.' : 'Escolha uma carta da sua mão para mandar ao campo.')
     : B.phase === 'move' && !B.busy ? `O que ${B.ay.name} vai fazer? Ataque, use um item da BOLSA ou troque de carta (gasta o turno).` : '';
-  $('#bround').textContent = `Seus Pokémon: ${alive(B.you).length} de 5 · ${B.gym ? `Líder ${GYMS[B.gym - 1].leader}` : 'CPU'}: ${alive(B.cpu).length} de 5`;
+  $('#bround').textContent = `Seus Pokémon: ${alive(B.you).length} de 5 · ${B.gym ? `Líder ${GYMS[B.gym - 1].leader}` : B.foeT ? B.foeT.name : 'CPU'}: ${alive(B.cpu).length} de 5`;
 }
 function showMon(side, f){
   const img = side === 'you' ? $('#bmy') : $('#bmc');
@@ -2077,13 +2197,15 @@ async function newMatch(){
   ['#bmc', '#bmy', '#bhc', '#bhy'].forEach(s => $(s).hidden = true);
   $('#bfinal').hidden = true; $('#blog').innerHTML = ''; $('#bmoves').innerHTML = ''; say('Embaralhando as cartas…');
   const g = B.gym ? GYMS[B.gym - 1] : null;
-  $('#bfoe').textContent = g ? pixTxt(g.leader) : 'CPU';
+  B.foeT = g ? null : FOES[Math.floor(Math.random() * FOES.length)];
+  $('#bfoe').innerHTML = SPR.trainerImg(foeSpr(), { cls: 'foespr' }) + `<span>${esc(pixTxt(g ? g.leader : B.foeT.name.split(' ').pop()))}</span>`;
+  SPR.setBg($('#bfield'), g ? g.bg : FREE_BGS[Math.floor(Math.random() * FREE_BGS.length)]);
   $('#bnew').textContent = g ? 'Mapa dos ginásios' : 'Nova partida';
   const yi = g ? Gym.hand(g) : randomHand(5, new Set()), ci = g ? Gym.team(B.gym, new Set(yi)) : randomHand(5, new Set(yi)), cpuLv = g ? Gym.level(B.gym) : 50;
   const [you, cpu, back] = await Promise.all([Promise.all(yi.map(id => fighter(id))), Promise.all(ci.map(id => fighter(id, cpuLv))), getBack()]);
   B.you = you; B.cpu = cpu; B.back = back;
   if (g) Gym.serverStart(B.gym); else Market.battleStart();
-  say(g ? `Ginásio ${B.gym}: o ${foe()} quer batalhar!` : 'Uma batalha vai começar!'); if (!reduced) await FX.intro();
+  say(g ? `Ginásio ${B.gym}: o ${foe()} quer batalhar!` : 'Uma batalha vai começar!'); if (!reduced) await FX.intro({ cpu: SPR.trainerImg(foeSpr(), { cls: 'itr' }), cpuName: g ? g.leader : B.foeT.name, you: Rank.me ? avatarImg(Rank.me.avatar, 'itr') : '', youName: Rank.me ? Rank.me.nickname : 'Você' });
   B.ac = B.cpu[Math.floor(Math.random() * 5)]; say(`${foe()} mandou ${B.ac.name}!`); await sendOut('cpu', B.ac);
   log(`<strong>${g ? `Ginásio ${B.gym} · ${esc(g.city)}!` : 'Nova partida!'}</strong> ${foe()} mandou ${esc(B.ac.name)} para o campo.`);
   say(`${foe()} mandou ${B.ac.name}! Escolha o seu Pokémon.`);
@@ -2159,7 +2281,7 @@ function endMatch(won){
   const f = $('#bfinal'); f.hidden = false;
   const g = B.gym ? GYMS[B.gym - 1] : null, gi = B.gym;
   const msg = won ? [g ? `Você venceu o Líder ${g.leader}!` : 'Você venceu a partida!', 'var(--good)', `Você nocauteou os 5 Pokémon ${g ? 'do líder' : 'da CPU'} com ${alive(B.you).length} dos seus ainda de pé.`]
-                  : [g ? `O Líder ${g.leader} venceu` : 'A CPU venceu a partida', 'var(--bad)', `Todos os seus Pokémon desmaiaram. ${g ? 'O líder' : 'A CPU'} ainda tinha ${alive(B.cpu).length} de pé.`];
+                  : [g ? `O Líder ${g.leader} venceu` : `${foe()} venceu a partida`, 'var(--bad)', `Todos os seus Pokémon desmaiaram. ${g ? 'O líder' : foe()} ainda tinha ${alive(B.cpu).length} de pé.`];
   const kos = B.cpu.filter(x => x.hp <= 0).length, hpLeft = B.you.reduce((a, x) => a + Math.max(0, x.hp), 0) / B.you.reduce((a, x) => a + x.max, 0);
   const pts = kos * 100 + (won ? 500 + alive(B.you).length * 150 + Math.round(hpLeft * 200) : 0);
   Rank.submit('battle', pts, true);
@@ -2311,9 +2433,9 @@ const FX = (() => {
   function flash(color = '#fff', strength = .8){ const d = document.createElement('div'); d.className = 'fxflash'; d.style.background = color; field.appendChild(d);
     d.animate([{ opacity: strength }, { opacity: 0 }], { duration: 380 / spd(), easing: 'ease-out' }).finished.then(() => d.remove()); }
 
-  async function intro(cpuName){
+  async function intro(who = {}){
     const o = document.createElement('div'); o.className = 'intro';
-    o.innerHTML = `<div class="ibar top"><span>CPU</span></div><div class="ibar bot"><span>VOCÊ</span></div><div class="ivs">VS</div>`;
+    o.innerHTML = `<div class="ibar top"><span>${esc(who.cpuName || 'CPU')}</span>${who.cpu || ''}</div><div class="ibar bot">${who.you || ''}<span>${esc(who.youName || 'VOCÊ')}</span></div><div class="ivs">VS</div>`;
     field.appendChild(o);
     const d = 1 / spd();
     o.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 * d, fill: 'forwards' });
@@ -2330,7 +2452,7 @@ const FX = (() => {
     const f = field.getBoundingClientRect(), r = img.getBoundingClientRect();
     const tx = r.left - f.left + r.width / 2, ty = r.top - f.top + r.height * .6;
     const sx = side === 'you' ? -30 : f.width + 30, sy = side === 'you' ? f.height * .9 : f.height * .1;
-    const ball = document.createElement('div'); ball.className = 'ball fxball'; field.appendChild(ball);
+    const ball = document.createElement('div'); ball.className = 'ball fxball'; ball.innerHTML = SPR.ballImg('poke'); field.appendChild(ball);
     const kf = []; for (let i = 0; i <= 10; i++){ const t = i / 10; kf.push({ transform: `translate(${sx + (tx - sx) * t - 11}px, ${sy + (ty - sy) * t - Math.sin(t * Math.PI) * f.height * .35 - 11}px) rotate(${t * 720}deg)` }); }
     img.style.opacity = '0';
     await ball.animate(kf, { duration: 620 / spd(), easing: 'linear', fill: 'forwards' }).finished;
@@ -2535,7 +2657,9 @@ const Rank = (() => {
   let pick = AVATARS[0], after = null, editing = false, mode = 'new', outArmed = false;
   const saveMe = () => store.set('pokehub-profile', JSON.stringify(me));
   function drawAv(){
-    $('#pav').innerHTML = AVATARS.map(a => `<button class="${a === pick ? 'on' : ''}" data-av="${a}" aria-label="${esc(S.byId.get(a)?.[1] || '')}" aria-pressed="${a === pick}">${S.front[a] ? `<img src="${S.front[a]}" alt="">` : a}</button>`).join('');
+    const btn = (a, label) => `<button class="${a === pick ? 'on' : ''}${isTrainerAv(a) ? ' tr' : ''}" type="button" data-av="${a}" aria-label="${esc(label)}" aria-pressed="${a === pick}">${avatarImg(a) || a}</button>`;
+    $('#pav').innerHTML = `<span class="pavh">POKEMON</span>` + AVATARS.map(a => btn(a, S.byId.get(a)?.[1] || '')).join('')
+      + `<span class="pavh">TREINADORES</span>` + TRAINER_AVATARS.map((t, i) => btn(2001 + i, 'Treinador ' + t)).join('');
   }
   $('#pav').addEventListener('click', e => { const b = e.target.closest('[data-av]'); if (b) { pick = +b.dataset.av; drawAv(); beep(990, .04); } });
   $('#pshow').addEventListener('click', () => { const k = $('#pkey'), show = k.type === 'password'; k.type = show ? 'text' : 'password'; $('#pshow').textContent = show ? 'Ocultar' : 'Ver'; $('#pshow').setAttribute('aria-pressed', show); });
@@ -2627,7 +2751,7 @@ const Rank = (() => {
       finish();
     } catch (err) {
       console.warn('perfil', err && err.message);
-      $('#perr').textContent = err.code === '23505' ? 'Esse apelido já está em uso. Se a conta é sua, toque em "Já tenho conta" abaixo.' : 'Não foi possível salvar o perfil agora. Verifique a conexão e tente de novo.';
+      $('#perr').textContent = err.code === '23505' ? 'Esse apelido já está em uso. Se a conta é sua, toque em "Já tenho conta" abaixo.' : err.code === '23514' && isTrainerAv(pick) ? 'O servidor ainda não aceita avatares de treinador (falta rodar a migração 0012). Escolha um Pokémon por enquanto.' : 'Não foi possível salvar o perfil agora. Verifique a conexão e tente de novo.';
     } finally { $('#pok').disabled = false; }
   });
   // perfis antigos: descobre se já têm chave (para o botão "Criar chave" aparecer)
@@ -2641,7 +2765,7 @@ const Rank = (() => {
   function drawChip(){
     const c = $('#pchip'); if (!c) return;
     const needKey = online && me && me.hasKey === false;
-    c.innerHTML = me ? `${S.front[me.avatar] ? `<img src="${S.front[me.avatar]}" alt="">` : ''}<span>TREINADOR<br><b>${esc(me.nickname)}</b>${(() => { try { return Gym.mini(); } catch (e) { return ''; } })()}</span><span class="pcoins" title="PokéMoedas"><i class="coin" aria-hidden="true"></i><b class="coinval">...</b></span><button class="btn${needKey ? ' primary' : ''}" id="pedit">${needKey ? 'Criar chave' : 'Editar'}</button>`
+    c.innerHTML = me ? `${avatarImg(me.avatar)}<span>TREINADOR<br><b>${esc(me.nickname)}</b>${(() => { try { return Gym.mini(); } catch (e) { return ''; } })()}</span><span class="pcoins" title="PokéMoedas"><i class="coin" aria-hidden="true"></i><b class="coinval">...</b></span><button class="btn${needKey ? ' primary' : ''}" id="pedit">${needKey ? 'Criar chave' : 'Editar'}</button>`
                      : `<span>SEM PERFIL</span><button class="btn primary" id="pnew">Criar perfil</button>${online ? '<button class="btn" id="plogin">Entrar</button>' : ''}`;
     c.querySelector('#pedit, #pnew').addEventListener('click', () => ask(null, !!me));
     const lg = c.querySelector('#plogin'); if (lg) lg.addEventListener('click', () => ask(null, false, true));
@@ -2705,7 +2829,7 @@ const Rank = (() => {
       const rows = await api(`pokehub_leaderboard?select=profile_id,nickname,avatar,best,position&game=eq.${tab}&order=best.desc,updated_at.asc&limit=50`);
       if (want !== tab) return;   // trocou de aba enquanto carregava
       box.innerHTML = mine + (rows.length ? `<ol class="rlist">${rows.map(r => `<li class="${me && r.profile_id === me.id ? 'me' : ''}">
-          <span class="rpos num">${r.position}</span>${S.front[r.avatar] ? `<img src="${S.front[r.avatar]}" alt="">` : '<span></span>'}
+          <span class="rpos num">${r.position}</span>${avatarImg(r.avatar) || '<span></span>'}
           <span class="rnick">${esc(r.nickname)}</span><span class="rscore num">${r.best}</span></li>`).join('')}</ol>`
         : `<div class="rnote">Ninguém pontuou em ${GAMES[tab]} ainda. Seja o primeiro!</div>`);
     } catch (e) { box.innerHTML = mine + '<div class="rnote">Não foi possível carregar o ranking agora. Tente de novo em instantes.</div>'; }
@@ -2902,7 +3026,7 @@ const Safari = (() => {
     const req = doThrow().catch(e => ({ error: e }));
     // arremesso
     Music.fx('throw'); msg(`Vai, ${BALL[kind]}!`);
-    const ball = document.createElement('div'); ball.className = `ball sfball ${kind === 'poke' ? '' : kind}`; field.appendChild(ball);
+    const ball = document.createElement('div'); ball.className = `ball sfball ${kind === 'poke' ? '' : kind}`; ball.innerHTML = SPR.ballImg(kind); field.appendChild(ball);
     const sx = f.width / 2, sy = f.height + 10, tx = p.x, ty = p.top + p.w * .15;
     const kf = []; for (let k = 0; k <= 12; k++){ const t = k / 12; kf.push({ transform: `translate(${sx + (tx - sx) * t - 11}px,${sy + (ty - sy) * t - Math.sin(t * Math.PI) * f.height * .3 - 11}px) rotate(${t * 900}deg)` }); }
     await ball.animate(kf, { duration: 620, easing: 'linear', fill: 'forwards' }).finished;
@@ -2967,7 +3091,7 @@ const Safari = (() => {
   // a moita tinha um item: ele sai da grama, vai para a bolsa e a bola lançada volta
   async function foundItem(item, ball, p, f, tx, ty, sx, sy){
     const bi = ITEMS[item];
-    const it = document.createElement('div'); it.className = bi ? 'sf-item sf-bitem' : `ball sf-item ${item === 'poke' ? '' : item}`; if (bi) it.innerHTML = bi.icon; field.appendChild(it);
+    const it = document.createElement('div'); it.className = bi ? 'sf-item sf-bitem' : `ball sf-item ${item === 'poke' ? '' : item}`; it.innerHTML = bi ? bi.icon : SPR.ballImg(item); field.appendChild(it);
     flash(); Music.fx('pop'); burst(tx, ty, ['#ffd34d', '#fff', '#9ff0cc'], 14, 60);
     ball.animate([{ transform: `translate(${tx - 11}px,${ty - 11}px)` }, { transform: `translate(${tx - 11}px,${p.bot - 11}px)`, opacity: .9 }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
     await it.animate([{ transform: `translate(${tx - 17}px,${p.top + p.w * .3 - 17}px) scale(.2)`, opacity: 0 }, { transform: `translate(${tx - 17}px,${p.top - 34}px) scale(1.3)`, opacity: 1, offset: .6 }, { transform: `translate(${tx - 17}px,${p.top - 26}px) scale(1)`, opacity: 1 }], { duration: 520, easing: 'ease-out', fill: 'forwards' }).finished;
@@ -3143,11 +3267,11 @@ function bottleIcon(c, hi){ return `<svg viewBox="0 0 16 16" shape-rendering="cr
   <rect x="3" y="9" width="10" height="3" fill="#f3f3f3"/><rect x="7" y="9" width="2" height="3" fill="${c}"/><rect x="6" y="10" width="4" height="1" fill="${c}"/></svg>`; }
 const REVIVE_ICON = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><polygon points="8,0 15,8 8,16 1,8" fill="#1a1a1a"/><polygon points="8,2 13,8 8,14 3,8" fill="#ffd34d"/><polygon points="8,2 8,8 3,8" fill="#fff3b0"/><polygon points="8,8 13,8 8,14" fill="#e0a91f"/><rect x="7" y="7" width="2" height="2" fill="#fff"/></svg>`;
 const ITEMS = {
-  oran: { name: 'Oran Berry', pix: 'ORAN BERRY', heal: 30, price: 20, desc: 'Cura 30 PS de um Pokémon.', icon: berryIcon('#3b6fe0', '#9fc2ff', '#2449a8') },
-  sitrus: { name: 'Sitrus Berry', pix: 'SITRUS BERRY', pct: .25, price: 40, desc: 'Cura 1/4 dos PS máximos de um Pokémon.', icon: berryIcon('#f2c53d', '#fff3b0', '#c9971c') },
-  potion: { name: 'Potion', pix: 'POTION', heal: 50, price: 40, desc: 'Cura 50 PS de um Pokémon.', icon: bottleIcon('#9b55d6', '#d9b3ff') },
-  superpotion: { name: 'Super Potion', pix: 'SUPER POTION', heal: 100, price: 80, desc: 'Cura 100 PS de um Pokémon.', icon: bottleIcon('#ef7d22', '#ffc27a') },
-  revive: { name: 'Revive', pix: 'REVIVE', revive: .5, price: 150, desc: 'Traz de volta um Pokémon que desmaiou, com metade dos PS.', icon: REVIVE_ICON }
+  oran: { name: 'Oran Berry', pix: 'ORAN BERRY', heal: 30, price: 20, desc: 'Cura 30 PS de um Pokémon.', icon: SPR.img(SPR.item('oran-berry'), { fb: berryIcon('#3b6fe0', '#9fc2ff', '#2449a8'), cls: 'ispr' }), svg: berryIcon('#3b6fe0', '#9fc2ff', '#2449a8') },
+  sitrus: { name: 'Sitrus Berry', pix: 'SITRUS BERRY', pct: .25, price: 40, desc: 'Cura 1/4 dos PS máximos de um Pokémon.', icon: SPR.img(SPR.item('sitrus-berry'), { fb: berryIcon('#f2c53d', '#fff3b0', '#c9971c'), cls: 'ispr' }), svg: berryIcon('#f2c53d', '#fff3b0', '#c9971c') },
+  potion: { name: 'Potion', pix: 'POTION', heal: 50, price: 40, desc: 'Cura 50 PS de um Pokémon.', icon: SPR.img(SPR.item('potion'), { fb: bottleIcon('#9b55d6', '#d9b3ff'), cls: 'ispr' }), svg: bottleIcon('#9b55d6', '#d9b3ff') },
+  superpotion: { name: 'Super Potion', pix: 'SUPER POTION', heal: 100, price: 80, desc: 'Cura 100 PS de um Pokémon.', icon: SPR.img(SPR.item('super-potion'), { fb: bottleIcon('#ef7d22', '#ffc27a'), cls: 'ispr' }), svg: bottleIcon('#ef7d22', '#ffc27a') },
+  revive: { name: 'Revive', pix: 'REVIVE', revive: .5, price: 150, desc: 'Traz de volta um Pokémon que desmaiou, com metade dos PS.', icon: SPR.img(SPR.item('revive'), { fb: REVIVE_ICON, cls: 'ispr' }), svg: REVIVE_ICON }
 };
 const ITEM_KEYS = Object.keys(ITEMS);
 const BAG_ICON = `<svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true"><rect x="11" y="2" width="10" height="2" fill="#1a1a1a"/><rect x="9" y="4" width="3" height="5" fill="#1a1a1a"/><rect x="20" y="4" width="3" height="5" fill="#1a1a1a"/><rect x="4" y="8" width="24" height="22" fill="#1a1a1a"/><rect x="5" y="9" width="22" height="20" fill="#e0862f"/><rect x="5" y="9" width="22" height="8" fill="#c96a1c"/><rect x="7" y="10" width="4" height="2" fill="#f0a65a"/><rect x="5" y="17" width="22" height="1" fill="#1a1a1a"/><rect x="14" y="14" width="4" height="6" fill="#1a1a1a"/><rect x="15" y="15" width="2" height="4" fill="#ffd34d"/><rect x="8" y="21" width="16" height="7" fill="#1a1a1a"/><rect x="9" y="22" width="14" height="5" fill="#c96a1c"/><rect x="9" y="22" width="14" height="1" fill="#f0a65a"/><rect x="2" y="13" width="2" height="12" fill="#1a1a1a"/><rect x="28" y="13" width="2" height="12" fill="#1a1a1a"/></svg>`;
@@ -3206,7 +3330,7 @@ const Bag = (() => {
     const bag = Safari.bag(), tb = bag.balls + bag.great + bag.ultra;
     $('#bgballtxt').textContent = `${tb} / 30`;
     $('#bgballs').innerHTML = [['poke', 'POKE BOLA', bag.balls, 'Chance de captura normal.'], ['great', 'GREAT BALL', bag.great, 'Chance de captura 1,5 vez maior.'], ['ultra', 'ULTRA BALL', bag.ultra, 'Dobra a chance de captura.']]
-      .map(([b, nm, n, d]) => `<div class="bg-row${n ? '' : ' none'}" role="listitem"><span class="iico" aria-hidden="true"><span class="ball${b === 'poke' ? '' : ' ' + b}"></span></span>
+      .map(([b, nm, n, d]) => `<div class="bg-row${n ? '' : ' none'}" role="listitem"><span class="iico" aria-hidden="true"><span class="ball${b === 'poke' ? '' : ' ' + b}">${SPR.ballImg(b)}</span></span>
         <span class="bg-nm"><b>${nm}</b><span>${d} Usada na Captura.</span></span><span class="bg-n">x${n}</span></div>`).join('');
   }
   $('#bgitems').addEventListener('click', e => {
@@ -3337,7 +3461,7 @@ const Market = (() => {
       const canBuy = space > 0 && coins >= cost && M.coins != null && !M.busy;
       const maxAfford = Math.min(space, Math.floor(coins / p));
       return `<div class="mk-item" data-i="${it.b}">
-        <span class="ball${it.b === 'poke' ? '' : ' ' + it.b}" aria-hidden="true"></span>
+        <span class="ball${it.b === 'poke' ? '' : ' ' + it.b}" aria-hidden="true">${SPR.ballImg(it.b)}</span>
         <h3>${it.name}</h3><p>${it.desc}</p>
         <div class="mk-price"><i class="coin" aria-hidden="true"></i>${p} <small>CADA</small></div>
         <div class="mk-own">NA BOLSA: ${bag[KEY[it.b]]}</div>
@@ -3460,14 +3584,14 @@ const Market = (() => {
 // ---------- Ginásios (modo da Batalha de cartas) e Ovo diário
 const pixTxt = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 const GYMS = [
-  { t: 'rock',     city: 'Vila Pedregal', leader: 'Tito',   badge: 'Rocha',  col: '#b8a038' },
-  { t: 'water',    city: 'Porto Maré',    leader: 'Marina', badge: 'Onda',   col: '#4f8be8' },
-  { t: 'electric', city: 'Usina Faísca',  leader: 'Volt',   badge: 'Raio',   col: '#f5c518' },
-  { t: 'grass',    city: 'Jardim Verde',  leader: 'Flora',  badge: 'Folha',  col: '#5cbc47' },
-  { t: 'poison',   city: 'Pântano Roxo',  leader: 'Vesper', badge: 'Ferrão', col: '#a346b5' },
-  { t: 'psychic',  city: 'Torre Astral',  leader: 'Íris',   badge: 'Mente',  col: '#f0588a' },
-  { t: 'fire',     city: 'Vulcão Brasa',  leader: 'Ígor',   badge: 'Chama',  col: '#f07b2a' },
-  { t: 'ground',   city: 'Deserto Duna',  leader: 'Saara',  badge: 'Terra',  col: '#c99a52' }];
+  { t: 'rock',     city: 'Vila Pedregal', leader: 'Tito',   badge: 'Rocha',  col: '#b8a038', spr: 'brock', bg: 'bg-mountain.png' },
+  { t: 'water',    city: 'Porto Maré',    leader: 'Marina', badge: 'Onda',   col: '#4f8be8', spr: 'misty', bg: 'bg-beachshore.png' },
+  { t: 'electric', city: 'Usina Faísca',  leader: 'Volt',   badge: 'Raio',   col: '#f5c518', spr: 'ltsurge', bg: 'bg-thunderplains.png' },
+  { t: 'grass',    city: 'Jardim Verde',  leader: 'Flora',  badge: 'Folha',  col: '#5cbc47', spr: 'erika', bg: 'bg-forest.jpg' },
+  { t: 'poison',   city: 'Pântano Roxo',  leader: 'Vesper', badge: 'Ferrão', col: '#a346b5', spr: 'koga', bg: 'bg-darkmeadow.jpg' },
+  { t: 'psychic',  city: 'Torre Astral',  leader: 'Íris',   badge: 'Mente',  col: '#f0588a', spr: 'sabrina', bg: 'bg-skypillar.jpg' },
+  { t: 'fire',     city: 'Vulcão Brasa',  leader: 'Ígor',   badge: 'Chama',  col: '#f07b2a', spr: 'blaine', bg: 'bg-volcanocave.png' },
+  { t: 'ground',   city: 'Deserto Duna',  leader: 'Saara',  badge: 'Terra',  col: '#c99a52', spr: 'roxanne', bg: 'bg-desert.png' }];
 const BADGE_SHAPES = [
   '<polygon points="8,2 16,2 22,8 22,16 16,22 8,22 2,16 2,8"/>',
   '<polygon points="12,1 18,9 20,15 17,21 12,23 7,21 4,15 6,9"/>',
@@ -3482,6 +3606,8 @@ function badgeSvg(n, on){
   return `<svg viewBox="-1 -1 26 26" aria-hidden="true"><g fill="${c}" stroke="${st}" stroke-width="2" stroke-linejoin="round">${BADGE_SHAPES[n - 1]}</g>`
     + (on ? `<circle cx="12" cy="13" r="4" fill="rgba(0,0,0,.25)"/><circle cx="12" cy="13" r="2.4" fill="rgba(255,255,255,.55)"/><circle cx="8.5" cy="8" r="1.6" fill="#fff" opacity=".85"/>` : `<text x="12" y="16.5" text-anchor="middle" font-size="10" font-family="monospace" fill="#3a4680">?</text>`) + '</svg>';
 }
+// insígnia de verdade (PokeAPI/sprites/badges, na mesma ordem de tipos dos ginásios); o desenho antigo fica de reserva
+function badgeArt(n, on){ return SPR.img(SPR.badge(n), { fb: badgeSvg(n, on), cls: 'bdg' + (on ? '' : ' off') }); }
 const GYM_HOUSE = c => `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="9" width="20" height="13" fill="#1a1a1a"/><rect x="3" y="10" width="18" height="11" fill="#e8e3d0"/>
   <rect x="1" y="5" width="22" height="5" fill="#1a1a1a"/><rect x="2" y="6" width="20" height="3" fill="${c}"/><rect x="5" y="2" width="14" height="4" fill="#1a1a1a"/><rect x="6" y="3" width="12" height="2" fill="${c}"/>
   <rect x="10" y="14" width="4" height="7" fill="#1a1a1a"/><rect x="11" y="15" width="2" height="6" fill="#6d86bf"/><rect x="5" y="13" width="3" height="3" fill="#6d86bf"/><rect x="16" y="13" width="3" height="3" fill="#6d86bf"/></svg>`;
@@ -3515,7 +3641,7 @@ const Gym = (() => {
     if (!$('#gymmap').hidden) drawMap();
   }
   // 8 insígnias pequenas para o perfil
-  const mini = () => `<span class="pbadges" title="${count()} de 8 insígnias" aria-label="${count()} de 8 insígnias">${GYMS.map((g, i) => `<i class="${Y.won.has(i + 1) ? 'on' : ''}">${badgeSvg(i + 1, Y.won.has(i + 1))}</i>`).join('')}</span>`;
+  const mini = () => `<span class="pbadges" title="${count()} de 8 insígnias" aria-label="${count()} de 8 insígnias">${GYMS.map((g, i) => `<i class="${Y.won.has(i + 1) ? 'on' : ''}">${badgeArt(i + 1, Y.won.has(i + 1))}</i>`).join('')}</span>`;
 
   // time do líder: 5 Pokémon do tipo do ginásio, mais fortes a cada ginásio
   function team(n, exclude){
@@ -3557,7 +3683,7 @@ const Gym = (() => {
     }
     if (r.new_badge) { Y.won.set(n, new Date().toISOString()); Y.sel = Math.min(8, count() + 1); Market.credit(r.gained, r.coins); Music.fx('catch'); }
     paint();
-    if (r.new_badge) return `<span class="gymrew-badge">${badgeSvg(n, true)}</span><b>INSIGNIA ${pixTxt(g.badge)}!</b><span>+${r.gained} PokéMoedas${count() >= 8 ? ' · Você venceu os 8 ginásios e virou CAMPEÃO!' : n < 8 ? ` · O Ginásio ${n + 1} (${TYPE_PT[GYMS[n].t]}) foi liberado.` : ''}</span>`;
+    if (r.new_badge) return `<span class="gymrew-badge">${badgeArt(n, true)}</span><b>INSIGNIA ${pixTxt(g.badge)}!</b><span>+${r.gained} PokéMoedas${count() >= 8 ? ' · Você venceu os 8 ginásios e virou CAMPEÃO!' : n < 8 ? ` · O Ginásio ${n + 1} (${TYPE_PT[GYMS[n].t]}) foi liberado.` : ''}</span>`;
     return { revanche: `Revanche vencida! A Insígnia ${g.badge} já é sua (revanche não paga PokéMoedas).`,
              rapido: 'Vitória rápida demais: esta partida não valeu a insígnia. Tente de novo.',
              sem_partida: 'Esta partida não foi registrada no servidor. Volte ao mapa e desafie o líder de novo.' }[r.reason] || 'Sem insígnia desta vez.';
@@ -3636,21 +3762,22 @@ const Gym = (() => {
       if (i === 9) return `<div class="gnode cup${done >= 8 ? ' done' : ' lock'}" style="${st}"><span class="gico">${CUP_ICO}</span><span class="gl">${done >= 8 ? 'CAMPEAO!' : 'LIGA'}</span></div>`;
       const g = GYMS[i - 1], has = Y.won.has(i), open = isOpen(i), cls = has ? 'done' : open ? 'next' : 'lock';
       return `<button class="gnode ${cls}${Y.sel === i ? ' sel' : ''}" data-gym="${i}" style="${st};--c:${g.col}" aria-label="Ginásio ${i}, ${esc(g.city)}, tipo ${TYPE_PT[g.t]}${has ? ', insígnia ganha' : open ? ', próximo desafio' : ', bloqueado'}">
-        <span class="gico">${has ? badgeSvg(i, true) : GYM_HOUSE(open ? g.col : '#4a5580')}</span>${!has && !open ? '<span class="glock" aria-hidden="true">🔒</span>' : ''}<span class="gl">${i} ${pixTxt(g.city.split(' ').pop())}</span></button>`;
+        <span class="gico">${has ? badgeArt(i, true) : GYM_HOUSE(open ? g.col : '#4a5580')}</span>${!has && !open ? '<span class="glock" aria-hidden="true">🔒</span>' : ''}<span class="gl">${i} ${pixTxt(g.city.split(' ').pop())}</span></button>`;
     };
     const me = Rank.me, [mx, my] = P[here];
-    const av = me && S.front[me.avatar] ? `<img class="gme" src="${S.front[me.avatar]}" alt="Você está aqui" style="left:${(mx / W * 100).toFixed(2)}%;top:${my.toFixed(0)}px">` : '';
+    const av = me && (isTrainerAv(me.avatar) || S.front[me.avatar]) ? `<span class="gme" style="left:${(mx / W * 100).toFixed(2)}%;top:${my.toFixed(0)}px" role="img" aria-label="Você está aqui">${avatarImg(me.avatar)}</span>` : '';
     box.style.height = H + 'px';
     box.innerHTML = svg + P.map((_, i) => node(i)).join('') + av;
     $('#gymcount').textContent = `${done} / 8`;
     $('#gymbadges').innerHTML = GYMS.map((g, i) => { const has = Y.won.has(i + 1);
-      return `<button class="gbadge${has ? ' on' : ''}" data-gym="${i + 1}" aria-label="Insígnia ${esc(g.badge)}${has ? '' : ' (ainda não ganha)'}">${badgeSvg(i + 1, has)}<span>${has ? pixTxt(g.badge) : '???'}</span></button>`; }).join('');
+      return `<button class="gbadge${has ? ' on' : ''}" data-gym="${i + 1}" aria-label="Insígnia ${esc(g.badge)}${has ? '' : ' (ainda não ganha)'}">${badgeArt(i + 1, has)}<span>${has ? pixTxt(g.badge) : '???'}</span></button>`; }).join('');
     drawInfo();
   }
   function drawInfo(){
     const n = Y.sel, g = GYMS[n - 1], has = Y.won.has(n), open = isOpen(n);
     const when = has ? new Date(Y.won.get(n)).toLocaleDateString('pt-BR') : '';
-    $('#gyminfo').innerHTML = `<div class="gi-badge" style="--c:${g.col}">${has ? badgeSvg(n, true) : GYM_HOUSE(open ? g.col : '#4a5580')}</div>
+    $('#gyminfo').innerHTML = `<div class="gi-badge" style="--c:${g.col}">${has ? badgeArt(n, true) : GYM_HOUSE(open ? g.col : '#4a5580')}</div>
+      <div class="gi-leader${open ? '' : ' lock'}" style="--c:${g.col}">${SPR.trainerImg(g.spr, { alt: `Líder ${g.leader}` })}</div>
       <div class="gi-txt"><b>GINASIO ${n} · ${pixTxt(g.city)}</b>
         <span>Líder <strong>${esc(g.leader)}</strong> · ${typeTag(g.t)} · Pokémon nível ${level(n)}</span>
         <span>${has ? `Insígnia ${esc(g.badge)} conquistada em ${when}. Revanche livre, sem PokéMoedas.`
