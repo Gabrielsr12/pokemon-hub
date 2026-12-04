@@ -1715,17 +1715,29 @@ const Arena = (() => {
 
 $('#m-game').addEventListener('click', () => { location.hash = 'jogo'; });
 $('#m-battle').addEventListener('click', () => { location.hash = 'batalha'; });
+// pular a pergunta (Próximo antes de responder ou trocar a geração) conta como erro: zera a sequência
+function skipRound(){
+  if (!G.answer || G.done) return;
+  G.done = true;
+  if (G.streak > 0) { Rank.submit('quiz', G.streak, true); G.streak = 0; }
+}
+let roundTok = 0;
 async function newRound(){
   if (!S.chunks) return;
+  const tok = ++roundTok;
   const g = $('#ggen').value;
   const pool = S.index.filter(r => !r[6].includes('F') && (!g || r[5] === +g));
   const pick = () => pool[Math.floor(Math.random()*pool.length)];
   const ans = pick(); const opts = new Set([ans[0]]);
   while (opts.size < 4 && opts.size < pool.length) opts.add(pick()[0]);
-  G.answer = ans; G.done = false;
-  const img = $('#gimg'); img.classList.add('sil'); img.src = (await getArt(ans[0])) || S.front[ans[0]];
-  $('#gameview .scn').textContent = '???'; $('#gopen').hidden = true;
+  // enquanto a imagem carrega não dá para responder (as opções da pergunta anterior somem)
+  G.answer = ans; G.done = true; $('#gopts').innerHTML = ''; $('#gopen').hidden = true; $('#gameview .scn').textContent = '???';
+  const img = $('#gimg'); img.classList.add('sil');
+  const src = (await getArt(ans[0])) || S.front[ans[0]];
+  if (tok !== roundTok) return;   // outra pergunta foi pedida enquanto esta carregava
+  img.src = src; G.done = false;
   $('#gopts').innerHTML = [...opts].sort(() => Math.random()-.5).map(id => `<button data-g="${id}">${esc(S.byId.get(id)[1])}</button>`).join('');
+  $('#gnext').textContent = 'Pular'; $('#gnext').title = 'Pular esta pergunta zera a sua sequência';
   drawScore();
 }
 function drawScore(){ $('#gscore').textContent = `Acertos: ${G.score} · Sequência: ${G.streak}`; const gb = $('#gbest'); if (gb) gb.textContent = `Recorde de sequência: ${(() => { try { return Rank.best('quiz'); } catch (e) { return 0; } })()}`; }
@@ -1734,10 +1746,11 @@ $('#gopts').addEventListener('click', e => {
   const ok = +b.dataset.g === G.answer[0];
   $('#gopts').querySelectorAll('button').forEach(x => { if (+x.dataset.g === G.answer[0]) x.classList.add('ok'); else if (x === b) x.classList.add('no'); });
   if (ok) { Market.win('quiz'); G.score++; G.streak++; if (G.streak > Rank.best('quiz')) Rank.submit('quiz', G.streak, false); } else { if (G.streak > 0) Rank.submit('quiz', G.streak, true); G.streak = 0; }
-  $('#gimg').classList.remove('sil'); $('#gameview .scn').textContent = `${pad(G.answer[2])} ${G.answer[1]}`; $('#gopen').hidden = false; drawScore();
+  $('#gimg').classList.remove('sil'); $('#gameview .scn').textContent = `${pad(G.answer[2])} ${G.answer[1]}`; $('#gopen').hidden = false;
+  $('#gnext').textContent = 'Próximo'; $('#gnext').title = ''; drawScore();
 });
-$('#gnext').addEventListener('click', newRound);
-$('#ggen').addEventListener('change', newRound);
+$('#gnext').addEventListener('click', () => { skipRound(); newRound(); });
+$('#ggen').addEventListener('change', () => { skipRound(); newRound(); });
 $('#gopen').addEventListener('click', () => { const id = G.answer[0]; G.answer = null; location.hash = 'p' + id; });
 
 
@@ -2491,7 +2504,7 @@ const Rank = (() => {
     const want = tab;
     if (online && me) await pullScores();
     if (want !== tab) return;
-    const val = g => g === 'safari' ? Safari.count : server && g in server ? server[g] : g === 'dex' ? seen.size : localBest[g] || 0;
+    const val = g => server && g in server ? server[g] : g === 'safari' ? Safari.count : g === 'dex' ? seen.size : localBest[g] || 0;
     const mine = `<div class="rmine">${Object.keys(GAMES).map(g => `<div><b>${GAMES[g]}</b><span class="num">${val(g)}</span><small>${UNIT[g]}</small></div>`).join('')}</div>`;
     if (!online) { box.innerHTML = mine + `<div class="rnote">O ranking online aparece quando o site está publicado com o Supabase configurado (veja o README do projeto). Aqui você vê os seus recordes deste navegador.</div>`; return; }
     box.innerHTML = mine + '<div class="rnote">Carregando ranking...</div>';
@@ -2540,6 +2553,15 @@ const Safari = (() => {
   const now = () => Date.now() + C.skew;
   function syncSpecies(){ C.species = new Set(C.catches.map(c => c.species)); }
 
+  // o Supabase devolve no máximo 1000 linhas por pedido: busca o PC em páginas
+  async function allCatches(pid){
+    const out = [], PAGE = 1000;
+    for (let off = 0; off < 100000; off += PAGE) {
+      const rows = await Rank.api(`pokehub_catches?select=id,species,shiny,nickname,friendship,caught_at&profile_id=eq.${pid}&order=caught_at.desc,id.desc&limit=${PAGE}&offset=${off}`) || [];
+      out.push(...rows); if (rows.length < PAGE) break;
+    }
+    return out;
+  }
   async function load(){
     if (!Rank.me) return;
     C.err = false;
@@ -2547,7 +2569,7 @@ const Safari = (() => {
       try {
         const [st, rows] = await Promise.all([
           Rank.rpc('pokehub_safari_state', { p_profile: Rank.me.id, p_secret: Rank.me.secret }),
-          Rank.api(`pokehub_catches?select=id,species,shiny,nickname,friendship,caught_at&profile_id=eq.${Rank.me.id}&order=caught_at.desc&limit=5000`)]);
+          allCatches(Rank.me.id)]);
         const s = Array.isArray(st) ? st[0] : st;
         setState(s.balls, s.great, s.ultra, s.refill_at, s.server_now); C.catches = rows || [];
       } catch (e) { console.warn('captura', e.message); C.err = true; }

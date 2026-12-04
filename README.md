@@ -18,7 +18,7 @@ Os dados vêm da base oficial da [PokéAPI v2](https://github.com/PokeAPI/pokeap
 ```
 public/            site publicado (index.html + data/)
 scripts/           build-config.mjs gera public/config.js com a URL e a chave do Supabase
-supabase/          migrations/0001_pokehub.sql (perfis e ranking) e 0002_captura.sql (captura e PC)
+supabase/          migrations/0001 a 0010, o banco inteiro (rode em ordem no SQL Editor)
 vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 ```
 
@@ -26,7 +26,9 @@ vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 
 Projeto: **pokehub** (`wandbntqhewnuotujfet`, região São Paulo).
 
-Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql` e `0008_bolsa_itens.sql` (cole e clique em **Run**). Todos podem ser rodados de novo sem problema, menos o 0004, que deve ser rodado uma vez só, porque ele dá 15 bolas extras a quem já jogava.
+Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql` e `0010_revisao_geral.sql` (cole e clique em **Run**).
+
+O 0002, o 0003 e o 0004 devem ser rodados uma vez só: o 0004 dá 15 bolas extras a quem já jogava, o 0002 dá erro se for rodado depois do 0005, e o 0003 recria uma versão antiga da Captura (o 0010 apaga essa versão se ela existir). Do 0005 em diante, todos podem ser rodados de novo sem problema.
 
 O que ele cria:
 
@@ -41,7 +43,8 @@ O que ele cria:
 | `pokehub_wallet` | PokéMoedas de cada treinador e os limites do dia (ninguém lê direto) |
 | `pokehub_bag` | itens de batalha de cada treinador (ninguém lê direto) |
 | `pokehub_sessions` | um segredo para cada navegador que entrou com apelido + chave (ninguém lê direto) |
-| `pokehub_create_profile`, `pokehub_update_profile`, `pokehub_submit_score`, `pokehub_safari_state`, `pokehub_safari_throw`, `pokehub_pc_action`, `pokehub_wallet_state`, `pokehub_battle_start`, `pokehub_coins_win`, `pokehub_market_buy`, `pokehub_set_key`, `pokehub_key_status`, `pokehub_login`, `pokehub_logout`, `pokehub_bag_state`, `pokehub_bag_use`, `pokehub_market_item` | únicas formas de gravar dados |
+| `pokehub_dex_seen` | Pokémon que cada treinador já abriu na Pokédex (ninguém lê direto) |
+| `pokehub_create_profile`, `pokehub_update_profile`, `pokehub_submit_score`, `pokehub_safari_state`, `pokehub_safari_throw`, `pokehub_pc_action`, `pokehub_wallet_state`, `pokehub_battle_start`, `pokehub_coins_win`, `pokehub_market_buy`, `pokehub_set_key`, `pokehub_key_status`, `pokehub_login`, `pokehub_logout`, `pokehub_bag_state`, `pokehub_bag_use`, `pokehub_market_item`, `pokehub_dex_seen` | únicas formas de gravar dados |
 
 Segurança: qualquer pessoa pode **ler** o ranking, mas ninguém escreve direto nas tabelas. Cada perfil recebe um segredo aleatório que fica só no navegador do jogador. O banco guarda apenas o hash desse segredo e exige o segredo para atualizar o perfil ou enviar pontos. Para jogar em outro navegador, o treinador cria uma chave de segurança (guardada só como hash bcrypt) e entra com apelido + chave; o banco então dá um segredo novo àquele navegador. Cinco chaves erradas seguidas travam o login daquele apelido por 15 minutos, e trocar a chave desconecta os outros navegadores. As funções também rejeitam pontuações fora do limite de cada jogo e nunca diminuem um recorde. Na Captura, o banco sorteia o Pokémon, o brilho e se a captura deu certo, e controla as Poké Bolas e a recarga de 12 horas; o navegador só mostra o resultado.
 
@@ -80,10 +83,12 @@ Abre o site em `http://localhost:3000`.
 
 ## Pontuação
 
-- **Batalha**: 100 pontos por Pokémon da CPU nocauteado. Se você vencer, ganha mais 500, mais 150 por Pokémon seu de pé e até 200 pela vida que sobrou.
-- **Quem é esse Pokémon?**: maior sequência de acertos.
-- **Pokédex**: quantos Pokémon diferentes você já abriu na ficha.
-- **Captura**: quantas espécies diferentes você já capturou.
+- **Batalha**: 100 pontos por Pokémon da CPU nocauteado. Se você vencer, ganha mais 500, mais 150 por Pokémon seu de pé e até 200 pela vida que sobrou. O máximo possível é 1.950, e o banco recusa recordes acima disso (`0010_revisao_geral.sql`).
+- **Quem é esse Pokémon?**: maior sequência de acertos. Errar, pular a pergunta (botão Pular) ou trocar a geração antes de responder zera a sequência.
+- **Pokédex**: quantos Pokémon diferentes você já abriu na ficha. Fica guardado na conta (`pokehub_dex_seen`), então vale em qualquer navegador.
+- **Captura**: quantas espécies diferentes estão no seu PC agora. O banco recalcula a cada captura e a cada Pokémon solto.
+
+Os recordes ficam presos à conta, não ao navegador: criar ou entrar em outra conta no mesmo navegador não leva os recordes junto, e o quadro "seus recordes" do Ranking mostra os números que estão no banco (`0009_ranking_correto.sql`).
 
 ## Chances da Captura
 
@@ -124,3 +129,10 @@ Sem a configuração do Supabase, o site continua funcionando e guarda os record
 - Na Batalha de cartas, na sua vez: BOLSA, escolha o item e depois a carta. Usar um item gasta o turno.
 - Na Captura, 12% das moitas que não trazem bola escondem um item de batalha (Oran 35%, Sitrus 20%, Potion 25%, Super Potion 13%, Revive 7%). A bola lançada volta.
 - Tudo fica no banco (`0008_bolsa_itens.sql`).
+
+## Revisão geral (dezembro de 2026)
+
+- **Quem é esse Pokémon?**: o botão Próximo deixava pular a pergunta sem perder a sequência. Agora ele aparece como **Pular** antes da resposta e pular zera a sequência. Também não dá mais para clicar nas opções da pergunta anterior enquanto a nova imagem carrega.
+- **PC**: o Supabase entrega no máximo 1.000 linhas por pedido, então quem tivesse mais de 1.000 Pokémon via só parte do PC. Agora o site busca em páginas.
+- **Ranking**: o quadro "seus recordes" da Captura usa o número do banco.
+- **Banco** (`0010_revisao_geral.sql`): limite real de 1.950 pontos na Batalha, remoção de uma versão antiga da Captura e um índice novo no PC.
