@@ -4,7 +4,7 @@ Hub de jogos Pokémon em estilo console retrô:
 
 - **Pokédex**: os 1.025 Pokémon e 326 formas, com status, tipos, fraquezas, habilidades, evoluções, golpes e entradas da Pokédex.
 - **Quem é esse Pokémon?**: adivinhe pela silhueta.
-- **Batalha de cartas**: 5 cartas contra a CPU, com escolha de golpes, efeitos e música. Tem o modo **Ginásios**: 8 líderes em sequência num mapa, cada um de um tipo, que dão insígnias.
+- **Batalha de cartas**: 5 cartas contra a CPU, com escolha de golpes, efeitos e música. Tem o modo **Ginásios**: 8 líderes em sequência num mapa, cada um de um tipo, que dão insígnias. Depois deles vem a **Liga Pokémon** (Elite 4 + Campeã, com Hall da Fama). E o modo **Amigos**: você registra um time do seu PC e luta contra os times de outros treinadores.
 - **Captura**: 30 Poké Bolas para lançar quando a grama se mexer. Quando acabam, voltam 12 horas depois.
 - **Market**: loja onde você troca PokéMoedas por Poké, Great e Ultra Balls para não esperar a recarga.
 - **Bag**: bolsa com os itens de batalha (Oran Berry, Sitrus Berry, Potion, Super Potion e Revive) e as Poké Bolas.
@@ -19,7 +19,7 @@ Os dados vêm da base oficial da [PokéAPI v2](https://github.com/PokeAPI/pokeap
 ```
 public/            site publicado (index.html + data/)
 scripts/           build-config.mjs gera public/config.js com a URL e a chave do Supabase
-supabase/          migrations/0001 a 0012, o banco inteiro (rode em ordem no SQL Editor)
+supabase/          migrations/0001 a 0013, o banco inteiro (rode em ordem no SQL Editor)
 vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 ```
 
@@ -27,7 +27,7 @@ vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 
 Projeto: **pokehub** (`wandbntqhewnuotujfet`, região São Paulo).
 
-Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql` e `0012_avatar_treinador.sql` (cole e clique em **Run**).
+Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql`, `0012_avatar_treinador.sql` e `0013_liga_amigos.sql` (cole e clique em **Run**).
 
 O 0002, o 0003 e o 0004 devem ser rodados uma vez só: o 0004 dá 15 bolas extras a quem já jogava, o 0002 dá erro se for rodado depois do 0005, e o 0003 recria uma versão antiga da Captura (o 0010 apaga essa versão se ela existir). Do 0005 em diante, todos podem ser rodados de novo sem problema.
 
@@ -48,7 +48,11 @@ O que ele cria:
 | `pokehub_eggs` | ovo do dia de cada treinador: passos, dia do último ovo chocado (ninguém lê direto) |
 | `pokehub_badges` | insígnias de ginásio de cada treinador (leitura pública) |
 | `pokehub_gym_run` | partida de ginásio aberta no servidor (ninguém lê direto) |
-| `pokehub_create_profile`, `pokehub_update_profile`, `pokehub_submit_score`, `pokehub_safari_state`, `pokehub_safari_throw`, `pokehub_pc_action`, `pokehub_wallet_state`, `pokehub_battle_start`, `pokehub_coins_win`, `pokehub_market_buy`, `pokehub_set_key`, `pokehub_key_status`, `pokehub_login`, `pokehub_logout`, `pokehub_bag_state`, `pokehub_bag_use`, `pokehub_market_item`, `pokehub_dex_seen`, `pokehub_egg_state`, `pokehub_egg_step`, `pokehub_egg_hatch`, `pokehub_gym_start`, `pokehub_gym_win` | únicas formas de gravar dados |
+| `pokehub_league_run` | tentativa da Liga aberta no servidor: cartas do jogador e próxima luta (ninguém lê direto) |
+| `pokehub_hall` / `pokehub_hall_board` | Hall da Fama: cada título com o time campeão (leitura pública) |
+| `pokehub_teams` / `pokehub_team_board` | time de 5 Pokémon do PC registrado por cada treinador e o placar de ataque e defesa (leitura pública) |
+| `pokehub_duels` / `pokehub_duel_log` | duelos contra amigos: quem desafiou quem, os dois times e o resultado (leitura pública) |
+| `pokehub_create_profile`, `pokehub_update_profile`, `pokehub_submit_score`, `pokehub_safari_state`, `pokehub_safari_throw`, `pokehub_pc_action`, `pokehub_wallet_state`, `pokehub_battle_start`, `pokehub_coins_win`, `pokehub_market_buy`, `pokehub_set_key`, `pokehub_key_status`, `pokehub_login`, `pokehub_logout`, `pokehub_bag_state`, `pokehub_bag_use`, `pokehub_market_item`, `pokehub_dex_seen`, `pokehub_egg_state`, `pokehub_egg_step`, `pokehub_egg_hatch`, `pokehub_gym_start`, `pokehub_gym_win`, `pokehub_league_start`, `pokehub_league_win`, `pokehub_league_lose`, `pokehub_team_set`, `pokehub_duel_start`, `pokehub_duel_end` | únicas formas de gravar dados |
 
 Segurança: qualquer pessoa pode **ler** o ranking, mas ninguém escreve direto nas tabelas. Cada perfil recebe um segredo aleatório que fica só no navegador do jogador. O banco guarda apenas o hash desse segredo e exige o segredo para atualizar o perfil ou enviar pontos. Para jogar em outro navegador, o treinador cria uma chave de segurança (guardada só como hash bcrypt) e entra com apelido + chave; o banco então dá um segredo novo àquele navegador. Cinco chaves erradas seguidas travam o login daquele apelido por 15 minutos, e trocar a chave desconecta os outros navegadores. As funções também rejeitam pontuações fora do limite de cada jogo e nunca diminuem um recorde. Na Captura, o banco sorteia o Pokémon, o brilho e se a captura deu certo, e controla as Poké Bolas e a recarga de 12 horas; o navegador só mostra o resultado.
 
@@ -187,3 +191,36 @@ Se alguma imagem não carregar, o site volta sozinho para o desenho antigo (SVG/
 Sobre o pokemythology.net: cerca de 60% das imagens da página de treinadores são do Serebii por `http://` (o navegador bloqueia em site `https`) e o resto não tem nomes, então ele entra só como segunda opção para Lucas, Dawn, Hilbert, Hilda, Cheren, Bianca e N.
 
 Avatares de treinador são guardados como 2001 + posição na lista `TRAINER_AVATARS` do `index.html` (`0012_avatar_treinador.sql` libera esses números no banco). Não mude a ordem dessa lista, só acrescente no fim.
+
+## Liga Pokémon (depois das 8 insígnias)
+
+No mapa dos Ginásios, toque na **LIGA** no fim da estrada. Ela abre quando você tem as 8 insígnias (o banco confere).
+
+| Luta | Treinador | Tipo | Pokémon |
+|---|---|---|---|
+| 1 | Elite Neve | Gelo | 3, nível 50 |
+| 2 | Elite Tora | Lutador | 3, nível 51 |
+| 3 | Elite Morgana | Fantasma | 3, nível 52 |
+| 4 | Elite Draco | Dragão | 3, nível 53 |
+| 5 | Campeã Aurora | vários tipos | 4, nível 55 |
+
+- Você recebe 5 cartas fortes (soma de status 450 ou mais) de nível 60, e uma delas tem vantagem contra cada membro da Elite.
+- As mesmas 5 cartas lutam as 5 lutas em sequência, **sem curar** entre elas. A vida e os desmaios continuam; só os itens da BOLSA (Berries, Potions, Revive) curam.
+- Perder qualquer luta encerra a tentativa. Desistir no meio (botão **Desistir da Liga**, tocado duas vezes) ou começar outra tentativa também conta como derrota.
+- Vencer a Campeã põe o seu time no **Hall da Fama** e paga **1.000 PokéMoedas** no primeiro título e **300** nos seguintes (no máximo 1 título pago por dia).
+- O troféu com o número de títulos aparece no perfil (embaixo das insígnias). No Ranking, a aba **Liga** mostra quem tem mais títulos e, embaixo, o Hall da Fama com os times campeões.
+- Os times da Elite foram ajustados por simulação: um jogador que escolhe bem as cartas e usa alguns itens vence a Liga em cerca de 4 de cada 10 tentativas.
+
+## Batalha contra amigos (aba AMIGOS da Batalha ou `#amigos`)
+
+- **Montar time**: escolha 5 Pokémon do seu PC (ou toque em **Sugerir os 5 mais fortes**) e toque em **Registrar time**. O banco confere que os 5 são seus.
+- **Desafiar**: a lista mostra os treinadores que já registraram um time, com busca pelo apelido. Você luta com o seu time registrado contra o time deles, controlado pela CPU. Todos os Pokémon ficam no nível 50.
+- Os dois times vêm do banco (`pokehub_duel_start`), então o navegador não escolhe quem luta.
+- Vitória: **50 PokéMoedas**, até 5 vitórias pagas por dia e 1 por adversário por dia. Vitória em menos de 20 s não vale. Sair no meio de um duelo com mais de 20 s conta como derrota.
+- O seu time ganha uma vitória de **defesa** quando alguém perde para ele, e uma derrota quando alguém vence. **Últimos duelos** mostra quem desafiou você e o resultado.
+- Soltar do PC um Pokémon que está no time tira ele do time; o time fica incompleto (some da lista de adversários) até você montar de novo.
+- No Ranking, a aba **Amigos** conta as vitórias como desafiante.
+
+### O que o banco valida (e o que não)
+
+Na Liga e nos duelos, o banco controla tudo o que dá para controlar sem rodar a batalha no servidor: quem pode entrar (8 insígnias, time registrado e completo), a ordem das lutas, o tempo mínimo de cada luta (20 s), um prêmio por título/vitória com limites diários, os times usados nos duelos e o registro de desistências. O resultado de cada turno ainda é calculado no navegador, então alguém que sabe mexer no console ainda pode forjar uma vitória, mas só dentro desses limites (no máximo 1 título pago por dia e 5 duelos pagos por dia).

@@ -916,7 +916,7 @@ button.bg-row:hover,.bg-row.on{border-color:var(--accent)}
 .gnode .glock{position:absolute;top:-6px;right:-6px;font-size:14px;line-height:1;filter:drop-shadow(1px 1px 0 #000)}
 .gnode.sel .gico{outline:3px dashed #fff;outline-offset:3px}
 .gnode:focus-visible .gico{outline:3px dashed var(--accent);outline-offset:3px}
-.gnode.home,.gnode.cup{cursor:default}
+.gnode.home{cursor:default}
 .gnode.cup.lock .gico{filter:grayscale(1) brightness(.7)}
 .gnode.cup.done .gico{background:#fff3b0;animation:gpulse 1s steps(2) infinite}
 .gme{position:absolute;z-index:5;width:56px;height:56px;image-rendering:pixelated;transform:translate(-50%,-112%);pointer-events:none;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.6));animation:gbob 1s steps(2) infinite}
@@ -1047,7 +1047,98 @@ svg.trspr,svg.sprfb.trspr{display:block}
 @media (prefers-reduced-motion:reduce){.gbadge.on img.bdg{animation:none}}
 .gym-info{grid-template-columns:64px 72px minmax(0,1fr) auto}
 @media (max-width:760px){.gym-info{grid-template-columns:52px 56px minmax(0,1fr)}.gym-info .btn{grid-column:1 / -1}}
+.gym-info.lg{grid-template-columns:64px minmax(0,1fr) auto}
+@media (max-width:760px){.gym-info.lg{grid-template-columns:52px minmax(0,1fr)}}
+@media (max-width:360px){.gym-info.lg{grid-template-columns:44px minmax(0,1fr)}}
 @media (max-width:360px){.gym-info{grid-template-columns:44px 48px minmax(0,1fr)}.gi-badge{width:44px;height:44px;padding:4px}.gi-leader{width:48px;height:48px}}
+
+/* Liga Pokémon */
+.ptrophy{display:inline-flex;align-items:center;gap:2px;margin-left:4px;vertical-align:middle}
+.ptrophy svg{width:13px;height:13px}
+.ptrophy b{font-size:8px;color:#ffd34d}
+.pbadges + .ptrophy{margin-top:3px}
+.lg-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:4px 0}
+.lg-foe{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;min-width:0;padding:4px 2px;background:#fff;border:2px solid #1a1a1a;border-top:5px solid var(--c)}
+.lg-foe .trspr,.lg-foe img{width:44px;height:44px}
+.lg-foe small{font-size:11px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.lg-foe small .type{font-size:6px}
+.lg-foe.lock .trspr,.lg-foe.lock img{filter:brightness(0) opacity(.45)}
+.lg-msg{color:var(--bad);font-size:14px}
+.lg-msg:empty{display:none}
+.lg-steps{display:flex;gap:6px;justify-content:center}
+.lg-steps i{display:grid;place-items:center;width:44px;height:44px;border:3px solid #1a1a1a;background:#26305a;border-radius:50%;overflow:hidden;opacity:.55}
+.lg-steps i .trspr,.lg-steps i img{width:100%;height:100%}
+.lg-steps i.done{background:var(--c);opacity:1}
+.lg-steps i.cur{opacity:1;outline:3px solid var(--accent);outline-offset:2px}
+.lg-team{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.lg-team img{width:56px;height:56px;image-rendering:pixelated}
+.gymrew-badge > svg{width:100%;height:100%}
+.hall-h{font-family:var(--f-pix);font-size:11px;line-height:1.6;color:var(--accent);margin:18px 0 8px}
+.hall{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hall li{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--panel);border:3px solid var(--line);box-shadow:3px 3px 0 #000;padding:6px 12px}
+.hall li.me{border-color:var(--accent);background:#22337a}
+.hall-who{display:flex;align-items:center;gap:8px;min-width:0}
+.hall-who img,.hall-who svg{width:40px;height:40px;image-rendering:pixelated}
+.hall-who span{display:flex;flex-direction:column;min-width:0}
+.hall-who small{color:var(--muted);font-size:13px}
+.hall-team{display:flex;gap:2px}
+.hall-team img{width:44px;height:44px;image-rendering:pixelated}
+/* Batalha contra amigos */
+.duel{display:flex;flex-direction:column;gap:14px}
+.du-sec h3{font-family:var(--f-pix);font-size:10px;line-height:1.6;color:var(--accent);margin-bottom:8px}
+.du-card,.du-build{display:flex;flex-direction:column;gap:10px;padding:12px;background:#f4f1e4;color:#1a1a1a;border:4px solid #1a1a1a;box-shadow:5px 5px 0 #000}
+.du-card{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px}
+.du-who{display:flex;align-items:center;gap:8px;min-width:0}
+.du-who img,.du-who svg{width:44px;height:44px;flex:none;image-rendering:pixelated}
+.du-who span{display:flex;flex-direction:column;min-width:0}
+.du-who b{font-family:var(--f-pix);font-size:9px;line-height:1.6;font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.du-who small{font-size:14px;color:inherit;opacity:.8}
+.du-slots{display:flex;gap:4px}
+.du-slot{display:grid;place-items:center;width:52px;height:52px;padding:0;background:#fff;border:3px solid #1a1a1a;border-radius:50%;font-family:var(--f-pix);font-size:12px;color:#8a93ad}
+.du-slot img{width:46px;height:46px;image-rendering:pixelated}
+.du-slot.sh{background:#fff3b0}
+button.du-slot{cursor:pointer}
+.du-bhead{display:flex;flex-direction:column;gap:8px}
+.du-bhead b{font-family:var(--f-pix);font-size:10px;font-weight:400}
+.du-bact{display:flex;gap:8px;flex-wrap:wrap}
+.du-bact input,.du-search{flex:1;min-width:160px;font:inherit;font-size:16px;padding:9px 10px;border:3px solid #1a1a1a;background:#fff;color:#1a1a1a}
+.du-search{width:100%;margin-bottom:8px;border-color:var(--line);background:var(--panel);color:var(--fg)}
+.du-pc{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;max-height:min(52vh,460px);overflow:auto;padding:2px}
+.du-mon{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;background:#fff;border:3px solid #c9c3ad;cursor:pointer;color:#1a1a1a;min-width:0}
+.du-mon img{width:56px;height:56px;image-rendering:pixelated}
+.du-mon span{font-size:12px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.du-mon.on{border-color:#1a1a1a;background:#ffd34d;box-shadow:2px 2px 0 #1a1a1a}
+.du-sh{position:absolute;top:2px;right:4px;font-style:normal;color:#e0a000}
+.du-build .rnote{color:#1a1a1a}
+.du-list,.du-log{display:flex;flex-direction:column;gap:6px}
+.du-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:6px 10px;background:var(--panel);border:3px solid var(--line);box-shadow:3px 3px 0 #000}
+.du-row .du-who small{color:var(--muted);opacity:1}
+.du-mini{display:flex}
+.du-mini img{width:40px;height:40px;image-rendering:pixelated}
+.du-ev{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 10px;background:var(--panel);border:3px solid var(--line);font-size:15px}
+.du-ev i{font-style:normal;font-family:var(--f-pix);font-size:10px;display:grid;place-items:center;width:24px;height:24px;color:#141a33;background:var(--good)}
+.du-ev.l i{background:var(--bad);color:#fff}
+.du-ev small{color:var(--muted);font-size:12px}
+@media (max-width:760px){
+  .lg-list{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+  .lg-foe{padding:3px 1px}
+  .lg-foe .trspr,.lg-foe img{width:36px;height:36px}
+  .lg-foe small{font-size:10px}
+  .du-card{grid-template-columns:minmax(0,1fr)}
+  .du-card .btn{width:100%}
+  .du-slots{justify-content:space-between}
+  .du-slot{width:min(52px,17vw);height:min(52px,17vw)}
+  .du-row{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+  .du-row .du-mini{grid-column:1 / -1;grid-row:2;justify-content:space-between}
+  .du-row .btn{grid-row:1;grid-column:2}
+  .du-mini img{width:min(48px,17vw);height:min(48px,17vw)}
+  .du-ev{grid-template-columns:26px minmax(0,1fr);font-size:14px}
+  .du-ev small{grid-column:2}
+  .hall-team img{width:min(44px,16vw);height:min(44px,16vw)}
+  .hall li{padding:6px 8px}
+  .lg-steps i{width:38px;height:38px}
+  .bmodes button{font-size:8px;padding:10px 4px}
+}
 </style>
 
 <section class="hub" id="hubview" hidden aria-label="Menu de jogos">
@@ -1225,13 +1316,25 @@ svg.trspr,svg.sprfb.trspr{display:block}
   <div class="bmodes" role="tablist" aria-label="Modo da batalha">
     <button role="tab" id="bmfree" aria-selected="true">PARTIDA LIVRE</button>
     <button role="tab" id="bmgym" aria-selected="false">GINASIOS <b id="bmgymn">0/8</b></button>
+    <button role="tab" id="bmduel" aria-selected="false">AMIGOS</button>
   </div>
   <section class="gym" id="gymmap" hidden aria-label="Mapa dos ginásios">
     <div class="gym-head"><h2>JORNADA DOS GINASIOS</h2><p>Vença os 8 ginásios em ordem. Cada líder usa um time de um tipo só e dá uma insígnia.</p></div>
     <div class="gym-map" id="gymmapbox"></div>
     <div class="gym-info" id="gyminfo" aria-live="polite"></div>
     <div class="gym-case"><h3>ESTOJO DE INSIGNIAS <span id="gymcount">0 / 8</span></h3><div class="gym-badges" id="gymbadges"></div></div>
+    <p class="note">Depois das 8 insígnias, toque na <b>LIGA</b> no fim da estrada: Elite 4 e Campeã em sequência, sem curar entre as lutas. Quem vence entra no Hall da Fama.</p>
     <p class="note">Na partida de ginásio você recebe 5 cartas aleatórias, e pelo menos 2 delas têm vantagem de tipo contra o líder. Os Pokémon do líder ficam mais fortes a cada ginásio (nível 46 no primeiro até 53 no último; os seus são nível 50). Um ginásio só abre depois que você vence o anterior. A primeira vitória em cada um dá a insígnia e PokéMoedas (150 no 1º, +50 a cada ginásio, até 500 no 8º). Revanche é livre, mas não paga moedas. As insígnias ficam guardadas na sua conta e aparecem no seu perfil.</p>
+  </section>
+  <section class="duel" id="duelview" hidden aria-label="Batalha contra amigos">
+    <div class="gym-head"><h2>BATALHA CONTRA AMIGOS</h2><p>Registre um time com 5 Pokémon do seu PC. Outros treinadores lutam contra ele, e você luta contra o time deles, controlado pela CPU. Todos no nível 50.</p></div>
+    <div class="du-my" id="dumy"></div>
+    <div class="du-build" id="dubuild" hidden></div>
+    <div class="du-sec"><h3>DESAFIAR UM TREINADOR</h3>
+      <input class="du-search" id="dusearch" type="search" placeholder="Buscar pelo apelido" maxlength="16" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Buscar treinador pelo apelido">
+      <div class="du-list" id="dulist" aria-live="polite"></div></div>
+    <div class="du-sec"><h3>ULTIMOS DUELOS</h3><div class="du-log" id="dulog"></div></div>
+    <p class="note">O duelo é aberto no servidor, que entrega os dois times: o seu e o do adversário, exatamente como foram registrados. Vencer dá 50 PokéMoedas (até 5 vitórias pagas por dia, 1 por adversário por dia). Uma vitória em menos de 20 s não vale, e sair no meio de um duelo conta como derrota. O seu time ganha pontos de defesa quando alguém perde para ele. Soltar um Pokémon do time no PC deixa o time incompleto até você montar de novo.</p>
   </section>
   <div class="bt">
     <div class="bt-score">
@@ -1266,10 +1369,10 @@ svg.trspr,svg.sprfb.trspr{display:block}
 <main class="wrap" id="rankview" hidden>
   <div class="rank">
     <div class="rtabs" id="ranktabs" role="tablist">
-      <button role="tab" data-g="battle" aria-selected="true">Batalha</button><button role="tab" data-g="quiz" aria-selected="false">Quem é?</button><button role="tab" data-g="dex" aria-selected="false">Pokédex</button><button role="tab" data-g="safari" aria-selected="false">Captura</button><button role="tab" data-g="gym" aria-selected="false">Ginásios</button>
+      <button role="tab" data-g="battle" aria-selected="true">Batalha</button><button role="tab" data-g="quiz" aria-selected="false">Quem é?</button><button role="tab" data-g="dex" aria-selected="false">Pokédex</button><button role="tab" data-g="safari" aria-selected="false">Captura</button><button role="tab" data-g="gym" aria-selected="false">Ginásios</button><button role="tab" data-g="league" aria-selected="false">Liga</button><button role="tab" data-g="duel" aria-selected="false">Amigos</button>
     </div>
     <div id="rankbody"></div>
-    <p class="note">Batalha: 100 pontos por Pokémon da CPU nocauteado e, se você vencer, mais 500, mais 150 por Pokémon seu de pé e até 200 pela vida que sobrou. Quem é?: maior sequência de acertos. Pokédex: quantos Pokémon diferentes você já abriu na ficha. Captura: quantas espécies diferentes estão no seu PC agora (soltar a última de uma espécie tira o ponto). Ginásios: quantas insígnias você já ganhou (empate: quem chegou primeiro).</p>
+    <p class="note">Batalha: 100 pontos por Pokémon da CPU nocauteado e, se você vencer, mais 500, mais 150 por Pokémon seu de pé e até 200 pela vida que sobrou. Quem é?: maior sequência de acertos. Pokédex: quantos Pokémon diferentes você já abriu na ficha. Captura: quantas espécies diferentes estão no seu PC agora (soltar a última de uma espécie tira o ponto). Ginásios: quantas insígnias você já ganhou (empate: quem chegou primeiro). Liga: quantas vezes você venceu a Campeã (embaixo, o Hall da Fama com os times campeões). Amigos: vitórias desafiando times de outros treinadores.</p>
   </div>
 </main>
 
@@ -1615,6 +1718,7 @@ function route(){
   if (h === 'jogo') { setMode('game'); return; }
   if (h === 'batalha') { Gym.mode = 'free'; setMode('battle'); return; }
   if (h === 'ginasios') { Gym.mode = 'gym'; setMode('battle'); return; }
+  if (h === 'amigos') { Gym.mode = 'duel'; setMode('battle'); return; }
   if (h === 'ovo') { setMode('egg'); return; }
   if (h === 'ranking') { setMode('ranking'); return; }
   if (h === 'captura') { setMode('safari'); return; }
@@ -2045,7 +2149,7 @@ $('#gopen').addEventListener('click', () => { const id = G.answer[0]; G.answer =
 
 
 // ---------- battle
-const B = { started:false, busy:false, phase:'idle', you:[], cpu:[], ay:null, ac:null, back:{}, item:null, bagOpen:false, gym:null };
+const B = { started:false, busy:false, phase:'idle', you:[], cpu:[], ay:null, ac:null, back:{}, item:null, bagOpen:false, gym:null, league:null, duel:null };
 // oponentes da batalha livre: classe de treinador (sprite do Showdown) e cenário sorteados a cada partida
 const FOES = [
   { spr: 'youngster', name: 'Jovem Léo' }, { spr: 'lass', name: 'Moça Bia' }, { spr: 'hiker', name: 'Montanhista Beto' },
@@ -2055,8 +2159,11 @@ const FOES = [
   { spr: 'scientist', name: 'Cientista Otto' }, { spr: 'sailor', name: 'Marinheiro Gil' }, { spr: 'gentleman', name: 'Cavalheiro Hugo' },
   { spr: 'pokemaniac', name: 'Pokémaníaco Nico' }, { spr: 'psychicf', name: 'Médium Sol' }, { spr: 'scientistf', name: 'Cientista Vera' }];
 const FREE_BGS = ['bg-meadow.jpg', 'bg-route.png', 'bg-city.jpg', 'bg-river.png', 'bg-beach.jpg', 'bg-forest.jpg', 'bg-mountain.png', 'bg-earthycave.jpg', 'bg-desert.jpg', 'bg-icecave.jpg'];
-const foe = () => B.gym ? `Líder ${GYMS[B.gym - 1].leader}` : B.foeT ? B.foeT.name : 'A CPU';
-const foeSpr = () => B.gym ? GYMS[B.gym - 1].spr : B.foeT ? B.foeT.spr : 'unknown';
+const foe = () => B.gym ? `Líder ${GYMS[B.gym - 1].leader}` : B.league ? League.who(B.league.stage) : B.duel ? B.duel.nickname : B.foeT ? B.foeT.name : 'A CPU';
+const foeShort = () => B.gym ? GYMS[B.gym - 1].leader : B.league ? LEAGUE[B.league.stage - 1].name : B.duel ? B.duel.nickname : B.foeT ? B.foeT.name.split(' ').pop() : 'CPU';
+const foeSpr = () => B.gym ? GYMS[B.gym - 1].spr : B.league ? LEAGUE[B.league.stage - 1].spr : B.foeT ? B.foeT.spr : 'unknown';
+// imagem do oponente: sprite de treinador, ou o avatar do amigo no duelo
+const foeImg = cls => B.duel ? (avatarImg(B.duel.avatar, cls) || SPR.trainerImg('unknown', { cls })) : SPR.trainerImg(foeSpr(), { cls });
 const whenIdle = async () => { while (B.busy) await new Promise(r => setTimeout(r, 120)); };
 let backP = null;
 const getBack = () => backP || (backP = lazy('data/back.json').catch(() => ({})));
@@ -2180,7 +2287,7 @@ function drawAll(){
   p.textContent = B.item ? `Toque na carta que vai receber ${ITEMS[B.item].name}.`
     : B.phase === 'pick' ? (B.ay ? 'Seu Pokémon desmaiou. Escolha a próxima carta da sua mão.' : 'Escolha uma carta da sua mão para mandar ao campo.')
     : B.phase === 'move' && !B.busy ? `O que ${B.ay.name} vai fazer? Ataque, use um item da BOLSA ou troque de carta (gasta o turno).` : '';
-  $('#bround').textContent = `Seus Pokémon: ${alive(B.you).length} de 5 · ${B.gym ? `Líder ${GYMS[B.gym - 1].leader}` : B.foeT ? B.foeT.name : 'CPU'}: ${alive(B.cpu).length} de 5`;
+  $('#bround').textContent = `${B.league ? `Liga ${B.league.stage}/5 · ` : ''}Seus Pokémon: ${alive(B.you).length} de ${B.you.length} · ${B.gym || B.league ? foe() : B.duel ? B.duel.nickname : B.foeT ? B.foeT.name : 'CPU'}: ${alive(B.cpu).length} de ${B.cpu.length}`;
 }
 function showMon(side, f){
   const img = side === 'you' ? $('#bmy') : $('#bmc');
@@ -2196,23 +2303,45 @@ async function newMatch(){
   B.started = true; B.busy = true; B.phase = 'idle'; B.ay = B.ac = null; B.item = null; B.bagOpen = false;
   ['#bmc', '#bmy', '#bhc', '#bhy'].forEach(s => $(s).hidden = true);
   $('#bfinal').hidden = true; $('#blog').innerHTML = ''; $('#bmoves').innerHTML = ''; say('Embaralhando as cartas…');
-  const g = B.gym ? GYMS[B.gym - 1] : null;
-  B.foeT = g ? null : FOES[Math.floor(Math.random() * FOES.length)];
-  $('#bfoe').innerHTML = SPR.trainerImg(foeSpr(), { cls: 'foespr' }) + `<span>${esc(pixTxt(g ? g.leader : B.foeT.name.split(' ').pop()))}</span>`;
-  SPR.setBg($('#bfield'), g ? g.bg : FREE_BGS[Math.floor(Math.random() * FREE_BGS.length)]);
-  $('#bnew').textContent = g ? 'Mapa dos ginásios' : 'Nova partida';
-  const yi = g ? Gym.hand(g) : randomHand(5, new Set()), ci = g ? Gym.team(B.gym, new Set(yi)) : randomHand(5, new Set(yi)), cpuLv = g ? Gym.level(B.gym) : 50;
-  const [you, cpu, back] = await Promise.all([Promise.all(yi.map(id => fighter(id))), Promise.all(ci.map(id => fighter(id, cpuLv))), getBack()]);
+  const g = B.gym ? GYMS[B.gym - 1] : null, L = B.league ? LEAGUE[B.league.stage - 1] : null, D = B.duel;
+  B.foeT = g || L || D ? null : FOES[Math.floor(Math.random() * FOES.length)];
+  $('#bfoe').innerHTML = foeImg('foespr') + `<span>${esc(pixTxt(foeShort()))}</span>`;
+  SPR.setBg($('#bfield'), g ? g.bg : L ? L.bg : FREE_BGS[Math.floor(Math.random() * FREE_BGS.length)]);
+  $('#bnew').textContent = g ? 'Mapa dos ginásios' : L ? 'Desistir da Liga' : D ? 'Voltar aos amigos' : 'Nova partida'; delete $('#bnew').dataset.armed;
+  let you, cpu, back;
+  if (L) {
+    // Liga: as mesmas 5 cartas nas 5 lutas, sem curar (a vida e os desmaios continuam)
+    if (!B.league.you) B.league.you = await Promise.all(B.league.hand.map(id => fighter(id, League.YOU_LV)));
+    const ci = League.team(B.league.stage, new Set(B.league.hand));
+    [cpu, back] = await Promise.all([Promise.all(ci.map(id => fighter(id, L.lv))), getBack()]); you = B.league.you;
+  } else if (D) {
+    [you, cpu, back] = await Promise.all([Promise.all(D.my.map(id => fighter(id))), Promise.all(D.their.map(id => fighter(id))), getBack()]);
+  } else {
+    const yi = g ? Gym.hand(g) : randomHand(5, new Set()), ci = g ? Gym.team(B.gym, new Set(yi)) : randomHand(5, new Set(yi)), cpuLv = g ? Gym.level(B.gym) : 50;
+    [you, cpu, back] = await Promise.all([Promise.all(yi.map(id => fighter(id))), Promise.all(ci.map(id => fighter(id, cpuLv))), getBack()]);
+  }
   B.you = you; B.cpu = cpu; B.back = back;
-  if (g) Gym.serverStart(B.gym); else Market.battleStart();
-  say(g ? `Ginásio ${B.gym}: o ${foe()} quer batalhar!` : 'Uma batalha vai começar!'); if (!reduced) await FX.intro({ cpu: SPR.trainerImg(foeSpr(), { cls: 'itr' }), cpuName: g ? g.leader : B.foeT.name, you: Rank.me ? avatarImg(Rank.me.avatar, 'itr') : '', youName: Rank.me ? Rank.me.nickname : 'Você' });
-  B.ac = B.cpu[Math.floor(Math.random() * 5)]; say(`${foe()} mandou ${B.ac.name}!`); await sendOut('cpu', B.ac);
-  log(`<strong>${g ? `Ginásio ${B.gym} · ${esc(g.city)}!` : 'Nova partida!'}</strong> ${foe()} mandou ${esc(B.ac.name)} para o campo.`);
+  if (g) Gym.serverStart(B.gym); else if (L) League.stageStart(); else if (D) Duel.stageStart(); else Market.battleStart();
+  say(g ? `Ginásio ${B.gym}: o ${foe()} quer batalhar!` : L ? `${foe()} quer batalhar!` : D ? `Duelo: ${D.nickname} quer batalhar!` : 'Uma batalha vai começar!');
+  if (!reduced) await FX.intro({ cpu: foeImg('itr'), cpuName: g ? g.leader : L ? `${L.title} ${L.name}` : D ? D.nickname : B.foeT.name, you: Rank.me ? avatarImg(Rank.me.avatar, 'itr') : '', youName: Rank.me ? Rank.me.nickname : 'Você' });
+  B.ac = B.cpu[Math.floor(Math.random() * B.cpu.length)]; say(`${foe()} mandou ${B.ac.name}!`); await sendOut('cpu', B.ac);
+  log(`<strong>${g ? `Ginásio ${B.gym} · ${esc(g.city)}!` : L ? `Liga Pokémon · luta ${B.league.stage} de 5!` : D ? `Duelo contra o time de ${esc(D.nickname)}!` : 'Nova partida!'}</strong> ${esc(foe())} mandou ${esc(B.ac.name)} para o campo.`);
+  if (L && B.league.stage > 1) log(`Seus Pokémon continuam com a vida da luta anterior: ${B.you.map(f => `${esc(f.name)} ${Math.max(0, f.hp)}/${f.max}`).join(' · ')}.`);
   say(`${foe()} mandou ${B.ac.name}! Escolha o seu Pokémon.`);
   B.busy = false; B.phase = 'pick'; drawAll();
   if (matchMedia('(max-width:760px),(max-height:500px)').matches) { const t = $('#battleview .bt').getBoundingClientRect().top + scrollY - 6; scrollTo({ top: t, behavior: reduced ? 'auto' : 'smooth' }); }
 }
-$('#bnew').addEventListener('click', () => { if (B.busy) return; if (B.gym) Gym.showMap(); else newMatch(); });
+$('#bnew').addEventListener('click', () => {
+  if (B.busy) return;
+  if (B.gym) Gym.showMap();
+  else if (B.league) {
+    const b = $('#bnew');
+    if (B.phase !== 'over' && !b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Toque de novo para desistir'; setTimeout(() => { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = 'Desistir da Liga'; } }, 3500); return; }
+    if (B.phase !== 'over') League.lost(); B.league = null; Gym.showMap();
+  }
+  else if (B.duel) Duel.show();
+  else newMatch();
+});
 addEventListener('resize', () => { if (B.started && !$('#battleview').hidden) drawHand(); });
 $('#bhand').addEventListener('click', e => { const c = e.target.closest('[data-b]'); if (c && !c.disabled && !B.busy) { if (B.item) useItem(B.you[+c.dataset.b]); else chooseCard(B.you[+c.dataset.b]); } });
 $('#bmoves').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b && !b.disabled && !B.busy) { B.item = null; B.bagOpen = false; playTurn(B.ay.moves[+b.dataset.m]); } });
@@ -2279,6 +2408,8 @@ async function attack(a, d, m, side){
 function endMatch(won){
   B.phase = 'over'; B.busy = false; drawAll();
   const f = $('#bfinal'); f.hidden = false;
+  if (B.league) return League.end(won, f);
+  if (B.duel) return Duel.end(won, f);
   const g = B.gym ? GYMS[B.gym - 1] : null, gi = B.gym;
   const msg = won ? [g ? `Você venceu o Líder ${g.leader}!` : 'Você venceu a partida!', 'var(--good)', `Você nocauteou os 5 Pokémon ${g ? 'do líder' : 'da CPU'} com ${alive(B.you).length} dos seus ainda de pé.`]
                   : [g ? `O Líder ${g.leader} venceu` : `${foe()} venceu a partida`, 'var(--bad)', `Todos os seus Pokémon desmaiaram. ${g ? 'O líder' : foe()} ainda tinha ${alive(B.cpu).length} de pé.`];
@@ -2607,8 +2738,8 @@ const Rank = (() => {
   const CFG = window.POKEHUB_CONFIG || {};
   const online = !!(CFG.supabaseUrl && CFG.supabaseKey);
   const AVATARS = [25, 1, 4, 7, 133, 152, 155, 158, 252, 255, 258, 393];
-  const GAMES = { battle: 'Batalha de cartas', quiz: 'Quem é esse Pokémon?', dex: 'Pokédex', safari: 'Captura', gym: 'Ginásios' };
-  const UNIT = { battle: 'pontos', quiz: 'acertos seguidos', dex: 'Pokémon pesquisados', safari: 'espécies capturadas', gym: 'insígnias' };
+  const GAMES = { battle: 'Batalha de cartas', quiz: 'Quem é esse Pokémon?', dex: 'Pokédex', safari: 'Captura', gym: 'Ginásios', league: 'Liga Pokémon', duel: 'Contra amigos' };
+  const UNIT = { battle: 'pontos', quiz: 'acertos seguidos', dex: 'Pokémon pesquisados', safari: 'espécies capturadas', gym: 'insígnias', league: 'títulos', duel: 'vitórias' };
   let me = null;
   try { me = JSON.parse(store.get('pokehub-profile') || 'null'); } catch (e) {}
   // recordes e Pokédex guardados por conta: cada perfil tem as suas chaves neste navegador
@@ -2765,7 +2896,7 @@ const Rank = (() => {
   function drawChip(){
     const c = $('#pchip'); if (!c) return;
     const needKey = online && me && me.hasKey === false;
-    c.innerHTML = me ? `${avatarImg(me.avatar)}<span>TREINADOR<br><b>${esc(me.nickname)}</b>${(() => { try { return Gym.mini(); } catch (e) { return ''; } })()}</span><span class="pcoins" title="PokéMoedas"><i class="coin" aria-hidden="true"></i><b class="coinval">...</b></span><button class="btn${needKey ? ' primary' : ''}" id="pedit">${needKey ? 'Criar chave' : 'Editar'}</button>`
+    c.innerHTML = me ? `${avatarImg(me.avatar)}<span>TREINADOR<br><b>${esc(me.nickname)}</b>${(() => { try { return Gym.mini() + League.mini(); } catch (e) { return ''; } })()}</span><span class="pcoins" title="PokéMoedas"><i class="coin" aria-hidden="true"></i><b class="coinval">...</b></span><button class="btn${needKey ? ' primary' : ''}" id="pedit">${needKey ? 'Criar chave' : 'Editar'}</button>`
                      : `<span>SEM PERFIL</span><button class="btn primary" id="pnew">Criar perfil</button>${online ? '<button class="btn" id="plogin">Entrar</button>' : ''}`;
     c.querySelector('#pedit, #pnew').addEventListener('click', () => ask(null, !!me));
     const lg = c.querySelector('#plogin'); if (lg) lg.addEventListener('click', () => ask(null, false, true));
@@ -2821,9 +2952,9 @@ const Rank = (() => {
     const want = tab;
     if (online && me) await pullScores();
     if (want !== tab) return;
-    const val = g => g === 'gym' ? (() => { try { return Gym.count; } catch (e) { return 0; } })() : server && g in server ? server[g] : g === 'safari' ? Safari.count : g === 'dex' ? seen.size : localBest[g] || 0;
+    const val = g => g === 'gym' ? (() => { try { return Gym.count; } catch (e) { return 0; } })() : g === 'league' ? (() => { try { return League.titles; } catch (e) { return 0; } })() : server && g in server ? server[g] : g === 'safari' ? Safari.count : g === 'dex' ? seen.size : localBest[g] || 0;
     const mine = `<div class="rmine">${Object.keys(GAMES).map(g => `<div><b>${GAMES[g]}</b><span class="num">${val(g)}</span><small>${UNIT[g]}</small></div>`).join('')}</div>`;
-    if (!online) { box.innerHTML = mine + `<div class="rnote">O ranking online aparece quando o site está publicado com o Supabase configurado (veja o README do projeto). Aqui você vê os seus recordes deste navegador.</div>`; return; }
+    if (!online) { box.innerHTML = mine + `<div class="rnote">O ranking online aparece quando o site está publicado com o Supabase configurado (veja o README do projeto). Aqui você vê os seus recordes deste navegador.</div>`; if (tab === 'league') box.insertAdjacentHTML('beforeend', await League.hallHtml()); return; }
     box.innerHTML = mine + '<div class="rnote">Carregando ranking...</div>';
     try {
       const rows = await api(`pokehub_leaderboard?select=profile_id,nickname,avatar,best,position&game=eq.${tab}&order=best.desc,updated_at.asc&limit=50`);
@@ -2832,11 +2963,12 @@ const Rank = (() => {
           <span class="rpos num">${r.position}</span>${avatarImg(r.avatar) || '<span></span>'}
           <span class="rnick">${esc(r.nickname)}</span><span class="rscore num">${r.best}</span></li>`).join('')}</ol>`
         : `<div class="rnote">Ninguém pontuou em ${GAMES[tab]} ainda. Seja o primeiro!</div>`);
+      if (tab === 'league') { const h = await League.hallHtml(); if (want === tab) box.insertAdjacentHTML('beforeend', h); }
     } catch (e) { box.innerHTML = mine + '<div class="rnote">Não foi possível carregar o ranking agora. Tente de novo em instantes.</div>'; }
   }
   document.addEventListener('click', e => { const b = e.target.closest('#ranktabs [data-g]'); if (b) { tab = b.dataset.g; beep(660); drawRanking(); } });
 
-  return { get me(){ return me; }, ask, drawChip, submit, sawPokemon, drawRanking, online, api, rpc, setAvatar, best, onProfile: f => hooks.push(f) };
+  return { get me(){ return me; }, ask, drawChip, submit, sawPokemon, drawRanking, online, api, rpc, setAvatar, best, setTab(g){ if (g in GAMES) tab = g; }, onProfile: f => hooks.push(f) };
 })();
 
 // ---------- jogo de captura (Poké Bolas, grama, sorteio) + PC do treinador
@@ -3681,42 +3813,48 @@ const Gym = (() => {
       store.set(lkey(), JSON.stringify(d));
       r = { new_badge: isNew, gained: isNew ? prize(n) : 0, coins: null, reason: why };
     }
-    if (r.new_badge) { Y.won.set(n, new Date().toISOString()); Y.sel = Math.min(8, count() + 1); Market.credit(r.gained, r.coins); Music.fx('catch'); }
+    if (r.new_badge) { Y.won.set(n, new Date().toISOString()); Y.sel = Math.min(9, count() + 1); Market.credit(r.gained, r.coins); Music.fx('catch'); }
     paint();
-    if (r.new_badge) return `<span class="gymrew-badge">${badgeArt(n, true)}</span><b>INSIGNIA ${pixTxt(g.badge)}!</b><span>+${r.gained} PokéMoedas${count() >= 8 ? ' · Você venceu os 8 ginásios e virou CAMPEÃO!' : n < 8 ? ` · O Ginásio ${n + 1} (${TYPE_PT[GYMS[n].t]}) foi liberado.` : ''}</span>`;
+    if (r.new_badge) return `<span class="gymrew-badge">${badgeArt(n, true)}</span><b>INSIGNIA ${pixTxt(g.badge)}!</b><span>+${r.gained} PokéMoedas${count() >= 8 ? ' · Você venceu os 8 ginásios: a LIGA POKÉMON foi liberada no fim da estrada!' : n < 8 ? ` · O Ginásio ${n + 1} (${TYPE_PT[GYMS[n].t]}) foi liberado.` : ''}</span>`;
     return { revanche: `Revanche vencida! A Insígnia ${g.badge} já é sua (revanche não paga PokéMoedas).`,
              rapido: 'Vitória rápida demais: esta partida não valeu a insígnia. Tente de novo.',
              sem_partida: 'Esta partida não foi registrada no servidor. Volte ao mapa e desafie o líder de novo.' }[r.reason] || 'Sem insígnia desta vez.';
   }
 
   // ----- telas: partida livre x mapa
-  function tabs(){ const gym = Y.mode === 'gym'; $('#bmfree').setAttribute('aria-selected', !gym); $('#bmgym').setAttribute('aria-selected', gym); }
-  function showBt(){ $('#gymmap').hidden = true; $('#battleview .bt').hidden = false; }
+  function tabs(){ $('#bmfree').setAttribute('aria-selected', Y.mode === 'free'); $('#bmgym').setAttribute('aria-selected', Y.mode === 'gym'); $('#bmduel').setAttribute('aria-selected', Y.mode === 'duel'); }
+  function showBt(){ $('#gymmap').hidden = true; $('#duelview').hidden = true; $('#battleview .bt').hidden = false; }
   function showMap(){
     Y.mode = 'gym'; tabs();
     if (location.hash !== '#ginasios') { history.replaceState(null, '', '#ginasios'); }
-    $('#battleview .bt').hidden = true; $('#gymmap').hidden = false;
-    if (!Y.sel || Y.sel > 8) Y.sel = Math.min(8, count() + 1);
+    $('#battleview .bt').hidden = true; $('#duelview').hidden = true; $('#gymmap').hidden = false;
+    if (!Y.sel || Y.sel > 9) Y.sel = Math.min(9, count() + 1);
     drawMap(); if (!Y.loaded) load();
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
   async function enter(){
     tabs();
+    const playing = B.started && B.phase !== 'over' && !$('#battleview .bt').hidden;
     if (Y.mode === 'gym') {
-      if (B.gym && B.started && B.phase !== 'over' && !$('#battleview .bt').hidden) return;
+      if ((B.gym || B.league) && playing) return;
       showMap(); return;
     }
+    if (Y.mode === 'duel') {
+      if (B.duel && playing) return;
+      Duel.show(); return;
+    }
     showBt();
-    if (!B.started || B.gym) { await whenIdle(); if (Y.mode !== 'free') return; B.gym = null; newMatch(); }
+    if (!B.started || B.gym || B.league || B.duel) { await whenIdle(); if (Y.mode !== 'free') return; B.gym = null; B.league = null; B.duel = null; newMatch(); }
   }
   async function challenge(n){
     if (!isOpen(n)) { Music.fx('nope'); return; }
     await whenIdle();
-    B.gym = n; Y.mode = 'gym'; tabs(); showBt(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
+    B.gym = n; B.league = null; B.duel = null; Y.mode = 'gym'; tabs(); showBt(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
     newMatch();
   }
   $('#bmfree').addEventListener('click', () => { if (location.hash === '#batalha') { Y.mode = 'free'; enter(); } else location.hash = 'batalha'; });
-  $('#bmgym').addEventListener('click', () => { if (location.hash === '#ginasios') showMap(); else location.hash = 'ginasios'; });
+  $('#bmgym').addEventListener('click', () => { if (location.hash === '#ginasios') { Y.mode = 'gym'; enter(); } else location.hash = 'ginasios'; });
+  $('#bmduel').addEventListener('click', () => { if (location.hash === '#amigos') { Y.mode = 'duel'; enter(); } else location.hash = 'amigos'; });
 
   // ----- mapa: casa -> 8 ginásios -> Liga, numa estrada em zigue-zague
   function points(W){
@@ -3759,7 +3897,7 @@ const Gym = (() => {
     const node = (i) => {
       const [x, y] = P[i], st = `left:${(x / W * 100).toFixed(2)}%;top:${y.toFixed(0)}px`;
       if (i === 0) return `<div class="gnode home" style="${st}"><span class="gico">${HOME_ICO}</span><span class="gl">INICIO</span></div>`;
-      if (i === 9) return `<div class="gnode cup${done >= 8 ? ' done' : ' lock'}" style="${st}"><span class="gico">${CUP_ICO}</span><span class="gl">${done >= 8 ? 'CAMPEAO!' : 'LIGA'}</span></div>`;
+      if (i === 9) return `<button class="gnode cup${done >= 8 ? ' done' : ' lock'}${Y.sel === 9 ? ' sel' : ''}" data-gym="9" style="${st}" aria-label="Liga Pokémon${done >= 8 ? ', liberada' : ', bloqueada'}"><span class="gico">${CUP_ICO}</span>${done >= 8 ? '' : '<span class="glock" aria-hidden="true">🔒</span>'}<span class="gl">${League.titles ? `CAMPEAO x${League.titles}` : 'LIGA'}</span></button>`;
       const g = GYMS[i - 1], has = Y.won.has(i), open = isOpen(i), cls = has ? 'done' : open ? 'next' : 'lock';
       return `<button class="gnode ${cls}${Y.sel === i ? ' sel' : ''}" data-gym="${i}" style="${st};--c:${g.col}" aria-label="Ginásio ${i}, ${esc(g.city)}, tipo ${TYPE_PT[g.t]}${has ? ', insígnia ganha' : open ? ', próximo desafio' : ', bloqueado'}">
         <span class="gico">${has ? badgeArt(i, true) : GYM_HOUSE(open ? g.col : '#4a5580')}</span>${!has && !open ? '<span class="glock" aria-hidden="true">🔒</span>' : ''}<span class="gl">${i} ${pixTxt(g.city.split(' ').pop())}</span></button>`;
@@ -3774,6 +3912,8 @@ const Gym = (() => {
     drawInfo();
   }
   function drawInfo(){
+    $('#gyminfo').classList.toggle('lg', Y.sel === 9);
+    if (Y.sel === 9) { League.info($('#gyminfo')); return; }
     const n = Y.sel, g = GYMS[n - 1], has = Y.won.has(n), open = isOpen(n);
     const when = has ? new Date(Y.won.get(n)).toLocaleDateString('pt-BR') : '';
     $('#gyminfo').innerHTML = `<div class="gi-badge" style="--c:${g.col}">${has ? badgeArt(n, true) : GYM_HOUSE(open ? g.col : '#4a5580')}</div>
@@ -3795,7 +3935,354 @@ const Gym = (() => {
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!$('#gymmap').hidden) drawMap(); }, 150); });
   Rank.onProfile(() => { load(); });
   if (Rank.me) setTimeout(load, 700);
-  return { get mode(){ return Y.mode; }, set mode(v){ Y.mode = v; }, get count(){ return count(); }, enter, showMap, load, mini, team, hand, level, serverStart, won };
+  return { get mode(){ return Y.mode; }, set mode(v){ Y.mode = v; }, get count(){ return count(); }, enter, showMap, showBt, tabs, load, mini, team, hand, level, serverStart, won, paint };
+})();
+
+// ---------- Liga Pokémon (Elite 4 + Campeã, depois das 8 insígnias) e Hall da Fama
+const LEAGUE = [
+  { t: 'ice',      title: 'Elite',  name: 'Neve',    col: '#7fd3e8', spr: 'lorelei', bg: 'bg-icecave.jpg',    n: 3, lv: 50 },
+  { t: 'fighting', title: 'Elite',  name: 'Tora',    col: '#c8553d', spr: 'bruno',   bg: 'bg-mountain.png',   n: 3, lv: 51 },
+  { t: 'ghost',    title: 'Elite',  name: 'Morgana', col: '#7a5cc4', spr: 'agatha',  bg: 'bg-darkmeadow.jpg', n: 3, lv: 52 },
+  { t: 'dragon',   title: 'Elite',  name: 'Draco',   col: '#5b3fd1', spr: 'lance',   bg: 'bg-skypillar.jpg',  n: 3, lv: 53 },
+  { t: null,       title: 'Campeã', name: 'Aurora',  col: '#ffd34d', spr: 'cynthia', bg: 'bg-city.jpg',       n: 4, lv: 55 }];
+const League = (() => {
+  const YOU_LV = 60, MIN_TOT = 450;
+  const Q = { titles: 0, hall: [], loaded: false, startAt: 0 };
+  const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
+  const ids = () => ({ p_profile: Rank.me.id, p_secret: Rank.me.secret });
+  const one = x => Array.isArray(x) ? x[0] : x;
+  const lkey = () => 'pokehub-league:' + (Rank.me && Rank.me.id || 'local');
+  const lload = () => { try { return JSON.parse(store.get(lkey()) || '{}') || {}; } catch (e) { return {}; } };
+  const lsave = d => store.set(lkey(), JSON.stringify(d));
+  const tot = r => r[4].reduce((a, b) => a + b, 0);
+  const who = n => `${LEAGUE[n - 1].title} ${LEAGUE[n - 1].name}`;
+  const typeName = L => L.t ? TYPE_PT[L.t] : 'vários tipos';
+
+  async function load(){
+    Q.titles = 0; Q.hall = [];
+    if (!Rank.me) return;
+    if (online()) {
+      try { const rows = await Rank.api(`pokehub_hall?select=id,team,title,won_at&profile_id=eq.${Rank.me.id}&order=won_at.desc&limit=200`) || []; Q.hall = rows; Q.titles = rows.length; }
+      catch (e) { console.warn('liga', e.message); }
+    } else { const d = lload(); Q.hall = d.hall || []; Q.titles = Q.hall.length; }
+    Q.loaded = true;
+    try { Rank.drawChip(); } catch (e) {}
+    try { Gym.paint(); } catch (e) {}
+  }
+  // troféu no perfil
+  const mini = () => Q.titles ? `<span class="ptrophy" title="${Q.titles} título(s) na Liga Pokémon" aria-label="Campeão da Liga ${Q.titles} vez(es)">${CUP_ICO}<b>x${Q.titles}</b></span>` : '';
+
+  // suas 5 cartas: Pokémon fortes (soma de status 450+), 1 com vantagem contra cada membro da Elite 4
+  function hand(){
+    const base = S.index.filter(r => !r[6].includes('F') && S.front[r[0]] && tot(r) >= MIN_TOT), out = new Set();
+    for (const L of LEAGUE) if (L.t) {
+      const strong = MAIN_TYPES.filter(t => (S.dict.chart[t]?.[L.t] ?? 1) > 1);
+      const adv = base.filter(r => r[3].some(t => strong.includes(t)) && !r[3].includes(L.t) && !out.has(r[0]));
+      out.add(adv[Math.floor(Math.random() * adv.length)][0]);
+    }
+    while (out.size < 5) out.add(base[Math.floor(Math.random() * base.length)][0]);
+    return [...out].sort(() => Math.random() - .5);
+  }
+  // time de cada membro: Elite = metade mais forte do tipo (sem lendários); Campeã = Pokémon fortes de tipos variados
+  function team(n, exclude){
+    const L = LEAGUE[n - 1], ok = r => !r[6].includes('F') && !r[6].includes('L') && !r[6].includes('M') && S.front[r[0]] && !exclude.has(r[0]);
+    let pool;
+    if (L.t) { pool = S.index.filter(r => ok(r) && r[3].includes(L.t)).sort((a, b) => tot(a) - tot(b)); pool = pool.slice(Math.floor(pool.length / 2)); }
+    else pool = S.index.filter(r => ok(r) && tot(r) >= 500 && tot(r) <= 600);
+    const out = new Set(), used = new Set();
+    for (let k = 0; out.size < L.n && k < 500; k++) {
+      const r = pool[Math.floor(Math.random() * pool.length)];
+      if (!L.t && used.has(r[3][0]) && k < 400) continue;   // Campeã: um tipo principal diferente por Pokémon
+      out.add(r[0]); used.add(r[3][0]);
+    }
+    return [...out];
+  }
+
+  async function start(){
+    if (Gym.count < 8) { Music.fx('nope'); return; }
+    await whenIdle();
+    const h = hand();
+    if (online()) {
+      try { await Rank.rpc('pokehub_league_start', { ...ids(), p_team: h }); }
+      catch (e) { Music.fx('nope'); const el = $('#lgmsg'); if (el) el.textContent = /bloqueada/.test(e.message || '') ? 'O servidor ainda não registrou as suas 8 insígnias.' : 'Sem conexão com o servidor. Tente de novo.'; return; }
+    } else { const d = lload(); d.run = { stage: 1, at: Date.now() }; lsave(d); }
+    B.gym = null; B.duel = null; B.league = { stage: 1, hand: h, you: null };
+    Gym.mode = 'gym'; Gym.tabs(); Gym.showBt(); beep(660, .08); setTimeout(() => beep(990, .08), 90); setTimeout(() => beep(1320, .12), 180);
+    newMatch();
+  }
+  function stageStart(){ Q.startAt = Date.now(); if (!online()) { const d = lload(); if (d.run) { d.run.at = Date.now(); lsave(d); } } }
+  async function lost(){
+    if (online()) Rank.rpc('pokehub_league_lose', ids()).catch(e => console.warn('liga', e.message));
+    else { const d = lload(); delete d.run; lsave(d); }
+  }
+  // vitória numa luta: o servidor confere a ordem e o tempo; no Campeão grava o Hall da Fama
+  async function won(n){
+    const left = 21000 - (Date.now() - (Q.startAt || 0)); if (left > 0) await new Promise(z => setTimeout(z, left));
+    let r;
+    if (online()) {
+      try { r = one(await Rank.rpc('pokehub_league_win', { ...ids(), p_stage: n })); } catch (e) { console.warn('liga', e.message); return { err: true }; }
+    } else {
+      const d = lload(), run = d.run; let why = null;
+      if (!run || run.stage !== n) why = 'sem_partida'; else if (Date.now() - run.at < 20000) why = 'rapido';
+      r = { stage: n, champion: false, gained: 0, coins: null, reason: why };
+      if (why) delete d.run;
+      else if (n < 5) run.stage = n + 1;
+      else {
+        delete d.run; d.hall = d.hall || [];
+        const today = new Date().toDateString(), paidToday = d.hall.some(h => h.coins > 0 && new Date(h.won_at).toDateString() === today);
+        r.gained = !d.hall.length ? 1000 : paidToday ? 0 : 300; r.champion = true;
+        d.hall.unshift({ id: Date.now(), team: B.league.hand, title: d.hall.length + 1, coins: r.gained, won_at: new Date().toISOString() });
+      }
+      lsave(d);
+    }
+    if (r.champion) { Market.credit(r.gained, r.coins); await load(); }
+    return r;
+  }
+
+  // fim de cada luta (chamado pela Batalha)
+  function end(won_, box){
+    const n = B.league.stage, L = LEAGUE[n - 1], left = alive(B.you).length;
+    const title = won_ ? (n < 5 ? `Você venceu ${who(n)}!` : 'VOCÊ É O CAMPEÃO DA LIGA!') : `${who(n)} venceu`;
+    const sub = won_ ? (n < 5 ? `${left} dos seus Pokémon ainda de pé. Eles <b>não</b> são curados: a próxima luta começa com a vida de agora. Use a BOLSA durante a luta.` : 'Você venceu a Elite 4 e a Campeã sem curar entre as lutas.')
+                     : `Todos os seus Pokémon desmaiaram na luta ${n} de 5. A tentativa acabou: na próxima você recebe 5 cartas novas.`;
+    box.innerHTML = `<div class="final"><h2 style="color:${won_ ? 'var(--good)' : 'var(--bad)'}">${esc(title)}</h2><span>${sub}</span>
+      ${won_ ? '<div id="lgres" class="gymrew">Registrando a vitória...</div>' : ''}${steps()}<span class="eggline" id="begg"></span><div class="fbtns" id="lgbtns"></div></div>`;
+    const btns = $('#lgbtns');
+    const mapBtn = (primary) => `<button class="btn${primary ? ' primary' : ''}" data-lg="map">Voltar ao mapa</button>`;
+    if (!won_) { lost(); btns.innerHTML = `<button class="btn primary" data-lg="again">Tentar a Liga de novo</button>${mapBtn()}`; }
+    else won(n).then(r => {
+      const el = $('#lgres'); if (!el || !B.league) return;
+      if (!r || r.err) { el.innerHTML = 'Sem conexão com o servidor. A vitória não foi registrada e a tentativa acabou.'; btns.innerHTML = `<button class="btn primary" data-lg="again">Tentar a Liga de novo</button>${mapBtn()}`; B.league.dead = true; return; }
+      if (r.reason) {
+        el.innerHTML = { rapido: 'Vitória rápida demais: o servidor anulou esta tentativa.', sem_partida: 'Esta tentativa não está mais aberta no servidor (outra começou ou passou de 3 horas).' }[r.reason] || 'A vitória não valeu.';
+        B.league.dead = true; btns.innerHTML = `<button class="btn primary" data-lg="again">Tentar a Liga de novo</button>${mapBtn()}`; return;
+      }
+      if (n < 5) {
+        const N = LEAGUE[n];
+        el.innerHTML = `<span>Próxima luta: <b>${esc(pixTxt(`${N.title} ${N.name}`))}</b> · ${typeName(N) === 'vários tipos' ? 'vários tipos' : typeTag(N.t)} · ${N.n} Pokémon nível ${N.lv}</span>`;
+        btns.innerHTML = `<button class="btn primary" data-lg="next">Enfrentar ${esc(N.title)} ${esc(N.name)} (${n + 1}/5)</button><button class="btn" data-lg="quit">Desistir</button>`;
+        return;
+      }
+      Music.fx('catch');
+      el.innerHTML = `<span class="gymrew-badge">${CUP_ICO}</span><b>HALL DA FAMA!</b><span>Seu time entrou para o Hall da Fama${Q.titles > 1 ? ` (título número ${Q.titles})` : ''}.${r.gained ? ` +${r.gained} PokéMoedas!` : ' (Só 1 título por dia paga PokéMoedas.)'}</span>
+        <span class="lg-team">${B.league.hand.map(id => `<img src="${S.front[id]}" alt="${esc((S.byId.get(id) || [0, ''])[1])}">`).join('')}</span>`;
+      btns.innerHTML = `<button class="btn primary" data-lg="hall">Ver o Hall da Fama</button>${mapBtn()}`;
+      B.league.dead = true;
+    });
+    btns.onclick = e => {
+      const b = e.target.closest('[data-lg]'); if (!b || B.busy) return;
+      const a = b.dataset.lg;
+      if (a === 'next') { B.league.stage++; newMatch(); }
+      else if (a === 'again') { B.league = null; start(); }
+      else if (a === 'quit') { lost(); B.league = null; Gym.showMap(); }
+      else if (a === 'hall') { B.league = null; Rank.setTab('league'); location.hash = 'ranking'; }
+      else { if (B.league && !B.league.dead && won_) lost(); B.league = null; Gym.showMap(); }
+    };
+    Egg.step('battle').then(r => { const el = $('#begg'); if (el && r) el.innerHTML = Egg.line(r, 'Luta terminada'); });
+    say(title);
+  }
+  // as 5 lutas, com a atual destacada
+  const steps = () => `<span class="lg-steps">${LEAGUE.map((L, i) => `<i class="${i + 1 < B.league.stage || (i + 1 === B.league.stage && B.phase === 'over' && alive(B.cpu).length === 0) ? 'done' : i + 1 === B.league.stage ? 'cur' : ''}" style="--c:${L.col}">${SPR.trainerImg(L.spr, { alt: who(i + 1) })}</i>`).join('')}</span>`;
+
+  // painel da Liga no mapa dos ginásios
+  function info(box){
+    const open = Gym.count >= 8;
+    box.innerHTML = `<div class="gi-badge" style="--c:#ffd34d">${CUP_ICO}</div>
+      <div class="gi-txt"><b>LIGA POKEMON</b>
+        <span>${open ? 'Elite 4 e Campeã, uma luta depois da outra. Você recebe 5 cartas fortes de nível 60 (uma com vantagem contra cada membro da Elite) e <strong>não</strong> cura entre as lutas: só itens da BOLSA.' : `Bloqueada: vença os 8 ginásios para entrar (você tem ${Gym.count}).`}</span>
+        <span class="lg-list">${LEAGUE.map((L, i) => `<span class="lg-foe${open ? '' : ' lock'}" style="--c:${L.col}">${SPR.trainerImg(L.spr, { alt: who(i + 1) })}<small>${i + 1}. ${esc(L.title)} ${esc(L.name)}</small><small>${L.t ? typeTag(L.t) : 'vários'} · ${L.n}×Nv.${L.lv}</small></span>`).join('')}</span>
+        <span>${Q.titles ? `Você já entrou no Hall da Fama <strong>${Q.titles}</strong> ${Q.titles > 1 ? 'vezes' : 'vez'}.` : 'Prêmio: Hall da Fama + 1.000 PokéMoedas no primeiro título (300 nos seguintes, 1 por dia).'}</span>
+        <span class="lg-msg" id="lgmsg" role="alert"></span></div>
+      <button class="btn${open ? ' primary' : ''}" id="lggo" ${open ? '' : 'disabled'}>${open ? 'Entrar na Liga' : 'Bloqueada'}</button>`;
+    const b = $('#lggo'); if (b && open) b.addEventListener('click', start);
+  }
+
+  // Hall da Fama (Ranking > Liga)
+  async function hallHtml(){
+    let rows = [];
+    if (online()) {
+      try { rows = await Rank.api('pokehub_hall_board?select=id,profile_id,nickname,avatar,team,title,won_at&order=won_at.desc&limit=30') || []; }
+      catch (e) { return '<div class="rnote">Não foi possível carregar o Hall da Fama agora.</div>'; }
+    } else rows = (lload().hall || []).map(h => ({ ...h, nickname: Rank.me ? Rank.me.nickname : 'Você', avatar: Rank.me ? Rank.me.avatar : 25, profile_id: Rank.me && Rank.me.id }));
+    if (!rows.length) return '<h3 class="hall-h">HALL DA FAMA</h3><div class="rnote">Ninguém venceu a Liga ainda. O primeiro time campeão aparece aqui!</div>';
+    return `<h3 class="hall-h">HALL DA FAMA</h3><ol class="hall">${rows.map(r => `<li class="${Rank.me && r.profile_id === Rank.me.id ? 'me' : ''}">
+      <span class="hall-who">${avatarImg(r.avatar) || ''}<span><b>${esc(r.nickname)}</b><small>${r.title}º título · ${new Date(r.won_at).toLocaleDateString('pt-BR')}</small></span></span>
+      <span class="hall-team">${(r.team || []).map(id => S.front[id] ? `<img src="${S.front[id]}" alt="${esc((S.byId.get(id) || [0, ''])[1])}" title="${esc((S.byId.get(id) || [0, ''])[1])}">` : '').join('')}</span></li>`).join('')}</ol>`;
+  }
+
+  Rank.onProfile(() => { load(); });
+  if (Rank.me) setTimeout(load, 900);
+  return { YOU_LV, who, hand, team, start, stageStart, lost, end, info, mini, hallHtml, load, get titles(){ return Q.titles; } };
+})();
+
+// ---------- Batalha contra amigos (assíncrona): times registrados com Pokémon do PC
+const Duel = (() => {
+  const D = { team: null, list: [], log: [], build: null, q: '', startAt: 0, loading: false };
+  const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
+  const ids = () => ({ p_profile: Rank.me.id, p_secret: Rank.me.secret });
+  const one = x => Array.isArray(x) ? x[0] : x;
+  const nm = sid => (S.byId.get(sid) || [0, '#' + sid])[1];
+  const tot = sid => (S.byId.get(sid) || [0, 0, 0, 0, [0]])[4].reduce((a, b) => a + b, 0);
+  const sprite = (sid, sh) => `<img src="${S.front[sid] || ''}" alt="${esc(nm(sid))}" title="${esc(nm(sid))}${sh ? ' (brilhante)' : ''}">`;
+  const rec = (w, l) => `${w}V ${l}D`;
+  const full = t => t && (t.catches || t.species || []).length === 5;
+
+  async function loadMine(){
+    D.team = null;
+    if (!online()) return;
+    try { D.team = one(await Rank.api(`pokehub_teams?select=catches,species,shiny,atk_wins,atk_losses,def_wins,def_losses&profile_id=eq.${Rank.me.id}`)) || null; }
+    catch (e) { console.warn('amigos', e.message); }
+  }
+  async function loadList(){
+    if (!online()) return;
+    const q = D.q.trim().replace(/[^\p{L}\p{N}_ .-]/gu, '');
+    const f = q ? `&nickname=ilike.*${encodeURIComponent(q)}*` : '';
+    try { D.list = (await Rank.api(`pokehub_team_board?select=profile_id,nickname,avatar,species,shiny,def_wins,def_losses,atk_wins&profile_id=neq.${Rank.me.id}${f}&order=updated_at.desc&limit=40`)) || []; }
+    catch (e) { console.warn('amigos', e.message); D.list = null; }
+  }
+  async function loadLog(){
+    if (!online()) return;
+    const me = Rank.me.id;
+    try { D.log = (await Rank.api(`pokehub_duel_log?select=id,challenger,challenger_nick,defender,defender_nick,won,result,coins,ended_at&or=(challenger.eq.${me},defender.eq.${me})&order=ended_at.desc&limit=12`)) || []; }
+    catch (e) { console.warn('amigos', e.message); D.log = []; }
+  }
+  async function show(){
+    Gym.mode = 'duel'; Gym.tabs();
+    if (location.hash !== '#amigos') history.replaceState(null, '', '#amigos');
+    $('#battleview .bt').hidden = true; $('#gymmap').hidden = true; $('#duelview').hidden = false;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (!online()) {
+      $('#dumy').innerHTML = '<div class="rnote">A batalha contra amigos precisa do servidor online (Supabase). Publique o site com o banco configurado para registrar times e desafiar outros treinadores.</div>';
+      $('#dulist').innerHTML = $('#dulog').innerHTML = ''; return;
+    }
+    $('#dumy').innerHTML = '<div class="rnote">Carregando o seu time...</div>'; $('#dulist').innerHTML = '<div class="rnote">Carregando treinadores...</div>';
+    await Promise.all([loadMine(), loadList(), loadLog()]);
+    drawMine(); drawList(); drawLog();
+  }
+  function drawMine(){
+    const t = D.team, box = $('#dumy');
+    const slots = full(t) ? t.species.map((s, i) => `<span class="du-slot${t.shiny[i] ? ' sh' : ''}">${sprite(s, t.shiny[i])}</span>`).join('')
+      : Array.from({ length: 5 }, (_, i) => t && t.species[i] ? `<span class="du-slot">${sprite(t.species[i], t.shiny[i])}</span>` : '<span class="du-slot empty">?</span>').join('');
+    box.innerHTML = `<div class="du-card"><div class="du-who">${Rank.me ? avatarImg(Rank.me.avatar) : ''}<span><b>SEU TIME</b><small>${!t ? 'Nenhum time registrado ainda.' : full(t) ? `Ataque ${rec(t.atk_wins, t.atk_losses)} · Defesa ${rec(t.def_wins, t.def_losses)}` : 'Time incompleto: um Pokémon foi solto do PC.'}</small></span></div>
+      <div class="du-slots">${slots}</div>
+      <button class="btn${full(t) ? '' : ' primary'}" id="dubuildbtn">${t ? 'Trocar o time' : 'Montar time'}</button></div>`;
+    $('#dubuildbtn').addEventListener('click', openBuild);
+  }
+  function drawList(){
+    const box = $('#dulist');
+    if (D.list === null) { box.innerHTML = '<div class="rnote">Não foi possível carregar os treinadores agora.</div>'; return; }
+    if (!D.list.length) { box.innerHTML = `<div class="rnote">${D.q ? 'Nenhum treinador com time registrado tem esse apelido.' : 'Nenhum outro treinador registrou um time ainda. Chame os amigos!'}</div>`; return; }
+    const can = full(D.team);
+    box.innerHTML = D.list.map(r => `<div class="du-row"><div class="du-who">${avatarImg(r.avatar) || ''}<span><b>${esc(r.nickname)}</b><small>Defesa ${rec(r.def_wins, r.def_losses)}</small></span></div>
+      <span class="du-mini">${r.species.map((s, i) => sprite(s, r.shiny[i])).join('')}</span>
+      <button class="btn primary" data-duel="${r.profile_id}" ${can ? '' : 'disabled title="Registre o seu time primeiro"'}>Desafiar</button></div>`).join('')
+      + (can ? '' : '<div class="rnote">Registre o seu time para poder desafiar.</div>');
+  }
+  function drawLog(){
+    const box = $('#dulog'), me = Rank.me && Rank.me.id;
+    if (!D.log.length) { box.innerHTML = '<div class="rnote">Nenhum duelo ainda.</div>'; return; }
+    box.innerHTML = D.log.map(d => {
+      const mine = d.challenger === me, won = mine ? d.won : !d.won;
+      const txt = mine ? `Você ${d.won ? 'venceu' : d.result === 'desistencia' ? 'desistiu contra' : 'perdeu para'} o time de <b>${esc(d.defender_nick)}</b>${d.coins ? ` · +${d.coins} moedas` : ''}`
+                       : `<b>${esc(d.challenger_nick)}</b> desafiou o seu time e ${d.won ? 'venceu' : d.result === 'desistencia' ? 'desistiu' : 'perdeu'}`;
+      return `<div class="du-ev ${won ? 'w' : 'l'}"><i>${won ? 'V' : 'D'}</i><span>${txt}</span><small>${new Date(d.ended_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></div>`;
+    }).join('');
+  }
+
+  // ----- montar o time com Pokémon do PC
+  async function openBuild(){
+    const box = $('#dubuild'); box.hidden = false;
+    if (!Safari.loaded) { box.innerHTML = '<div class="rnote">Abrindo o PC...</div>'; await Safari.load(); }
+    const have = new Set(Safari.catches.map(c => c.id));
+    D.build = { sel: full(D.team) ? D.team.catches.filter(id => have.has(id)) : [], q: '' };
+    drawBuild();
+    box.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  }
+  function drawBuild(){
+    const box = $('#dubuild'), b = D.build, all = Safari.catches;
+    if (!all.length) { box.innerHTML = '<div class="rnote">Seu PC está vazio. Capture Pokémon na Captura ou choque o Ovo diário para montar um time.</div><div class="fbtns"><button class="btn" data-db="close">Fechar</button></div>'; return; }
+    const q = b.q.trim().toLowerCase();
+    const list = all.filter(c => !q || nm(c.species).toLowerCase().includes(q) || (c.nickname || '').toLowerCase().includes(q)).slice(0, 300);
+    const byId = new Map(all.map(c => [c.id, c]));
+    box.innerHTML = `<div class="du-bhead"><b>MONTE SEU TIME (${b.sel.length}/5)</b>
+        <div class="du-slots">${Array.from({ length: 5 }, (_, i) => { const c = byId.get(b.sel[i]); return c ? `<button class="du-slot" data-rm="${c.id}" aria-label="Tirar ${esc(Safari.label(c))}">${sprite(c.species, c.shiny)}</button>` : '<span class="du-slot empty">?</span>'; }).join('')}</div>
+        <div class="du-bact"><input type="search" id="dubq" placeholder="Filtrar o PC" value="${esc(b.q)}" aria-label="Filtrar Pokémon do PC"><button class="btn" data-db="auto">Sugerir os 5 mais fortes</button></div></div>
+      <div class="du-pc">${list.map(c => `<button class="du-mon${b.sel.includes(c.id) ? ' on' : ''}" data-c="${c.id}" aria-pressed="${b.sel.includes(c.id)}">${sprite(c.species, c.shiny)}<span>${esc(Safari.label(c))}</span>${c.shiny ? '<i class="du-sh">★</i>' : ''}</button>`).join('')}</div>
+      ${all.length > list.length && !q ? `<div class="rnote">Mostrando 300 de ${all.length}. Use o filtro para achar os outros.</div>` : ''}
+      <div class="perr" id="duerr" role="alert"></div>
+      <div class="fbtns"><button class="btn" data-db="close">Cancelar</button><button class="btn primary" data-db="save" ${b.sel.length === 5 ? '' : 'disabled'}>Registrar time</button></div>`;
+    const qi = $('#dubq'); qi.addEventListener('input', () => { b.q = qi.value; const pos = qi.selectionStart; drawBuild(); const n = $('#dubq'); n.focus(); n.setSelectionRange(pos, pos); });
+  }
+  $('#dubuild').addEventListener('click', async e => {
+    const b = D.build; if (!b) return;
+    const m = e.target.closest('[data-c]'), rm = e.target.closest('[data-rm]'), a = e.target.closest('[data-db]');
+    if (m) { const id = +m.dataset.c, i = b.sel.indexOf(id); if (i >= 0) b.sel.splice(i, 1); else if (b.sel.length < 5) b.sel.push(id); else { Music.fx('nope'); return; } Music.blip(i >= 0 ? 440 : 880, .04); drawBuild(); return; }
+    if (rm) { b.sel = b.sel.filter(x => x !== +rm.dataset.rm); Music.blip(440, .04); drawBuild(); return; }
+    if (!a) return;
+    if (a.dataset.db === 'close') { $('#dubuild').hidden = true; D.build = null; return; }
+    if (a.dataset.db === 'auto') {
+      const best = new Map();
+      for (const c of Safari.catches) { const cur = best.get(c.species); if (!cur || (c.shiny && !cur.shiny)) best.set(c.species, c); }
+      b.sel = [...best.values()].sort((x, y) => tot(y.species) - tot(x.species)).slice(0, 5).map(c => c.id);
+      if (b.sel.length < 5) for (const c of Safari.catches) { if (b.sel.length >= 5) break; if (!b.sel.includes(c.id)) b.sel.push(c.id); }
+      Music.blip(990, .05); drawBuild(); return;
+    }
+    if (a.dataset.db === 'save') {
+      a.disabled = true; $('#duerr').textContent = '';
+      try {
+        const r = one(await Rank.rpc('pokehub_team_set', { ...ids(), p_catches: b.sel }));
+        D.team = { ...(D.team || { atk_wins: 0, atk_losses: 0, def_wins: 0, def_losses: 0 }), catches: [...b.sel], species: r.species, shiny: r.shiny };
+        $('#dubuild').hidden = true; D.build = null; Music.fx('item'); drawMine(); drawList();
+      } catch (err) { a.disabled = false; $('#duerr').textContent = /nao encontrado/.test(err.message || '') ? 'Um desses Pokémon não está mais no seu PC.' : 'Não foi possível registrar o time agora. Tente de novo.'; }
+    }
+  });
+  let qt = 0;
+  $('#dusearch').addEventListener('input', e => { D.q = e.target.value; clearTimeout(qt); qt = setTimeout(async () => { await loadList(); drawList(); }, 300); });
+  $('#dulist').addEventListener('click', e => { const b = e.target.closest('[data-duel]'); if (b && !b.disabled) challenge(b.dataset.duel, b); });
+
+  async function challenge(opp, btn){
+    if (!online() || D.loading) return;
+    D.loading = true; if (btn) { btn.disabled = true; btn.textContent = 'Abrindo...'; }
+    await whenIdle();
+    let r;
+    try { r = one(await Rank.rpc('pokehub_duel_start', { ...ids(), p_opponent: opp })); }
+    catch (e) {
+      D.loading = false; Music.fx('nope'); if (btn) { btn.disabled = false; btn.textContent = 'Desafiar'; }
+      const msg = /primeiro/.test(e.message || '') ? 'Registre o seu time primeiro.' : /sem time/.test(e.message || '') ? 'Esse treinador não tem mais um time completo.' : 'Sem conexão com o servidor. Tente de novo.';
+      $('#dulist').insertAdjacentHTML('afterbegin', `<div class="rnote">${msg}</div>`); return;
+    }
+    D.loading = false;
+    B.gym = null; B.league = null;
+    B.duel = { id: r.duel_id, opp, nickname: r.nickname, avatar: r.avatar, my: r.my_team, their: r.their_team };
+    Gym.mode = 'duel'; Gym.tabs(); Gym.showBt(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
+    newMatch();
+  }
+  function stageStart(){ D.startAt = Date.now(); }
+  async function finish(won){
+    if (won) { const left = 21000 - (Date.now() - D.startAt); if (left > 0) await new Promise(z => setTimeout(z, left)); }
+    try { return one(await Rank.rpc('pokehub_duel_end', { ...ids(), p_duel: B.duel.id, p_won: !!won })); } catch (e) { console.warn('amigos', e.message); return null; }
+  }
+  function end(won, box){
+    const d = B.duel, opp = d.opp;
+    const title = won ? `Você venceu o time de ${d.nickname}!` : `O time de ${d.nickname} venceu`;
+    box.innerHTML = `<div class="final"><h2 style="color:${won ? 'var(--good)' : 'var(--bad)'}">${esc(title)}</h2>
+      <span>${won ? `Você nocauteou os ${B.cpu.length} Pokémon do time com ${alive(B.you).length} dos seus ainda de pé.` : `Todos os seus Pokémon desmaiaram. O time de ${esc(d.nickname)} ainda tinha ${alive(B.cpu).length} de pé.`}</span>
+      <span id="dures" class="mk-price" style="justify-content:center">${won ? '<i class="coin"></i>' : ''}Registrando o duelo...</span><span class="eggline" id="begg"></span>
+      <div class="fbtns"><button class="btn${won ? '' : ' primary'}" id="duagain">Revanche</button><button class="btn${won ? ' primary' : ''}" id="duback">Voltar aos amigos</button></div></div>`;
+    finish(won).then(r => {
+      const el = $('#dures'); if (!el) return;
+      if (!r) { el.textContent = 'Sem conexão com o servidor: o duelo não foi registrado.'; return; }
+      if (r.reason) { el.textContent = { rapido: 'Vitória rápida demais: este duelo não valeu.', sem_partida: 'Este duelo não está mais aberto no servidor.' }[r.reason] || 'O duelo não valeu.'; return; }
+      if (r.gained) Market.credit(r.gained, r.coins);
+      if (D.team) { D.team.atk_wins = r.atk_wins; D.team.atk_losses = r.atk_losses; }
+      el.innerHTML = (won ? '<i class="coin"></i>' : '') + (won ? (r.gained ? `+${r.gained} PokéMoedas! ` : 'Vitória registrada (sem PokéMoedas: limite do dia ou já pago contra este treinador hoje). ') : 'Derrota registrada. ') + `Seu placar de ataque: ${rec(r.atk_wins, r.atk_losses)}.`;
+    });
+    $('#duagain').addEventListener('click', () => { if (!B.busy) challenge(opp); });
+    $('#duback').addEventListener('click', () => { if (!B.busy) { B.duel = null; show(); } });
+    Egg.step('battle').then(r => { const el = $('#begg'); if (el && r) el.innerHTML = Egg.line(r, 'Duelo terminado'); });
+    say(title);
+  }
+  return { show, end, stageStart, challenge };
 })();
 
 const Egg = (() => {
