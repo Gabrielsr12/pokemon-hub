@@ -4,10 +4,11 @@ Hub de jogos Pokémon em estilo console retrô:
 
 - **Pokédex**: os 1.025 Pokémon e 326 formas, com status, tipos, fraquezas, habilidades, evoluções, golpes e entradas da Pokédex.
 - **Quem é esse Pokémon?**: adivinhe pela silhueta.
-- **Batalha de cartas**: 5 cartas contra a CPU, com escolha de golpes, efeitos e música.
+- **Batalha de cartas**: 5 cartas contra a CPU, com escolha de golpes, efeitos e música. Tem o modo **Ginásios**: 8 líderes em sequência num mapa, cada um de um tipo, que dão insígnias.
 - **Captura**: 30 Poké Bolas para lançar quando a grama se mexer. Quando acabam, voltam 12 horas depois.
 - **Market**: loja onde você troca PokéMoedas por Poké, Great e Ultra Balls para não esperar a recarga.
 - **Bag**: bolsa com os itens de batalha (Oran Berry, Sitrus Berry, Potion, Super Potion e Revive) e as Poké Bolas.
+- **Ovo diário**: um ovo por dia que choca com 20 passos (Captura, Batalha e Quem é?) e dá um Pokémon aleatório para o PC.
 - **PC**: caixas com os Pokémon capturados, para afagar, dar apelido, escolher como parceiro ou soltar. A Pokédex marca os capturados e mostra "?" nos que faltam.
 - **Ranking**: perfil de treinador e placar online de cada jogo, salvos no Supabase.
 
@@ -18,7 +19,7 @@ Os dados vêm da base oficial da [PokéAPI v2](https://github.com/PokeAPI/pokeap
 ```
 public/            site publicado (index.html + data/)
 scripts/           build-config.mjs gera public/config.js com a URL e a chave do Supabase
-supabase/          migrations/0001 a 0010, o banco inteiro (rode em ordem no SQL Editor)
+supabase/          migrations/0001 a 0011, o banco inteiro (rode em ordem no SQL Editor)
 vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 ```
 
@@ -26,7 +27,7 @@ vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 
 Projeto: **pokehub** (`wandbntqhewnuotujfet`, região São Paulo).
 
-Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql` e `0010_revisao_geral.sql` (cole e clique em **Run**).
+Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql` e `0011_ovo_ginasios.sql` (cole e clique em **Run**).
 
 O 0002, o 0003 e o 0004 devem ser rodados uma vez só: o 0004 dá 15 bolas extras a quem já jogava, o 0002 dá erro se for rodado depois do 0005, e o 0003 recria uma versão antiga da Captura (o 0010 apaga essa versão se ela existir). Do 0005 em diante, todos podem ser rodados de novo sem problema.
 
@@ -44,7 +45,10 @@ O que ele cria:
 | `pokehub_bag` | itens de batalha de cada treinador (ninguém lê direto) |
 | `pokehub_sessions` | um segredo para cada navegador que entrou com apelido + chave (ninguém lê direto) |
 | `pokehub_dex_seen` | Pokémon que cada treinador já abriu na Pokédex (ninguém lê direto) |
-| `pokehub_create_profile`, `pokehub_update_profile`, `pokehub_submit_score`, `pokehub_safari_state`, `pokehub_safari_throw`, `pokehub_pc_action`, `pokehub_wallet_state`, `pokehub_battle_start`, `pokehub_coins_win`, `pokehub_market_buy`, `pokehub_set_key`, `pokehub_key_status`, `pokehub_login`, `pokehub_logout`, `pokehub_bag_state`, `pokehub_bag_use`, `pokehub_market_item`, `pokehub_dex_seen` | únicas formas de gravar dados |
+| `pokehub_eggs` | ovo do dia de cada treinador: passos, dia do último ovo chocado (ninguém lê direto) |
+| `pokehub_badges` | insígnias de ginásio de cada treinador (leitura pública) |
+| `pokehub_gym_run` | partida de ginásio aberta no servidor (ninguém lê direto) |
+| `pokehub_create_profile`, `pokehub_update_profile`, `pokehub_submit_score`, `pokehub_safari_state`, `pokehub_safari_throw`, `pokehub_pc_action`, `pokehub_wallet_state`, `pokehub_battle_start`, `pokehub_coins_win`, `pokehub_market_buy`, `pokehub_set_key`, `pokehub_key_status`, `pokehub_login`, `pokehub_logout`, `pokehub_bag_state`, `pokehub_bag_use`, `pokehub_market_item`, `pokehub_dex_seen`, `pokehub_egg_state`, `pokehub_egg_step`, `pokehub_egg_hatch`, `pokehub_gym_start`, `pokehub_gym_win` | únicas formas de gravar dados |
 
 Segurança: qualquer pessoa pode **ler** o ranking, mas ninguém escreve direto nas tabelas. Cada perfil recebe um segredo aleatório que fica só no navegador do jogador. O banco guarda apenas o hash desse segredo e exige o segredo para atualizar o perfil ou enviar pontos. Para jogar em outro navegador, o treinador cria uma chave de segurança (guardada só como hash bcrypt) e entra com apelido + chave; o banco então dá um segredo novo àquele navegador. Cinco chaves erradas seguidas travam o login daquele apelido por 15 minutos, e trocar a chave desconecta os outros navegadores. As funções também rejeitam pontuações fora do limite de cada jogo e nunca diminuem um recorde. Na Captura, o banco sorteia o Pokémon, o brilho e se a captura deu certo, e controla as Poké Bolas e a recarga de 12 horas; o navegador só mostra o resultado.
 
@@ -129,6 +133,34 @@ Sem a configuração do Supabase, o site continua funcionando e guarda os record
 - Na Batalha de cartas, na sua vez: BOLSA, escolha o item e depois a carta. Usar um item gasta o turno.
 - Na Captura, 12% das moitas que não trazem bola escondem um item de batalha (Oran 35%, Sitrus 20%, Potion 25%, Super Potion 13%, Revive 7%). A bola lançada volta.
 - Tudo fica no banco (`0008_bolsa_itens.sql`).
+
+## Ovo diário
+
+- Todo dia, à meia-noite de Brasília, chega um ovo. Ele choca com **20 passos**:
+  - **Captura**: 1 passo por bola lançada (o banco conta sozinho, por gatilho na tabela das bolas).
+  - **Batalha de cartas** (livre ou ginásio): 5 passos por partida terminada, no máximo uma a cada 30 s.
+  - **Quem é esse Pokémon?**: 1 passo por acerto.
+- Com 20 passos, toque em **Chocar**: o banco sorteia o Pokémon (comuns aparecem mais, lendários e míticos nunca), com 1 chance em 128 de ser brilhante. Ele vai para o PC e paga PokéMoedas como uma captura.
+- Um ovo por dia: depois de chocar, o próximo chega à meia-noite. Passos de um ovo que ainda não chocou continuam valendo no dia seguinte.
+- O botão **OVO** no menu mostra os passos (ou "!" quando está pronto). Tudo fica no banco (`0011_ovo_ginasios.sql`).
+
+## Ginásios (modo da Batalha de cartas)
+
+| # | Cidade | Líder | Tipo | Insígnia | Nível do líder | Prêmio |
+|---|---|---|---|---|---|---|
+| 1 | Vila Pedregal | Tito | Pedra | Rocha | 46 | 150 |
+| 2 | Porto Maré | Marina | Água | Onda | 47 | 200 |
+| 3 | Usina Faísca | Volt | Elétrico | Raio | 48 | 250 |
+| 4 | Jardim Verde | Flora | Planta | Folha | 49 | 300 |
+| 5 | Pântano Roxo | Vesper | Veneno | Ferrão | 50 | 350 |
+| 6 | Torre Astral | Íris | Psíquico | Mente | 51 | 400 |
+| 7 | Vulcão Brasa | Ígor | Fogo | Chama | 52 | 450 |
+| 8 | Deserto Duna | Saara | Terra | Terra | 53 | 500 |
+
+- Na Batalha, a aba **GINASIOS** (ou o link `#ginasios`) abre o mapa: a estrada sai de casa, passa pelos 8 ginásios e chega à Liga. O seu parceiro fica parado no próximo ginásio, os vencidos mostram a insígnia e os bloqueados têm cadeado.
+- O líder usa 5 Pokémon do tipo do ginásio, mais fortes a cada ginásio. Você recebe 5 cartas aleatórias de nível 50, e pelo menos 2 têm vantagem de tipo.
+- Um ginásio só abre depois do anterior. A primeira vitória dá a insígnia e as PokéMoedas; revanche é livre e não paga. A partida é aberta no banco e precisa durar pelo menos 20 s.
+- As insígnias aparecem no perfil (embaixo do apelido, no menu), no estojo do mapa e na nova aba **Ginásios** do Ranking.
 
 ## Revisão geral (dezembro de 2026)
 

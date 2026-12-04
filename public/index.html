@@ -869,6 +869,135 @@ button.bg-row:hover,.bg-row.on{border-color:var(--accent)}
 @media (max-height:500px) and (orientation:landscape){
   #battleview .field{aspect-ratio:auto;height:min(62vh,300px);max-height:none}
 }
+
+/* ===== Ovo diário + Ginásios ===== */
+.rmine{grid-template-columns:repeat(5,minmax(0,1fr))}
+.hub-bar .quick .mitem{position:relative}
+.eggtag{position:absolute;top:-8px;right:-6px;min-width:20px;padding:3px 4px 2px;font-family:var(--f-pix);font-size:7px;font-weight:400;line-height:1.3;color:#141a33;background:#9ff0cc;border:2px solid #1a1a1a;box-shadow:2px 2px 0 #000;text-align:center}
+.eggtag.ready{background:var(--red);color:#fff;animation:tagpulse .8s steps(2) infinite}
+@keyframes tagpulse{50%{transform:scale(1.2)}}
+.eggmini{width:14px;height:17px;vertical-align:-3px;image-rendering:pixelated}
+.eggline{font-size:15px;color:var(--fg)}
+.eggline:empty{display:none}
+.eggline a{color:var(--accent)}
+.fbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+/* insígnias no perfil */
+.pbadges{display:flex;gap:2px;margin-top:3px}
+.pbadges i{display:block;width:13px;height:13px;opacity:.55}
+.pbadges i.on{opacity:1}
+.pbadges svg{width:100%;height:100%;display:block}
+/* abas da batalha */
+.bmodes{display:flex;gap:8px;margin:0 0 12px}
+.bmodes button{flex:1;font-family:var(--f-pix);font-size:9px;line-height:1.4;padding:11px 8px;color:var(--muted);background:var(--panel);border:3px solid var(--line);box-shadow:3px 3px 0 #000;cursor:pointer}
+.bmodes button b{font-weight:400;color:var(--accent)}
+.bmodes button[aria-selected="true"]{color:#141a33;background:var(--accent);border-color:#1a1a1a;box-shadow:3px 3px 0 var(--red)}
+.bmodes button[aria-selected="true"] b{color:var(--red)}
+/* mapa */
+.gym{display:flex;flex-direction:column;gap:14px}
+.gym-head h2{font-family:var(--f-pix);font-size:clamp(12px,2.4vw,16px);line-height:1.5;color:var(--accent);text-shadow:3px 3px 0 #000}
+.gym-head p{color:var(--muted);margin-top:4px}
+.gym-map{position:relative;width:100%;min-height:300px;border:4px solid #1a1a1a;border-radius:10px;box-shadow:5px 5px 0 #000;overflow:hidden;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 2px,transparent 2px 8px),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,transparent 2px 10px),#4f9a45}
+.gym-map::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 2px,transparent 2px 4px);pointer-events:none;z-index:9}
+.gym-road{position:absolute;inset:0;display:block}
+.gym-walked{animation:walk 1.2s linear infinite}
+@keyframes walk{to{stroke-dashoffset:-36}}
+.gnode{position:absolute;z-index:3;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;background:none;border:0;color:#fff;cursor:pointer}
+.gnode .gico{display:grid;place-items:center;width:54px;height:54px;padding:7px;background:#f4f1e4;border:4px solid #1a1a1a;border-radius:50%;box-shadow:3px 3px 0 rgba(0,0,0,.6)}
+.gnode .gico svg{width:100%;height:100%;image-rendering:pixelated}
+.gnode .gl{font-family:var(--f-pix);font-size:7px;line-height:1.3;padding:3px 5px 2px;background:#1a1a1a;color:#fff;white-space:nowrap;box-shadow:2px 2px 0 rgba(0,0,0,.5)}
+.gnode.done .gico{background:var(--c);border-color:#1a1a1a;padding:5px}
+.gnode.done .gl{background:var(--c);color:#141a33;text-shadow:none}
+.gnode.next .gico{border-color:var(--accent);animation:gpulse 1s steps(2) infinite}
+.gnode.next .gl{background:var(--accent);color:#141a33}
+@keyframes gpulse{50%{box-shadow:0 0 0 5px rgba(255,211,77,.55),3px 3px 0 rgba(0,0,0,.6)}}
+.gnode.lock .gico{background:#2a335c;filter:grayscale(.6)}
+.gnode.lock .gl{color:#93a9da}
+.gnode .glock{position:absolute;top:-6px;right:-6px;font-size:14px;line-height:1;filter:drop-shadow(1px 1px 0 #000)}
+.gnode.sel .gico{outline:3px dashed #fff;outline-offset:3px}
+.gnode:focus-visible .gico{outline:3px dashed var(--accent);outline-offset:3px}
+.gnode.home,.gnode.cup{cursor:default}
+.gnode.cup.lock .gico{filter:grayscale(1) brightness(.7)}
+.gnode.cup.done .gico{background:#fff3b0;animation:gpulse 1s steps(2) infinite}
+.gme{position:absolute;z-index:5;width:56px;height:56px;image-rendering:pixelated;transform:translate(-50%,-112%);pointer-events:none;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.6));animation:gbob 1s steps(2) infinite}
+@keyframes gbob{50%{transform:translate(-50%,-120%)}}
+.gym-info{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;background:#f4f1e4;color:#1a1a1a;border:4px solid #1a1a1a;box-shadow:5px 5px 0 #000}
+.gi-badge{width:64px;height:64px;display:grid;place-items:center;background:#fff;border:3px solid #1a1a1a;border-radius:50%;padding:8px}
+.gi-badge svg{width:100%;height:100%;image-rendering:pixelated}
+.gi-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.gi-txt b{font-family:var(--f-pix);font-size:9px;line-height:1.6;font-weight:400}
+.gi-txt span{font-size:15px;line-height:1.35}
+.gi-txt .type{font-size:7px;vertical-align:1px}
+.gym-info .btn:disabled{opacity:.5}
+.gym-case h3{font-family:var(--f-pix);font-size:10px;line-height:1.6;color:var(--accent);margin-bottom:8px}
+.gym-case h3 span{color:#fff}
+.gym-badges{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;padding:12px;background:linear-gradient(180deg,#3a1d14,#2a140d);border:4px solid #1a1a1a;box-shadow:inset 0 0 0 3px #6a3a22,5px 5px 0 #000}
+.gbadge{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px;background:#1b0d08;border:2px solid #6a3a22;cursor:pointer;color:#93a9da;min-width:0}
+.gbadge svg{width:min(46px,100%);aspect-ratio:1;height:auto}
+.gbadge span{font-family:var(--f-pix);font-size:6px;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.gbadge.on{color:#ffd34d}
+.gbadge.on svg{filter:drop-shadow(0 0 4px rgba(255,255,255,.35));animation:shine 2.4s steps(3) infinite}
+@keyframes shine{0%,80%{filter:drop-shadow(0 0 2px rgba(255,255,255,.2))}90%{filter:drop-shadow(0 0 8px #fff) brightness(1.3)}}
+.gymrew{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:16px;line-height:1.4;max-width:460px}
+.gymrew b{font-family:var(--f-pix);font-size:12px;color:var(--accent);font-weight:400;line-height:1.5}
+.gymrew-badge{width:84px;height:84px;display:block;animation:bwin 1.2s ease-out}
+.gymrew-badge svg{width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(255,211,77,.8))}
+@keyframes bwin{0%{transform:scale(.1) rotate(-200deg);opacity:0}70%{transform:scale(1.2) rotate(10deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@media (max-width:760px){
+  .gym-info{grid-template-columns:52px minmax(0,1fr)}
+  .gi-badge{width:52px;height:52px;padding:6px}
+  .gym-info .btn{grid-column:1 / -1}
+  .gym-badges{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px}
+  .gnode .gico{width:48px;height:48px;padding:6px}
+  .gme{width:48px;height:48px}
+  .rmine{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hub-bar .quick{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  .pbadges i{width:12px;height:12px}
+}
+/* tela do ovo */
+.eg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.eg-stage{position:relative;aspect-ratio:4/3;border:4px solid #1a1a1a;border-radius:10px;box-shadow:5px 5px 0 #000;overflow:hidden;
+  background:radial-gradient(60% 50% at 50% 58%,#3b4f9c,transparent 70%),linear-gradient(180deg,#1b2a66,#0d1638 70%)}
+.eg-stage::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 2px,transparent 2px 4px);pointer-events:none;z-index:9}
+.eg-glow{position:absolute;left:50%;top:50%;width:60%;aspect-ratio:1;transform:translate(-50%,-56%);background:radial-gradient(circle,rgba(159,240,204,.25),transparent 65%);opacity:.5}
+.eg-stage.ready .eg-glow{opacity:1;animation:glow 1s steps(2) infinite}
+@keyframes glow{50%{transform:translate(-50%,-56%) scale(1.12)}}
+.eg-nest{position:absolute;left:50%;top:69%;width:46%;height:14%;transform:translateX(-50%);background:#6b4423;border:4px solid #1a1a1a;border-radius:50%;box-shadow:inset 0 -6px 0 #4a2d14,inset 0 6px 0 #8f5e30}
+.eg-egg{position:absolute;left:50%;top:22%;width:26%;aspect-ratio:16/20;margin-left:-13%;padding:0;background:none;border:0;cursor:pointer;transform-origin:50% 90%}
+.eg-egg svg{width:100%;height:100%;image-rendering:pixelated;filter:drop-shadow(4px 4px 0 rgba(0,0,0,.45))}
+.eg-stage.ready .eg-egg{animation:eggwob 1.1s steps(4) infinite}
+@keyframes eggwob{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-10deg)}80%{transform:rotate(10deg)}90%{transform:rotate(-6deg)}}
+.eg-mon{position:absolute;left:50%;top:46%;width:42%;aspect-ratio:1;transform:translate(-50%,-50%);image-rendering:pixelated;filter:drop-shadow(4px 4px 0 rgba(0,0,0,.45))}
+.eg-flash{position:absolute;inset:0;background:#fff;z-index:8;pointer-events:none}
+.eg-stage .fieldmsg{position:absolute;left:0;right:0;bottom:0;z-index:7;min-height:58px}
+.eg-side{display:flex;flex-direction:column;gap:12px;background:var(--panel);border:4px solid var(--line);box-shadow:5px 5px 0 #000;padding:14px}
+.eg-side h3{font-family:var(--f-pix);font-size:11px;color:var(--accent);line-height:1.5}
+.eg-steps{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.eg-steps i{aspect-ratio:1;background:#0a1330;border:2px solid #2f4486}
+.eg-steps i.on{background:#9ff0cc;border-color:#1a1a1a;box-shadow:inset -3px -3px 0 #4fb38a}
+.eg-count{font-family:var(--f-pix);font-size:10px;line-height:1.6;color:#fff}
+.eg-hatch{font-size:12px;padding:14px;animation:tagpulse 1s steps(2) infinite}
+.eg-hatch:disabled{animation:none;opacity:.6}
+.eg-next{font-family:var(--f-pix);font-size:9px;line-height:1.6;color:#9ff0cc}
+.eg-next:empty{display:none}
+.eg-how{display:flex;flex-direction:column;gap:6px}
+.eg-how b{font-family:var(--f-pix);font-size:8px;color:var(--muted);font-weight:400;line-height:1.6}
+.eg-how button{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 10px;background:var(--bg);border:3px solid var(--line);box-shadow:3px 3px 0 #000;color:var(--fg);cursor:pointer;text-align:left}
+.eg-how button span{font-family:var(--f-pix);font-size:8px;line-height:1.4}
+.eg-how button i{font-style:normal;color:#9ff0cc;font-size:15px}
+.eg-how button:hover{border-color:var(--accent)}
+.eg-last{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--muted)}
+.eg-last:empty{display:none}
+.eg-last b{font-family:var(--f-pix);font-size:8px;color:var(--fg);font-weight:400;line-height:1.6}
+.eg-last .btn{align-self:flex-start}
+@media (max-width:760px){
+  .eg{grid-template-columns:1fr}
+  .eg-stage{aspect-ratio:1/1}
+  .eg-egg{width:34%;margin-left:-17%;top:18%}
+  .eg-mon{width:56%}
+  .eg-nest{width:60%}
+}
+@media (prefers-reduced-motion:reduce){.gym-walked,.gnode.next .gico,.gme,.eg-stage.ready .eg-egg,.eggtag.ready,.eg-hatch,.gbadge.on svg{animation:none}}
 </style>
 
 <section class="hub" id="hubview" hidden aria-label="Menu de jogos">
@@ -877,6 +1006,14 @@ button.bg-row:hover,.bg-row.on{border-color:var(--accent)}
   <div class="hub-bar">
     <div class="pchip" id="pchip"></div>
     <nav class="quick" aria-label="Treinador">
+    <button class="mitem" data-go="ovo"><span class="cur">▶</span>
+      <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="13" y="2" width="6" height="2" fill="#1a1a1a"/><rect x="10" y="4" width="12" height="2" fill="#1a1a1a"/><rect x="8" y="6" width="16" height="4" fill="#1a1a1a"/><rect x="6" y="10" width="20" height="16" fill="#1a1a1a"/><rect x="8" y="26" width="16" height="2" fill="#1a1a1a"/><rect x="11" y="28" width="10" height="2" fill="#1a1a1a"/>
+        <rect x="13" y="4" width="6" height="2" fill="#fff6dc"/><rect x="10" y="6" width="12" height="4" fill="#fff6dc"/><rect x="8" y="10" width="16" height="16" fill="#fff6dc"/><rect x="11" y="26" width="10" height="2" fill="#f0dfb0"/><rect x="8" y="22" width="16" height="4" fill="#f0dfb0"/>
+        <rect x="12" y="7" width="4" height="3" fill="#5cc44a"/><rect x="18" y="13" width="5" height="4" fill="#5cc44a"/><rect x="9" y="17" width="4" height="4" fill="#5cc44a"/><rect x="15" y="22" width="4" height="3" fill="#3f9a45"/>
+        <rect x="11" y="11" width="2" height="3" fill="#fff"/>
+      </svg></span>
+      <span class="lbl">OVO<span class="sub">Seu ovo diário: ande na Captura e jogue para chocar um Pokémon.</span></span><b class="eggtag" hidden></b></button>
     <button class="mitem" data-go="pc"><span class="cur">▶</span>
       <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="3" y="3" width="26" height="20" fill="#1a1a1a"/><rect x="4" y="4" width="24" height="18" fill="#c9d6e8"/><rect x="6" y="6" width="20" height="13" fill="#1a1a1a"/>
@@ -990,6 +1127,7 @@ button.bg-row:hover,.bg-row.on{border-color:var(--accent)}
         <button id="m-market" aria-pressed="false">Market</button>
         <button id="m-rank" aria-pressed="false">Ranking</button>
         <button id="m-bag" aria-pressed="false">Bolsa</button>
+        <button id="m-egg" aria-pressed="false">Ovo</button>
       </div>
     </div>
     <div class="controls" id="ctl">
@@ -1034,16 +1172,27 @@ button.bg-row:hover,.bg-row.on{border-color:var(--accent)}
 
 
 <main class="wrap" id="battleview" hidden>
+  <div class="bmodes" role="tablist" aria-label="Modo da batalha">
+    <button role="tab" id="bmfree" aria-selected="true">PARTIDA LIVRE</button>
+    <button role="tab" id="bmgym" aria-selected="false">GINASIOS <b id="bmgymn">0/8</b></button>
+  </div>
+  <section class="gym" id="gymmap" hidden aria-label="Mapa dos ginásios">
+    <div class="gym-head"><h2>JORNADA DOS GINASIOS</h2><p>Vença os 8 ginásios em ordem. Cada líder usa um time de um tipo só e dá uma insígnia.</p></div>
+    <div class="gym-map" id="gymmapbox"></div>
+    <div class="gym-info" id="gyminfo" aria-live="polite"></div>
+    <div class="gym-case"><h3>ESTOJO DE INSIGNIAS <span id="gymcount">0 / 8</span></h3><div class="gym-badges" id="gymbadges"></div></div>
+    <p class="note">Na partida de ginásio você recebe 5 cartas aleatórias, e pelo menos 2 delas têm vantagem de tipo contra o líder. Os Pokémon do líder ficam mais fortes a cada ginásio (nível 46 no primeiro até 53 no último; os seus são nível 50). Um ginásio só abre depois que você vence o anterior. A primeira vitória em cada um dá a insígnia e PokéMoedas (150 no 1º, +50 a cada ginásio, até 500 no 8º). Revanche é livre, mas não paga moedas. As insígnias ficam guardadas na sua conta e aparecem no seu perfil.</p>
+  </section>
   <div class="bt">
     <div class="bt-score">
       <div class="pts"><span>Você</span><span class="cpuhand" id="bteamy"></span></div>
-      <div class="pts"><span class="cpuhand" id="bteamc"></span><span>CPU</span></div>
+      <div class="pts"><span class="cpuhand" id="bteamc"></span><span id="bfoe">CPU</span></div>
     </div>
     <div class="field" id="bfield">
       <div class="pad cpu"></div><div class="pad you"></div>
       <img class="mon cpu" id="bmc" alt="" hidden><img class="mon you" id="bmy" alt="" hidden>
-      <div class="hud cpu" id="bhc" hidden><div class="row"><span id="bnc"></span><span class="num">Nv. 50</span></div><div class="hp"><i id="bhpc"></i></div></div>
-      <div class="hud you" id="bhy" hidden><div class="row"><span id="bny"></span><span class="num">Nv. 50</span></div><div class="hp"><i id="bhpy"></i></div><div class="hpn num" id="bhpny"></div></div>
+      <div class="hud cpu" id="bhc" hidden><div class="row"><span id="bnc"></span><span class="num" id="blvc">Nv. 50</span></div><div class="hp"><i id="bhpc"></i></div></div>
+      <div class="hud you" id="bhy" hidden><div class="row"><span id="bny"></span><span class="num" id="blvy">Nv. 50</span></div><div class="hp"><i id="bhpy"></i></div><div class="hpn num" id="bhpny"></div></div>
       <canvas class="fxcanvas" id="bfx" aria-hidden="true"></canvas>
       <div class="fieldmsg" id="bmsg" aria-live="polite">Preparando as cartas…</div>
     </div>
@@ -1067,10 +1216,10 @@ button.bg-row:hover,.bg-row.on{border-color:var(--accent)}
 <main class="wrap" id="rankview" hidden>
   <div class="rank">
     <div class="rtabs" id="ranktabs" role="tablist">
-      <button role="tab" data-g="battle" aria-selected="true">Batalha</button><button role="tab" data-g="quiz" aria-selected="false">Quem é?</button><button role="tab" data-g="dex" aria-selected="false">Pokédex</button><button role="tab" data-g="safari" aria-selected="false">Captura</button>
+      <button role="tab" data-g="battle" aria-selected="true">Batalha</button><button role="tab" data-g="quiz" aria-selected="false">Quem é?</button><button role="tab" data-g="dex" aria-selected="false">Pokédex</button><button role="tab" data-g="safari" aria-selected="false">Captura</button><button role="tab" data-g="gym" aria-selected="false">Ginásios</button>
     </div>
     <div id="rankbody"></div>
-    <p class="note">Batalha: 100 pontos por Pokémon da CPU nocauteado e, se você vencer, mais 500, mais 150 por Pokémon seu de pé e até 200 pela vida que sobrou. Quem é?: maior sequência de acertos. Pokédex: quantos Pokémon diferentes você já abriu na ficha. Captura: quantas espécies diferentes estão no seu PC agora (soltar a última de uma espécie tira o ponto).</p>
+    <p class="note">Batalha: 100 pontos por Pokémon da CPU nocauteado e, se você vencer, mais 500, mais 150 por Pokémon seu de pé e até 200 pela vida que sobrou. Quem é?: maior sequência de acertos. Pokédex: quantos Pokémon diferentes você já abriu na ficha. Captura: quantas espécies diferentes estão no seu PC agora (soltar a última de uma espécie tira o ponto). Ginásios: quantas insígnias você já ganhou (empate: quem chegou primeiro).</p>
   </div>
 </main>
 
@@ -1127,6 +1276,33 @@ button.bg-row:hover,.bg-row.on{border-color:var(--accent)}
     </div>
     <p class="note">Os itens de batalha vão para a Bag (no máximo 10 de cada) e são usados na Batalha de cartas. A bolsa guarda no máximo 30 bolas no total. Comprar quando as bolas acabaram cancela a espera da recarga; se elas acabarem de novo, a recarga grátis de 12 horas recomeça. Todo treinador começa com 100 PokéMoedas. O saldo e as compras ficam no servidor.</p>
   </div>
+</main>
+
+<main class="wrap" id="eggview" hidden>
+  <div class="eg">
+    <div class="eg-stage" id="egstage">
+      <div class="eg-glow" aria-hidden="true"></div>
+      <div class="eg-nest" aria-hidden="true"></div>
+      <button class="eg-egg" id="egegg" aria-label="Seu ovo"></button>
+      <img class="eg-mon" id="egmon" alt="" hidden>
+      <div class="fieldmsg" id="egmsg" aria-live="polite">Carregando o ovo...</div>
+    </div>
+    <aside class="eg-side">
+      <h3>OVO DE HOJE</h3>
+      <div class="eg-steps" id="egsteps" role="img"></div>
+      <div class="eg-count" id="egcount">0 / 20 PASSOS</div>
+      <button class="btn primary eg-hatch" id="eghatch" hidden>Chocar o ovo!</button>
+      <div class="eg-next" id="egnext"></div>
+      <div class="eg-how">
+        <b>COMO DAR PASSOS</b>
+        <button data-go="captura"><span>CAPTURA</span><i>+1 por bola lançada</i></button>
+        <button data-go="batalha"><span>BATALHA</span><i>+5 por partida terminada</i></button>
+        <button data-go="jogo"><span>QUEM E?</span><i>+1 por acerto</i></button>
+      </div>
+      <div class="eg-last" id="eglast"></div>
+    </aside>
+  </div>
+  <p class="note">Todo dia chega um ovo novo (à meia-noite de Brasília). Com 20 passos ele está pronto para chocar: nasce um Pokémon aleatório que vai direto para o seu PC, com 1 chance em 128 de ser brilhante (o dobro da Captura). Lendários e míticos não saem de ovo. Um ovo por dia: depois de chocar, o próximo chega à meia-noite. Se você não completar os passos hoje, eles continuam valendo amanhã. O ovo e os passos ficam guardados na sua conta.</p>
 </main>
 
 <main class="wrap" id="bagview" hidden>
@@ -1327,7 +1503,9 @@ function ensureAbilIndex(){
 function route(){
   const h = location.hash.slice(1);
   if (h === 'jogo') { setMode('game'); return; }
-  if (h === 'batalha') { setMode('battle'); return; }
+  if (h === 'batalha') { Gym.mode = 'free'; setMode('battle'); return; }
+  if (h === 'ginasios') { Gym.mode = 'gym'; setMode('battle'); return; }
+  if (h === 'ovo') { setMode('egg'); return; }
   if (h === 'ranking') { setMode('ranking'); return; }
   if (h === 'captura') { setMode('safari'); return; }
   if (h === 'pc') { setMode('pc'); return; }
@@ -1573,10 +1751,10 @@ function tabForms(id, d, sp){
 
 // ---------- game
 const G = { score:0, streak:0, answer:null, done:false };
-const VIEWS = { dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview' };
-const TITLES = { dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKE MARKET', bag:'BAG' };
-const TRACK = { hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc' };
-const TABS = { dex:'#m-dex', game:'#m-game', battle:'#m-battle', ranking:'#m-rank', safari:'#m-safari', pc:'#m-pc', market:'#m-market', bag:'#m-bag' };
+const VIEWS = { dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview', egg:'#eggview' };
+const TITLES = { dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKE MARKET', bag:'BAG', egg:'OVO DIARIO' };
+const TRACK = { hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc', egg:'pc' };
+const TABS = { dex:'#m-dex', game:'#m-game', battle:'#m-battle', ranking:'#m-rank', safari:'#m-safari', pc:'#m-pc', market:'#m-market', bag:'#m-bag', egg:'#m-egg' };
 function setMode(m){
   if (m !== 'hub' && m !== 'ranking' && !Rank.me) { setMode('hub'); Rank.ask(() => setMode(m)); return; }
   const hub = m === 'hub';
@@ -1585,7 +1763,7 @@ function setMode(m){
   Music.play(TRACK[m] || 'hub');
   if (m !== 'safari') Safari.leave();
   if (!hub) Arena.stop();
-  if (hub) { Market.leave(); Bag.leave(); closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
+  if (hub) { Market.leave(); Bag.leave(); Egg.leave(); closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
   $('#modeTitle').textContent = TITLES[m];
   for (const [k, v] of Object.entries(TABS)) $(v).setAttribute('aria-pressed', k === m);
   $('#m-home').setAttribute('aria-pressed', false);
@@ -1593,13 +1771,15 @@ function setMode(m){
   if (m !== 'dex') closeDetail(true);
   if (m === 'ranking') Rank.drawRanking();
   if (m === 'game' && !G.answer) newRound();
-  if (m === 'battle' && !B.started) newMatch();
+  if (m === 'battle') Gym.enter();
   if (m === 'safari') Safari.enter();
   if (m === 'pc') PC.enter();
   if (m === 'market') Market.enter(); else Market.leave();
   if (m === 'bag') Bag.enter(); else Bag.leave();
+  if (m === 'egg') Egg.enter(); else Egg.leave();
 }
 $('#m-bag').addEventListener('click', () => { location.hash = 'bolsa'; });
+$('#m-egg').addEventListener('click', () => { location.hash = 'ovo'; });
 $('#m-safari').addEventListener('click', () => { location.hash = 'captura'; });
 $('#m-pc').addEventListener('click', () => { location.hash = 'pc'; });
 $('#m-market').addEventListener('click', () => { location.hash = 'market'; });
@@ -1745,7 +1925,7 @@ $('#gopts').addEventListener('click', e => {
   const b = e.target.closest('[data-g]'); if (!b || G.done) return; G.done = true;
   const ok = +b.dataset.g === G.answer[0];
   $('#gopts').querySelectorAll('button').forEach(x => { if (+x.dataset.g === G.answer[0]) x.classList.add('ok'); else if (x === b) x.classList.add('no'); });
-  if (ok) { Market.win('quiz'); G.score++; G.streak++; if (G.streak > Rank.best('quiz')) Rank.submit('quiz', G.streak, false); } else { if (G.streak > 0) Rank.submit('quiz', G.streak, true); G.streak = 0; }
+  if (ok) { Market.win('quiz'); Egg.step('quiz'); G.score++; G.streak++; if (G.streak > Rank.best('quiz')) Rank.submit('quiz', G.streak, false); } else { if (G.streak > 0) Rank.submit('quiz', G.streak, true); G.streak = 0; }
   $('#gimg').classList.remove('sil'); $('#gameview .scn').textContent = `${pad(G.answer[2])} ${G.answer[1]}`; $('#gopen').hidden = false;
   $('#gnext').textContent = 'Próximo'; $('#gnext').title = ''; drawScore();
 });
@@ -1755,7 +1935,9 @@ $('#gopen').addEventListener('click', () => { const id = G.answer[0]; G.answer =
 
 
 // ---------- battle
-const B = { started:false, busy:false, phase:'idle', you:[], cpu:[], ay:null, ac:null, back:{}, item:null, bagOpen:false };
+const B = { started:false, busy:false, phase:'idle', you:[], cpu:[], ay:null, ac:null, back:{}, item:null, bagOpen:false, gym:null };
+const foe = () => B.gym ? `Líder ${GYMS[B.gym - 1].leader}` : 'A CPU';
+const whenIdle = async () => { while (B.busy) await new Promise(r => setTimeout(r, 120)); };
 let backP = null;
 const getBack = () => backP || (backP = lazy('data/back.json').catch(() => ({})));
 const sleep = ms => new Promise(r => setTimeout(r, ms / (+$('#bspeed').value || 1)));
@@ -1764,21 +1946,21 @@ function randomHand(n, exclude){
   const pool = S.index.filter(r => !r[6].includes('F') && S.front[r[0]] && !exclude.has(r[0]));
   const out = new Set(); while (out.size < n) out.add(pool[Math.floor(Math.random()*pool.length)][0]); return [...out];
 }
-const lv50 = (b, i) => i === 0 ? Math.floor((2*b+31)*50/100) + 60 : Math.floor((2*b+31)*50/100) + 5;
-async function fighter(id){
+const lvStat = (b, i, L = 50) => i === 0 ? Math.floor((2*b+31)*L/100) + L + 10 : Math.floor((2*b+31)*L/100) + 5;
+async function fighter(id, lv = 50){
   const r = S.byId.get(id); const d = await getDetail(id);
   const set = (d.mvs.find(([, l]) => l.some(x => x[1] === 1)) || d.mvs[0] || ['', []])[1];
   const learned = set.filter(x => x[1] === 1 && x[2] <= 50).sort((a, b) => b[2] - a[2]).map(x => x[0]);
   const ids = []; for (const m of learned) { const mv = S.dict.moves[m]; if (mv && mv.p && mv.c !== 'status' && !ids.includes(m)) ids.push(m); if (ids.length >= 4) break; }
   if (!ids.length) ids.push(33);
-  const st = r[4].map(lv50);
-  return { id, name: r[1], types: r[3], st, raw: r[4], hp: st[0], max: st[0], moves: ids.map(m => ({ id: m, ...S.dict.moves[m] })) };
+  const st = r[4].map((b, i) => lvStat(b, i, lv));
+  return { id, lv, name: r[1], types: r[3], st, raw: r[4], hp: st[0], max: st[0], moves: ids.map(m => ({ id: m, ...S.dict.moves[m] })) };
 }
 const eff = (mt, types) => types.reduce((m, t) => m * (S.dict.chart[mt]?.[t] ?? 1), 1);
 function damage(a, d, mv, roll = true){
   const phys = mv.c === 'physical';
   const A = phys ? a.st[1] : a.st[3], D = phys ? d.st[2] : d.st[4];
-  const base = Math.floor(Math.floor(Math.floor(2*50/5 + 2) * mv.p * A / D) / 50) + 2;
+  const base = Math.floor(Math.floor(Math.floor(2*(a.lv || 50)/5 + 2) * mv.p * A / D) / 50) + 2;
   const stab = a.types.includes(mv.t) ? 1.5 : 1, e = eff(mv.t, d.types);
   const crit = roll && Math.random() < 1/16 ? 1.5 : 1;
   const rnd = roll ? 0.85 + Math.random() * 0.15 : 0.925;
@@ -1878,14 +2060,14 @@ function drawAll(){
   p.textContent = B.item ? `Toque na carta que vai receber ${ITEMS[B.item].name}.`
     : B.phase === 'pick' ? (B.ay ? 'Seu Pokémon desmaiou. Escolha a próxima carta da sua mão.' : 'Escolha uma carta da sua mão para mandar ao campo.')
     : B.phase === 'move' && !B.busy ? `O que ${B.ay.name} vai fazer? Ataque, use um item da BOLSA ou troque de carta (gasta o turno).` : '';
-  $('#bround').textContent = `Seus Pokémon: ${alive(B.you).length} de 5 · CPU: ${alive(B.cpu).length} de 5`;
+  $('#bround').textContent = `Seus Pokémon: ${alive(B.you).length} de 5 · ${B.gym ? `Líder ${GYMS[B.gym - 1].leader}` : 'CPU'}: ${alive(B.cpu).length} de 5`;
 }
 function showMon(side, f){
   const img = side === 'you' ? $('#bmy') : $('#bmc');
   img.getAnimations().forEach(a => a.cancel()); img.style.opacity = '';
   img.classList.remove('faint', 'hit');
-  if (side === 'you') { const bk = B.back[f.id]; img.src = bk || S.front[f.id]; img.dataset.flip = bk ? '' : '1'; img.style.transform = bk ? '' : 'scaleX(-1)'; $('#bny').textContent = f.name; }
-  else { img.src = S.front[f.id]; img.dataset.flip = ''; img.style.transform = ''; $('#bnc').textContent = f.name; }
+  if (side === 'you') { const bk = B.back[f.id]; img.src = bk || S.front[f.id]; img.dataset.flip = bk ? '' : '1'; img.style.transform = bk ? '' : 'scaleX(-1)'; $('#bny').textContent = f.name; $('#blvy').textContent = `Nv. ${f.lv || 50}`; }
+  else { img.src = S.front[f.id]; img.dataset.flip = ''; img.style.transform = ''; $('#bnc').textContent = f.name; $('#blvc').textContent = `Nv. ${f.lv || 50}`; }
   img.hidden = false; $(side === 'you' ? '#bhy' : '#bhc').hidden = false; setHP(side, f);
 }
 async function sendOut(side, f){ showMon(side, f); if (!reduced) await FX.throwBall(side, side === 'you' ? $('#bmy') : $('#bmc')); }
@@ -1894,17 +2076,21 @@ async function newMatch(){
   B.started = true; B.busy = true; B.phase = 'idle'; B.ay = B.ac = null; B.item = null; B.bagOpen = false;
   ['#bmc', '#bmy', '#bhc', '#bhy'].forEach(s => $(s).hidden = true);
   $('#bfinal').hidden = true; $('#blog').innerHTML = ''; $('#bmoves').innerHTML = ''; say('Embaralhando as cartas…');
-  const yi = randomHand(5, new Set()), ci = randomHand(5, new Set(yi));
-  const [you, cpu, back] = await Promise.all([Promise.all(yi.map(fighter)), Promise.all(ci.map(fighter)), getBack()]);
-  B.you = you; B.cpu = cpu; B.back = back; Market.battleStart();
-  say('Uma batalha vai começar!'); if (!reduced) await FX.intro();
-  B.ac = B.cpu[Math.floor(Math.random() * 5)]; say(`A CPU mandou ${B.ac.name}!`); await sendOut('cpu', B.ac);
-  log(`<strong>Nova partida!</strong> A CPU mandou ${esc(B.ac.name)} para o campo.`);
-  say(`A CPU mandou ${B.ac.name}! Escolha o seu Pokémon.`);
+  const g = B.gym ? GYMS[B.gym - 1] : null;
+  $('#bfoe').textContent = g ? pixTxt(g.leader) : 'CPU';
+  $('#bnew').textContent = g ? 'Mapa dos ginásios' : 'Nova partida';
+  const yi = g ? Gym.hand(g) : randomHand(5, new Set()), ci = g ? Gym.team(B.gym, new Set(yi)) : randomHand(5, new Set(yi)), cpuLv = g ? Gym.level(B.gym) : 50;
+  const [you, cpu, back] = await Promise.all([Promise.all(yi.map(id => fighter(id))), Promise.all(ci.map(id => fighter(id, cpuLv))), getBack()]);
+  B.you = you; B.cpu = cpu; B.back = back;
+  if (g) Gym.serverStart(B.gym); else Market.battleStart();
+  say(g ? `Ginásio ${B.gym}: o ${foe()} quer batalhar!` : 'Uma batalha vai começar!'); if (!reduced) await FX.intro();
+  B.ac = B.cpu[Math.floor(Math.random() * 5)]; say(`${foe()} mandou ${B.ac.name}!`); await sendOut('cpu', B.ac);
+  log(`<strong>${g ? `Ginásio ${B.gym} · ${esc(g.city)}!` : 'Nova partida!'}</strong> ${foe()} mandou ${esc(B.ac.name)} para o campo.`);
+  say(`${foe()} mandou ${B.ac.name}! Escolha o seu Pokémon.`);
   B.busy = false; B.phase = 'pick'; drawAll();
   if (matchMedia('(max-width:760px),(max-height:500px)').matches) { const t = $('#battleview .bt').getBoundingClientRect().top + scrollY - 6; scrollTo({ top: t, behavior: reduced ? 'auto' : 'smooth' }); }
 }
-$('#bnew').addEventListener('click', () => { if (!B.busy) newMatch(); });
+$('#bnew').addEventListener('click', () => { if (B.busy) return; if (B.gym) Gym.showMap(); else newMatch(); });
 addEventListener('resize', () => { if (B.started && !$('#battleview').hidden) drawHand(); });
 $('#bhand').addEventListener('click', e => { const c = e.target.closest('[data-b]'); if (c && !c.disabled && !B.busy) { if (B.item) useItem(B.you[+c.dataset.b]); else chooseCard(B.you[+c.dataset.b]); } });
 $('#bmoves').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b && !b.disabled && !B.busy) { B.item = null; B.bagOpen = false; playTurn(B.ay.moves[+b.dataset.m]); } });
@@ -1939,7 +2125,7 @@ async function afterTurn(){
     if (!next.length) return endMatch(true);
     await sleep(400);
     B.ac = next[Math.floor(Math.random() * next.length)];
-    say(`A CPU mandou ${B.ac.name}!`); log(`A CPU mandou ${esc(B.ac.name)} para o campo.`); await sendOut('cpu', B.ac); await sleep(300);
+    say(`${foe()} mandou ${B.ac.name}!`); log(`${foe()} mandou ${esc(B.ac.name)} para o campo.`); await sendOut('cpu', B.ac); await sleep(300);
   }
   if (B.ay.hp <= 0) {
     if (!alive(B.you).length) return endMatch(false);
@@ -1971,15 +2157,22 @@ async function attack(a, d, m, side){
 function endMatch(won){
   B.phase = 'over'; B.busy = false; drawAll();
   const f = $('#bfinal'); f.hidden = false;
-  const msg = won ? ['Você venceu a partida!', 'var(--good)', `Você nocauteou os 5 Pokémon da CPU com ${alive(B.you).length} dos seus ainda de pé.`]
-                  : ['A CPU venceu a partida', 'var(--bad)', `Todos os seus Pokémon desmaiaram. A CPU ainda tinha ${alive(B.cpu).length} de pé.`];
+  const g = B.gym ? GYMS[B.gym - 1] : null, gi = B.gym;
+  const msg = won ? [g ? `Você venceu o Líder ${g.leader}!` : 'Você venceu a partida!', 'var(--good)', `Você nocauteou os 5 Pokémon ${g ? 'do líder' : 'da CPU'} com ${alive(B.you).length} dos seus ainda de pé.`]
+                  : [g ? `O Líder ${g.leader} venceu` : 'A CPU venceu a partida', 'var(--bad)', `Todos os seus Pokémon desmaiaram. ${g ? 'O líder' : 'A CPU'} ainda tinha ${alive(B.cpu).length} de pé.`];
   const kos = B.cpu.filter(x => x.hp <= 0).length, hpLeft = B.you.reduce((a, x) => a + Math.max(0, x.hp), 0) / B.you.reduce((a, x) => a + x.max, 0);
   const pts = kos * 100 + (won ? 500 + alive(B.you).length * 150 + Math.round(hpLeft * 200) : 0);
   Rank.submit('battle', pts, true);
-  f.innerHTML = `<div class="final"><h2 style="color:${msg[1]}">${msg[0]}</h2><span>${msg[2]}</span><span class="num" style="font-size:28px;color:var(--accent)">${pts} pontos</span>${won ? '<span id="bcoins" class="mk-price" style="justify-content:center"><i class="coin"></i>Contando PokéMoedas...</span>' : ''}<button class="btn primary" id="bagain">Jogar de novo com 5 cartas novas</button></div>`;
-  $('#bagain').addEventListener('click', newMatch);
-  if (won) Market.win('battle').then(r => { const el = $('#bcoins'); if (!el) return;
+  const reward = !won ? '' : g ? '<div id="bgym" class="gymrew">Conferindo a insígnia...</div>' : '<span id="bcoins" class="mk-price" style="justify-content:center"><i class="coin"></i>Contando PokéMoedas...</span>';
+  const btns = g ? `<div class="fbtns"><button class="btn${won ? '' : ' primary'}" id="bagain">${won ? 'Revanche' : 'Tentar de novo'}</button><button class="btn${won ? ' primary' : ''}" id="bmap">Voltar ao mapa</button></div>`
+                 : '<button class="btn primary" id="bagain">Jogar de novo com 5 cartas novas</button>';
+  f.innerHTML = `<div class="final"><h2 style="color:${msg[1]}">${msg[0]}</h2><span>${msg[2]}</span><span class="num" style="font-size:28px;color:var(--accent)">${pts} pontos</span>${reward}<span class="eggline" id="begg"></span>${btns}</div>`;
+  $('#bagain').addEventListener('click', () => { if (!B.busy) newMatch(); });
+  const bm = $('#bmap'); if (bm) bm.addEventListener('click', () => Gym.showMap());
+  if (won && !g) Market.win('battle').then(r => { const el = $('#bcoins'); if (!el) return;
     el.innerHTML = '<i class="coin"></i>' + (!r ? 'Não foi possível pagar as PokéMoedas agora.' : r.gained ? `+${r.gained} PokéMoedas!` : Market.why(r.reason)); });
+  if (won && g) Gym.won(gi).then(html => { const el = $('#bgym'); if (el) el.innerHTML = html; });
+  Egg.step('battle').then(r => { const el = $('#begg'); if (el && r) el.innerHTML = Egg.line(r, 'Partida terminada'); });
   say(msg[0]);
 }
 
@@ -2292,8 +2485,8 @@ const Rank = (() => {
   const CFG = window.POKEHUB_CONFIG || {};
   const online = !!(CFG.supabaseUrl && CFG.supabaseKey);
   const AVATARS = [25, 1, 4, 7, 133, 152, 155, 158, 252, 255, 258, 393];
-  const GAMES = { battle: 'Batalha de cartas', quiz: 'Quem é esse Pokémon?', dex: 'Pokédex', safari: 'Captura' };
-  const UNIT = { battle: 'pontos', quiz: 'acertos seguidos', dex: 'Pokémon pesquisados', safari: 'espécies capturadas' };
+  const GAMES = { battle: 'Batalha de cartas', quiz: 'Quem é esse Pokémon?', dex: 'Pokédex', safari: 'Captura', gym: 'Ginásios' };
+  const UNIT = { battle: 'pontos', quiz: 'acertos seguidos', dex: 'Pokémon pesquisados', safari: 'espécies capturadas', gym: 'insígnias' };
   let me = null;
   try { me = JSON.parse(store.get('pokehub-profile') || 'null'); } catch (e) {}
   // recordes e Pokédex guardados por conta: cada perfil tem as suas chaves neste navegador
@@ -2448,7 +2641,7 @@ const Rank = (() => {
   function drawChip(){
     const c = $('#pchip'); if (!c) return;
     const needKey = online && me && me.hasKey === false;
-    c.innerHTML = me ? `${S.front[me.avatar] ? `<img src="${S.front[me.avatar]}" alt="">` : ''}<span>TREINADOR<br><b>${esc(me.nickname)}</b></span><span class="pcoins" title="PokéMoedas"><i class="coin" aria-hidden="true"></i><b class="coinval">...</b></span><button class="btn${needKey ? ' primary' : ''}" id="pedit">${needKey ? 'Criar chave' : 'Editar'}</button>`
+    c.innerHTML = me ? `${S.front[me.avatar] ? `<img src="${S.front[me.avatar]}" alt="">` : ''}<span>TREINADOR<br><b>${esc(me.nickname)}</b>${(() => { try { return Gym.mini(); } catch (e) { return ''; } })()}</span><span class="pcoins" title="PokéMoedas"><i class="coin" aria-hidden="true"></i><b class="coinval">...</b></span><button class="btn${needKey ? ' primary' : ''}" id="pedit">${needKey ? 'Criar chave' : 'Editar'}</button>`
                      : `<span>SEM PERFIL</span><button class="btn primary" id="pnew">Criar perfil</button>${online ? '<button class="btn" id="plogin">Entrar</button>' : ''}`;
     c.querySelector('#pedit, #pnew').addEventListener('click', () => ask(null, !!me));
     const lg = c.querySelector('#plogin'); if (lg) lg.addEventListener('click', () => ask(null, false, true));
@@ -2504,7 +2697,7 @@ const Rank = (() => {
     const want = tab;
     if (online && me) await pullScores();
     if (want !== tab) return;
-    const val = g => server && g in server ? server[g] : g === 'safari' ? Safari.count : g === 'dex' ? seen.size : localBest[g] || 0;
+    const val = g => g === 'gym' ? (() => { try { return Gym.count; } catch (e) { return 0; } })() : server && g in server ? server[g] : g === 'safari' ? Safari.count : g === 'dex' ? seen.size : localBest[g] || 0;
     const mine = `<div class="rmine">${Object.keys(GAMES).map(g => `<div><b>${GAMES[g]}</b><span class="num">${val(g)}</span><small>${UNIT[g]}</small></div>`).join('')}</div>`;
     if (!online) { box.innerHTML = mine + `<div class="rnote">O ranking online aparece quando o site está publicado com o Supabase configurado (veja o README do projeto). Aqui você vê os seus recordes deste navegador.</div>`; return; }
     box.innerHTML = mine + '<div class="rnote">Carregando ranking...</div>';
@@ -2586,6 +2779,7 @@ const Safari = (() => {
     if (online()){
       const r = await Rank.rpc('pokehub_safari_throw', { p_profile: Rank.me.id, p_secret: Rank.me.secret, p_ball: usable() });
       const x = Array.isArray(r) ? r[0] : r; setState(x.balls, x.great, x.ultra, x.refill_at, x.server_now);
+      if (x.item || x.species) Egg.thrown(true);
       if (x.item) { if (ITEMS[x.item]) Bag.found(x.item, true); return x; }
       if (!x.species) return null;
       if (x.caught) { Market.caught(x, true); C.catches.unshift({ id: x.catch_id, species: x.species, shiny: x.shiny, nickname: null, friendship: 0, caught_at: x.server_now }); C.species.add(x.species); }
@@ -2595,6 +2789,7 @@ const Safari = (() => {
     if (!ltotal(d) && d.refill && d.refill <= Date.now()){ d.balls = MAX; d.great = d.ultra = 0; d.refill = null; }
     if (ltotal(d) <= 0) { setState(0, 0, 0, d.refill); return null; }
     let used = usable(); if (!d[KEY[used]]) used = d.balls ? 'poke' : d.great ? 'great' : 'ultra';
+    Egg.thrown(false);
     // item na moita: só com espaço na bolsa (24%: Poké 70%, Great 22%, Ultra 8%)
     if (ltotal(d) < MAX && Math.random() < .24){
       const q = Math.random(), item = q < .7 ? 'poke' : q < .92 ? 'great' : 'ultra';
@@ -2654,7 +2849,7 @@ const Safari = (() => {
     const g1 = C.balls, g2 = g1 + C.great, g3 = g2 + C.ultra;
     $('#sfballs').innerHTML = Array.from({ length: MAX }, (_, i) => `<span class="ball${i < g1 ? '' : i < g2 ? ' great' : i < g3 ? ' ultra' : ' used'}"></span>`).join('');
     $('#sfballs').setAttribute('aria-label', `${g3} de ${MAX} bolas: ${C.balls} Poké Bolas, ${C.great} Great Balls e ${C.ultra} Ultra Balls`);
-    $('#sfleft').textContent = `${g3} / ${MAX} BOLAS · ${C.species.size} ESPECIES`;
+    $('#sfleft').textContent = `${g3} / ${MAX} BOLAS · ${C.species.size} ESPECIES${(() => { try { return Egg.hud(); } catch (e) { return ''; } })()}`;
     if (g3 && !C[KEY[C.ball]]) C.ball = usable();   // a escolhida acabou: passa para a que tiver
     const cur = C.ball;
     $('#sfpick').querySelectorAll('[data-b]').forEach(b => { const n = C[KEY[b.dataset.b]]; b.querySelector('b').textContent = n; b.disabled = !n; b.setAttribute('aria-pressed', String(b.dataset.b === cur)); });
@@ -2823,7 +3018,15 @@ const Safari = (() => {
     return { balls: d.balls, great: d.great, ultra: d.ultra };
   }
   const bag = () => ({ balls: C.balls, great: C.great, ultra: C.ultra, refill: C.refill, now: now(), loaded: C.loaded, err: C.err });
-  return { load, enter, leave, act, label, nameOf, applyBag, localBuy, bag, fmt, has: sid => C.species.has(sid), get count(){ return C.species.size; }, get catches(){ return C.catches; }, get loaded(){ return C.loaded; } };
+  // ovo chocado: no servidor já está no PC; sem servidor guarda aqui
+  function addCatch(c){ if (C.loaded) { C.catches.unshift(c); C.species.add(c.species); } render(); drawLast(); PC.refresh(); }
+  function localAdd(sp, shiny){
+    const d = lload(), is_new = !d.catches.some(c => c.species === sp), id = d.seq++;
+    d.catches.unshift({ id, species: sp, shiny, nickname: null, friendship: 0, caught_at: new Date().toISOString() }); lsave(d);
+    C.catches = d.catches; syncSpecies(); Rank.submit('safari', C.species.size, true); render(); drawLast(); PC.refresh();
+    return { id, is_new };
+  }
+  return { load, enter, leave, act, label, nameOf, applyBag, localBuy, bag, fmt, addCatch, localAdd, drawHud, has: sid => C.species.has(sid), get count(){ return C.species.size; }, get catches(){ return C.catches; }, get loaded(){ return C.loaded; } };
 })();
 
 const PC = (() => {
@@ -3246,8 +3449,400 @@ const Market = (() => {
   Rank.onProfile(() => { load(); });
   if (Rank.me) load();
 
-  return { load, win, battleStart, caught, catchGain, why, paint, enter, leave, get coins(){ return M.coins; } };
+  // prêmio de ginásio: online o banco já pagou (coins = saldo novo); sem servidor paga aqui
+  function credit(gained, coins){
+    if (coins == null) { const d = lload(); d.coins += gained; lsave(d); M.coins = d.coins; } else M.coins = coins;
+    paint(); if (gained) setTimeout(() => toast(gained), 1200);
+  }
+  return { load, win, battleStart, caught, catchGain, why, paint, enter, leave, credit, toast, get coins(){ return M.coins; } };
 })();
+
+// ---------- Ginásios (modo da Batalha de cartas) e Ovo diário
+const pixTxt = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+const GYMS = [
+  { t: 'rock',     city: 'Vila Pedregal', leader: 'Tito',   badge: 'Rocha',  col: '#b8a038' },
+  { t: 'water',    city: 'Porto Maré',    leader: 'Marina', badge: 'Onda',   col: '#4f8be8' },
+  { t: 'electric', city: 'Usina Faísca',  leader: 'Volt',   badge: 'Raio',   col: '#f5c518' },
+  { t: 'grass',    city: 'Jardim Verde',  leader: 'Flora',  badge: 'Folha',  col: '#5cbc47' },
+  { t: 'poison',   city: 'Pântano Roxo',  leader: 'Vesper', badge: 'Ferrão', col: '#a346b5' },
+  { t: 'psychic',  city: 'Torre Astral',  leader: 'Íris',   badge: 'Mente',  col: '#f0588a' },
+  { t: 'fire',     city: 'Vulcão Brasa',  leader: 'Ígor',   badge: 'Chama',  col: '#f07b2a' },
+  { t: 'ground',   city: 'Deserto Duna',  leader: 'Saara',  badge: 'Terra',  col: '#c99a52' }];
+const BADGE_SHAPES = [
+  '<polygon points="8,2 16,2 22,8 22,16 16,22 8,22 2,16 2,8"/>',
+  '<polygon points="12,1 18,9 20,15 17,21 12,23 7,21 4,15 6,9"/>',
+  '<polygon points="12,1 15,8 23,9 17,14 19,23 12,18 5,23 7,14 1,9 9,8"/>',
+  '<polygon points="12,1 20,6 22,14 17,21 12,23 7,21 2,14 4,6"/>',
+  '<polygon points="12,1 22,7 22,17 12,23 2,17 2,7"/>',
+  '<circle cx="12" cy="12" r="11"/>',
+  '<polygon points="12,1 16,7 21,11 20,18 15,23 9,23 4,18 3,11 8,8 10,12"/>',
+  '<polygon points="12,1 23,22 1,22"/>'];
+function badgeSvg(n, on){
+  const g = GYMS[n - 1], c = on ? g.col : '#26305a', st = on ? '#1a1a1a' : '#3a4680';
+  return `<svg viewBox="-1 -1 26 26" aria-hidden="true"><g fill="${c}" stroke="${st}" stroke-width="2" stroke-linejoin="round">${BADGE_SHAPES[n - 1]}</g>`
+    + (on ? `<circle cx="12" cy="13" r="4" fill="rgba(0,0,0,.25)"/><circle cx="12" cy="13" r="2.4" fill="rgba(255,255,255,.55)"/><circle cx="8.5" cy="8" r="1.6" fill="#fff" opacity=".85"/>` : `<text x="12" y="16.5" text-anchor="middle" font-size="10" font-family="monospace" fill="#3a4680">?</text>`) + '</svg>';
+}
+const GYM_HOUSE = c => `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="9" width="20" height="13" fill="#1a1a1a"/><rect x="3" y="10" width="18" height="11" fill="#e8e3d0"/>
+  <rect x="1" y="5" width="22" height="5" fill="#1a1a1a"/><rect x="2" y="6" width="20" height="3" fill="${c}"/><rect x="5" y="2" width="14" height="4" fill="#1a1a1a"/><rect x="6" y="3" width="12" height="2" fill="${c}"/>
+  <rect x="10" y="14" width="4" height="7" fill="#1a1a1a"/><rect x="11" y="15" width="2" height="6" fill="#6d86bf"/><rect x="5" y="13" width="3" height="3" fill="#6d86bf"/><rect x="16" y="13" width="3" height="3" fill="#6d86bf"/></svg>`;
+const HOME_ICO = `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="11" width="18" height="11" fill="#1a1a1a"/><rect x="4" y="12" width="16" height="9" fill="#f4f1e4"/><rect x="5" y="7" width="14" height="4" fill="#1a1a1a"/><rect x="8" y="4" width="8" height="3" fill="#1a1a1a"/><rect x="6" y="8" width="12" height="3" fill="#d6312b"/><rect x="9" y="5" width="6" height="2" fill="#d6312b"/><rect x="10" y="15" width="4" height="6" fill="#8a5a2b"/><rect x="5" y="14" width="3" height="3" fill="#6d86bf"/></svg>`;
+const CUP_ICO = `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="2" width="14" height="10" fill="#1a1a1a"/><rect x="6" y="3" width="12" height="8" fill="#ffd34d"/><rect x="8" y="4" width="2" height="5" fill="#fff3b0"/><rect x="2" y="4" width="4" height="2" fill="#1a1a1a"/><rect x="2" y="6" width="2" height="3" fill="#1a1a1a"/><rect x="18" y="4" width="4" height="2" fill="#1a1a1a"/><rect x="20" y="6" width="2" height="3" fill="#1a1a1a"/><rect x="10" y="12" width="4" height="5" fill="#c99a1a"/><rect x="6" y="17" width="12" height="5" fill="#1a1a1a"/><rect x="7" y="18" width="10" height="3" fill="#d6312b"/></svg>`;
+
+const Gym = (() => {
+  const Y = { mode: 'free', won: new Map(), loaded: false, sel: null };
+  const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
+  const ids = () => ({ p_profile: Rank.me.id, p_secret: Rank.me.secret });
+  const one = x => Array.isArray(x) ? x[0] : x;
+  const lkey = () => 'pokehub-gyms:' + (Rank.me && Rank.me.id || 'local');
+  const lload = () => { try { return JSON.parse(store.get(lkey()) || '{}') || {}; } catch (e) { return {}; } };
+  const count = () => Y.won.size;
+  const level = n => 45 + n;
+  const prize = n => 100 + 50 * n;
+  const isOpen = n => n <= count() + 1;
+
+  async function load(){
+    Y.won = new Map();
+    if (!Rank.me) return;
+    if (online()) {
+      try { const rows = await Rank.api(`pokehub_badges?select=gym,won_at&profile_id=eq.${Rank.me.id}`) || []; for (const r of rows) Y.won.set(r.gym, r.won_at); }
+      catch (e) { console.warn('ginasios', e.message); }
+    } else { const d = lload(); for (const k of Object.keys(d)) Y.won.set(+k, d[k]); }
+    Y.loaded = true; paint();
+  }
+  function paint(){
+    $('#bmgymn').textContent = `${count()}/8`;
+    try { Rank.drawChip(); } catch (e) {}
+    if (!$('#gymmap').hidden) drawMap();
+  }
+  // 8 insígnias pequenas para o perfil
+  const mini = () => `<span class="pbadges" title="${count()} de 8 insígnias" aria-label="${count()} de 8 insígnias">${GYMS.map((g, i) => `<i class="${Y.won.has(i + 1) ? 'on' : ''}">${badgeSvg(i + 1, Y.won.has(i + 1))}</i>`).join('')}</span>`;
+
+  // time do líder: 5 Pokémon do tipo do ginásio, mais fortes a cada ginásio
+  function team(n, exclude){
+    const T = GYMS[n - 1].t, tot = r => r[4].reduce((a, b) => a + b, 0);
+    let pool = S.index.filter(r => !r[6].includes('F') && S.front[r[0]] && r[3].includes(T) && !exclude.has(r[0])).sort((a, b) => tot(a) - tot(b));
+    const start = Math.floor((n - 1) / 7 * 0.6 * pool.length), size = Math.max(8, Math.ceil(pool.length * 0.4));
+    pool = pool.slice(Math.min(start, Math.max(0, pool.length - size)), start + size);
+    const out = new Set(); while (out.size < 5 && out.size < pool.length) out.add(pool[Math.floor(Math.random() * pool.length)][0]);
+    return [...out];
+  }
+  // sua mão: 5 cartas aleatórias, pelo menos 2 com vantagem de tipo contra o líder
+  function hand(g){
+    const strong = MAIN_TYPES.filter(t => (S.dict.chart[t]?.[g.t] ?? 1) > 1);
+    const base = S.index.filter(r => !r[6].includes('F') && S.front[r[0]]);
+    const adv = base.filter(r => r[3].some(t => strong.includes(t)) && !r[3].includes(g.t));
+    const out = new Set(); while (out.size < 2) out.add(adv[Math.floor(Math.random() * adv.length)][0]);
+    while (out.size < 5) out.add(base[Math.floor(Math.random() * base.length)][0]);
+    return [...out].sort(() => Math.random() - .5);
+  }
+  function serverStart(n){
+    Y.startAt = Date.now();
+    if (online()) Rank.rpc('pokehub_gym_start', { ...ids(), p_gym: n }).catch(e => console.warn('ginasio', e.message));
+    else { const d = lload(); d._run = { n, at: Date.now() }; store.set(lkey(), JSON.stringify(d)); }
+  }
+  // vitória: o servidor decide se dá a insígnia; devolve o HTML do prêmio
+  async function won(n){
+    const g = GYMS[n - 1]; let r;
+    // o servidor exige 20 s de partida: numa vitória muito rápida espera o resto antes de pedir a insígnia
+    const left = 21000 - (Date.now() - (Y.startAt || 0)); if (left > 0) await new Promise(z => setTimeout(z, left));
+    if (online()) {
+      try { r = one(await Rank.rpc('pokehub_gym_win', { ...ids(), p_gym: n })); } catch (e) { console.warn('ginasio', e.message); return 'Sem conexão com o servidor. A insígnia não foi registrada: tente de novo.'; }
+    } else {
+      const d = lload(), run = d._run; delete d._run; let why = null;
+      if (!run || run.n !== n) why = 'sem_partida'; else if (Date.now() - run.at < 20000) why = 'rapido';
+      const isNew = !why && !d[n]; if (!why && !isNew) why = 'revanche';
+      if (isNew) d[n] = new Date().toISOString();
+      store.set(lkey(), JSON.stringify(d));
+      r = { new_badge: isNew, gained: isNew ? prize(n) : 0, coins: null, reason: why };
+    }
+    if (r.new_badge) { Y.won.set(n, new Date().toISOString()); Y.sel = Math.min(8, count() + 1); Market.credit(r.gained, r.coins); Music.fx('catch'); }
+    paint();
+    if (r.new_badge) return `<span class="gymrew-badge">${badgeSvg(n, true)}</span><b>INSIGNIA ${pixTxt(g.badge)}!</b><span>+${r.gained} PokéMoedas${count() >= 8 ? ' · Você venceu os 8 ginásios e virou CAMPEÃO!' : n < 8 ? ` · O Ginásio ${n + 1} (${TYPE_PT[GYMS[n].t]}) foi liberado.` : ''}</span>`;
+    return { revanche: `Revanche vencida! A Insígnia ${g.badge} já é sua (revanche não paga PokéMoedas).`,
+             rapido: 'Vitória rápida demais: esta partida não valeu a insígnia. Tente de novo.',
+             sem_partida: 'Esta partida não foi registrada no servidor. Volte ao mapa e desafie o líder de novo.' }[r.reason] || 'Sem insígnia desta vez.';
+  }
+
+  // ----- telas: partida livre x mapa
+  function tabs(){ const gym = Y.mode === 'gym'; $('#bmfree').setAttribute('aria-selected', !gym); $('#bmgym').setAttribute('aria-selected', gym); }
+  function showBt(){ $('#gymmap').hidden = true; $('#battleview .bt').hidden = false; }
+  function showMap(){
+    Y.mode = 'gym'; tabs();
+    if (location.hash !== '#ginasios') { history.replaceState(null, '', '#ginasios'); }
+    $('#battleview .bt').hidden = true; $('#gymmap').hidden = false;
+    if (!Y.sel || Y.sel > 8) Y.sel = Math.min(8, count() + 1);
+    drawMap(); if (!Y.loaded) load();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+  async function enter(){
+    tabs();
+    if (Y.mode === 'gym') {
+      if (B.gym && B.started && B.phase !== 'over' && !$('#battleview .bt').hidden) return;
+      showMap(); return;
+    }
+    showBt();
+    if (!B.started || B.gym) { await whenIdle(); if (Y.mode !== 'free') return; B.gym = null; newMatch(); }
+  }
+  async function challenge(n){
+    if (!isOpen(n)) { Music.fx('nope'); return; }
+    await whenIdle();
+    B.gym = n; Y.mode = 'gym'; tabs(); showBt(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
+    newMatch();
+  }
+  $('#bmfree').addEventListener('click', () => { if (location.hash === '#batalha') { Y.mode = 'free'; enter(); } else location.hash = 'batalha'; });
+  $('#bmgym').addEventListener('click', () => { if (location.hash === '#ginasios') showMap(); else location.hash = 'ginasios'; });
+
+  // ----- mapa: casa -> 8 ginásios -> Liga, numa estrada em zigue-zague
+  function points(W){
+    const wide = W >= 640, P = [];
+    if (wide) {
+      const H = 380, cx = c => W * (.1 + .2 * c);
+      for (let i = 0; i < 5; i++) P.push([cx(i), H * .26]);
+      for (let i = 0; i < 5; i++) P.push([cx(4 - i), H * .74]);
+      return { P, H };
+    }
+    const row = 112, H = row * 5 + 16, L = W * .26, R = W * .74;
+    for (let i = 0; i < 10; i++) { const r = Math.floor(i / 2), first = i % 2 === 0, ltr = r % 2 === 0; P.push([(first === ltr) ? L : R, 58 + r * row]); }
+    return { P, H };
+  }
+  // trecho suave entre dois pontos (Catmull-Rom)
+  function seg(P, i){
+    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    return `M${p1[0].toFixed(1)} ${p1[1].toFixed(1)}C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  function drawMap(){
+    const box = $('#gymmapbox'); const W = box.clientWidth || 360; const { P, H } = points(W);
+    const done = count(), here = Math.min(9, done + 1);   // índice do ponto onde o treinador está
+    const all = P.slice(0, -1).map((_, i) => seg(P, i));
+    // decoração: árvores e pedras longe da estrada
+    let deco = '', k = 0;
+    for (let y = 18; y < H - 10; y += 34) for (let x = 14; x < W - 10; x += 38) {
+      k++; const h = Math.abs(Math.sin(k * 12.9898) * 43758.5453) % 1; if (h > .22) continue;
+      const jx = x + (h * 97 % 1) * 18, jy = y + (h * 57 % 1) * 14;
+      if (P.some(([px, py]) => Math.hypot(px - jx, py - jy) < 62)) continue;
+      if (P.slice(0, -1).some((p, i) => { const q = P[i + 1]; for (let t = 0; t <= 1; t += .1) if (Math.hypot(p[0] + (q[0] - p[0]) * t - jx, p[1] + (q[1] - p[1]) * t - jy) < 30) return true; return false; })) continue;
+      deco += h < .15 ? `<g transform="translate(${jx.toFixed(0)} ${jy.toFixed(0)})"><rect x="-2" y="4" width="4" height="7" fill="#5a3a1a"/><rect x="-8" y="-8" width="16" height="13" fill="#1a1a1a"/><rect x="-7" y="-7" width="14" height="11" fill="#2f7a34"/><rect x="-5" y="-6" width="5" height="3" fill="#57b04a"/></g>`
+                      : `<g transform="translate(${jx.toFixed(0)} ${jy.toFixed(0)})"><rect x="-6" y="-3" width="12" height="7" fill="#1a1a1a"/><rect x="-5" y="-2" width="10" height="5" fill="#8b93a8"/><rect x="-4" y="-2" width="3" height="2" fill="#c3c9d8"/></g>`;
+    }
+    const svg = `<svg class="gym-road" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${deco}
+      <path d="${all.join('')}" fill="none" stroke="#1a1a1a" stroke-width="24" stroke-linecap="round"/>
+      <path d="${all.join('')}" fill="none" stroke="#e6cf8f" stroke-width="17" stroke-linecap="round"/>
+      <path d="${all.join('')}" fill="none" stroke="#c9ad66" stroke-width="2" stroke-dasharray="2 9"/>
+      ${here > 0 ? `<path d="${all.slice(0, here).join('')}" fill="none" stroke="#ffd34d" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 8" class="gym-walked"/>` : ''}</svg>`;
+    const node = (i) => {
+      const [x, y] = P[i], st = `left:${(x / W * 100).toFixed(2)}%;top:${y.toFixed(0)}px`;
+      if (i === 0) return `<div class="gnode home" style="${st}"><span class="gico">${HOME_ICO}</span><span class="gl">INICIO</span></div>`;
+      if (i === 9) return `<div class="gnode cup${done >= 8 ? ' done' : ' lock'}" style="${st}"><span class="gico">${CUP_ICO}</span><span class="gl">${done >= 8 ? 'CAMPEAO!' : 'LIGA'}</span></div>`;
+      const g = GYMS[i - 1], has = Y.won.has(i), open = isOpen(i), cls = has ? 'done' : open ? 'next' : 'lock';
+      return `<button class="gnode ${cls}${Y.sel === i ? ' sel' : ''}" data-gym="${i}" style="${st};--c:${g.col}" aria-label="Ginásio ${i}, ${esc(g.city)}, tipo ${TYPE_PT[g.t]}${has ? ', insígnia ganha' : open ? ', próximo desafio' : ', bloqueado'}">
+        <span class="gico">${has ? badgeSvg(i, true) : GYM_HOUSE(open ? g.col : '#4a5580')}</span>${!has && !open ? '<span class="glock" aria-hidden="true">🔒</span>' : ''}<span class="gl">${i} ${pixTxt(g.city.split(' ').pop())}</span></button>`;
+    };
+    const me = Rank.me, [mx, my] = P[here];
+    const av = me && S.front[me.avatar] ? `<img class="gme" src="${S.front[me.avatar]}" alt="Você está aqui" style="left:${(mx / W * 100).toFixed(2)}%;top:${my.toFixed(0)}px">` : '';
+    box.style.height = H + 'px';
+    box.innerHTML = svg + P.map((_, i) => node(i)).join('') + av;
+    $('#gymcount').textContent = `${done} / 8`;
+    $('#gymbadges').innerHTML = GYMS.map((g, i) => { const has = Y.won.has(i + 1);
+      return `<button class="gbadge${has ? ' on' : ''}" data-gym="${i + 1}" aria-label="Insígnia ${esc(g.badge)}${has ? '' : ' (ainda não ganha)'}">${badgeSvg(i + 1, has)}<span>${has ? pixTxt(g.badge) : '???'}</span></button>`; }).join('');
+    drawInfo();
+  }
+  function drawInfo(){
+    const n = Y.sel, g = GYMS[n - 1], has = Y.won.has(n), open = isOpen(n);
+    const when = has ? new Date(Y.won.get(n)).toLocaleDateString('pt-BR') : '';
+    $('#gyminfo').innerHTML = `<div class="gi-badge" style="--c:${g.col}">${has ? badgeSvg(n, true) : GYM_HOUSE(open ? g.col : '#4a5580')}</div>
+      <div class="gi-txt"><b>GINASIO ${n} · ${pixTxt(g.city)}</b>
+        <span>Líder <strong>${esc(g.leader)}</strong> · ${typeTag(g.t)} · Pokémon nível ${level(n)}</span>
+        <span>${has ? `Insígnia ${esc(g.badge)} conquistada em ${when}. Revanche livre, sem PokéMoedas.`
+          : open ? `Prêmio: Insígnia ${esc(g.badge)} + ${prize(n)} PokéMoedas.` : `Bloqueado: vença o Ginásio ${n - 1} (${esc(GYMS[n - 2].city)}) para chegar aqui.`}</span></div>
+      <button class="btn${open && !has ? ' primary' : ''}" id="gigo" ${open ? '' : 'disabled'}>${has ? 'Revanche' : open ? 'Desafiar' : 'Bloqueado'}</button>`;
+    const b = $('#gigo'); if (b && open) b.addEventListener('click', () => challenge(n));
+  }
+  $('#gymmap').addEventListener('click', e => {
+    const b = e.target.closest('[data-gym]'); if (!b) return;
+    Y.sel = +b.dataset.gym; Music.blip(isOpen(Y.sel) ? 880 : 330, .05);
+    document.querySelectorAll('#gymmapbox .gnode').forEach(x => x.classList.toggle('sel', +x.dataset.gym === Y.sel));
+    drawInfo();
+    if (matchMedia('(max-width:760px)').matches) $('#gyminfo').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+  });
+  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!$('#gymmap').hidden) drawMap(); }, 150); });
+  Rank.onProfile(() => { load(); });
+  if (Rank.me) setTimeout(load, 700);
+  return { get mode(){ return Y.mode; }, set mode(v){ Y.mode = v; }, get count(){ return count(); }, enter, showMap, load, mini, team, hand, level, serverStart, won };
+})();
+
+const Egg = (() => {
+  const GOAL = 20;
+  const E = { steps: 0, done: false, next: null, total: 0, last: null, loaded: false, skew: 0, active: false, busy: false, clock: 0, hatchedNow: null };
+  const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
+  const ids = () => ({ p_profile: Rank.me.id, p_secret: Rank.me.secret });
+  const one = x => Array.isArray(x) ? x[0] : x;
+  const today = () => { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }); } catch (e) { return new Date().toISOString().slice(0, 10); } };
+  const nextMid = () => { const [y, m, d] = today().split('-').map(Number); return Date.UTC(y, m - 1, d + 1, 3); };   // meia-noite de Brasília (UTC-3)
+  const lkey = () => 'pokehub-egg:' + (Rank.me && Rank.me.id || 'local');
+  function lload(){ let d = null; try { d = JSON.parse(store.get(lkey()) || 'null'); } catch (e) {} return d && typeof d === 'object' ? d : { steps: 0, day: null, total: 0, quizAt: 0, battleAt: 0, last: null }; }
+  const lsave = d => store.set(lkey(), JSON.stringify(d));
+  const now = () => Date.now() + E.skew;
+  const ready = () => !E.done && E.steps >= GOAL;
+
+  function fromLocal(d){ E.steps = d.steps; E.done = d.day === today(); E.next = nextMid(); E.total = d.total; E.last = d.last; E.skew = 0; }
+  async function load(){
+    if (!Rank.me) return;
+    if (online()) {
+      try { const r = one(await Rank.rpc('pokehub_egg_state', ids()));
+        E.steps = r.steps; E.done = r.hatched_today; E.next = Date.parse(r.next_at); E.total = r.hatched; E.skew = Date.parse(r.server_now) - Date.now();
+        E.last = r.last_species ? { species: r.last_species, shiny: r.last_shiny } : null; }
+      catch (e) { console.warn('ovo', e.message); return; }
+    } else fromLocal(lload());
+    E.loaded = true; paint();
+  }
+  function toastReady(){ try { Market.toast(0, 'SEU OVO ESTA PRONTO PARA CHOCAR!'); } catch (e) {} }
+  // soma passos na tela (o servidor já contou) e avisa quando o ovo fica pronto
+  function show(steps, done){
+    const was = ready(); E.steps = steps; if (done != null) E.done = done;
+    if (!was && ready()) toastReady();
+    paint();
+  }
+  // Captura: no servidor o gatilho já contou o passo; sem servidor conta aqui
+  function thrown(server){
+    if (!Rank.me) return;
+    if (server) { if (!E.done && E.loaded) show(Math.min(GOAL, E.steps + 1)); return; }
+    const d = lload(); if (d.day === today()) return;
+    d.steps = Math.min(GOAL, d.steps + 1); lsave(d); E.loaded = true; show(d.steps, false);
+  }
+  // Batalha (+5, uma a cada 30 s) e Quem é? (+1 por acerto)
+  async function step(src){
+    if (!Rank.me) return null;
+    let r;
+    if (online()) {
+      try { r = one(await Rank.rpc('pokehub_egg_step', { ...ids(), p_source: src })); } catch (e) { console.warn('ovo', e.message); return null; }
+    } else {
+      const d = lload(), t = Date.now(), done = d.day === today(), before = d.steps;
+      if (!done) {
+        if (src === 'battle' && t - (d.battleAt || 0) >= 30000) { d.battleAt = t; d.steps = Math.min(GOAL, d.steps + 5); }
+        if (src === 'quiz' && t - (d.quizAt || 0) >= 1500) { d.quizAt = t; d.steps = Math.min(GOAL, d.steps + 1); }
+      }
+      lsave(d); r = { steps: d.steps, gained: d.steps - before, hatched_today: done };
+    }
+    E.loaded = true; show(r.steps, r.hatched_today);
+    return r;
+  }
+  const line = (r, why) => r.hatched_today ? `${EGG_MINI} O ovo de hoje já chocou. Amanhã tem outro!`
+    : r.steps >= GOAL ? `${EGG_MINI} ${r.gained ? `+${r.gained} passos. ` : ''}Seu ovo está pronto! <a href="#ovo">Chocar agora</a>`
+    : `${EGG_MINI} ${r.gained ? `+${r.gained} passos no ovo` : `${why}: passos só a cada 30 s`} (${r.steps}/${GOAL})`;
+  const hud = () => !E.loaded ? '' : E.done ? ' · OVO: AMANHA' : ready() ? ' · OVO PRONTO!' : ` · OVO ${E.steps}/${GOAL}`;
+
+  function pickLocal(){
+    let tot = 0; const cum = [];
+    for (let i = 1; i <= 1025; i++) { const r = S.byId.get(i), sp = S.species && S.species[i]; const w = r && !r[6].includes('L') && !r[6].includes('M') ? ((sp && sp.cr) || 45) + 15 : 0; tot += w; cum.push(tot); }
+    const x = Math.random() * tot; let lo = 0, hi = cum.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] >= x) hi = m; else lo = m + 1; }
+    return lo + 1;
+  }
+  async function hatch(){
+    if (E.busy || !ready()) return;
+    E.busy = true; draw();
+    let r;
+    try {
+      if (online()) {
+        r = one(await Rank.rpc('pokehub_egg_hatch', ids()));
+        Safari.addCatch({ id: r.catch_id, species: r.species, shiny: r.shiny, nickname: null, friendship: 0, caught_at: r.server_now });
+        Market.caught({ shiny: r.shiny, is_new: r.is_new }, true);
+        E.next = Date.parse(r.next_at); E.total = r.hatched;
+      } else {
+        const d = lload(), sp = pickLocal(), shiny = Math.random() < 1 / 128, x = Safari.localAdd(sp, shiny);
+        d.steps = 0; d.day = today(); d.total = (d.total || 0) + 1; d.last = { species: sp, shiny }; lsave(d);
+        Market.caught({ shiny, is_new: x.is_new }, false);
+        r = { species: sp, shiny, is_new: x.is_new }; E.next = nextMid(); E.total = d.total;
+      }
+    } catch (e) {
+      console.warn('ovo', e.message); E.busy = false; msg(/ja chocou/.test(e.message || '') ? 'O ovo de hoje já chocou. Volte amanhã!' : 'Sem conexão com o servidor. O ovo continua aqui: tente de novo.');
+      await load(); draw(); return;
+    }
+    E.steps = 0; E.done = true; E.last = { species: r.species, shiny: r.shiny };
+    await animate(r);
+    E.busy = false; paint();
+  }
+  async function animate(r){
+    const egg = $('#egegg'), mon = $('#egmon'), stage = $('#egstage'), name = Safari.nameOf(r.species);
+    let src = S.front[r.species] || ''; if (r.shiny) { try { const sh = await getShiny(); src = sh[r.species] || src; } catch (e) {} }
+    msg('Oh? O ovo está se mexendo...');
+    if (!reduced) {
+      for (let k = 0; k < 3; k++) { Music.fx('wobble'); await egg.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-14deg)' }, { transform: 'rotate(14deg)' }, { transform: 'rotate(0)' }], { duration: 380 + k * 80 }).finished; await new Promise(z => setTimeout(z, 260)); }
+      egg.innerHTML = eggSvg(2);
+      for (let k = 0; k < 4; k++) { Music.blip(660 + k * 220, .06); await egg.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(4)' }, { filter: 'brightness(1)' }], { duration: 220 - k * 30 }).finished; }
+      const fl = document.createElement('div'); fl.className = 'eg-flash'; stage.appendChild(fl);
+      fl.animate([{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 0 }], { duration: 900, fill: 'forwards' }).finished.then(() => fl.remove());
+      await new Promise(z => setTimeout(z, 260));
+    }
+    egg.hidden = true; mon.src = src; mon.alt = name; mon.hidden = false; Music.fx(r.shiny ? 'shiny' : 'catch');
+    if (!reduced) mon.animate([{ transform: 'translate(-50%,-50%) scale(.1)', filter: 'brightness(6)' }, { transform: 'translate(-50%,-50%) scale(1.15)', filter: 'brightness(2)', offset: .6 }, { transform: 'translate(-50%,-50%) scale(1)', filter: 'brightness(1)' }], { duration: 600, easing: 'ease-out' });
+    msg(`Do ovo nasceu ${r.shiny ? 'um ' + name + ' BRILHANTE' : name}! Ele foi para o PC.${r.is_new ? ' Espécie nova!' : ''}`);
+    E.hatchedNow = r;
+  }
+
+  // ----- desenho do ovo em pixels (stage 0 inteiro, 1 rachando, 2 quase abrindo)
+  function eggSvg(stage){
+    const W = 16, H = 20; let o = '', f = '';
+    for (let y = 0; y < H; y++) {
+      const t = (y + .5) / H, half = Math.max(1, Math.round(7.4 * Math.sqrt(Math.max(0, 1 - ((t - .58) / .6) ** 2)) * (t < .58 ? .72 + .28 * t / .58 : 1)));
+      o += `<rect x="${8 - half}" y="${y}" width="${half * 2}" height="1" fill="#1a1a1a"/>`;
+      const hi = half - 1; if (hi > 0 && y > 0 && y < H - 1) f += `<rect x="${8 - hi}" y="${y}" width="${hi * 2}" height="1" fill="${y > 14 ? '#ecd9a6' : '#fff6dc'}"/>`;
+    }
+    const spots = '<rect x="6" y="3" width="3" height="2" fill="#5cc44a"/><rect x="10" y="8" width="3" height="3" fill="#5cc44a"/><rect x="3" y="10" width="3" height="3" fill="#5cc44a"/><rect x="7" y="15" width="3" height="2" fill="#3f9a45"/><rect x="5" y="5" width="1" height="3" fill="#fff"/>';
+    const crack1 = '<rect x="7" y="1" width="1" height="2" fill="#1a1a1a"/><rect x="8" y="3" width="1" height="2" fill="#1a1a1a"/><rect x="7" y="5" width="1" height="1" fill="#1a1a1a"/>';
+    const crack2 = crack1 + '<rect x="4" y="7" width="2" height="1" fill="#1a1a1a"/><rect x="6" y="8" width="1" height="2" fill="#1a1a1a"/><rect x="9" y="11" width="2" height="1" fill="#1a1a1a"/><rect x="11" y="12" width="1" height="2" fill="#1a1a1a"/><rect x="12" y="11" width="1" height="1" fill="#1a1a1a"/>';
+    return `<svg viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" aria-hidden="true">${o}${f}${spots}${stage >= 2 ? crack2 : stage >= 1 ? crack1 : ''}</svg>`;
+  }
+
+  // ----- tela do ovo
+  const msg = t => { $('#egmsg').textContent = t; };
+  function fmt(ms){ ms = Math.max(0, ms); const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3), s = Math.floor(ms % 60e3 / 1e3); return [h, m, s].map(v => String(v).padStart(2, '0')).join(':'); }
+  function paint(){
+    const tag = document.querySelector('#hubview .eggtag');
+    if (tag) { tag.hidden = !E.loaded || E.done; tag.textContent = ready() ? '!' : E.steps; tag.classList.toggle('ready', ready()); }
+    try { Safari.drawHud(); } catch (e) {}
+    if (E.active) draw();
+  }
+  function draw(){
+    const egg = $('#egegg'), mon = $('#egmon');
+    $('#egsteps').innerHTML = Array.from({ length: GOAL }, (_, i) => `<i class="${i < E.steps || E.done ? 'on' : ''}"></i>`).join('');
+    $('#egsteps').setAttribute('aria-label', `${E.done ? GOAL : E.steps} de ${GOAL} passos`);
+    $('#egcount').textContent = E.done ? 'OVO DE HOJE CHOCADO' : `${E.steps} / ${GOAL} PASSOS`;
+    $('#eghatch').hidden = !ready(); $('#eghatch').disabled = E.busy;
+    $('#egnext').textContent = E.done && E.next ? `PROXIMO OVO EM ${fmt(E.next - now())}` : '';
+    $('#egstage').classList.toggle('ready', ready() && !E.busy);
+    if (!E.busy && !E.hatchedNow) {
+      if (E.done) { egg.hidden = true; const L = E.last; mon.hidden = !L; if (L) { mon.src = (L.shiny && S.shiny[L.species]) || S.front[L.species] || ''; mon.alt = Safari.nameOf(L.species); } }
+      else { egg.hidden = false; mon.hidden = true; egg.innerHTML = eggSvg(ready() ? 2 : E.steps >= GOAL / 2 ? 1 : 0); }
+    }
+    const L = E.last;
+    $('#eglast').innerHTML = E.total ? `<b>OVOS CHOCADOS: ${E.total}</b>${L ? `<span>Último: ${esc(Safari.nameOf(L.species))}${L.shiny ? ' ★ brilhante' : ''}</span>` : ''}<button class="btn" data-go="pc">Abrir PC</button>` : '';
+  }
+  $('#eghatch').addEventListener('click', hatch);
+  $('#egegg').addEventListener('click', () => {
+    if (E.busy) return;
+    if (ready()) { hatch(); return; }
+    Music.fx('wobble'); if (!reduced) $('#egegg').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-8deg)' }, { transform: 'rotate(8deg)' }, { transform: 'rotate(0)' }], { duration: 400 });
+    msg(E.steps >= GOAL / 2 ? 'Dá para ouvir barulhos lá dentro! Falta pouco.' : 'Parece que vai demorar um pouco para chocar.');
+  });
+  document.querySelector('#eggview').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) location.hash = b.dataset.go; });
+  async function enter(){
+    E.active = true; E.hatchedNow = null; draw();
+    msg(!E.loaded ? 'Carregando o ovo...' : E.done ? 'O ovo de hoje já chocou. Amanhã chega outro!' : ready() ? 'O ovo está se mexendo! Toque em CHOCAR.' : 'Ande pela Captura e jogue partidas para chocar o ovo.');
+    await load(); if (!E.active) return; draw();
+    if (!E.hatchedNow) msg(E.done ? 'O ovo de hoje já chocou. Amanhã chega outro!' : ready() ? 'O ovo está se mexendo! Toque em CHOCAR.' : E.steps ? `Faltam ${GOAL - E.steps} passos. Continue jogando!` : 'Um ovo novo! Ande pela Captura e jogue partidas para chocá-lo.');
+    clearInterval(E.clock); E.clock = setInterval(() => {
+      if (!E.active) return;
+      if (E.done && E.next && E.next - now() <= 0 && !E.reloading) { E.reloading = true; E.hatchedNow = null; load().finally(() => { E.reloading = false; if (!E.done) msg('Chegou um ovo novo!'); }); }
+      if (E.done && E.next) $('#egnext').textContent = `PROXIMO OVO EM ${fmt(E.next - now())}`;
+    }, 1000);
+  }
+  function leave(){ E.active = false; clearInterval(E.clock); }
+  Rank.onProfile(() => { E.loaded = false; load(); });
+  if (Rank.me) setTimeout(load, 800);
+  return { load, step, thrown, hatch, enter, leave, line, hud, eggSvg };
+})();
+const EGG_MINI = '<svg class="eggmini" viewBox="0 0 16 20" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="6" height="2" fill="#1a1a1a"/><rect x="3" y="2" width="10" height="3" fill="#1a1a1a"/><rect x="1" y="5" width="14" height="12" fill="#1a1a1a"/><rect x="3" y="17" width="10" height="3" fill="#1a1a1a"/><rect x="5" y="1" width="6" height="2" fill="#fff6dc"/><rect x="4" y="3" width="8" height="3" fill="#fff6dc"/><rect x="2" y="6" width="12" height="10" fill="#fff6dc"/><rect x="4" y="16" width="8" height="2" fill="#ecd9a6"/><rect x="6" y="4" width="3" height="2" fill="#5cc44a"/><rect x="10" y="9" width="3" height="3" fill="#5cc44a"/><rect x="3" y="11" width="3" height="3" fill="#5cc44a"/></svg>';
 
 S.tab = store.get('dex-tab') || 'sobre';
 boot().catch(err => { $('#count').textContent = 'Não foi possível carregar os dados. Recarregue a página para tentar de novo.'; console.error(err); });
