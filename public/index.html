@@ -1139,6 +1139,31 @@ button.du-slot{cursor:pointer}
   .lg-steps i{width:38px;height:38px}
   .bmodes button{font-size:8px;padding:10px 4px}
 }
+
+/* ---------- Mapa da cidade (#mapa) */
+.tw{display:grid;gap:10px}
+.tw-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tw-place{font-family:var(--f-pix);font-size:11px;background:#1a1a1a;color:#ffd34d;padding:8px 10px;border-radius:6px}
+.tw-stat{font-family:var(--f-pix);font-size:9px;color:var(--fg);flex:1;min-width:150px}
+.tw-stage{position:relative;border:4px solid #1a1a1a;border-radius:12px;overflow:hidden;background:#3f2631;box-shadow:4px 4px 0 #000;touch-action:none;user-select:none;-webkit-user-select:none}
+#twcv{display:block;width:100%;image-rendering:pixelated}
+.tw-flash{position:absolute;inset:0;background:#fff;pointer-events:none;opacity:0}
+.tw-msg{cursor:pointer}
+.tw-more{display:inline-block;animation:twmore .7s steps(2) infinite;color:#d6312b}
+@keyframes twmore{50%{transform:translateY(3px)}}
+.tw-pad{display:none;justify-content:space-between;align-items:center;gap:16px;padding:4px 6px;touch-action:none;user-select:none;-webkit-user-select:none}
+.tw-dpad{position:relative;width:150px;height:150px;flex:none;touch-action:none}
+.tw-dpad i{position:absolute;width:50px;height:50px;background:#2b2f3a;border:3px solid #1a1a1a;color:#e8ecf4;display:grid;place-items:center;font-style:normal;font-size:18px;box-shadow:2px 2px 0 #000;pointer-events:none}
+.tw-dpad i.on{background:#4a5580;transform:translate(1px,1px);box-shadow:1px 1px 0 #000}
+.tw-dpad i[data-d="1"]{left:50px;top:0;border-radius:8px 8px 0 0}.tw-dpad i[data-d="0"]{left:50px;bottom:0;border-radius:0 0 8px 8px}
+.tw-dpad i[data-d="2"]{left:0;top:50px;border-radius:8px 0 0 8px}.tw-dpad i[data-d="3"]{right:0;top:50px;border-radius:0 8px 8px 0}
+.tw-dpad b{position:absolute;left:50px;top:50px;width:50px;height:50px;background:#2b2f3a;border-top:3px solid #1a1a1a;border-bottom:3px solid #1a1a1a}
+.tw-ab{display:flex;gap:14px;align-items:center;transform:rotate(-18deg)}
+.tw-ab button{width:64px;height:64px;border-radius:50%;border:3px solid #1a1a1a;font-family:var(--f-pix);font-size:16px;color:#fff;box-shadow:3px 3px 0 #000;touch-action:none}
+#twa{background:#d6312b;margin-top:-26px}#twb{background:#4a5580}
+.tw-ab button.on,.tw-ab button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+.tw-keys{font-size:13px}
+@media (pointer:coarse),(max-width:760px){.tw-pad{display:flex}.tw-keys{display:none}}
 </style>
 
 <section class="hub" id="hubview" hidden aria-label="Menu de jogos">
@@ -1213,6 +1238,16 @@ button.du-slot{cursor:pointer}
     <button class="mitem" data-go="jogo"><span class="cur">▶</span>
       <span class="ico"><span class="silwrap"><img id="hubsil" alt=""><b>?</b></span></span>
       <span class="lbl">QUEM E ESSE POKEMON?<span class="sub">Adivinhe o Pokémon pela silhueta.</span></span></button>
+    <button class="mitem" data-go="mapa"><span class="cur">▶</span>
+      <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" fill="#1a1a1a"/><rect x="2" y="2" width="28" height="28" fill="#84c669"/>
+        <rect x="2" y="20" width="28" height="4" fill="#c0cbdc"/><rect x="14" y="2" width="4" height="28" fill="#c0cbdc"/>
+        <rect x="4" y="4" width="8" height="5" fill="#97695a"/><rect x="4" y="9" width="8" height="5" fill="#c34b35"/><rect x="7" y="11" width="2" height="3" fill="#1a1a1a"/>
+        <rect x="20" y="4" width="9" height="5" fill="#52607c"/><rect x="20" y="9" width="9" height="5" fill="#97695a"/><rect x="23" y="11" width="3" height="3" fill="#1a1a1a"/>
+        <rect x="4" y="25" width="2" height="3" fill="#479f4a"/><rect x="7" y="26" width="2" height="2" fill="#479f4a"/><rect x="22" y="25" width="2" height="3" fill="#479f4a"/><rect x="25" y="26" width="2" height="2" fill="#479f4a"/>
+        <rect x="14" y="15" width="4" height="4" fill="#1a1a1a"/><rect x="15" y="15" width="2" height="2" fill="#f0a65a"/><rect x="14" y="19" width="4" height="4" fill="#1a1a1a"/><rect x="15" y="19" width="2" height="2" fill="#3f9a45"/>
+      </svg></span>
+      <span class="lbl">MAPA<span class="sub">Ande pela Vila Aurora: grama alta, ginásios, Liga, PC e Market.</span></span></button>
     </nav>
     <div class="arena-wrap">
       <div class="arena" id="arena" aria-hidden="true">
@@ -1260,6 +1295,7 @@ button.du-slot{cursor:pointer}
       <div class="sp"></div>
       <div class="tabsel" role="group" aria-label="Modo">
         <button id="m-home" class="home" aria-pressed="false">◀ Menu</button>
+        <button id="m-town" aria-pressed="false">Mapa</button>
         <button id="m-dex" aria-pressed="true">Pokédex</button>
         <button id="m-game" aria-pressed="false">Quem é esse Pokémon?</button>
         <button id="m-battle" aria-pressed="false">Batalha de cartas</button>
@@ -1376,6 +1412,28 @@ button.du-slot{cursor:pointer}
   </div>
 </main>
 
+<main class="wrap" id="townview" hidden>
+  <div class="tw">
+    <div class="tw-top">
+      <span class="tw-place" id="twplace">VILA AURORA</span>
+      <span class="tw-stat" id="twstat"></span>
+      <button class="btn" id="twskin" title="Trocar o visual do treinador">Trocar visual</button>
+      <button class="btn" id="twhelp">Como jogar</button>
+    </div>
+    <div class="tw-stage" id="twstage">
+      <canvas id="twcv" role="img" aria-label="Mapa da Vila Aurora visto de cima. Setas para andar, Enter para falar."></canvas>
+      <div class="tw-flash" id="twflash" hidden></div>
+      <div class="fieldmsg tw-msg" id="twmsg" aria-live="polite" hidden></div>
+    </div>
+    <div class="tw-pad" id="twpad">
+      <div class="tw-dpad" id="twdpad" aria-label="Direcional"><b></b><i data-d="1">▲</i><i data-d="2">◀</i><i data-d="3">▶</i><i data-d="0">▼</i></div>
+      <div class="tw-ab"><button id="twb" aria-label="B: segure para correr">B</button><button id="twa" aria-label="A: falar ou ler">A</button></div>
+    </div>
+    <p class="note tw-keys"><b>Setas</b> ou <b>WASD</b> andam · <b>Shift</b> corre · <b>Enter</b>, <b>Espaço</b> ou <b>Z</b> falam com as pessoas e leem placas · ande até uma porta para entrar no prédio.</p>
+    <p class="note">Na grama alta aparecem Pokémon selvagens e você vai direto para a Captura. Os prédios abrem os outros modos: PC, Market, Laboratório (Pokédex), Arena (Batalha), Escola (Quem é?), sua casa (Ovo), os 8 Ginásios e, com as 8 insígnias, a Liga. A cada 25 passos no mapa o ovo ganha 1 passo (até 10 por dia). A sua posição fica salva na conta. Arte: Tiny City, Tiny Town e RPG Urban Pack, de Kenney (CC0).</p>
+  </div>
+</main>
+
 <main class="wrap" id="safariview" hidden>
   <div class="sf">
     <div class="sf-top">
@@ -1451,6 +1509,7 @@ button.du-slot{cursor:pointer}
         <button data-go="captura"><span>CAPTURA</span><i>+1 por bola lançada</i></button>
         <button data-go="batalha"><span>BATALHA</span><i>+5 por partida terminada</i></button>
         <button data-go="jogo"><span>QUEM E?</span><i>+1 por acerto</i></button>
+        <button data-go="mapa"><span>MAPA</span><i>+1 a cada 25 passos</i></button>
       </div>
       <div class="eg-last" id="eglast"></div>
     </aside>
@@ -1715,6 +1774,7 @@ function ensureAbilIndex(){
 // ---------- routing
 function route(){
   const h = location.hash.slice(1);
+  if (h === 'mapa') { setMode('town'); return; }
   if (h === 'jogo') { setMode('game'); return; }
   if (h === 'batalha') { Gym.mode = 'free'; setMode('battle'); return; }
   if (h === 'ginasios') { Gym.mode = 'gym'; setMode('battle'); return; }
@@ -1965,10 +2025,10 @@ function tabForms(id, d, sp){
 
 // ---------- game
 const G = { score:0, streak:0, answer:null, done:false };
-const VIEWS = { dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview', egg:'#eggview' };
-const TITLES = { dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKE MARKET', bag:'BAG', egg:'OVO DIARIO' };
-const TRACK = { hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc', egg:'pc' };
-const TABS = { dex:'#m-dex', game:'#m-game', battle:'#m-battle', ranking:'#m-rank', safari:'#m-safari', pc:'#m-pc', market:'#m-market', bag:'#m-bag', egg:'#m-egg' };
+const VIEWS = { town:'#townview', dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview', egg:'#eggview' };
+const TITLES = { town:'MAPA DA CIDADE', dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKE MARKET', bag:'BAG', egg:'OVO DIARIO' };
+const TRACK = { town:'town', hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc', egg:'pc' };
+const TABS = { town:'#m-town', dex:'#m-dex', game:'#m-game', battle:'#m-battle', ranking:'#m-rank', safari:'#m-safari', pc:'#m-pc', market:'#m-market', bag:'#m-bag', egg:'#m-egg' };
 function setMode(m){
   if (m !== 'hub' && m !== 'ranking' && !Rank.me) { setMode('hub'); Rank.ask(() => setMode(m)); return; }
   const hub = m === 'hub';
@@ -1976,6 +2036,7 @@ function setMode(m){
   $('#hubview').hidden = !hub; document.querySelector('header.top').hidden = hub;
   Music.play(TRACK[m] || 'hub');
   if (m !== 'safari') Safari.leave();
+  if (m !== 'town') Town.leave();
   if (!hub) Arena.stop();
   if (hub) { Market.leave(); Bag.leave(); Egg.leave(); closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
   $('#modeTitle').textContent = TITLES[m];
@@ -1991,6 +2052,7 @@ function setMode(m){
   if (m === 'market') Market.enter(); else Market.leave();
   if (m === 'bag') Bag.enter(); else Bag.leave();
   if (m === 'egg') Egg.enter(); else Egg.leave();
+  if (m === 'town') Town.enter();
 }
 $('#m-bag').addEventListener('click', () => { location.hash = 'bolsa'; });
 $('#m-egg').addEventListener('click', () => { location.hash = 'ovo'; });
@@ -1998,6 +2060,7 @@ $('#m-safari').addEventListener('click', () => { location.hash = 'captura'; });
 $('#m-pc').addEventListener('click', () => { location.hash = 'pc'; });
 $('#m-market').addEventListener('click', () => { location.hash = 'market'; });
 $('#m-dex').addEventListener('click', () => { location.hash = 'dex'; });
+$('#m-town').addEventListener('click', () => { location.hash = 'mapa'; });
 $('#m-home').addEventListener('click', () => { location.hash = 'menu'; });
 $('#m-rank').addEventListener('click', () => { location.hash = 'ranking'; });
 // ---------- hub menu
@@ -2614,6 +2677,9 @@ const Music = (() => {
     hub: { name:'Menu', bpm:112, lead:'square', vol:.55,
       lead_: bars(`E5 . G5 . C6 - - . B5 . G5 . E5 - - . | C5 . E5 . A5 - - . G5 . E5 . C5 - - . | F5 . A5 . C6 - - . A5 . F5 . A5 - G5 . | D5 - G5 - B5 - - . A5 . G5 . D5 - - .`),
       bass: pulse(['C','A','F','G'], 'r - . . o - . . r - . . o - . .'.split(' ')), drums:'k...h...k...h...' },
+    town: { name:'Vila Aurora', bpm:120, lead:'square', vol:.5,
+      lead_: bars(`C5 . E5 . G5 . E5 . F5 . A5 . G5 - - . | E5 . G5 . C6 . G5 . A5 . F5 . D5 - - . | C5 . E5 . G5 . C6 . B5 . A5 . G5 - E5 . | F5 . E5 . D5 . G4 . C5 - - - . . . .`),
+      bass: pulse(['C','A','F','G'], 'r . o . r . o . r . o . r . o .'.split(' ')), drums:'k...h.h.k...h.h.' },
     dex: { name:'Pokédex', bpm:96, lead:'triangle', vol:.75,
       lead_: bars(`A4 . C5 . F5 . C5 . A4 . C5 . F5 . A5 . | A4 . D5 . F5 . D5 . A4 . D5 . F5 . A5 . | A#4 . D5 . F5 . D5 . A#4 . D5 . F5 . A#5 . | C5 . E5 . G5 . E5 . C5 . E5 . G5 . C6 .`),
       bass: pulse(['F','D','A#','C'], 'r - - - . . . . o - - - . . . .'.split(' ')), drums:'k.......k.......' },
@@ -3935,7 +4001,7 @@ const Gym = (() => {
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!$('#gymmap').hidden) drawMap(); }, 150); });
   Rank.onProfile(() => { load(); });
   if (Rank.me) setTimeout(load, 700);
-  return { get mode(){ return Y.mode; }, set mode(v){ Y.mode = v; }, get count(){ return count(); }, enter, showMap, showBt, tabs, load, mini, team, hand, level, serverStart, won, paint };
+  return { get mode(){ return Y.mode; }, set mode(v){ Y.mode = v; }, get count(){ return count(); }, isOpen, has: n => Y.won.has(n), select(n){ Y.sel = n; }, enter, showMap, showBt, tabs, load, mini, team, hand, level, serverStart, won, paint };
 })();
 
 // ---------- Liga Pokémon (Elite 4 + Campeã, depois das 8 insígnias) e Hall da Fama
@@ -4335,6 +4401,7 @@ const Egg = (() => {
       if (!done) {
         if (src === 'battle' && t - (d.battleAt || 0) >= 30000) { d.battleAt = t; d.steps = Math.min(GOAL, d.steps + 5); }
         if (src === 'quiz' && t - (d.quizAt || 0) >= 1500) { d.quizAt = t; d.steps = Math.min(GOAL, d.steps + 1); }
+        if (src === 'walk' && t - (d.walkAt || 0) >= 5000) { if (d.walkDay !== today()) { d.walkDay = today(); d.walkN = 0; } if (d.walkN < 10) { d.walkAt = t; d.walkN++; d.steps = Math.min(GOAL, d.steps + 1); } }
       }
       lsave(d); r = { steps: d.steps, gained: d.steps - before, hatched_today: done };
     }
@@ -4415,6 +4482,7 @@ const Egg = (() => {
     const tag = document.querySelector('#hubview .eggtag');
     if (tag) { tag.hidden = !E.loaded || E.done; tag.textContent = ready() ? '!' : E.steps; tag.classList.toggle('ready', ready()); }
     try { Safari.drawHud(); } catch (e) {}
+    try { Town.hud(); } catch (e) {}
     if (E.active) draw();
   }
   function draw(){
@@ -4459,6 +4527,376 @@ const Egg = (() => {
 const EGG_MINI = '<svg class="eggmini" viewBox="0 0 16 20" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="6" height="2" fill="#1a1a1a"/><rect x="3" y="2" width="10" height="3" fill="#1a1a1a"/><rect x="1" y="5" width="14" height="12" fill="#1a1a1a"/><rect x="3" y="17" width="10" height="3" fill="#1a1a1a"/><rect x="5" y="1" width="6" height="2" fill="#fff6dc"/><rect x="4" y="3" width="8" height="3" fill="#fff6dc"/><rect x="2" y="6" width="12" height="10" fill="#fff6dc"/><rect x="4" y="16" width="8" height="2" fill="#ecd9a6"/><rect x="6" y="4" width="3" height="2" fill="#5cc44a"/><rect x="10" y="9" width="3" height="3" fill="#5cc44a"/><rect x="3" y="11" width="3" height="3" fill="#5cc44a"/></svg>';
 
 S.tab = store.get('dex-tab') || 'sobre';
+// ---------- Mapa da cidade (#mapa): andar com o personagem visto de cima
+// Arte: Kenney (CC0) — Tiny City (prédios, calçada, árvores, poste, pessoas), Tiny Town (grama, árvores, cerca, placa)
+// e RPG Urban Pack (personagem com 4 direções). Arquivos em assets/kenney/. A grama alta é desenhada aqui.
+const Town = (() => {
+  const TS = 16, MW = 52, MH = 42, SKINS = 6, WALK_EGG = 25, GOAL_WALK = 10;
+  const DX = [0, 0, -1, 1], DY = [1, -1, 0, 0];          // dir: 0 baixo, 1 cima, 2 esquerda, 3 direita
+  const START = [20, 17];
+  const T = { active: false, x: START[0], y: START[1], dir: 0, skin: 0, mv: null, keys: [], run: false, dlg: null, busy: false,
+              loaded: false, walked: 0, dirty: false, saveT: 0, raf: 0, s: 3, cool: 3, bang: 0, bump: 0, hold: 0, stepN: 0, pad: null, npcFace: {} };
+  const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
+  const ids = () => ({ p_profile: Rank.me.id, p_secret: Rank.me.secret });
+  const one = x => Array.isArray(x) ? x[0] : x;
+  const lkey = () => 'pokehub-town:' + (Rank.me && Rank.me.id || 'local');
+  const idx = (x, y) => y * MW + x;
+  const inb = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
+  const wait = ms => new Promise(z => setTimeout(z, ms));
+  const ligaOpen = () => Gym.count >= 8;
+  const GUARD = [25, 10], GUARD_OFF = [24, 12];
+  const guardAt = () => ligaOpen() ? GUARD_OFF : GUARD;
+
+  // ----- imagens
+  const IMG = {};
+  function loadImgs(){
+    if (T.imgP) return T.imgP;
+    const get = (k, src) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { IMG[k] = im; ok(); }; im.onerror = () => no(new Error(src)); im.src = src; });
+    T.imgP = Promise.all([get('city', 'assets/kenney/tiny-city.png'), get('town', 'assets/kenney/tiny-town.png'), get('chars', 'assets/kenney/urban-chars.png')]);
+    T.imgP.catch(() => { T.imgP = null; });
+    return T.imgP;
+  }
+
+  // ----- o mapa (original: Vila Aurora)
+  let M = null;
+  function build(){
+    const g = new Array(MW * MH), obj = [], solid = new Uint8Array(MW * MH), kind = new Uint8Array(MW * MH), at = new Map(), plates = [], blds = [], npcs = [];
+    const H = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const h = H(x, y); g[idx(x, y)] = ['town', h < .09 ? 1 : h < .13 ? 2 : 0, 0]; }
+    const path = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { g[idx(x, y)] = ['city', 4, 7]; kind[idx(x, y)] = 3; } };
+    const tall = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!kind[idx(x, y)] && !solid[idx(x, y)]) { g[idx(x, y)] = ['tall']; kind[idx(x, y)] = 1; } };
+    const put = (sh, c, r, x, y, block = true) => { obj.push([sh, c, r, x, y]); if (block) solid[idx(x, y)] = 1; };
+    const talk = (x, y, lines) => at.set(idx(x, y), { t: 'talk', lines });
+    // árvores de 2 tiles (copa em y, tronco em y+1)
+    const TREES = [['town', 4, 0], ['town', 3, 0], ['city', 8, 5], ['city', 7, 5]];
+    const tree = (x, y, k) => { if (k == null) k = Math.floor(H(x * 3, y * 7) * 4); const [sh, c, r] = TREES[k]; put(sh, c, r, x, y); put(sh, c, r + 1, x, y + 1); };
+    const lamp = (x, y) => { put('city', 2, 7, x, y); put('city', 2, 8, x, y + 1); };
+    const fence = (x0, x1, y) => { for (let x = x0; x <= x1; x++) put('town', x === x0 ? 8 : x === x1 ? 10 : 9, 6, x, y); };
+    const sign = (x, y, lines) => { put('town', 11, 6, x, y); talk(x, y, lines); };
+    const npc = (c, r, x, y, lines) => { put('city', c, r, x, y); talk(x, y, lines); };
+    // prédio Tiny City: telhado (rh linhas) + fachada de 2 linhas, porta embaixo
+    const bld = b => {
+      const ox = b.blue ? 6 : 0, fy = b.y + b.rh, dy = fy + 1;
+      for (let j = 0; j < b.rh; j++) for (let i = 0; i < b.w; i++) { put('city', ox + (i === 0 ? 0 : i === b.w - 1 ? 2 : 1), j === 0 ? 0 : j === b.rh - 1 ? 2 : 1, b.x + i, b.y + j); at.set(idx(b.x + i, b.y + j), { t: 'bld', b }); }
+      for (let i = 0; i < b.w; i++) {
+        const X = b.x + i, L = i === 0, R = i === b.w - 1, door = b.dbl ? (i === b.door || i === b.door + 1) : i === b.door;
+        put('city', ox + (L ? 0 : R ? 5 : door ? (b.dbl ? 1 : 4) : i % 2 === 0 ? 4 : 3), 3, X, fy); at.set(idx(X, fy), { t: 'bld', b });
+        if (door) { put('city', ox + (b.dbl ? (i === b.door ? 2 : 3) : 4), 4, X, dy, false); kind[idx(X, dy)] = 2; at.set(idx(X, dy), { t: 'door', b }); }
+        else { put('city', ox + (L ? 0 : R ? 5 : 1), 4, X, dy); at.set(idx(X, dy), { t: 'bld', b }); }
+      }
+      if (b.plate) plates.push({ x: Math.round((b.x + b.w / 2) * TS - (b.plate[0].length * 4 + 3) / 2), y: (b.y + b.rh - 1) * TS + 4, txt: b.plate[0], col: b.plate[1] });
+      blds.push(b);
+    };
+
+    // borda de floresta
+    for (let x = 0; x < MW; x++) { tree(x, 0); tree(x, MH - 2); }
+    for (let y = 2; y < MH - 2; y += 2) { tree(0, y); tree(1, y); tree(MW - 2, y); tree(MW - 1, y); }
+
+    // caminhos
+    path(25, 8, 26, 9); path(25, 10, 25, 10); path(25, 11, 26, 39);   // estrada norte-sul (portão da Liga)
+    path(9, 21, 42, 22);                                              // avenida
+    path(9, 29, 42, 29); path(9, 34, 42, 34);                         // ruas do sul
+    path(9, 16, 9, 34); path(42, 16, 42, 34);                         // ruas dos ginásios
+    path(14, 17, 14, 20); path(20, 17, 20, 20); path(31, 17, 32, 20); path(38, 17, 38, 20);   // entradas
+    path(14, 28, 15, 28); path(32, 28, 32, 28);
+
+    // Liga Pokémon, cerca e portão
+    bld({ id: 'liga', x: 22, y: 3, w: 8, rh: 3, blue: true, door: 3, dbl: true, go: 'ginasios', liga: true, plate: ['LIGA', '#e0a81c'], name: 'LIGA POKEMON' });
+    fence(2, 24, 10); fence(26, 49, 10);
+    tree(20, 4, 0); tree(31, 4, 0); tree(20, 7, 2); tree(31, 7, 2);
+    sign(24, 11, ['LIGA POKÉMON: Elite 4 e Campeã. Só passa quem tem as 8 insígnias dos ginásios.']);
+
+    // centro da vila
+    bld({ id: 'pc', x: 12, y: 13, w: 5, rh: 2, blue: true, door: 2, go: 'pc', plate: ['PC', '#d6312b'], name: 'PC', about: 'O PC guarda os Pokémon que você capturou.' });
+    bld({ id: 'casa', x: 18, y: 13, w: 5, rh: 2, door: 2, go: 'ovo', name: 'SUA CASA', about: 'Sua casa. O ovo do dia fica aqui, no ninho.' });
+    bld({ id: 'market', x: 29, y: 13, w: 6, rh: 2, blue: true, door: 2, dbl: true, go: 'market', plate: ['M', '#3f9a45'], name: 'POKE MARKET', about: 'O Market troca PokéMoedas por Poké Bolas e itens de batalha.' });
+    bld({ id: 'lab', x: 36, y: 13, w: 5, rh: 2, door: 2, go: 'dex', plate: ['DEX', '#2a8de0'], name: 'LABORATORIO', about: 'No Laboratório fica a Pokédex com os 1.025 Pokémon.' });
+    bld({ id: 'arena', x: 12, y: 24, w: 6, rh: 2, door: 2, dbl: true, go: 'batalha', plate: ['VS', '#e0862f'], name: 'ARENA', about: 'Na Arena você joga a Batalha de cartas livre ou contra os times dos amigos.' });
+    bld({ id: 'escola', x: 30, y: 24, w: 5, rh: 2, blue: true, door: 2, go: 'jogo', plate: ['?', '#8a5cc7'], name: 'ESCOLA', about: 'Na Escola tem o desafio "Quem é esse Pokémon?".' });
+
+    // 8 ginásios: oeste de cima para baixo (1 a 4), leste de baixo para cima (5 a 8)
+    const GY = [12, 18, 24, 30];
+    for (let k = 0; k < 8; k++) {
+      const west = k < 4, y = west ? GY[k] : GY[7 - k], x = west ? 3 : 44, n = k + 1, gy = GYMS[n - 1];
+      bld({ id: 'gym' + n, x, y, w: 5, rh: 2, blue: n % 2 === 0, door: 2, go: 'ginasios', gym: n, plate: [String(n), gy.col], name: 'GINASIO ' + n });
+      if (west) path(5, y + 4, 8, y + 4); else path(43, y + 4, 46, y + 4);
+    }
+
+    // enfeites
+    for (const x of [11, 17, 24, 28, 35, 41]) lamp(x, 19);
+    put('city', 9, 7, 15, 18); put('city', 10, 7, 16, 18);                     // banco
+    put('city', 9, 6, 33, 18); put('city', 10, 6, 34, 18); put('city', 11, 6, 35, 18);   // canteiro
+    put('city', 4, 9, 27, 15); put('city', 5, 9, 28, 15); put('city', 4, 10, 27, 16); put('city', 5, 10, 28, 16);   // caminhão do Market
+    put('city', 1, 9, 23, 20); put('city', 6, 8, 33, 17);
+    for (const [x, y] of [[10, 11], [27, 11], [35, 11], [41, 11], [20, 24], [22, 25], [37, 24], [39, 25], [3, 36], [6, 37], [44, 36], [47, 37]]) tree(x, y);
+    put('town', 5, 0, 19, 11); put('town', 5, 0, 23, 11); put('town', 5, 0, 2, 17); put('town', 5, 0, 49, 17);
+
+    // grama alta (só onde não tem caminho nem obstáculo)
+    tall(11, 30, 23, 39); tall(28, 30, 40, 39); tall(3, 3, 18, 8); tall(33, 3, 48, 8);
+
+    // placas e pessoas
+    sign(23, 17, ['VILA AURORA', 'Casa, PC, Market e Laboratório na avenida. Ginásios nas ruas dos lados. A Liga fica ao norte.']);
+    sign(24, 30, ['CUIDADO: GRAMA ALTA', 'Pokémon selvagens aparecem quando você anda pela grama.']);
+    npc(0, 9, 19, 27, ['Na ARENA dá para jogar a Batalha de cartas livre ou desafiar os times dos seus amigos!']);
+    npc(0, 10, 27, 31, ['Ande pela grama alta! Quando um Pokémon aparecer, você vai direto para a Captura.', 'Cada 25 passos no mapa contam 1 passo para o seu ovo (até 10 por dia).']);
+    npcs.push({ skin: 2, x: 35, y: 17, dir: 0, lines: ['Os ginásios abrem em ordem: vença o 1 para liberar o 2, e assim por diante.', 'Com as 8 insígnias, o guarda abre o portão da Liga lá no norte.'] });
+    for (const n of npcs) solid[idx(n.x, n.y)] = 1;
+    return { g, obj, solid, kind, at, plates, blds, npcs };
+  }
+
+  // ----- desenho da camada fixa (uma vez)
+  const FONT = { '1': '010110010010111', '2': '111001111100111', '3': '111001111001111', '4': '101101111001001', '5': '111100111001111', '6': '111100111101111', '7': '111001010010010', '8': '111101111101111',
+    P: '111101111100100', C: '111100100100111', M: '101111111101101', L: '100100100100111', I: '111010010010111', G: '111100101101111', A: '010101111101101', D: '110101101101110', E: '111100111100111', X: '101101010101101', V: '101101101101010', S: '111100111001111', '?': '111001011000010' };
+  function tallTile(){
+    const cv = document.createElement('canvas'); cv.width = cv.height = TS; const c = cv.getContext('2d');
+    c.drawImage(IMG.town, 0, 0, TS, TS, 0, 0, TS, TS);
+    const P = { l: '#8bd87d', m: '#65a556', d: '#479f4a', D: '#2f7a3a' };
+    const TUFT = ['...l....', '.l.lm.l.', '.lmlmdlm', 'lmdmmdmd', 'mdDmdDmd', 'dDdDdDdD', 'DDDDDDDD'];
+    for (const [ox, oy] of [[0, 0], [8, 0], [4, 8], [12, 8]]) TUFT.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '.') return; c.fillStyle = P[ch]; c.fillRect((ox + x) % TS, (oy + y) % TS, 1, 1); }));
+    return cv;
+  }
+  function plate(c, p){
+    const w = p.txt.length * 4 + 3, h = 9;
+    c.fillStyle = '#3f2631'; c.fillRect(p.x, p.y, w, h);
+    c.fillStyle = p.col; c.fillRect(p.x + 1, p.y + 1, w - 2, h - 2);
+    c.fillStyle = '#fff';
+    [...p.txt].forEach((ch, k) => { const f = FONT[ch]; if (!f) return; for (let i = 0; i < 15; i++) if (f[i] === '1') c.fillRect(p.x + 2 + k * 4 + i % 3, p.y + 2 + Math.floor(i / 3), 1, 1); });
+  }
+  function renderStatic(){
+    const cv = document.createElement('canvas'); cv.width = MW * TS; cv.height = MH * TS; const c = cv.getContext('2d');
+    M.tall = tallTile();
+    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+      const t = M.g[idx(x, y)];
+      if (t[0] === 'tall') c.drawImage(M.tall, x * TS, y * TS); else c.drawImage(IMG[t[0]], t[1] * TS, t[2] * TS, TS, TS, x * TS, y * TS, TS, TS);
+    }
+    for (const [sh, col, row, x, y] of M.obj) c.drawImage(IMG[sh], col * TS, row * TS, TS, TS, x * TS, y * TS, TS, TS);
+    for (const p of M.plates) plate(c, p);
+    M.cv = cv;
+  }
+
+  // ----- regras de movimento
+  function blocked(x, y){
+    if (!inb(x, y) || M.solid[idx(x, y)]) return true;
+    const g = guardAt(); if (x === g[0] && y === g[1]) return true;
+    return false;
+  }
+  const okSpot = (x, y) => Number.isInteger(x) && Number.isInteger(y) && inb(x, y) && !blocked(x, y) && M.kind[idx(x, y)] !== 2 && !(y <= 10 && !ligaOpen());
+  function doorLock(b){
+    if (b.gym && !Gym.isOpen(b.gym)) return [`${b.name} · ${GYMS[b.gym - 1].city}`, `A porta está trancada. Vença o Ginásio ${b.gym - 1} (${GYMS[b.gym - 2].city}) primeiro.`];
+    if (b.liga && !ligaOpen()) return ['A Liga só abre para quem tem as 8 insígnias.'];
+    return null;
+  }
+  function tryMove(d, t){
+    if (T.dir !== d) T.dir = d;
+    if (t < T.hold) return;
+    const nx = T.x + DX[d], ny = T.y + DY[d];
+    if (blocked(nx, ny)) { if (t - T.bump > 320) { T.bump = t; Music.blip(130, .05); } return; }
+    if (M.kind[idx(nx, ny)] === 2) {
+      if (d !== 1) { if (t - T.bump > 320) { T.bump = t; Music.blip(130, .05); } return; }
+      const lock = doorLock(M.at.get(idx(nx, ny)).b); if (lock) { T.keys = []; say(lock); return; }
+    }
+    T.mv = { fx: T.x, fy: T.y, tx: nx, ty: ny, t0: t, dur: T.run ? 125 : 215, p: 0 }; T.stepN ^= 1;
+  }
+  function arrive(){
+    T.dirty = true; T.walked++; if (T.cool > 0) T.cool--;
+    if (T.walked % WALK_EGG === 0) eggStep();
+    const k = M.kind[idx(T.x, T.y)];
+    if (k === 2) { enterDoor(M.at.get(idx(T.x, T.y)).b); return; }
+    if (k === 1) { Music.blip(220 + Math.random() * 60, .03); if (T.cool <= 0 && Math.random() < .1) { encounter(); return; } }
+    hud(); scheduleSave();
+  }
+  async function enterDoor(b){
+    T.busy = true; T.keys = []; Music.blip(523, .06); setTimeout(() => Music.blip(784, .08), 90);
+    T.y += 1; T.dir = 0; T.cool = 3;            // ao voltar, o treinador aparece do lado de fora
+    save();
+    await fade();
+    T.busy = false;
+    if (b.gym) Gym.select(b.gym); else if (b.liga) Gym.select(9);
+    location.hash = b.go;
+  }
+  async function encounter(){
+    T.busy = true; T.keys = []; T.bang = performance.now();
+    Music.blip(880, .06); setTimeout(() => Music.blip(1175, .12), 100);
+    await wait(750);
+    if (!T.active) { T.busy = false; return; }
+    say(['Um Pokémon selvagem está se mexendo na grama!']); T.dlg.auto = true;
+    await fade(3);
+    T.dlg = null; showMsg(null); T.cool = 4; save(); T.busy = false;
+    location.hash = 'captura';
+  }
+  async function fade(n = 1){
+    const f = $('#twflash'); if (reduced) { await wait(250); return; }
+    f.hidden = false;
+    for (let i = 0; i < n; i++) await f.animate([{ opacity: 0 }, { opacity: n > 1 ? .95 : 1 }, { opacity: n > 1 ? 0 : 1 }], { duration: n > 1 ? 260 : 380, fill: 'forwards' }).finished;
+    setTimeout(() => { f.hidden = true; f.getAnimations().forEach(a => a.cancel()); }, 400);
+  }
+  function eggStep(){
+    Egg.step('walk').then(r => { if (r && r.gained) pop(`+1 PASSO NO OVO (${r.steps}/20)`); hud(); });
+  }
+
+  // ----- conversa
+  function say(lines, done){ T.dlg = { lines: lines.slice(), i: 0, done }; showMsg(T.dlg.lines[0], lines.length > 1); Music.blip(990, .03); }
+  function showMsg(txt, more){ const m = $('#twmsg'); m.hidden = !txt; if (txt) m.innerHTML = `${esc(txt)}${more ? ' <b class="tw-more">▼</b>' : ''}`; }
+  function next(){
+    const d = T.dlg; if (!d || d.auto) return;
+    d.i++; if (d.i < d.lines.length) { showMsg(d.lines[d.i], d.i < d.lines.length - 1); Music.blip(990, .03); return; }
+    T.dlg = null; showMsg(null); if (d.done) d.done();
+  }
+  function pop(txt){ T.pop = { txt, t: performance.now() }; }
+  function interact(){
+    if (T.busy || T.mv) return;
+    if (T.dlg) { next(); return; }
+    const fx = T.x + DX[T.dir], fy = T.y + DY[T.dir]; if (!inb(fx, fy)) return;
+    const g = guardAt();
+    if (fx === g[0] && fy === g[1]) {
+      say(ligaOpen() ? ['Você tem as 8 insígnias! O portão da Liga está aberto. Boa sorte!'] : [`Alto lá! Só passa quem tem as 8 insígnias. Você tem ${Gym.count}.`]); return; }
+    const n = M.npcs.find(p => p.x === fx && p.y === fy);
+    if (n) { n.dir = [1, 0, 3, 2][T.dir]; say(n.lines); return; }
+    const a = M.at.get(idx(fx, fy)); if (!a) return;
+    if (a.t === 'talk') { say(a.lines); return; }
+    const b = a.b;
+    if (b.gym) { const gy = GYMS[b.gym - 1], has = Gym.has(b.gym);
+      say([`${b.name} · ${gy.city}`, `Líder ${gy.leader} · tipo ${TYPE_PT[gy.t]} · Insígnia ${gy.badge}${has ? ' (já é sua)' : ''}.`, Gym.isOpen(b.gym) ? 'A porta fica embaixo: entre para desafiar o líder.' : `Trancado: vença o Ginásio ${b.gym - 1} primeiro.`]); return; }
+    if (b.liga) { say([`LIGA POKÉMON`, `Elite 4 e Campeã. ${League.titles ? `Você já foi campeão ${League.titles} ${League.titles > 1 ? 'vezes' : 'vez'}.` : 'Vença as 5 lutas seguidas para entrar no Hall da Fama.'}`]); return; }
+    say([b.about || b.name]);
+  }
+
+  // ----- salvar a posição
+  function scheduleSave(){ clearTimeout(T.saveT); T.saveT = setTimeout(save, 2500); }
+  async function save(){
+    clearTimeout(T.saveT); if (!Rank.me) return;
+    T.dirty = false;
+    store.set(lkey(), JSON.stringify({ x: T.x, y: T.y, dir: T.dir, skin: T.skin }));
+    if (online()) { try { await Rank.rpc('pokehub_town_save', { ...ids(), p_x: T.x, p_y: T.y, p_dir: T.dir, p_skin: T.skin }); } catch (e) { console.warn('mapa', e.message); } }
+  }
+  async function load(){
+    let d = null;
+    if (online()) { try { d = one(await Rank.rpc('pokehub_town_state', ids())); } catch (e) { console.warn('mapa', e.message); } }
+    if (!d) { try { d = JSON.parse(store.get(lkey()) || 'null'); } catch (e) {} }
+    if (d && okSpot(d.x, d.y)) { T.x = d.x; T.y = d.y; T.dir = (d.dir | 0) % 4; } else { [T.x, T.y] = START; T.dir = 0; }
+    T.skin = d && d.skin != null ? (d.skin | 0) % SKINS : 0;
+    T.loaded = true;
+  }
+
+  // ----- desenho por quadro
+  function drawChar(c, skin, dir, fr, x, y, s){
+    const col = dir === 0 ? 1 : dir === 1 ? 2 : 0, row = skin * 3 + fr;
+    if (dir === 3) { c.save(); c.translate(x + TS * s, y); c.scale(-1, 1); c.drawImage(IMG.chars, col * TS, row * TS, TS, TS, 0, 0, TS * s, TS * s); c.restore(); }
+    else c.drawImage(IMG.chars, col * TS, row * TS, TS, TS, x, y, TS * s, TS * s);
+  }
+  function draw(t){
+    const cv = $('#twcv'), c = cv.getContext('2d'), s = T.s, vw = cv.width / s, vh = cv.height / s;
+    let px = T.x * TS, py = T.y * TS;
+    if (T.mv) { px = (T.mv.fx + (T.mv.tx - T.mv.fx) * T.mv.p) * TS; py = (T.mv.fy + (T.mv.ty - T.mv.fy) * T.mv.p) * TS; }
+    const fit = (p, v, m) => m <= v ? (m - v) / 2 : Math.max(0, Math.min(m - v, p - v / 2));
+    let cx = fit(px + TS / 2, vw, MW * TS), cy = fit(py + TS / 2, vh, MH * TS);
+    cx = Math.round(cx * s) / s; cy = Math.round(cy * s) / s;
+    c.imageSmoothingEnabled = false;
+    c.fillStyle = '#3f2631'; c.fillRect(0, 0, cv.width, cv.height);
+    c.drawImage(M.cv, cx, cy, vw, vh, 0, 0, cv.width, cv.height);
+    const X = v => Math.round((v - cx) * s), Y = v => Math.round((v - cy) * s);
+    const shadow = (x, y) => { c.fillStyle = 'rgba(30,20,30,.28)'; c.fillRect(X(x + 3), Y(y + 14), 10 * s, 2 * s); };
+    // guarda do portão e pessoas que viram
+    const g = guardAt(); c.drawImage(IMG.city, 1 * TS, 10 * TS, TS, TS, X(g[0] * TS), Y(g[1] * TS), TS * s, TS * s);
+    for (const n of M.npcs) { shadow(n.x * TS, n.y * TS); drawChar(c, n.skin, n.dir, 0, X(n.x * TS), Y(n.y * TS - 2), s); }
+    // jogador
+    const fr = T.mv && T.mv.p < .55 ? 1 + T.stepN : 0;
+    shadow(px, py); drawChar(c, T.skin, T.dir, fr, X(px), Y(py - 2), s);
+    // pernas escondidas na grama alta
+    const gx = T.mv ? (T.mv.p < .5 ? T.mv.fx : T.mv.tx) : T.x, gy = T.mv ? (T.mv.p < .5 ? T.mv.fy : T.mv.ty) : T.y;
+    if (M.kind[idx(gx, gy)] === 1) c.drawImage(M.tall, 0, 12, TS, 4, X(px), Y(gy * TS + 12), TS * s, 4 * s);
+    // "!" do encontro
+    if (T.bang && t - T.bang < 900) {
+      const bx = X(px + 4), by = Y(py - 16), u = s;
+      c.fillStyle = '#3f2631'; c.fillRect(bx - u, by - u, 10 * u, 13 * u); c.fillStyle = '#fff'; c.fillRect(bx, by, 8 * u, 11 * u);
+      c.fillStyle = '#d6312b'; c.fillRect(bx + 3 * u, by + u, 2 * u, 6 * u); c.fillRect(bx + 3 * u, by + 8 * u, 2 * u, 2 * u);
+    }
+    // aviso rápido (passo do ovo)
+    if (T.pop) {
+      const k = (t - T.pop.t) / 1600; if (k > 1) T.pop = null;
+      else { c.font = `${Math.max(8, 4 * s)}px ${getComputedStyle(document.body).getPropertyValue('--f-pix') || 'monospace'}`; c.textAlign = 'center';
+        const tx = X(px + 8), ty = Y(py - 6 - k * 10); c.fillStyle = '#3f2631'; c.fillText(T.pop.txt, tx + Math.max(1, s / 2), ty + Math.max(1, s / 2)); c.fillStyle = '#ffd34d'; c.fillText(T.pop.txt, tx, ty); }
+    }
+  }
+  function frame(t){
+    if (!T.active) return;
+    T.raf = requestAnimationFrame(frame);
+    if (T.mv) { const p = Math.min(1, (t - T.mv.t0) / T.mv.dur); T.mv.p = p; if (p >= 1) { T.x = T.mv.tx; T.y = T.mv.ty; T.mv = null; arrive(); } }
+    if (!T.mv && !T.dlg && !T.busy && T.keys.length) tryMove(T.keys[T.keys.length - 1], t);
+    draw(t);
+  }
+  function resize(){
+    const st = $('#twstage'), cv = $('#twcv'); if (!st || st.offsetParent === null) return;
+    const dpr = Math.min(3, window.devicePixelRatio || 1), w = st.clientWidth, coarse = matchMedia('(pointer:coarse)').matches || w < 640;
+    const h = Math.round(Math.max(240, Math.min(window.innerHeight * (coarse ? .5 : .66), w * (coarse ? 1 : .62), 640)));
+    cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    T.s = Math.max(2, Math.round(Math.min(cv.width / ((coarse ? 11 : 15) * TS), cv.height / ((coarse ? 9 : 11) * TS))));
+  }
+  function hud(){
+    const place = T.y <= 9 ? 'PLANALTO DA LIGA' : M && M.kind[idx(T.x, T.y)] === 1 ? 'GRAMA ALTA' : 'VILA AURORA';
+    $('#twplace').textContent = place;
+    $('#twstat').textContent = `INSIGNIAS ${Gym.count}/8${Egg.hud()}`;
+  }
+
+  // ----- controles
+  const KEYS = { ArrowDown: 0, s: 0, S: 0, ArrowUp: 1, w: 1, W: 1, ArrowLeft: 2, a: 2, A: 2, ArrowRight: 3, d: 3, D: 3 };
+  const pressDir = d => { if (!T.keys.includes(d)) T.keys.push(d); if (!T.mv && T.dir !== d && !T.dlg) T.hold = performance.now() + 110; };
+  const releaseDir = d => { T.keys = T.keys.filter(k => k !== d); };
+  document.addEventListener('keydown', e => {
+    if (!T.active || e.target.closest('input,select,textarea,.modal')) return;
+    if (e.key in KEYS) { e.preventDefault(); if (!e.repeat) pressDir(KEYS[e.key]); return; }
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'z' || e.key === 'Z') { if (e.target.closest('button') && e.key !== 'z' && e.key !== 'Z' && !e.target.closest('#twpad')) return; e.preventDefault(); if (!e.repeat) interact(); return; }
+    if (e.key === 'Shift' || e.key === 'x' || e.key === 'X') T.run = true;
+  });
+  document.addEventListener('keyup', e => { if (e.key in KEYS) releaseDir(KEYS[e.key]); if (e.key === 'Shift' || e.key === 'x' || e.key === 'X') T.run = false; });
+  window.addEventListener('blur', () => { T.keys = []; T.run = false; });
+  window.addEventListener('resize', () => { if (T.active) resize(); });
+  // direcional na tela: o dedo pode deslizar entre as direções
+  const dpad = $('#twdpad');
+  function padDir(e){
+    const r = dpad.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    if (Math.hypot(dx, dy) < r.width * .12) return null;
+    return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 2 : 3) : (dy < 0 ? 1 : 0);
+  }
+  function padSet(d){
+    if (T.pad === d) return; if (T.pad != null) releaseDir(T.pad); T.pad = d; if (d != null) pressDir(d);
+    dpad.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('on', +b.dataset.d === d));
+  }
+  dpad.addEventListener('pointerdown', e => { e.preventDefault(); try { dpad.setPointerCapture(e.pointerId); } catch (x) {} padSet(padDir(e)); });
+  dpad.addEventListener('pointermove', e => { if (T.pad !== null || e.buttons) if (dpad.hasPointerCapture && dpad.hasPointerCapture(e.pointerId)) padSet(padDir(e)); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) dpad.addEventListener(ev, () => padSet(null));
+  $('#twa').addEventListener('pointerdown', e => { e.preventDefault(); interact(); });
+  $('#twa').addEventListener('click', e => { if (e.detail === 0) interact(); });
+  const bb = $('#twb');
+  bb.addEventListener('pointerdown', e => { e.preventDefault(); T.run = true; bb.classList.add('on'); try { bb.setPointerCapture(e.pointerId); } catch (x) {} });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) bb.addEventListener(ev, () => { T.run = false; bb.classList.remove('on'); });
+  $('#twmsg').addEventListener('click', () => { if (T.dlg) next(); });
+  $('#twcv').addEventListener('click', () => { if (T.dlg) next(); });
+  $('#twskin').addEventListener('click', () => { T.skin = (T.skin + 1) % SKINS; Music.blip(880, .05); save(); });
+  $('#twhelp').addEventListener('click', intro);
+  function intro(){ say(['Bem-vindo à VILA AURORA!', 'Ande com as setas ou WASD (no celular, com o direcional). Segure Shift ou B para correr.', 'A, Enter ou Espaço: falar com as pessoas e ler placas. Para entrar num prédio, ande até a porta.', 'Na grama alta aparecem Pokémon selvagens. A cada 25 passos, o seu ovo ganha 1 passo (até 10 por dia).']); }
+
+  async function enter(){
+    T.active = true; T.keys = []; T.mv = null; T.busy = false; T.dlg = null; showMsg(null);
+    resize();
+    if (!M) M = build();
+    try { await loadImgs(); } catch (e) { showMsg('Não foi possível carregar a arte do mapa. Recarregue a página.'); return; }
+    if (!M.cv) renderStatic();
+    if (!T.loaded) await load();
+    if (!T.active) return;
+    T.cool = 3; hud();
+    cancelAnimationFrame(T.raf); T.raf = requestAnimationFrame(frame);
+    if (!store.get('pokehub-town-hello')) { store.set('pokehub-town-hello', '1'); intro(); }
+  }
+  function leave(){
+    if (!T.active) return;
+    T.active = false; cancelAnimationFrame(T.raf); T.keys = []; T.run = false; padSet(null); T.mv = null; T.dlg = null;
+    if (T.dirty) save();
+  }
+  Rank.onProfile(() => { T.loaded = false; });
+  return { enter, leave, hud, get map(){ return M; }, get state(){ return { x: T.x, y: T.y, dir: T.dir, skin: T.skin, busy: T.busy, dlg: !!T.dlg }; }, _t: T };
+})();
+
 boot().catch(err => { $('#count').textContent = 'Não foi possível carregar os dados. Recarregue a página para tentar de novo.'; console.error(err); });
 })();
 </script>

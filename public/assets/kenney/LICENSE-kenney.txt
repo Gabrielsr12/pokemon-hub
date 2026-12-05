@@ -1,0 +1,6 @@
+Arquivos desta pasta (licença CC0, domínio público), por Kenney (www.kenney.nl):
+- tiny-city.png: Tiny City 1.0, Tilemap/tilemap_packed.png  https://kenney.nl/assets/tiny-city
+- tiny-town.png: Tiny Town 1.1, Tilemap/tilemap_packed.png  https://kenney.nl/assets/tiny-town
+- urban-chars.png: RPG Urban Pack, recorte dos personagens (4 direções x 3 quadros)  https://kenney.nl/assets/rpg-urban-pack
+
+License: Creative Commons Zero, CC0  http://creativecommons.org/publicdomain/zero/1.0/

@@ -2,6 +2,7 @@
 
 Hub de jogos Pokémon em estilo console retrô:
 
+- **Mapa da cidade**: um personagem andando pela Vila Aurora, vista de cima como nos jogos antigos. Grama alta com Pokémon selvagens, prédios que abrem os outros modos (PC, Market, Pokédex, Batalha, Quem é?, Ovo, os 8 Ginásios e a Liga) e passos para o ovo.
 - **Pokédex**: os 1.025 Pokémon e 326 formas, com status, tipos, fraquezas, habilidades, evoluções, golpes e entradas da Pokédex.
 - **Quem é esse Pokémon?**: adivinhe pela silhueta.
 - **Batalha de cartas**: 5 cartas contra a CPU, com escolha de golpes, efeitos e música. Tem o modo **Ginásios**: 8 líderes em sequência num mapa, cada um de um tipo, que dão insígnias. Depois deles vem a **Liga Pokémon** (Elite 4 + Campeã, com Hall da Fama). E o modo **Amigos**: você registra um time do seu PC e luta contra os times de outros treinadores.
@@ -17,9 +18,9 @@ Os dados vêm da base oficial da [PokéAPI v2](https://github.com/PokeAPI/pokeap
 ## Estrutura
 
 ```
-public/            site publicado (index.html + data/)
+public/            site publicado (index.html + data/ + assets/kenney/ com a arte do mapa)
 scripts/           build-config.mjs gera public/config.js com a URL e a chave do Supabase
-supabase/          migrations/0001 a 0013, o banco inteiro (rode em ordem no SQL Editor)
+supabase/          migrations/0001 a 0014, o banco inteiro (rode em ordem no SQL Editor)
 vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 ```
 
@@ -27,7 +28,7 @@ vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 
 Projeto: **pokehub** (`wandbntqhewnuotujfet`, região São Paulo).
 
-Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql`, `0012_avatar_treinador.sql` e `0013_liga_amigos.sql` (cole e clique em **Run**).
+Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql`, `0012_avatar_treinador.sql`, `0013_liga_amigos.sql` e `0014_mapa_cidade.sql` (cole e clique em **Run**).
 
 O 0002, o 0003 e o 0004 devem ser rodados uma vez só: o 0004 dá 15 bolas extras a quem já jogava, o 0002 dá erro se for rodado depois do 0005, e o 0003 recria uma versão antiga da Captura (o 0010 apaga essa versão se ela existir). Do 0005 em diante, todos podem ser rodados de novo sem problema.
 
@@ -51,8 +52,9 @@ O que ele cria:
 | `pokehub_league_run` | tentativa da Liga aberta no servidor: cartas do jogador e próxima luta (ninguém lê direto) |
 | `pokehub_hall` / `pokehub_hall_board` | Hall da Fama: cada título com o time campeão (leitura pública) |
 | `pokehub_teams` / `pokehub_team_board` | time de 5 Pokémon do PC registrado por cada treinador e o placar de ataque e defesa (leitura pública) |
+| `pokehub_town` | onde cada treinador parou no mapa da cidade e o visual escolhido (ninguém lê direto) |
 | `pokehub_duels` / `pokehub_duel_log` | duelos contra amigos: quem desafiou quem, os dois times e o resultado (leitura pública) |
-| `pokehub_create_profile`, `pokehub_update_profile`, `pokehub_submit_score`, `pokehub_safari_state`, `pokehub_safari_throw`, `pokehub_pc_action`, `pokehub_wallet_state`, `pokehub_battle_start`, `pokehub_coins_win`, `pokehub_market_buy`, `pokehub_set_key`, `pokehub_key_status`, `pokehub_login`, `pokehub_logout`, `pokehub_bag_state`, `pokehub_bag_use`, `pokehub_market_item`, `pokehub_dex_seen`, `pokehub_egg_state`, `pokehub_egg_step`, `pokehub_egg_hatch`, `pokehub_gym_start`, `pokehub_gym_win`, `pokehub_league_start`, `pokehub_league_win`, `pokehub_league_lose`, `pokehub_team_set`, `pokehub_duel_start`, `pokehub_duel_end` | únicas formas de gravar dados |
+| `pokehub_create_profile`, `pokehub_update_profile`, `pokehub_submit_score`, `pokehub_safari_state`, `pokehub_safari_throw`, `pokehub_pc_action`, `pokehub_wallet_state`, `pokehub_battle_start`, `pokehub_coins_win`, `pokehub_market_buy`, `pokehub_set_key`, `pokehub_key_status`, `pokehub_login`, `pokehub_logout`, `pokehub_bag_state`, `pokehub_bag_use`, `pokehub_market_item`, `pokehub_dex_seen`, `pokehub_egg_state`, `pokehub_egg_step`, `pokehub_egg_hatch`, `pokehub_gym_start`, `pokehub_gym_win`, `pokehub_league_start`, `pokehub_league_win`, `pokehub_league_lose`, `pokehub_team_set`, `pokehub_duel_start`, `pokehub_duel_end`, `pokehub_town_state`, `pokehub_town_save` | únicas formas de gravar dados |
 
 Segurança: qualquer pessoa pode **ler** o ranking, mas ninguém escreve direto nas tabelas. Cada perfil recebe um segredo aleatório que fica só no navegador do jogador. O banco guarda apenas o hash desse segredo e exige o segredo para atualizar o perfil ou enviar pontos. Para jogar em outro navegador, o treinador cria uma chave de segurança (guardada só como hash bcrypt) e entra com apelido + chave; o banco então dá um segredo novo àquele navegador. Cinco chaves erradas seguidas travam o login daquele apelido por 15 minutos, e trocar a chave desconecta os outros navegadores. As funções também rejeitam pontuações fora do limite de cada jogo e nunca diminuem um recorde. Na Captura, o banco sorteia o Pokémon, o brilho e se a captura deu certo, e controla as Poké Bolas e a recarga de 12 horas; o navegador só mostra o resultado.
 
@@ -144,6 +146,7 @@ Sem a configuração do Supabase, o site continua funcionando e guarda os record
   - **Captura**: 1 passo por bola lançada (o banco conta sozinho, por gatilho na tabela das bolas).
   - **Batalha de cartas** (livre ou ginásio): 5 passos por partida terminada, no máximo uma a cada 30 s.
   - **Quem é esse Pokémon?**: 1 passo por acerto.
+  - **Mapa da cidade**: 1 passo a cada 25 passos andando no mapa (no máximo 10 por dia, `0014_mapa_cidade.sql`).
 - Com 20 passos, toque em **Chocar**: o banco sorteia o Pokémon (comuns aparecem mais, lendários e míticos nunca), com 1 chance em 128 de ser brilhante. Ele vai para o PC e paga PokéMoedas como uma captura.
 - Um ovo por dia: depois de chocar, o próximo chega à meia-noite. Passos de um ovo que ainda não chocou continuam valendo no dia seguinte.
 - O botão **OVO** no menu mostra os passos (ou "!" quando está pronto). Tudo fica no banco (`0011_ovo_ginasios.sql`).
@@ -224,3 +227,14 @@ No mapa dos Ginásios, toque na **LIGA** no fim da estrada. Ela abre quando voc�
 ### O que o banco valida (e o que não)
 
 Na Liga e nos duelos, o banco controla tudo o que dá para controlar sem rodar a batalha no servidor: quem pode entrar (8 insígnias, time registrado e completo), a ordem das lutas, o tempo mínimo de cada luta (20 s), um prêmio por título/vitória com limites diários, os times usados nos duelos e o registro de desistências. O resultado de cada turno ainda é calculado no navegador, então alguém que sabe mexer no console ainda pode forjar uma vitória, mas só dentro desses limites (no máximo 1 título pago por dia e 5 duelos pagos por dia).
+
+## Mapa da cidade
+
+- Abra pelo item **MAPA** no menu (ou `#mapa`). O treinador anda pela **Vila Aurora**, uma cidade original do POKE HUB.
+- **Controles**: setas ou WASD andam, Shift corre, Enter, Espaço ou Z falam com as pessoas e leem placas. No celular aparecem um direcional (dá para deslizar o dedo) e os botões A (falar) e B (segure para correr).
+- **Prédios**: ande até a porta para entrar. Casa (Ovo diário), PC, Market, Laboratório (Pokédex), Arena (Batalha de cartas e Amigos), Escola (Quem é esse Pokémon?) e os 8 Ginásios, cada um com o número na placa. Ginásio ainda bloqueado fica com a porta trancada.
+- **Liga**: fica ao norte, atrás da cerca. O guarda só sai do portão quando o treinador tem as 8 insígnias.
+- **Grama alta**: cada passo nela tem 10% de chance de um Pokémon selvagem aparecer; aí o jogo vai direto para a Captura.
+- **Ovo**: a cada 25 passos no mapa o ovo ganha 1 passo (no máximo 1 a cada 5 s e 10 por dia, controlado no banco).
+- **Salvo na conta**: a posição, a direção e o visual do treinador (`pokehub_town`). Ao sair de um prédio, ele aparece na porta, do lado de fora.
+- **Arte**: [Tiny City](https://kenney.nl/assets/tiny-city) (prédios, calçadas, árvores, postes e pessoas), [Tiny Town](https://kenney.nl/assets/tiny-town) (grama, cerca, placas) e [RPG Urban Pack](https://kenney.nl/assets/rpg-urban-pack) (o treinador andando nas 4 direções), todos de Kenney, licença CC0 (domínio público). Os arquivos ficam em `public/assets/kenney/`. O Tiny City não tem grama nem personagem com animação de andar, por isso os outros dois pacotes. A grama alta é desenhada pelo próprio jogo.
