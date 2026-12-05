@@ -1161,6 +1161,11 @@ button.du-slot{cursor:pointer}
 .tw-ab{display:flex;gap:14px;align-items:center;transform:rotate(-18deg)}
 .tw-ab button{width:64px;height:64px;border-radius:50%;border:3px solid #1a1a1a;font-family:var(--f-pix);font-size:16px;color:#fff;box-shadow:3px 3px 0 #000;touch-action:none}
 #twa{background:#d6312b;margin-top:-26px}#twb{background:#4a5580}
+.tw-ask{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+.tw-ask button{font-family:var(--f-pix);font-size:10px;padding:8px 12px;border:3px solid #1a1a1a;background:#fff;color:#1a1a1a;box-shadow:2px 2px 0 #000;cursor:pointer}
+.tw-ask button:not(.on){color:#8a8a8a}.tw-ask button:not(.on)::first-letter{color:transparent}
+.tw-ask button.on{background:#ffd34d}
+.tabsel button.backmap{background:#3f9a45;border-color:#3f9a45;color:#fff;box-shadow:3px 3px 0 #1a1a1a}
 .tw-ab button.on,.tw-ab button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
 .tw-keys{font-size:13px}
 @media (pointer:coarse),(max-width:760px){.tw-pad{display:flex}.tw-keys{display:none}}
@@ -1294,6 +1299,7 @@ button.du-slot{cursor:pointer}
       </div>
       <div class="sp"></div>
       <div class="tabsel" role="group" aria-label="Modo">
+        <button id="m-back" class="home backmap" hidden title="Voltar para onde você estava no mapa">◀ Voltar ao mapa</button>
         <button id="m-home" class="home" aria-pressed="false">◀ Menu</button>
         <button id="m-town" aria-pressed="false">Mapa</button>
         <button id="m-dex" aria-pressed="true">Pokédex</button>
@@ -1430,7 +1436,7 @@ button.du-slot{cursor:pointer}
       <div class="tw-ab"><button id="twb" aria-label="B: segure para correr">B</button><button id="twa" aria-label="A: falar ou ler">A</button></div>
     </div>
     <p class="note tw-keys"><b>Setas</b> ou <b>WASD</b> andam · <b>Shift</b> corre · <b>Enter</b>, <b>Espaço</b> ou <b>Z</b> falam com as pessoas e leem placas · ande até uma porta para entrar no prédio.</p>
-    <p class="note">Na grama alta aparecem Pokémon selvagens e você vai direto para a Captura. Os prédios abrem os outros modos: PC, Market, Laboratório (Pokédex), Arena (Batalha), Escola (Quem é?), sua casa (Ovo), os 8 Ginásios e, com as 8 insígnias, a Liga. A cada 25 passos no mapa o ovo ganha 1 passo (até 10 por dia). A sua posição fica salva na conta. Arte: Tiny City, Tiny Town e RPG Urban Pack, de Kenney (CC0).</p>
+    <p class="note">Na grama alta aparecem Pokémon selvagens e você vai direto para a Captura. Entre nos prédios e fale com quem está lá dentro: PC, Market, Laboratório (Pokédex), Arena (Batalha e Amigos), Escola (Quem é?), sua casa (Ovo), os 8 Ginásios e, com as 8 insígnias, a Liga. Nos modos abertos pelo mapa, o botão verde "Voltar ao mapa" leva de volta para o mesmo lugar; para sair do prédio, passe pelo capacho da porta. A cada 25 passos no mapa o ovo ganha 1 passo (até 10 por dia). A sua posição fica salva na conta. Arte: Tiny City, Tiny Town, RPG Urban Pack, Roguelike RPG e Roguelike Indoors, de Kenney (CC0).</p>
   </div>
 </main>
 
@@ -2037,6 +2043,8 @@ function setMode(m){
   Music.play(TRACK[m] || 'hub');
   if (m !== 'safari') Safari.leave();
   if (m !== 'town') Town.leave();
+  if (m === 'hub') Town.from = false;
+  $('#m-back').hidden = !(Town.from && m !== 'town' && m !== 'hub');
   if (!hub) Arena.stop();
   if (hub) { Market.leave(); Bag.leave(); Egg.leave(); closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
   $('#modeTitle').textContent = TITLES[m];
@@ -2061,6 +2069,7 @@ $('#m-pc').addEventListener('click', () => { location.hash = 'pc'; });
 $('#m-market').addEventListener('click', () => { location.hash = 'market'; });
 $('#m-dex').addEventListener('click', () => { location.hash = 'dex'; });
 $('#m-town').addEventListener('click', () => { location.hash = 'mapa'; });
+$('#m-back').addEventListener('click', () => { location.hash = 'mapa'; });
 $('#m-home').addEventListener('click', () => { location.hash = 'menu'; });
 $('#m-rank').addEventListener('click', () => { location.hash = 'ranking'; });
 // ---------- hub menu
@@ -4001,7 +4010,7 @@ const Gym = (() => {
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!$('#gymmap').hidden) drawMap(); }, 150); });
   Rank.onProfile(() => { load(); });
   if (Rank.me) setTimeout(load, 700);
-  return { get mode(){ return Y.mode; }, set mode(v){ Y.mode = v; }, get count(){ return count(); }, isOpen, has: n => Y.won.has(n), select(n){ Y.sel = n; }, enter, showMap, showBt, tabs, load, mini, team, hand, level, serverStart, won, paint };
+  return { get mode(){ return Y.mode; }, set mode(v){ Y.mode = v; }, get count(){ return count(); }, isOpen, has: n => Y.won.has(n), select(n){ Y.sel = n; }, challenge, enter, showMap, showBt, tabs, load, mini, team, hand, level, serverStart, won, paint };
 })();
 
 // ---------- Liga Pokémon (Elite 4 + Campeã, depois das 8 insígnias) e Hall da Fama
@@ -4529,7 +4538,8 @@ const EGG_MINI = '<svg class="eggmini" viewBox="0 0 16 20" shape-rendering="cris
 S.tab = store.get('dex-tab') || 'sobre';
 // ---------- Mapa da cidade (#mapa): andar com o personagem visto de cima
 // Arte: Kenney (CC0) — Tiny City (prédios, calçada, árvores, poste, pessoas), Tiny Town (grama, árvores, cerca, placa)
-// e RPG Urban Pack (personagem com 4 direções). Arquivos em assets/kenney/. A grama alta é desenhada aqui.
+// RPG Urban Pack (personagem com 4 direções), Roguelike Base e Roguelike Indoor (interiores). Arquivos em assets/kenney/.
+// A grama alta, as paredes laterais e o capacho da saída são desenhados aqui.
 const Town = (() => {
   const TS = 16, MW = 52, MH = 42, SKINS = 6, WALK_EGG = 25, GOAL_WALK = 10;
   const DX = [0, 0, -1, 1], DY = [1, -1, 0, 0];          // dir: 0 baixo, 1 cima, 2 esquerda, 3 direita
@@ -4540,8 +4550,9 @@ const Town = (() => {
   const ids = () => ({ p_profile: Rank.me.id, p_secret: Rank.me.secret });
   const one = x => Array.isArray(x) ? x[0] : x;
   const lkey = () => 'pokehub-town:' + (Rank.me && Rank.me.id || 'local');
-  const idx = (x, y) => y * MW + x;
-  const inb = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
+  let M = null, Z = null;                                   // M = a vila; Z = cena atual (a vila ou uma sala)
+  const idx = (x, y) => y * (Z ? Z.w : MW) + x;
+  const inb = (x, y) => x >= 0 && y >= 0 && x < (Z ? Z.w : MW) && y < (Z ? Z.h : MH);
   const wait = ms => new Promise(z => setTimeout(z, ms));
   const ligaOpen = () => Gym.count >= 8;
   const GUARD = [25, 10], GUARD_OFF = [24, 12];
@@ -4549,16 +4560,18 @@ const Town = (() => {
 
   // ----- imagens
   const IMG = {};
+  const SP = { base: 17, indoor: 17 };                     // os pacotes Roguelike têm 1 px entre os tiles
+  const blit = (c, sh, col, row, dx, dy, s = 1) => { const p = SP[sh] || TS; c.drawImage(IMG[sh], col * p, row * p, TS, TS, dx, dy, TS * s, TS * s); };
   function loadImgs(){
     if (T.imgP) return T.imgP;
     const get = (k, src) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { IMG[k] = im; ok(); }; im.onerror = () => no(new Error(src)); im.src = src; });
-    T.imgP = Promise.all([get('city', 'assets/kenney/tiny-city.png'), get('town', 'assets/kenney/tiny-town.png'), get('chars', 'assets/kenney/urban-chars.png')]);
+    T.imgP = Promise.all([get('city', 'assets/kenney/tiny-city.png'), get('town', 'assets/kenney/tiny-town.png'), get('chars', 'assets/kenney/urban-chars.png'),
+      get('base', 'assets/kenney/roguelike-base.png'), get('indoor', 'assets/kenney/roguelike-indoor.png')]);
     T.imgP.catch(() => { T.imgP = null; });
     return T.imgP;
   }
 
   // ----- o mapa (original: Vila Aurora)
-  let M = null;
   function build(){
     const g = new Array(MW * MH), obj = [], solid = new Uint8Array(MW * MH), kind = new Uint8Array(MW * MH), at = new Map(), plates = [], blds = [], npcs = [];
     const H = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -4641,7 +4654,7 @@ const Town = (() => {
     npc(0, 10, 27, 31, ['Ande pela grama alta! Quando um Pokémon aparecer, você vai direto para a Captura.', 'Cada 25 passos no mapa contam 1 passo para o seu ovo (até 10 por dia).']);
     npcs.push({ skin: 2, x: 35, y: 17, dir: 0, lines: ['Os ginásios abrem em ordem: vença o 1 para liberar o 2, e assim por diante.', 'Com as 8 insígnias, o guarda abre o portão da Liga lá no norte.'] });
     for (const n of npcs) solid[idx(n.x, n.y)] = 1;
-    return { g, obj, solid, kind, at, plates, blds, npcs };
+    return { id: 'vila', w: MW, h: MH, g, obj, solid, kind, at, plates, blds, npcs };
   }
 
   // ----- desenho da camada fixa (uma vez)
@@ -4669,15 +4682,15 @@ const Town = (() => {
       const t = M.g[idx(x, y)];
       if (t[0] === 'tall') c.drawImage(M.tall, x * TS, y * TS); else c.drawImage(IMG[t[0]], t[1] * TS, t[2] * TS, TS, TS, x * TS, y * TS, TS, TS);
     }
-    for (const [sh, col, row, x, y] of M.obj) c.drawImage(IMG[sh], col * TS, row * TS, TS, TS, x * TS, y * TS, TS, TS);
+    for (const [sh, col, row, x, y] of M.obj) blit(c, sh, col, row, x * TS, y * TS);
     for (const p of M.plates) plate(c, p);
     M.cv = cv;
   }
 
   // ----- regras de movimento
   function blocked(x, y){
-    if (!inb(x, y) || M.solid[idx(x, y)]) return true;
-    const g = guardAt(); if (x === g[0] && y === g[1]) return true;
+    if (!inb(x, y) || Z.solid[idx(x, y)]) return true;
+    if (Z === M) { const g = guardAt(); if (x === g[0] && y === g[1]) return true; }
     return false;
   }
   const okSpot = (x, y) => Number.isInteger(x) && Number.isInteger(y) && inb(x, y) && !blocked(x, y) && M.kind[idx(x, y)] !== 2 && !(y <= 10 && !ligaOpen());
@@ -4686,34 +4699,200 @@ const Town = (() => {
     if (b.liga && !ligaOpen()) return ['A Liga só abre para quem tem as 8 insígnias.'];
     return null;
   }
+  const bumpS = t => { if (t - T.bump > 320) { T.bump = t; Music.blip(130, .05); } };
   function tryMove(d, t){
     if (T.dir !== d) T.dir = d;
     if (t < T.hold) return;
     const nx = T.x + DX[d], ny = T.y + DY[d];
     if (blocked(nx, ny)) { if (t - T.bump > 320) { T.bump = t; Music.blip(130, .05); } return; }
-    if (M.kind[idx(nx, ny)] === 2) {
+    if (Z.kind[idx(nx, ny)] === 4 && d !== 0) { bumpS(t); return; }
+    if (Z.kind[idx(nx, ny)] === 2) {
       if (d !== 1) { if (t - T.bump > 320) { T.bump = t; Music.blip(130, .05); } return; }
-      const lock = doorLock(M.at.get(idx(nx, ny)).b); if (lock) { T.keys = []; say(lock); return; }
+      const lock = doorLock(Z.at.get(idx(nx, ny)).b); if (lock) { T.keys = []; say(lock); return; }
     }
     T.mv = { fx: T.x, fy: T.y, tx: nx, ty: ny, t0: t, dur: T.run ? 125 : 215, p: 0 }; T.stepN ^= 1;
   }
   function arrive(){
     T.dirty = true; T.walked++; if (T.cool > 0) T.cool--;
-    if (T.walked % WALK_EGG === 0) eggStep();
-    const k = M.kind[idx(T.x, T.y)];
-    if (k === 2) { enterDoor(M.at.get(idx(T.x, T.y)).b); return; }
+    if (T.walked % WALK_EGG === 0 && Z === M) eggStep();
+    const k = Z.kind[idx(T.x, T.y)];
+    if (k === 2) { enterDoor(Z.at.get(idx(T.x, T.y)).b); return; }
+    if (k === 4) { exitRoom(); return; }
     if (k === 1) { Music.blip(220 + Math.random() * 60, .03); if (T.cool <= 0 && Math.random() < .1) { encounter(); return; } }
     hud(); scheduleSave();
   }
+  // ----- prédios por dentro: porta abre, tela escurece, e o treinador entra na sala
   async function enterDoor(b){
-    T.busy = true; T.keys = []; Music.blip(523, .06); setTimeout(() => Music.blip(784, .08), 90);
-    T.y += 1; T.dir = 0; T.cool = 3;            // ao voltar, o treinador aparece do lado de fora
-    save();
-    await fade();
-    T.busy = false;
-    if (b.gym) Gym.select(b.gym); else if (b.liga) Gym.select(9);
-    location.hash = b.go;
+    T.busy = true; T.keys = [];
+    Music.blip(523, .06); setTimeout(() => Music.blip(784, .08), 90);
+    T.door = { x: T.x, y: T.y, t: performance.now() };
+    await wait(220);
+    await dark(true);
+    T.door = null; T.out = { x: T.x, y: T.y + 1 };
+    goRoom(b);
+    await wait(120);
+    await dark(false);
+    T.busy = false; hud(); save();
   }
+  function goRoom(b){
+    if (!b.room) b.room = makeRoom(b);
+    if (!b.room.cv && IMG.base) renderRoom(b.room);
+    if (!T.out || Z === M) T.out = T.out || { x: b.x + b.door, y: b.y + b.rh + 2 };
+    Z = b.room; T.room = b.room; T.x = Z.entry[0]; T.y = Z.entry[1]; T.dir = 1; T.mv = null;
+    return Z;
+  }
+  async function exitRoom(){
+    T.busy = true; T.keys = []; Music.blip(784, .06); setTimeout(() => Music.blip(523, .08), 90);
+    await dark(true);
+    const b = Z.b, o = T.out || { x: b.x + b.door, y: b.y + b.rh + 2 };
+    Z = M; T.room = null; T.x = o.x; T.y = o.y; T.dir = 0; T.cool = 3; T.from = false; T.out = null;
+    await wait(100); await dark(false);
+    T.busy = false; hud(); save();
+  }
+  // conversa com quem atende: a última fala pergunta se quer abrir o modo
+  function run(a){
+    const L = typeof a.lines === 'function' ? a.lines() : a.lines;
+    if (!a.go) { say(L); return; }
+    say(L, null, { q: typeof a.ask === 'function' ? a.ask() : a.ask, yes: a.yes, go: () => open(a) });
+  }
+  async function open(a){
+    T.busy = true; T.keys = []; T.from = true;
+    Music.blip(880, .06); setTimeout(() => Music.blip(1320, .08), 90);
+    await dark(true);
+    T.busy = false; T.back = true; save();
+    if (typeof a.go === 'function') a.go(); else location.hash = a.go;
+  }
+  function goBack(){ location.hash = 'mapa'; }
+
+  const CARPET = { teal: 7, green: 10, orange: 13, gframe: 16, oframe: 19, tframe: 22 };
+  function makeRoom(b){
+    const D = (b.gym ? ROOM.gym : ROOM[b.id])(b);
+    const w = D.w || 13, h = D.h || 10, I = (x, y) => y * w + x, ex = D.exit != null ? D.exit : w >> 1;
+    const R = { id: b.id, b, name: D.name, w, h, D, solid: new Uint8Array(w * h), kind: new Uint8Array(w * h), at: new Map(), npcs: [], obj: [], deco: [], carpets: [], exit: [ex, h - 1], entry: [ex, h - 2] };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (y < 2 || x === 0 || x === w - 1 || y === h - 1) R.solid[I(x, y)] = 1;
+    R.solid[I(ex, h - 1)] = 0; R.kind[I(ex, h - 1)] = 4;
+    D.build({
+      put: (sh, c, r, x, y, block = true) => { R.obj.push([sh, c, r, x, y]); if (block) R.solid[I(x, y)] = 1; },
+      act: (x, y, a) => R.at.set(I(x, y), { t: 'act', a }),
+      block: (x, y) => { R.solid[I(x, y)] = 1; },
+      npc: n => { R.npcs.push(n); R.solid[I(n.x, n.y)] = 1; },
+      carpet: (x0, y0, x1, y1, k) => R.carpets.push([x0, y0, x1, y1, CARPET[k]]),
+      draw: f => R.deco.push(f),
+    }, R);
+    return R;
+  }
+  function renderRoom(R){
+    const D = R.D, w = R.w, h = R.h, [ex, ey] = R.exit;
+    const cv = document.createElement('canvas'); cv.width = w * TS; cv.height = h * TS; const c = cv.getContext('2d');
+    const [fs, fc, fr] = D.floor;
+    for (let y = 2; y < h - 1; y++) for (let x = 1; x < w - 1; x++) blit(c, fs, fc, fr, x * TS, y * TS);
+    blit(c, fs, fc, fr, ex * TS, ey * TS);
+    for (const [x0, y0, x1, y1, r0] of R.carpets) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++)
+      blit(c, 'base', 10 + (x === x0 ? 0 : x === x1 ? 2 : 1), r0 + (y === y0 ? 0 : y === y1 ? 2 : 1), x * TS, y * TS);
+    // parede do fundo (2 linhas de tijolo), sombra no pé da parede, laterais e frente
+    const [wa, wb] = D.wall || [[6, 4], [7, 5]];
+    for (let x = 0; x < w; x++) { blit(c, 'base', wa[0], wa[1], x * TS, 0); blit(c, 'base', wb[0], wb[1], x * TS, TS); }
+    c.fillStyle = 'rgba(20,10,20,.22)'; c.fillRect(0, 2 * TS, w * TS, 3);
+    c.fillStyle = '#3f2631'; c.fillRect(0, 0, w * TS, 2); c.fillRect(0, 2 * TS - 1, w * TS, 1);
+    const wall = (x0, y0, ww, hh) => { c.fillStyle = '#3f2631'; c.fillRect(x0, y0, ww, hh); c.fillStyle = '#6b4a35'; c.fillRect(x0 + 2, y0 + 2, ww - 4, hh - 4); c.fillStyle = '#86603f'; c.fillRect(x0 + 2, y0 + 2, ww - 4, 2); };
+    wall(0, 0, TS, h * TS); wall((w - 1) * TS, 0, TS, h * TS);
+    wall(0, (h - 1) * TS, ex * TS, TS); wall((ex + 1) * TS, (h - 1) * TS, (w - ex - 1) * TS, TS);
+    // capacho da porta
+    c.fillStyle = '#3f2631'; c.fillRect(ex * TS + 1, ey * TS + 3, 14, 11); c.fillStyle = '#b5523b'; c.fillRect(ex * TS + 2, ey * TS + 4, 12, 9);
+    c.fillStyle = '#e0862f'; for (let i = 0; i < 3; i++) c.fillRect(ex * TS + 3, ey * TS + 5 + i * 3, 10, 1);
+    for (const [sh, col, row, x, y] of R.obj) blit(c, sh, col, row, x * TS, y * TS);
+    for (const f of R.deco) f(c);
+    R.cv = cv;
+  }
+  function nest(c, x, y){
+    const X = x * TS, Y = y * TS;
+    c.fillStyle = '#3f2631'; c.fillRect(X + 1, Y + 9, 14, 6); c.fillStyle = '#9a5f22'; c.fillRect(X + 2, Y + 10, 12, 4); c.fillStyle = '#c98a3a'; c.fillRect(X + 3, Y + 10, 10, 1);
+    c.fillStyle = '#3f2631'; c.fillRect(X + 6, Y + 1, 4, 1); c.fillRect(X + 5, Y + 2, 6, 1); c.fillRect(X + 4, Y + 3, 8, 8);
+    c.fillStyle = '#fff6dc'; c.fillRect(X + 6, Y + 2, 4, 1); c.fillRect(X + 5, Y + 3, 6, 7);
+    c.fillStyle = '#5cc44a'; c.fillRect(X + 6, Y + 4, 2, 2); c.fillRect(X + 9, Y + 6, 2, 2); c.fillStyle = '#fff'; c.fillRect(X + 6, Y + 3, 1, 1);
+  }
+  const plant = (A, ...xy) => xy.forEach(([x, y], i) => A.put('indoor', 16 + (i % 2), 0, x, y));
+  const ROOM = {
+    pc: () => ({ name: 'PC DA VILA', floor: ['base', 7, 2], build(A){
+      const act = { lines: ['Olá! Este é o PC da Vila Aurora.', 'Os Pokémon que você captura ficam guardados nas caixas daqui.'], ask: 'Abrir as caixas do PC?', go: 'pc' };
+      [0, 1, 2, 3, 2, 1, 0].forEach((k, i) => { A.put('indoor', k, 14, 3 + i, 4); A.act(3 + i, 4, act); });
+      A.npc({ x: 6, y: 3, spr: ['city', 0, 9], act });
+      const pcA = { lines: ['É o computador do PC. Na tela aparecem as suas caixas de Pokémon.'], ask: 'Ligar o computador?', go: 'pc' };
+      for (const x of [10, 11]) { A.put('indoor', x + 15, 8, x, 2); A.put('indoor', x + 15, 9, x, 3); A.act(x, 3, pcA); }
+      A.carpet(4, 6, 8, 7, 'teal');
+      plant(A, [1, 2], [1, 8], [11, 8]);
+      A.put('indoor', 20, 12, 3, 1); A.put('indoor', 21, 12, 4, 1); A.put('indoor', 19, 13, 8, 1);
+    } }),
+    market: () => ({ name: 'POKE MARKET', floor: ['base', 8, 2], build(A){
+      const act = { lines: ['Bem-vindo ao Poké Market!', 'Temos Poké, Great e Ultra Balls, e também Berries, Potions e Revive.'], ask: 'Ver os produtos?', go: 'market' };
+      const SH = [['base', 16, 6], ['indoor', 19, 17], ['base', 17, 6], ['indoor', 20, 17], ['base', 18, 6], ['indoor', 21, 17]];
+      for (let x = 1; x <= 11; x++) { const t = SH[(x - 1) % SH.length]; A.put(t[0], t[1], t[2], x, 2); A.act(x, 2, { lines: ['Prateleiras cheias de frutas, Berries e Poké Bolas.'] }); }
+      [5, 6, 4, 0].forEach((k, i) => { A.put('indoor', k, 14, 1 + i, 5); A.act(1 + i, 5, act); });
+      A.npc({ x: 2, y: 4, spr: ['city', 0, 10], act });
+      for (const [y, r] of [[5, 4], [7, 5]]) for (let i = 0; i < 3; i++) { A.put('base', 11 + i, r, 7 + i, y); A.act(7 + i, y, { lines: ['Produtos em promoção. O caixa fica no balcão da esquerda.'] }); }
+      A.put('base', 23, 0, 11, 4); A.put('base', 24, 0, 11, 5); A.put('base', 26, 0, 11, 7);
+      plant(A, [1, 8]);
+    } }),
+    gym: b => { const n = b.gym, g = GYMS[n - 1];
+      const CK = { rock: 'orange', water: 'teal', electric: 'oframe', grass: 'green', poison: 'tframe', psychic: 'gframe', fire: 'orange', ground: 'oframe' };
+      return { name: `GINASIO ${n}`, floor: ['base', 6, 2], build(A){
+        const act = { lines: () => Gym.has(n) ? ['De volta, treinador?', `A Insígnia ${g.badge} já é sua. A revanche não dá PokéMoedas, mas vale o treino.`]
+                                         : [`Eu sou ${g.leader}, líder do Ginásio de ${g.city}!`, `Meus Pokémon são do tipo ${TYPE_PT[g.t]}. Vença e a Insígnia ${g.badge} é sua.`],
+          ask: () => Gym.has(n) ? 'Quer a revanche?' : 'Começar a batalha?', yes: 'BATALHAR',
+          go: () => { location.hash = 'ginasios'; setTimeout(() => Gym.challenge(n), 80); } };
+        A.carpet(5, 3, 7, 8, CK[g.t] || 'teal');
+        A.npc({ x: 6, y: 3, skin: n % 6, dir: 0, act });
+        for (const [x, y] of [[3, 3], [9, 3], [3, 6], [9, 6]]) { A.put('base', 15, 5, x, y); A.act(x, y, { lines: [`Uma estátua do Ginásio de ${g.city}. Embaixo está escrito: Líder ${g.leader}.`] }); }
+        for (const x of [2, 4, 8, 10]) A.put('base', 51, [0, 3, 6][n % 3], x, 1);
+        A.draw(c => plate(c, { x: 6 * TS + 8 - Math.round((String(n).length * 4 + 3) / 2), y: TS + 3, txt: String(n), col: g.col }));
+      } };
+    },
+    liga: () => ({ name: 'LIGA POKEMON', w: 15, h: 12, floor: ['base', 7, 2], build(A){
+      const act = { lines: ['Bem-vindo à LIGA POKÉMON!', 'Escolha 5 cartas e vença Neve, Tora, Morgana, Draco e a Campeã Aurora, uma luta depois da outra.'], ask: 'Entrar na Liga?', yes: 'ENTRAR',
+        go: () => { Gym.select(9); location.hash = 'ginasios'; } };
+      A.carpet(6, 3, 8, 10, 'oframe');
+      A.npc({ x: 7, y: 3, skin: 4, dir: 0, act });
+      for (const y of [4, 6, 8]) for (const x of [4, 10]) { A.put('base', 15, 5, x, y); A.act(x, y, { lines: ['A estátua de um campeão do Hall da Fama.'] }); }
+      for (const x of [2, 5, 9, 12]) A.put('base', 51, 0, x, 1);
+      plant(A, [1, 2], [13, 2], [1, 10], [13, 10]);
+      A.draw(c => plate(c, { x: 7 * TS + 8 - 9, y: TS + 3, txt: 'LIGA', col: '#e0a81c' }));
+    } }),
+    casa: () => ({ name: 'SUA CASA', floor: ['base', 8, 2], build(A){
+      const egg = { lines: ['O ovo do dia está aqui no ninho, quentinho perto da lareira.'], ask: 'Olhar o ovo?', go: 'ovo' };
+      A.put('base', 13, 0, 6, 1);
+      A.block(6, 3); A.act(6, 3, egg); A.draw(c => nest(c, 6, 3));
+      A.put('base', 17, 3, 10, 2); A.put('base', 17, 4, 10, 3);
+      A.put('base', 26, 5, 11, 2); A.put('base', 26, 6, 11, 3);
+      A.put('indoor', 23, 8, 1, 2); A.put('indoor', 24, 8, 2, 2); A.put('indoor', 23, 9, 1, 3); A.put('indoor', 24, 9, 2, 3);
+      A.act(1, 3, { lines: ['Um piano. Você toca umas notas da música da vila.'] }); A.act(2, 3, { lines: ['Um piano. Você toca umas notas da música da vila.'] });
+      A.put('base', 19, 6, 3, 6); A.put('base', 20, 6, 4, 6);
+      A.carpet(5, 5, 7, 6, 'green');
+      A.npc({ x: 9, y: 6, skin: 1, dir: 0, lines: ['Bom dia! O seu ovo está no ninho, perto da lareira.', 'Para sair, é só passar pelo capacho da porta.'] });
+      plant(A, [1, 8], [11, 8]);
+    } }),
+    lab: () => ({ name: 'LABORATORIO', floor: ['base', 7, 2], build(A){
+      const act = { lines: ['Olá! Eu estudo todos os Pokémon.', 'A Pokédex tem os 1.025, com tipos, evoluções e golpes. Cada ficha que você abre conta no Ranking.'], ask: 'Abrir a Pokédex?', go: 'dex' };
+      const BK = [46, 47, 48, 49, 43, 44, 45];
+      for (let x = 1; x <= 11; x++) { A.put('base', BK[x % BK.length], 14, x, 2); A.act(x, 2, { lines: ['Livros sobre os Pokémon de todas as regiões.'] }); }
+      A.npc({ x: 6, y: 4, skin: 2, dir: 0, act });
+      for (const [x, k] of [[2, 7], [3, 8], [9, 4], [10, 7]]) { A.put('indoor', k, 14, x, 6); A.act(x, 6, { lines: ['Equipamentos do laboratório. Melhor não mexer.'] }); }
+      plant(A, [1, 8], [11, 8]);
+    } }),
+    arena: () => ({ name: 'ARENA', floor: ['base', 6, 2], build(A){
+      A.carpet(3, 3, 9, 7, 'gframe');
+      A.npc({ x: 2, y: 5, skin: 3, dir: 3, act: { lines: ['Eu sou o juiz da Arena.', 'Aqui se joga a Batalha de cartas livre: 5 cartas contra a CPU.'], ask: 'Jogar uma partida livre?', yes: 'JOGAR', go: 'batalha' } });
+      A.npc({ x: 10, y: 5, skin: 5, dir: 2, act: { lines: ['Aqui a gente desafia os times dos amigos!', 'Registre 5 Pokémon do seu PC e lute contra os times dos outros treinadores.'], ask: 'Ir para a Batalha contra amigos?', go: 'amigos' } });
+      for (const x of [2, 4, 8, 10]) A.put('base', 51, 3, x, 1);
+      plant(A, [1, 2], [11, 2], [1, 8], [11, 8]);
+    } }),
+    escola: () => ({ name: 'ESCOLA', floor: ['base', 8, 2], build(A){
+      const act = { lines: ['Bem-vindo à aula!', 'Eu mostro a silhueta e você diz qual Pokémon é. Cada acerto seguido aumenta a sua sequência.'], ask: 'Começar o "Quem é esse Pokémon?"', yes: 'COMECAR', go: 'jogo' };
+      for (let i = 0; i < 3; i++) { A.put('indoor', 16 + i, 14, 5 + i, 1); A.act(5 + i, 1, act); }
+      A.npc({ x: 8, y: 3, skin: 1, dir: 0, act });
+      for (const y of [5, 7]) for (const x of [2, 4, 8, 10]) { A.put('base', 25, 4, x, y); A.act(x, y, { lines: ['Uma carteira com um caderno cheio de desenhos de Pokémon.'] }); }
+      plant(A, [1, 2], [11, 2]);
+    } }),
+  };
   async function encounter(){
     T.busy = true; T.keys = []; T.bang = performance.now();
     Music.blip(880, .06); setTimeout(() => Music.blip(1175, .12), 100);
@@ -4721,39 +4900,57 @@ const Town = (() => {
     if (!T.active) { T.busy = false; return; }
     say(['Um Pokémon selvagem está se mexendo na grama!']); T.dlg.auto = true;
     await fade(3);
-    T.dlg = null; showMsg(null); T.cool = 4; save(); T.busy = false;
+    T.dlg = null; showMsg(null); T.cool = 4; save(); T.busy = false; T.from = true;
     location.hash = 'captura';
   }
   async function fade(n = 1){
-    const f = $('#twflash'); if (reduced) { await wait(250); return; }
+    const f = $('#twflash'); f.style.background = '#fff'; if (reduced) { await wait(250); return; }
     f.hidden = false;
     for (let i = 0; i < n; i++) await f.animate([{ opacity: 0 }, { opacity: n > 1 ? .95 : 1 }, { opacity: n > 1 ? 0 : 1 }], { duration: n > 1 ? 260 : 380, fill: 'forwards' }).finished;
     setTimeout(() => { f.hidden = true; f.getAnimations().forEach(a => a.cancel()); }, 400);
+  }
+  // escurece (dir = 1) ou clareia (dir = 0) a tela, como ao passar por uma porta
+  async function dark(on){
+    const f = $('#twflash'); f.style.background = '#000'; f.getAnimations().forEach(a => a.cancel());
+    f.hidden = false; f.style.opacity = on ? 0 : 1;
+    if (!reduced) await f.animate([{ opacity: on ? 0 : 1 }, { opacity: on ? 1 : 0 }], { duration: 260, fill: 'forwards' }).finished;
+    f.getAnimations().forEach(a => a.cancel()); f.style.opacity = on ? 1 : 0; if (!on) f.hidden = true;
   }
   function eggStep(){
     Egg.step('walk').then(r => { if (r && r.gained) pop(`+1 PASSO NO OVO (${r.steps}/20)`); hud(); });
   }
 
-  // ----- conversa
-  function say(lines, done){ T.dlg = { lines: lines.slice(), i: 0, done }; showMsg(T.dlg.lines[0], lines.length > 1); Music.blip(990, .03); }
+  // ----- conversa (a última fala pode ter uma pergunta SIM / NÃO)
+  function say(lines, done, ask){ T.dlg = { lines: lines.slice(), i: 0, done, ask, sel: 0 }; if (ask) T.dlg.lines.push(ask.q); paintDlg(); Music.blip(990, .03); }
+  function paintDlg(){
+    const d = T.dlg; if (!d) { showMsg(null); return; }
+    const last = d.i === d.lines.length - 1;
+    if (last && d.ask) { const m = $('#twmsg'); m.hidden = false;
+      m.innerHTML = `${esc(d.lines[d.i])}<span class="tw-ask"><button data-yes="1" class="${d.sel === 0 ? 'on' : ''}">▶ ${esc(d.ask.yes || 'SIM')}</button><button data-yes="0" class="${d.sel === 1 ? 'on' : ''}">▶ ${esc(d.ask.no || 'NAO')}</button></span>`; return; }
+    showMsg(d.lines[d.i], !last);
+  }
   function showMsg(txt, more){ const m = $('#twmsg'); m.hidden = !txt; if (txt) m.innerHTML = `${esc(txt)}${more ? ' <b class="tw-more">▼</b>' : ''}`; }
-  function next(){
+  function next(yes){
     const d = T.dlg; if (!d || d.auto) return;
-    d.i++; if (d.i < d.lines.length) { showMsg(d.lines[d.i], d.i < d.lines.length - 1); Music.blip(990, .03); return; }
+    const last = d.i === d.lines.length - 1;
+    if (last && d.ask) { const ok = yes != null ? yes : d.sel === 0; T.dlg = null; showMsg(null); Music.blip(ok ? 1320 : 440, .05); if (ok) d.ask.go(); else if (d.done) d.done(); return; }
+    d.i++; if (d.i < d.lines.length) { paintDlg(); Music.blip(990, .03); return; }
     T.dlg = null; showMsg(null); if (d.done) d.done();
   }
+  function choose(k){ const d = T.dlg; if (!d || !d.ask || d.i !== d.lines.length - 1) return false; d.sel = k; Music.blip(660, .03); paintDlg(); return true; }
   function pop(txt){ T.pop = { txt, t: performance.now() }; }
   function interact(){
     if (T.busy || T.mv) return;
     if (T.dlg) { next(); return; }
     const fx = T.x + DX[T.dir], fy = T.y + DY[T.dir]; if (!inb(fx, fy)) return;
-    const g = guardAt();
+    const g = Z === M ? guardAt() : [-1, -1];
     if (fx === g[0] && fy === g[1]) {
       say(ligaOpen() ? ['Você tem as 8 insígnias! O portão da Liga está aberto. Boa sorte!'] : [`Alto lá! Só passa quem tem as 8 insígnias. Você tem ${Gym.count}.`]); return; }
-    const n = M.npcs.find(p => p.x === fx && p.y === fy);
-    if (n) { n.dir = [1, 0, 3, 2][T.dir]; say(n.lines); return; }
-    const a = M.at.get(idx(fx, fy)); if (!a) return;
+    const n = Z.npcs.find(p => p.x === fx && p.y === fy);
+    if (n) { if (n.skin != null) n.dir = [1, 0, 3, 2][T.dir]; if (n.act) run(n.act); else say(n.lines); return; }
+    const a = Z.at.get(idx(fx, fy)); if (!a) return;
     if (a.t === 'talk') { say(a.lines); return; }
+    if (a.t === 'act') { run(a.a); return; }
     const b = a.b;
     if (b.gym) { const gy = GYMS[b.gym - 1], has = Gym.has(b.gym);
       say([`${b.name} · ${gy.city}`, `Líder ${gy.leader} · tipo ${TYPE_PT[gy.t]} · Insígnia ${gy.badge}${has ? ' (já é sua)' : ''}.`, Gym.isOpen(b.gym) ? 'A porta fica embaixo: entre para desafiar o líder.' : `Trancado: vença o Ginásio ${b.gym - 1} primeiro.`]); return; }
@@ -4766,13 +4963,15 @@ const Town = (() => {
   async function save(){
     clearTimeout(T.saveT); if (!Rank.me) return;
     T.dirty = false;
-    store.set(lkey(), JSON.stringify({ x: T.x, y: T.y, dir: T.dir, skin: T.skin }));
-    if (online()) { try { await Rank.rpc('pokehub_town_save', { ...ids(), p_x: T.x, p_y: T.y, p_dir: T.dir, p_skin: T.skin }); } catch (e) { console.warn('mapa', e.message); } }
+    const o = Z && Z !== M && T.out ? { x: T.out.x, y: T.out.y, dir: 0 } : { x: T.x, y: T.y, dir: T.dir };   // dentro de um prédio, guarda a porta
+    store.set(lkey(), JSON.stringify({ ...o, skin: T.skin }));
+    if (online()) { try { await Rank.rpc('pokehub_town_save', { ...ids(), p_x: o.x, p_y: o.y, p_dir: o.dir, p_skin: T.skin }); } catch (e) { console.warn('mapa', e.message); } }
   }
   async function load(){
     let d = null;
     if (online()) { try { d = one(await Rank.rpc('pokehub_town_state', ids())); } catch (e) { console.warn('mapa', e.message); } }
     if (!d) { try { d = JSON.parse(store.get(lkey()) || 'null'); } catch (e) {} }
+    Z = M; T.room = null;
     if (d && okSpot(d.x, d.y)) { T.x = d.x; T.y = d.y; T.dir = (d.dir | 0) % 4; } else { [T.x, T.y] = START; T.dir = 0; }
     T.skin = d && d.skin != null ? (d.skin | 0) % SKINS : 0;
     T.loaded = true;
@@ -4789,22 +4988,25 @@ const Town = (() => {
     let px = T.x * TS, py = T.y * TS;
     if (T.mv) { px = (T.mv.fx + (T.mv.tx - T.mv.fx) * T.mv.p) * TS; py = (T.mv.fy + (T.mv.ty - T.mv.fy) * T.mv.p) * TS; }
     const fit = (p, v, m) => m <= v ? (m - v) / 2 : Math.max(0, Math.min(m - v, p - v / 2));
-    let cx = fit(px + TS / 2, vw, MW * TS), cy = fit(py + TS / 2, vh, MH * TS);
+    let cx = fit(px + TS / 2, vw, Z.w * TS), cy = fit(py + TS / 2, vh, Z.h * TS);
     cx = Math.round(cx * s) / s; cy = Math.round(cy * s) / s;
     c.imageSmoothingEnabled = false;
-    c.fillStyle = '#3f2631'; c.fillRect(0, 0, cv.width, cv.height);
-    c.drawImage(M.cv, cx, cy, vw, vh, 0, 0, cv.width, cv.height);
+    c.fillStyle = Z === M ? '#3f2631' : '#1b1420'; c.fillRect(0, 0, cv.width, cv.height);
+    if (Z === M) c.drawImage(Z.cv, cx, cy, vw, vh, 0, 0, cv.width, cv.height);
+    else { const ox = Math.round(-cx * s), oy = Math.round(-cy * s); c.drawImage(Z.cv, ox, oy, Z.w * TS * s, Z.h * TS * s); }
     const X = v => Math.round((v - cx) * s), Y = v => Math.round((v - cy) * s);
     const shadow = (x, y) => { c.fillStyle = 'rgba(30,20,30,.28)'; c.fillRect(X(x + 3), Y(y + 14), 10 * s, 2 * s); };
     // guarda do portão e pessoas que viram
-    const g = guardAt(); c.drawImage(IMG.city, 1 * TS, 10 * TS, TS, TS, X(g[0] * TS), Y(g[1] * TS), TS * s, TS * s);
-    for (const n of M.npcs) { shadow(n.x * TS, n.y * TS); drawChar(c, n.skin, n.dir, 0, X(n.x * TS), Y(n.y * TS - 2), s); }
+    if (Z === M) { const g = guardAt(); c.drawImage(IMG.city, 1 * TS, 10 * TS, TS, TS, X(g[0] * TS), Y(g[1] * TS), TS * s, TS * s); }
+    for (const n of Z.npcs) { shadow(n.x * TS, n.y * TS); if (n.skin != null) drawChar(c, n.skin, n.dir, 0, X(n.x * TS), Y(n.y * TS - 2), s); else blit(c, n.spr[0], n.spr[1], n.spr[2], X(n.x * TS), Y(n.y * TS), s); }
+    if (T.door) { const k = Math.min(1, (t - T.door.t) / 160); c.fillStyle = '#1b1420'; c.fillRect(X(T.door.x * TS + 3), Y(T.door.y * TS + 3 + 11 * (1 - k)), 10 * s, Math.round(11 * k) * s); }
+    if (Z !== M && Math.abs(T.x - Z.exit[0]) + Math.abs(T.y - Z.exit[1]) <= 2 && !T.mv) { const b = Math.floor(t / 400) % 2; c.fillStyle = '#ffd34d'; const ax = X(Z.exit[0] * TS + 5), ay = Y(Z.exit[1] * TS + 4 + b); c.fillRect(ax, ay, 6 * s, 2 * s); c.fillRect(ax + s, ay + 2 * s, 4 * s, 2 * s); c.fillRect(ax + 2 * s, ay + 4 * s, 2 * s, 2 * s); }
     // jogador
     const fr = T.mv && T.mv.p < .55 ? 1 + T.stepN : 0;
     shadow(px, py); drawChar(c, T.skin, T.dir, fr, X(px), Y(py - 2), s);
     // pernas escondidas na grama alta
     const gx = T.mv ? (T.mv.p < .5 ? T.mv.fx : T.mv.tx) : T.x, gy = T.mv ? (T.mv.p < .5 ? T.mv.fy : T.mv.ty) : T.y;
-    if (M.kind[idx(gx, gy)] === 1) c.drawImage(M.tall, 0, 12, TS, 4, X(px), Y(gy * TS + 12), TS * s, 4 * s);
+    if (Z.kind[idx(gx, gy)] === 1) c.drawImage(M.tall, 0, 12, TS, 4, X(px), Y(gy * TS + 12), TS * s, 4 * s);
     // "!" do encontro
     if (T.bang && t - T.bang < 900) {
       const bx = X(px + 4), by = Y(py - 16), u = s;
@@ -4833,7 +5035,7 @@ const Town = (() => {
     T.s = Math.max(2, Math.round(Math.min(cv.width / ((coarse ? 11 : 15) * TS), cv.height / ((coarse ? 9 : 11) * TS))));
   }
   function hud(){
-    const place = T.y <= 9 ? 'PLANALTO DA LIGA' : M && M.kind[idx(T.x, T.y)] === 1 ? 'GRAMA ALTA' : 'VILA AURORA';
+    const place = Z && Z !== M ? Z.name : T.y <= 9 ? 'PLANALTO DA LIGA' : M && M.kind[idx(T.x, T.y)] === 1 ? 'GRAMA ALTA' : 'VILA AURORA';
     $('#twplace').textContent = place;
     $('#twstat').textContent = `INSIGNIAS ${Gym.count}/8${Egg.hud()}`;
   }
@@ -4844,7 +5046,8 @@ const Town = (() => {
   const releaseDir = d => { T.keys = T.keys.filter(k => k !== d); };
   document.addEventListener('keydown', e => {
     if (!T.active || e.target.closest('input,select,textarea,.modal')) return;
-    if (e.key in KEYS) { e.preventDefault(); if (!e.repeat) pressDir(KEYS[e.key]); return; }
+    if (e.key in KEYS) { e.preventDefault(); if (T.dlg && T.dlg.ask) { const k = KEYS[e.key]; if (!e.repeat && (k === 2 || k === 3)) choose(k === 2 ? 0 : 1); return; } if (!e.repeat) pressDir(KEYS[e.key]); return; }
+    if ((e.key === 'Escape' || e.key === 'x' || e.key === 'X' || e.key === 'Backspace') && T.dlg && T.dlg.ask && T.dlg.i === T.dlg.lines.length - 1) { e.preventDefault(); next(false); return; }
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'z' || e.key === 'Z') { if (e.target.closest('button') && e.key !== 'z' && e.key !== 'Z' && !e.target.closest('#twpad')) return; e.preventDefault(); if (!e.repeat) interact(); return; }
     if (e.key === 'Shift' || e.key === 'x' || e.key === 'X') T.run = true;
   });
@@ -4859,7 +5062,7 @@ const Town = (() => {
     return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 2 : 3) : (dy < 0 ? 1 : 0);
   }
   function padSet(d){
-    if (T.pad === d) return; if (T.pad != null) releaseDir(T.pad); T.pad = d; if (d != null) pressDir(d);
+    if (T.pad === d) return; if (T.pad != null) releaseDir(T.pad); T.pad = d; if (d != null && T.dlg && T.dlg.ask && (d === 2 || d === 3)) choose(d === 2 ? 0 : 1); else if (d != null) pressDir(d);
     dpad.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('on', +b.dataset.d === d));
   }
   dpad.addEventListener('pointerdown', e => { e.preventDefault(); try { dpad.setPointerCapture(e.pointerId); } catch (x) {} padSet(padDir(e)); });
@@ -4868,34 +5071,40 @@ const Town = (() => {
   $('#twa').addEventListener('pointerdown', e => { e.preventDefault(); interact(); });
   $('#twa').addEventListener('click', e => { if (e.detail === 0) interact(); });
   const bb = $('#twb');
-  bb.addEventListener('pointerdown', e => { e.preventDefault(); T.run = true; bb.classList.add('on'); try { bb.setPointerCapture(e.pointerId); } catch (x) {} });
+  bb.addEventListener('pointerdown', e => { e.preventDefault(); if (T.dlg && T.dlg.ask && T.dlg.i === T.dlg.lines.length - 1) { next(false); return; } T.run = true; bb.classList.add('on'); try { bb.setPointerCapture(e.pointerId); } catch (x) {} });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) bb.addEventListener(ev, () => { T.run = false; bb.classList.remove('on'); });
-  $('#twmsg').addEventListener('click', () => { if (T.dlg) next(); });
-  $('#twcv').addEventListener('click', () => { if (T.dlg) next(); });
+  $('#twmsg').addEventListener('click', e => { const b = e.target.closest('[data-yes]'); if (b) { next(b.dataset.yes === '1'); return; } if (T.dlg) next(); });
+  $('#twcv').addEventListener('click', () => { if (T.dlg && !T.dlg.ask) next(); });
   $('#twskin').addEventListener('click', () => { T.skin = (T.skin + 1) % SKINS; Music.blip(880, .05); save(); });
   $('#twhelp').addEventListener('click', intro);
-  function intro(){ say(['Bem-vindo à VILA AURORA!', 'Ande com as setas ou WASD (no celular, com o direcional). Segure Shift ou B para correr.', 'A, Enter ou Espaço: falar com as pessoas e ler placas. Para entrar num prédio, ande até a porta.', 'Na grama alta aparecem Pokémon selvagens. A cada 25 passos, o seu ovo ganha 1 passo (até 10 por dia).']); }
+  function intro(){ say(['Bem-vindo à VILA AURORA!', 'Ande com as setas ou WASD (no celular, com o direcional). Segure Shift ou B para correr.', 'A, Enter ou Espaço: falar com as pessoas e ler placas. Para entrar num prédio, ande até a porta. Lá dentro, fale com quem está no balcão.', 'Na grama alta aparecem Pokémon selvagens. A cada 25 passos, o seu ovo ganha 1 passo (até 10 por dia).']); }
 
   async function enter(){
     T.active = true; T.keys = []; T.mv = null; T.busy = false; T.dlg = null; showMsg(null);
     resize();
     if (!M) M = build();
+    if (!Z) Z = M;
     try { await loadImgs(); } catch (e) { showMsg('Não foi possível carregar a arte do mapa. Recarregue a página.'); return; }
     if (!M.cv) renderStatic();
     if (!T.loaded) await load();
     if (!T.active) return;
+    if (Z !== M && !Z.cv) renderRoom(Z);
     T.cool = 3; hud();
     cancelAnimationFrame(T.raf); T.raf = requestAnimationFrame(frame);
+    const back = T.back; T.back = false;
+    if (back) { const f = $('#twflash'); f.style.background = '#000'; f.style.opacity = 1; f.hidden = false; await dark(false); }
+    else { $('#twflash').hidden = true; }
     if (!store.get('pokehub-town-hello')) { store.set('pokehub-town-hello', '1'); intro(); }
   }
   function leave(){
     if (!T.active) return;
-    T.active = false; cancelAnimationFrame(T.raf); T.keys = []; T.run = false; padSet(null); T.mv = null; T.dlg = null;
+    T.active = false; cancelAnimationFrame(T.raf); T.keys = []; T.run = false; padSet(null); T.mv = null; T.dlg = null; T.door = null;
     if (T.dirty) save();
   }
   Rank.onProfile(() => { T.loaded = false; });
-  return { enter, leave, hud, get map(){ return M; }, get state(){ return { x: T.x, y: T.y, dir: T.dir, skin: T.skin, busy: T.busy, dlg: !!T.dlg }; }, _t: T };
+  return { enter, leave, hud, get map(){ return M; }, get from(){ return T.from; }, set from(v){ T.from = v; }, goBack, room: id => { const b = M && M.blds.find(x => x.id === id); return b ? goRoom(b) : null; }, get state(){ return { x: T.x, y: T.y, dir: T.dir, skin: T.skin, busy: T.busy, dlg: !!T.dlg }; }, _t: T };
 })();
+
 
 boot().catch(err => { $('#count').textContent = 'Não foi possível carregar os dados. Recarregue a página para tentar de novo.'; console.error(err); });
 })();

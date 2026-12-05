@@ -4,3 +4,5 @@ Arquivos desta pasta (licença CC0, domínio público), por Kenney (www.kenney.n
 - urban-chars.png: RPG Urban Pack, recorte dos personagens (4 direções x 3 quadros)  https://kenney.nl/assets/rpg-urban-pack
 
 License: Creative Commons Zero, CC0  http://creativecommons.org/publicdomain/zero/1.0/
+- roguelike-base.png: Roguelike RPG Pack (base), Spritesheet/roguelikeSheet_transparent.png  https://kenney.nl/assets/roguelike-rpg-pack
+- roguelike-indoor.png: Roguelike Indoor Pack, Tilesheets/roguelikeIndoor_transparent.png  https://kenney.nl/assets/roguelike-indoors
