@@ -1534,7 +1534,7 @@ button.du-slot{cursor:pointer}
     <div class="fg-stage" id="fgstage"><canvas id="fgcv" width="240" height="360" role="img" aria-label="Safari fujão: o seu Pokémon embaixo foge das bolas que o treinador lança de cima."></canvas></div>
     <div class="fg-msg" id="fgmsg" aria-live="polite"></div>
     <p class="note fg-keys"><b>Celular:</b> arraste o dedo em qualquer lugar da tela (o Pokémon anda junto, sem ficar embaixo do dedo). <b>Computador:</b> o Pokémon segue o mouse, ou use <b>setas</b>/<b>WASD</b> (<b>Shift</b> anda devagar). <b>P</b> ou <b>Esc</b> pausa.</p>
-    <p class="note">Você é um Pokémon selvagem no Safari e um treinador quer te capturar. Ele lança Safari Balls e Poké Balls, depois Great Balls (rápidas e mais resistentes), Ultra Balls (perseguem você) e bolas que quicam nas paredes; depois de 30 segundos todas aguentam um golpe a mais. De tempos em tempos vem uma chuva de bolas blindadas (contorno vermelho, não quebram): ache o buraco para passar. O seu Pokémon ataca sozinho: destrua as bolas (+5 a +15) e acerte o treinador para encher a barra de tontura (+50 e ele para de lançar por 2 segundos; depois fica alguns segundos imune). Só o pontinho branco no meio do Pokémon conta para ser pego. Pegue a Oran Berry (+1 vida) e a Smoke Ball (5 s de fumaça que destrói as bolas). São 3 vidas: cada bola que te pega balança e você escapa, mas a terceira é GOTCHA. Pontos: 10 por segundo de fuga mais os bônus. Cada 50 pontos vale 1 PokéMoeda (até 60 por fuga e 300 por dia; fugas com menos de 15 segundos não pagam). O recorde entra no Ranking.</p>
+    <p class="note">Você é um Pokémon selvagem no Safari e um treinador quer te capturar. Você começa no 1º estágio e evolui com o tempo (aos 35 e aos 85 segundos), ganhando um golpe mais forte do seu tipo: raios de fogo, água e gelo, choques, ondas psíquicas, bolas sombrias, folhas, rochas, lâminas de ar, estrelas e mais. O PP Up que cai do céu aumenta o poder do golpe (até o nível 5); ser pego tira 1 nível. Ele lança Safari Balls e Poké Balls, depois Great Balls (rápidas e mais resistentes), Ultra Balls (perseguem você) e bolas que quicam nas paredes; depois de 30 segundos todas aguentam um golpe a mais. De tempos em tempos vem uma chuva de bolas blindadas (contorno vermelho, não quebram): ache o buraco para passar. O seu Pokémon ataca sozinho: destrua as bolas (+5 a +15) e acerte o treinador para encher a barra de tontura (+50 e ele para de lançar por 2 segundos; depois fica alguns segundos imune). Só o pontinho branco no meio do Pokémon conta para ser pego. Pegue a Oran Berry (+1 vida) e a Smoke Ball (5 s de fumaça que destrói as bolas). São 3 vidas: cada bola que te pega balança e você escapa, mas a terceira é GOTCHA. Pontos: 10 por segundo de fuga mais os bônus. Cada 50 pontos vale 1 PokéMoeda (até 60 por fuga e 300 por dia; fugas com menos de 15 segundos não pagam). O recorde entra no Ranking.</p>
   </div>
 </main>
 
@@ -5168,7 +5168,29 @@ const Fuga = (() => {
     ultra:  { r: 7, top: '#34342e', band: '#ffd34d', hp: 3, pts: 15 } };
   const TCOL = { normal:'#e8e8c8', fire:'#ff8a3d', water:'#5da9ff', grass:'#7be05a', electric:'#ffe14d', ice:'#a8f0f0', fighting:'#ff7a5c', poison:'#d070e0',
     ground:'#e0c070', flying:'#c0b8ff', psychic:'#ff6fa0', bug:'#c8e040', rock:'#d8c060', ghost:'#a888e0', dragon:'#9a80ff', dark:'#b09080', steel:'#d0d0f0', fairy:'#ffb0d8' };
-  const F = { active: false, state: 'idle', raf: 0, last: 0, t: 0, bonus: 0, lives: 3, inv: 0, shield: 0, fire: 0, nextThrow: 1.2, nextItem: 12, rain: null, nextRain: 75,
+  // golpes por tipo: estilo do disparo e nome em cada estágio da evolução
+  const MOVES = {
+    fire:     { st: 'beam',   n: ['Brasas', 'Lança-Chamas', 'Explosão de Fogo'],      c: ['#ff5a1f', '#ffd34d'] },
+    water:    { st: 'beam',   n: ['Jato d’Água', 'Hidro Bomba', 'Canhão Hidro'],      c: ['#2f8bff', '#bfe6ff'] },
+    ice:      { st: 'beam',   n: ['Neve Pó', 'Raio de Gelo', 'Nevasca'],              c: ['#6fd8f0', '#ffffff'] },
+    electric: { st: 'bolt',   n: ['Choque do Trovão', 'Relâmpago', 'Trovão'],         c: ['#ffe14d', '#ffffff'] },
+    psychic:  { st: 'wave',   n: ['Confusão', 'Psicorraio', 'Psíquico'],              c: ['#ff6fa0', '#ffd1e6'] },
+    dragon:   { st: 'wave',   n: ['Sopro do Dragão', 'Pulso do Dragão', 'Meteoro do Dragão'], c: ['#7a5cff', '#c8b8ff'] },
+    ghost:    { st: 'orb',    n: ['Sombra Noturna', 'Bola Sombria', 'Bola Sombria'],  c: ['#4a2a78', '#b08cff'] },
+    dark:     { st: 'orb',    n: ['Mordida', 'Pulso Sombrio', 'Pulso Sombrio'],       c: ['#2a1e24', '#ff5a6a'] },
+    fairy:    { st: 'orb',    n: ['Voz Encantadora', 'Explosão Lunar', 'Explosão Lunar'], c: ['#ff9ad0', '#ffffff'] },
+    poison:   { st: 'orb',    n: ['Ácido', 'Bomba de Lodo', 'Bomba de Lodo'],         c: ['#8a3ab8', '#d88cff'] },
+    steel:    { st: 'orb',    n: ['Garra de Metal', 'Canhão de Flash', 'Canhão de Flash'], c: ['#8a96b0', '#ffffff'] },
+    grass:    { st: 'leaf',   n: ['Folha Navalha', 'Folha Mágica', 'Tempestade de Folhas'], c: ['#3fae3a', '#b8f08a'] },
+    bug:      { st: 'needle', n: ['Picada', 'Míssil de Agulha', 'Zumbido'],           c: ['#a8c020', '#f0ff90'] },
+    rock:     { st: 'rock',   n: ['Lançar Rocha', 'Deslize de Pedras', 'Gume de Pedra'], c: ['#9a7a4a', '#d8c08a'] },
+    ground:   { st: 'rock',   n: ['Tiro de Lama', 'Bomba de Lama', 'Terra Poder'],    c: ['#8a5a2a', '#c8955a'] },
+    flying:   { st: 'blade',  n: ['Rajada de Vento', 'Corte de Ar', 'Furacão'],       c: ['#d8e8ff', '#ffffff'] },
+    fighting: { st: 'aura',   n: ['Golpe Karatê', 'Esfera de Aura', 'Esfera de Aura'], c: ['#2f74e8', '#bfe6ff'] },
+    normal:   { st: 'star',   n: ['Velocidade', 'Velocidade', 'Hiper Voz'],           c: ['#ffd34d', '#ffffff'] } };
+  const EVO_AT = [35, 85];   // segundos para o 2º e o 3º estágio
+  const MAXLV = 5;
+  const F = { active: false, lv: 1, evo: null, state: 'idle', raf: 0, last: 0, t: 0, bonus: 0, lives: 3, inv: 0, shield: 0, fire: 0, nextThrow: 1.2, nextItem: 12, rain: null, nextRain: 75,
     you: null, tr: null, balls: [], shots: [], items: [], fx: [], txt: [], cap: null, keys: new Set(), drag: null, tx: null, ty: null, ptr: 'mouse',
     scroll: 0, overAt: 0, startP: null, best: 0, newBest: false, result: null, sending: false, shake: 0, flash: 0 };
   const cv = $('#fgcv'), c = cv.getContext('2d'), stage = $('#fgstage');
@@ -5187,6 +5209,7 @@ const Fuga = (() => {
   const IMG = {};
   loadImg(SPR.item('oran-berry')).then(i => { IMG.oran = i; });
   loadImg(SPR.item('smoke-ball')).then(i => { IMG.smoke = i; });
+  loadImg(SPR.item('pp-up')).then(i => { IMG.up = i; });
   // bolas desenhadas em pixel (não dependem de internet)
   const BSPR = {};
   function ballSprite(k){
@@ -5225,17 +5248,37 @@ const Fuga = (() => {
     return o;
   }
 
-  // ----- quem joga: um Pokémon selvagem sorteado (sem lendários e míticos)
-  async function pickYou(id){
-    const pool = S.index.filter(r => !/[FLM]/.test(r[6]) && S.front[r[0]]);
-    if (!pool.length) return;
-    const r = id ? S.byId.get(id) : pool[Math.floor(Math.random() * pool.length)];
+  // ----- quem joga: um Pokémon no 1º estágio de uma linha evolutiva (sem lendários e míticos); a linha é sorteada até o fim
+  const firstStage = () => {
+    if (!S.species || !S.dict) return [];
+    const out = [];
+    for (const [sid, sp] of Object.entries(S.species)) {
+      if (sp.L || sp.M) continue;
+      const ch = S.dict.chains[sp.ch]; if (!ch || ch.length < 2) continue;
+      const me = ch.find(x => x[0] === +sid); if (!me || me[1] != null) continue;
+      if (S.front[sp.def] && S.byId.has(sp.def)) out.push(+sid);
+    }
+    return out;
+  };
+  function line(sid){
+    const ch = S.dict.chains[S.species[sid].ch], out = [sid];
+    for (let cur = sid; out.length < 3;) { const kids = ch.filter(x => x[1] === cur).map(x => x[0]).filter(k => S.species[k] && S.front[S.species[k].def]); if (!kids.length) break; cur = kids[Math.floor(Math.random() * kids.length)]; out.push(cur); }
+    return out;
+  }
+  function silhouette(im){ const o = document.createElement('canvas'); o.width = o.height = 96; const g = o.getContext('2d'); if (im) g.drawImage(im, 0, 0, 96, 96); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, 96, 96); return o; }
+  async function pickYou(sid){
+    const pool = firstStage(); if (!pool.length) return;
+    if (!sid || !pool.includes(sid)) sid = pool[Math.floor(Math.random() * pool.length)];
     const back = await getBack();
-    const im = await loadImg(back[r[0]] || S.front[r[0]]);
-    F.you = { id: r[0], sid: r[2], name: r[1], type: r[3][0] || 'normal', img: im, x: W / 2, y: H - 46, flip: !back[r[0]] };
-    store.set(lkey('mon'), String(r[0]));
+    const forms = await Promise.all(line(sid).map(async s2 => { const id = S.species[s2].def, r = S.byId.get(id), im = await loadImg(back[id] || S.front[id]);
+      return { id, sid: s2, name: r[1], type: r[3][0] || 'normal', img: im, flip: !back[id], sil: silhouette(im) }; }));
+    F.you = { forms, stage: 0, x: W / 2, y: H - 46 }; useForm(0);
+    store.set(lkey('mon'), String(sid));
     hudDom();
   }
+  function useForm(k){ const Y = F.you, f = Y.forms[k]; Y.stage = k; Object.assign(Y, { id: f.id, sid: f.sid, name: f.name, type: f.type, img: f.img, flip: f.flip }); }
+  const mv = () => MOVES[F.you && F.you.type] || MOVES.normal;
+  const moveName = () => mv().n[Math.min(2, F.you ? F.you.stage : 0)];
   async function pickTrainer(){
     const t = FOES[Math.floor(Math.random() * FOES.length)];
     const fb = svgUrl(SPR.TR_FB);
@@ -5264,7 +5307,8 @@ const Fuga = (() => {
   // ----- partida
   function reset(){
     Object.assign(F, { t: 0, bonus: 0, lives: 3, inv: 0, shield: 0, fire: 0, nextThrow: 1.4, nextItem: rnd(10, 14), rain: null, nextRain: 75, balls: [], shots: [], items: [], fx: [], txt: [], cap: null, newBest: false, result: null, shake: 0, flash: 0, ready: 1.6 });
-    if (F.you) { F.you.x = W / 2; F.you.y = H - 46; }
+    if (F.you) { F.you.x = W / 2; F.you.y = H - 46; useForm(0); }
+    F.lv = 1; F.evo = null; F.nextUp = rnd(7, 9);
     if (F.tr) Object.assign(F.tr, { x: W / 2, vx: 0, stun: 0, dizzy: 0, arm: 0, say: null });
     F.tx = F.ty = null;
   }
@@ -5322,7 +5366,7 @@ const Fuga = (() => {
   }
 
   // ----- bolas
-  function spawn(kind, x, y, ang, sp, o = {}){ const B = BALLS[kind]; F.balls.push({ kind, x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: B.r, hp: B.hp + (F.t > 30 ? 1 : 0), rot: 0, ...o }); }
+  function spawn(kind, x, y, ang, sp, o = {}){ const B = BALLS[kind]; F.balls.push({ kind, x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: B.r, hp: B.hp + (F.t > 30 ? 1 : 0) + (F.you ? F.you.stage : 0) + (F.lv >= 4 ? 1 : 0), rot: 0, ...o }); }
   const speed = base => base * (1 + Math.min(F.t, 150) / 170);
   function throwBalls(){
     const T = F.tr, Y = F.you, t = F.t, x = T.x + (Math.random() < .5 ? -12 : 12), y = T.y + 14, a = Math.atan2(Y.y - y, Y.x - x);
@@ -5359,6 +5403,7 @@ const Fuga = (() => {
     if (T && T.say) { T.say.t -= dt; if (T.say.t <= 0) T.say = null; }
     if (F.state === 'ready') { F.ready -= dt; move(dt); if (F.ready <= 0) { F.state = 'play'; T.say = { txt: 'VAI, SAFARI BALL!', t: 1.4 }; } return; }
     if (F.state === 'caught') { capture(dt); return; }
+    if (F.state === 'evolve') { evolving(dt); return; }
     if (F.state !== 'play') return;
     F.t += dt; F.inv = Math.max(0, F.inv - dt); F.shield = Math.max(0, F.shield - dt);
     move(dt);
@@ -5370,7 +5415,7 @@ const Fuga = (() => {
       T.vx = clamp((want - T.x) * 2, -vmax, vmax); T.x = clamp(T.x + T.vx * dt, 18, W - 18);
       T.arm = Math.max(0, T.arm - dt);
       F.nextThrow -= dt;
-      if (F.nextThrow <= 0) { throwBalls(); F.nextThrow = Math.max(.42, 1.2 - F.t * .008) * rnd(.85, 1.15); }
+      if (F.nextThrow <= 0) { throwBalls(); F.nextThrow = Math.max(.38, 1.2 - F.t * .008) * (1 - .1 * Y.stage) * rnd(.85, 1.15); }
     }
     // chuva de bolas: fileiras com um buraco para passar
     F.nextRain -= dt;
@@ -5378,10 +5423,17 @@ const Fuga = (() => {
     if (F.rain) { const R = F.rain;
       if (R.warn > 0) R.warn -= dt;
       else { R.next -= dt; if (R.next <= 0) { for (let x = 10; x < W; x += 20) if (Math.abs(x - R.gap) > 26) spawn('safari', x, -8, Math.PI / 2, speed(100), { armor: true }); R.gap = clamp(R.gap + rnd(-50, 50), 34, W - 34); R.next = .7; if (--R.rows <= 0) { F.rain = null; F.nextRain = rnd(16, 22); } } } }
-    // tiros do Pokémon (automáticos)
+    // evolui com o tempo
+    if (Y.forms[Y.stage + 1] && F.t >= EVO_AT[Y.stage]) { F.state = 'evolve'; F.evo = { t: 0, from: Y.forms[Y.stage], to: Y.forms[Y.stage + 1] }; F.drag = null; Music.fx('shiny'); return; }
+    // golpe do Pokémon (automático)
     F.fire -= dt;
-    if (F.fire <= 0) { F.fire = .24; F.shots.push({ x: Y.x - 5, y: Y.y - 16 }, { x: Y.x + 5, y: Y.y - 16 }); }
-    for (const s of F.shots) s.y -= 330 * dt;
+    if (F.fire <= 0) shoot();
+    for (const s of F.shots) {
+      s.age += dt;
+      if (s.seek) { const tg = nearest(s); if (tg) { const cur = Math.atan2(s.vy, s.vx), want = Math.atan2(tg.y - s.y, tg.x - s.x); let d = want - cur; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; const na = cur + clamp(d, -s.seek * dt, s.seek * dt), sp = Math.hypot(s.vx, s.vy); s.vx = Math.cos(na) * sp; s.vy = Math.sin(na) * sp; } }
+      s.x += s.vx * dt; s.y += s.vy * dt; s.rot = (s.rot || 0) + dt * (s.spin || 0);
+      if (s.x < -16 || s.x > W + 16) s.dead = true;
+    }
     // bolas
     for (const b of F.balls) {
       if (b.home > 0) { b.home -= dt; const sp = Math.hypot(b.vx, b.vy), cur = Math.atan2(b.vy, b.vx), want = Math.atan2(Y.y - b.y, Y.x - b.x);
@@ -5393,10 +5445,14 @@ const Fuga = (() => {
     }
     for (const s of F.shots) {
       if (s.dead) continue;
-      if (s.y < -10) { s.dead = true; continue; }
-      for (const b of F.balls) if (!b.dead && Math.abs(s.x - b.x) < b.r + 2 && Math.abs(s.y - b.y) < b.r + 4) { s.dead = true; if (b.armor) { burst(s.x, s.y, '#fff', 2, 30); break; } if (--b.hp <= 0) kill(b, true); else { b.hit = .1; burst(b.x, b.y, '#fff', 3, 40); } break; }
+      if (s.y < -14) { s.dead = true; continue; }
+      for (const b of F.balls) if (!b.dead && !(s.hits && s.hits.has(b)) && Math.abs(s.x - b.x) < b.r + s.r && Math.abs(s.y - b.y) < b.r + s.r + 2) {
+        if (b.armor) { s.dead = true; burst(s.x, s.y, '#fff', 2, 30); break; }
+        b.hp -= s.dmg; if (s.pierce) { (s.hits ||= new Set()).add(b); s.pierce--; } else s.dead = true;
+        if (b.hp <= 0) kill(b, true); else { b.hit = .1; if (Math.random() < .5) burst(b.x, b.y, mv().c[1], 2, 40); }
+        if (s.dead) break; }
       if (!s.dead && T.stun <= 0 && Math.abs(s.x - T.x) < 15 && s.y < T.y + 20 && s.y > T.y - 22) {
-        s.dead = true; if (T.calm > 0) break; T.dizzy += 1 / 36; burst(s.x, s.y, TCOL[Y.type] || '#fff', 3, 40);
+        s.dead = true; if (T.calm > 0) continue; T.dizzy += s.dmg / 36; if (Math.random() < .5) burst(s.x, s.y, mv().c[0], 3, 40);
         if (T.dizzy >= 1) { T.dizzy = 0; T.stun = 2.2; T.calm = 6; F.bonus += 50; say(T.x, T.y + 26, 'TONTO! +50'); T.say = { txt: '@#!', t: 1 }; Music.fx('pop'); F.balls.forEach(b => { if (b.y < T.y + 60) kill(b); }); }
       }
     }
@@ -5404,11 +5460,14 @@ const Fuga = (() => {
     for (const b of F.balls) if (b.hit) b.hit = Math.max(0, b.hit - dt);
     // itens que caem do céu
     F.nextItem -= dt;
+    F.nextUp -= dt;
+    if (F.nextUp <= 0) { F.nextUp = rnd(11, 15) + F.lv * 2; if (F.lv < MAXLV) F.items.push({ k: 'up', x: rnd(24, W - 24), y: -10, vy: 48, w: 0 }); }
     if (F.nextItem <= 0) { F.nextItem = rnd(14, 20); const oran = F.lives < 3 ? Math.random() < .65 : Math.random() < .3; F.items.push({ k: oran ? 'oran' : 'smoke', x: rnd(20, W - 20), y: -10, vy: 52, w: 0 }); }
     for (const it of F.items) {
       it.y += it.vy * dt; it.w += dt; if (it.y > H + 12) it.dead = true;
       if (Math.hypot(it.x - Y.x, it.y - Y.y) < 16) { it.dead = true; Music.fx('item');
         if (it.k === 'oran') { if (F.lives < 3) { F.lives++; say(Y.x, Y.y - 24, '+1 VIDA', '#4fdc7f'); } else { F.bonus += 100; say(Y.x, Y.y - 24, '+100', '#4fdc7f'); } }
+        else if (it.k === 'up') { if (F.lv < MAXLV) { F.lv++; say(Y.x, Y.y - 24, 'PODER NV ' + F.lv, '#ffd34d'); } else { F.bonus += 100; say(Y.x, Y.y - 24, '+100', '#ffd34d'); } }
         else { F.shield = 5; say(Y.x, Y.y - 24, 'FUMACA!', '#c0c8e0'); } }
     }
     F.items = F.items.filter(i => !i.dead);
@@ -5431,6 +5490,77 @@ const Fuga = (() => {
     }
     Y.x = clamp(Y.x, 12, W - 12); Y.y = clamp(Y.y, H * .42, H - 20);
   }
+  // ----- golpes: dano por segundo parecido entre os estilos; nível (PP Up) e estágio aumentam
+  function dps(){ return 8.3 * (1 + .25 * (F.lv - 1)) * [1, 1.15, 1.3][F.you.stage]; }
+  function nearest(s){ let best = null, bd = 1e9; for (const b of F.balls) { if (b.dead || b.armor || b.y > s.y) continue; const d = Math.hypot(b.x - s.x, b.y - s.y); if (d < bd) { bd = d; best = b; } } return best; }
+  function shot(o){ F.shots.push({ age: 0, r: 2, ...o }); }
+  function shoot(){
+    const Y = F.you, M = mv(), L = F.lv, D = dps(), x = Y.x, y = Y.y - 18, up = -Math.PI / 2;
+    const fan = (n, step, sp, o) => { for (let i = 0; i < n; i++) { const a = up + (i - (n - 1) / 2) * step; shot({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, ...o }); } };
+    switch (M.st) {
+      case 'beam': case 'bolt': case 'wave': {          // raio contínuo: pedacinhos rápidos que formam o feixe
+        const iv = .05, side = L >= 3 ? (L >= 5 ? 2 : 1) : 0, w = 3 + L;
+        F.fire = iv;
+        shot({ x, y: y - 10, vx: 0, vy: -540, dmg: D * iv * (side ? .6 : 1), r: w / 2 + 2, w, ph: Math.random() * 6 });
+        for (let k = 1; k <= side; k++) for (const sg of [-1, 1]) { const a = up + sg * k * .22; shot({ x: x + sg * 6, y, vx: Math.cos(a) * 500, vy: Math.sin(a) * 500, dmg: D * iv * .4 / side, r: 2, w: 2, ph: Math.random() * 6 }); }
+        break; }
+      case 'orb': {                                    // bolas de energia grandes que atravessam
+        const iv = .42, n = L >= 4 ? 3 : L >= 2 ? 2 : 1; F.fire = iv;
+        fan(n, .2, 210, { dmg: D * iv / n * 1.1, r: 4 + Math.min(L, 4), orb: true, pierce: L >= 5 ? 2 : L >= 3 ? 1 : 0 }); break; }
+      case 'leaf': case 'needle': case 'rock': case 'blade': {   // disparos que se espalham
+        const iv = M.st === 'needle' ? .16 : .3, n = [3, 3, 5, 5, 7][L - 1], step = M.st === 'blade' ? .16 : .13; F.fire = iv;
+        fan(n, step, M.st === 'rock' ? 260 : 320, { dmg: D * iv / (n * .55), r: M.st === 'rock' ? 4 : 3, spin: M.st === 'leaf' || M.st === 'blade' ? 14 : 0 }); break; }
+      default: {                                       // estrelas e esferas que perseguem as bolas
+        const iv = .3, n = Math.ceil(L / 2) + (L >= 5 ? 1 : 0); F.fire = iv;
+        fan(n, .5, 260, { dmg: D * iv / n, r: M.st === 'aura' ? 4 : 3, seek: 5, spin: 10 }); }
+    }
+  }
+  function evolving(dt){
+    const E = F.evo; E.t += dt;
+    if (E.t >= 2.2) {
+      const Y = F.you, old = Y.name; useForm(Y.stage + 1);
+      F.state = 'play'; F.evo = null; F.inv = 1.6; F.flash = 1; F.bonus += 100; if (F.lv < MAXLV) F.lv++;
+      say(W / 2, H / 2 - 60, pixTxt(Y.name) + '!', '#9ff0cc'); say(W / 2, H / 2 - 44, pixTxt(moveName()), '#ffd34d');
+      burst(Y.x, Y.y - 6, '#fff', 24, 120); Music.fx('catch');
+      F.balls.forEach(b => { if (!b.armor && Math.hypot(b.x - Y.x, b.y - Y.y) < 120) kill(b); });
+      $('#fgmsg').textContent = `${old} evoluiu para ${Y.name}! Novo golpe: ${moveName()}.`; hudDom(); F.last = performance.now();
+    }
+  }
+  function drawShot(s){
+    const M = mv(), [c1, c2] = M.c, X = Math.round(s.x), Yy = Math.round(s.y), t = performance.now() / 1000;
+    if (s.w) {                                          // pedaço de raio
+      c.save(); c.translate(X, Yy); if (s.vx) c.rotate(Math.atan2(s.vy, s.vx) + Math.PI / 2);
+      const L = 28, w = s.w + (M.st === 'beam' ? Math.round(Math.sin(s.y / 7 + s.ph) * 1.2) : 0);
+      for (let k = 0; k < L; k += 4) {
+        let ox = 0;
+        if (M.st === 'bolt') ox = (Math.floor((s.y + k) / 5 + s.ph) % 2 ? 3 : -3);
+        if (M.st === 'wave') ox = Math.round(Math.sin((s.y + k) / 9 + t * 12) * 4);
+        c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(ox - (w >> 1) - 2, k, w + 4, 4);
+        c.fillStyle = c1; c.fillRect(ox - (w >> 1) - 1, k, w + 2, 4);
+        c.fillStyle = c2; c.fillRect(ox - (w >> 2), k, Math.max(1, w >> 1), 4);
+      }
+      c.restore();
+      if (Math.random() < .1) F.fx.push({ x: s.x + rnd(-4, 4), y: s.y + 6, vx: rnd(-20, 20), vy: rnd(10, 40), life: .25, max: .25, col: Math.random() < .5 ? c1 : c2, s: 2 });
+      return;
+    }
+    if (s.orb) {                                         // bola de energia girando
+      const r = s.r; c.fillStyle = c2; c.globalAlpha = .45; c.beginPath(); c.arc(X, Yy, r + 2 + Math.sin(t * 20) * 1, 0, 7); c.fill(); c.globalAlpha = 1;
+      c.fillStyle = '#1a1a1a'; c.beginPath(); c.arc(X, Yy, r + .5, 0, 7); c.fill();
+      c.fillStyle = c1; c.beginPath(); c.arc(X, Yy, r - .5, 0, 7); c.fill();
+      for (let i = 0; i < 3; i++) { const a = t * 9 + i * 2.1; c.fillStyle = c2; c.fillRect(Math.round(X + Math.cos(a) * (r - 1.5)) - 1, Math.round(Yy + Math.sin(a) * (r - 1.5)) - 1, 2, 2); }
+      return;
+    }
+    c.save(); c.translate(X, Yy); c.rotate(s.rot || Math.atan2(s.vy, s.vx) + Math.PI / 2); c.scale(1.6, 1.6);
+    switch (M.st) {
+      case 'leaf': c.fillStyle = '#1a1a1a'; c.fillRect(-3, -4, 6, 8); c.fillStyle = c1; c.fillRect(-2, -3, 4, 6); c.fillStyle = c2; c.fillRect(-1, -3, 1, 6); break;
+      case 'needle': c.fillStyle = c1; c.fillRect(-1, -5, 2, 9); c.fillStyle = c2; c.fillRect(-1, -5, 2, 2); break;
+      case 'rock': c.fillStyle = '#1a1a1a'; c.fillRect(-4, -4, 8, 8); c.fillStyle = c1; c.fillRect(-3, -3, 6, 6); c.fillStyle = c2; c.fillRect(-3, -3, 3, 2); break;
+      case 'blade': c.fillStyle = '#1a1a1a'; c.fillRect(-6, -2, 12, 4); c.fillStyle = c2; c.fillRect(-5, -1, 10, 2); c.fillRect(-4, -3, 2, 2); c.fillRect(2, -3, 2, 2); c.globalAlpha = .5; c.fillStyle = '#9ab8e0'; c.fillRect(-4, 1, 8, 1); break;
+      case 'aura': c.fillStyle = c2; c.globalAlpha = .5; c.beginPath(); c.arc(0, 0, 6, 0, 7); c.fill(); c.globalAlpha = 1; c.fillStyle = c1; c.beginPath(); c.arc(0, 0, 3.5, 0, 7); c.fill(); c.fillStyle = '#fff'; c.fillRect(-1, -1, 2, 2); break;
+      default: { c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(-3, -3, 7, 7); const P = ['..x..', '.xxx.', 'xxxxx', '.xxx.', 'x...x']; P.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === 'x') { c.fillStyle = j === 1 && i === 2 ? c2 : c1; c.fillRect(i - 2, j - 2, 1, 1); } })); }
+    }
+    c.restore();
+  }
   function caught(b){
     F.cap = { kind: b.kind, x: F.you.x, y: F.you.y + 6, t: 0, phase: 'suck', shakes: F.lives <= 1 ? 3 : 1 + Math.floor(Math.random() * 3), n: 0 };
     F.state = 'caught'; F.flash = 1; F.drag = null; Music.fx('pop'); F.tr.say = { txt: 'PEGUEI!', t: 1.4 };
@@ -5443,7 +5573,7 @@ const Fuga = (() => {
       if (C.n < C.shakes) Music.fx('wobble');
       else if (F.lives <= 1) { F.lives = 0; C.phase = 'done'; Music.fx('catch'); for (let i = 0; i < 3; i++) setTimeout(() => burst(C.x, C.y - 6, '#ffd34d', 6, 40), i * 140); finish(); }
       else {
-        F.lives--; F.cap = null; F.state = 'play'; F.inv = 2.2; F.shake = .3; Music.fx('escape');
+        F.lives--; if (F.lv > 1) { F.lv--; say(C.x, C.y - 40, 'PODER NV ' + F.lv, '#ff9a8a'); } F.cap = null; F.state = 'play'; F.inv = 2.2; F.shake = .3; Music.fx('escape');
         burst(C.x, C.y, BALLS[C.kind].top, 16, 110); say(C.x, C.y - 26, 'ESCAPOU!', '#fff');
         F.balls.forEach(b => { if (Math.hypot(b.x - C.x, b.y - C.y) < 90) kill(b); });
         F.last = performance.now();
@@ -5471,7 +5601,7 @@ const Fuga = (() => {
     for (const it of F.items) { const bob = Math.sin(it.w * 5) * 2, im = IMG[it.k];
       c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(it.x - 6, it.y + 9, 12, 2);
       if (im) c.drawImage(im, Math.round(it.x - 12), Math.round(it.y - 12 + bob), 24, 24);
-      else { c.fillStyle = it.k === 'oran' ? '#3f7fe0' : '#9aa0b8'; c.beginPath(); c.arc(it.x, it.y + bob, 7, 0, 7); c.fill(); }
+      else { c.fillStyle = it.k === 'oran' ? '#3f7fe0' : it.k === 'up' ? '#ffd34d' : '#9aa0b8'; c.beginPath(); c.arc(it.x, it.y + bob, 7, 0, 7); c.fill(); }
       if (Math.floor(it.w * 6) % 2) { c.fillStyle = '#fff'; c.fillRect(Math.round(it.x + 7), Math.round(it.y - 9 + bob), 2, 2); } }
     // treinador
     if (T) {
@@ -5483,10 +5613,15 @@ const Fuga = (() => {
         c.fillStyle = '#1a1a1a'; c.fillRect(bx - 1, by - 1, w + 2, 13); c.fillStyle = '#fff'; c.fillRect(bx, by, w, 11); c.fillStyle = '#1a1a1a'; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(T.say.txt, bx + 4, by + 3); }
     }
     // tiros
-    const sc = TCOL[Y && Y.type] || '#fff';
-    for (const s of F.shots) { c.fillStyle = '#1a1a1a'; c.fillRect(Math.round(s.x) - 2, Math.round(s.y) - 1, 4, 9); c.fillStyle = sc; c.fillRect(Math.round(s.x) - 1, Math.round(s.y), 2, 7); c.fillStyle = '#fff'; c.fillRect(Math.round(s.x) - 1, Math.round(s.y), 2, 2); }
+    for (const s of F.shots) drawShot(s);
     // Pokémon
-    if (Y && F.state !== 'caught' && !(F.state === 'over' && F.cap)) {
+    if (Y && F.state === 'evolve') {                    // evolução: silhueta branca piscando entre as duas formas
+      const E = F.evo, p = E.t / 2.2, hz = 3 + p * 14, which = p > .92 || Math.floor(E.t * hz) % 2 ? E.to : E.from, s = 56 + Math.sin(E.t * hz * Math.PI) * 4;
+      c.fillStyle = `rgba(255,255,255,${.15 + p * .25})`; c.beginPath(); c.arc(Y.x, Y.y - 6, 30 + p * 10, 0, 7); c.fill();
+      c.save(); c.translate(Math.round(Y.x), Math.round(Y.y - 6)); if (which.flip) c.scale(-1, 1); c.drawImage(which.sil, -s / 2, -s / 2, s, s); c.restore();
+      for (let i = 0; i < 6; i++) { const a = E.t * 4 + i * 1.05, d = 34 - p * 20; c.fillStyle = '#fff'; c.fillRect(Math.round(Y.x + Math.cos(a) * d), Math.round(Y.y - 6 + Math.sin(a) * d), 2, 2); }
+    }
+    if (Y && F.state !== 'caught' && F.state !== 'evolve' && !(F.state === 'over' && F.cap)) {
       const blink = F.inv > 0 && Math.floor(F.inv * 12) % 2;
       c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(Y.x, Y.y + 16, 13, 4, 0, 0, 7); c.fill();
       if (!blink && Y.img) { c.save(); c.translate(Math.round(Y.x), Math.round(Y.y - 6 + Math.sin(performance.now() / 140) * 1)); if (Y.flip) c.scale(-1, 1); c.drawImage(Y.img, -28, -28, 56, 56); c.restore(); }
@@ -5516,6 +5651,12 @@ const Fuga = (() => {
       txt(String(pts()).padStart(6, '0'), 4, 3, { col: '#ffd34d' });
       txt(mmss(F.t), W / 2, 3, { align: 'center' });
       for (let i = 0; i < 3; i++) heart(W - 30 + i * 9, 3, i < F.lives);
+      // golpe, nível e barra até a próxima evolução
+      c.fillStyle = 'rgba(10,16,40,.55)'; c.fillRect(0, H - 13, W, 13);
+      txt(pixTxt(moveName()), 4, H - 10, { size: 6, col: mv().c[1] === '#ffffff' ? mv().c[0] : mv().c[1] });
+      for (let i = 0; i < MAXLV; i++) { c.fillStyle = '#1a1a1a'; c.fillRect(W - 46 + i * 9, H - 10, 7, 7); c.fillStyle = i < F.lv ? '#ffd34d' : '#3a3f55'; c.fillRect(W - 45 + i * 9, H - 9, 5, 5); }
+      const st = Y.stage, nx = Y.forms[st + 1];
+      if (nx) { const a = st ? EVO_AT[st - 1] : 0, p = clamp((F.t - a) / (EVO_AT[st] - a), 0, 1); c.fillStyle = '#1a1a1a'; c.fillRect(0, 14, W, 3); c.fillStyle = '#9ff0cc'; c.fillRect(0, 15, Math.round(W * p), 1); }
     }
     if (F.flash > 0) { c.fillStyle = `rgba(255,255,255,${F.flash * .7})`; c.fillRect(0, 0, W, H); }
     // telas por cima
@@ -5524,8 +5665,10 @@ const Fuga = (() => {
     if (F.state === 'idle') {
       dim(.55);
       txt('SAFARI', W / 2, 60, { align: 'center', size: 16, col: '#ffd34d' }); txt('FUJAO', W / 2, 82, { align: 'center', size: 16, col: '#ffd34d' });
-      if (Y) { txt('VOCE E O', W / 2, 128, { align: 'center' }); txt(pixTxt(Y.name), W / 2, 142, { align: 'center', col: '#9ff0cc' }); }
-      txt('DESVIE DAS BOLAS', W / 2, 186, { align: 'center', size: 7 }); txt('E ACERTE O TREINADOR', W / 2, 198, { align: 'center', size: 7 });
+      if (Y) { txt('VOCE E O', W / 2, 120, { align: 'center' }); txt(pixTxt(Y.name), W / 2, 134, { align: 'center', col: '#9ff0cc' });
+        if (Y.forms.length > 1) txt('EVOLUI: ' + Y.forms.slice(1).map(f => pixTxt(f.name)).join(' > '), W / 2, 150, { align: 'center', size: 5 });
+        txt('GOLPE: ' + pixTxt(moveName()), W / 2, 162, { align: 'center', size: 6, col: '#ffd34d' }); }
+      txt('DESVIE DAS BOLAS', W / 2, 186, { align: 'center', size: 7 }); txt('PEGUE PP UP PARA MAIS PODER', W / 2, 198, { align: 'center', size: 6 });
       if (F.best) txt('RECORDE ' + fmtN(F.best).replace(/\./g, ' '), W / 2, 224, { align: 'center', size: 7, col: '#ffd34d' });
       if (blinkOn) txt(F.you ? 'TOQUE PARA FUGIR' : 'CARREGANDO...', W / 2, 262, { align: 'center' });
     } else if (F.state === 'ready') {
@@ -5549,9 +5692,8 @@ const Fuga = (() => {
   function frame(now){
     if (!F.active) return;
     const dt = Math.min(.05, (now - (F.last || now)) / 1000); F.last = now;
-    if (F.state !== 'pause') step(dt);
-    draw();
-    F.raf = requestAnimationFrame(frame);
+    F.raf = requestAnimationFrame(frame);   // agenda antes: um erro num quadro não congela o jogo
+    try { if (F.state !== 'pause') step(dt); draw(); } catch (e) { if (!F.err) { F.err = 1; console.error('fuga', e); } }
   }
 
   // ----- controles: arrastar (toque), mouse, teclado
@@ -5595,16 +5737,16 @@ const Fuga = (() => {
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
   addEventListener('blur', () => { F.keys.clear(); });
   $('#fgpause').addEventListener('click', e => { e.currentTarget.blur(); if (F.state === 'play') pause(true); else if (F.state === 'pause') pause(false); });
-  $('#fgswap').addEventListener('click', async e => { e.currentTarget.blur(); if (F.state === 'play' || F.state === 'ready' || F.state === 'caught') return; await pickYou(); F.state = 'idle'; Music.blip(880, .06); });
+  $('#fgswap').addEventListener('click', async e => { e.currentTarget.blur(); if (F.state === 'play' || F.state === 'ready' || F.state === 'caught') return; await pickYou(0); F.state = 'idle'; Music.blip(880, .06); });
 
   function hudDom(){
-    $('#fgwho').innerHTML = F.you ? `${S.front[F.you.id] ? `<img src="${S.front[F.you.id]}" alt="">` : ''}<span>VOCE: <b>${esc(pixTxt(F.you.name))}</b>${F.tr ? `<br>CACADOR: ${esc(pixTxt(F.tr.name))}` : ''}</span>` : 'CARREGANDO...';
+    $('#fgwho').innerHTML = F.you ? `${S.front[F.you.id] ? `<img src="${S.front[F.you.id]}" alt="">` : ''}<span>VOCE: <b>${esc(pixTxt(F.you.name))}</b> · ${esc(pixTxt(moveName()))}${F.tr ? `<br>CACADOR: ${esc(pixTxt(F.tr.name))}` : ''}</span>` : 'CARREGANDO...';
     $('#fgbest').textContent = `RECORDE ${fmtN(F.best)}`;
   }
   async function enter(){
     F.active = true; F.best = Math.max(F.best, Rank.best('fuga'));
     fit(); requestAnimationFrame(fit);
-    if (!F.you) { const saved = +store.get(lkey('mon')); await pickYou(saved && S.byId.has(saved) ? saved : 0); }
+    if (!F.you) await pickYou(+store.get(lkey('mon')) || 0);
     if (!F.tr) await pickTrainer();
     hudDom();
     if (F.state === 'play' || F.state === 'ready') pause(true);
