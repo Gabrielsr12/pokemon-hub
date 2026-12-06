@@ -20,7 +20,7 @@ Os dados vêm da base oficial da [PokéAPI v2](https://github.com/PokeAPI/pokeap
 ```
 public/            site publicado (index.html + data/ + assets/kenney/ com a arte do mapa)
 scripts/           build-config.mjs gera public/config.js com a URL e a chave do Supabase
-supabase/          migrations/0001 a 0014, o banco inteiro (rode em ordem no SQL Editor)
+supabase/          migrations/0001 a 0015, o banco inteiro (rode em ordem no SQL Editor)
 vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 ```
 
@@ -28,7 +28,7 @@ vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 
 Projeto: **pokehub** (`wandbntqhewnuotujfet`, região São Paulo).
 
-Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql`, `0012_avatar_treinador.sql`, `0013_liga_amigos.sql` e `0014_mapa_cidade.sql` (cole e clique em **Run**).
+Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql`, `0012_avatar_treinador.sql`, `0013_liga_amigos.sql`, `0014_mapa_cidade.sql` e `0015_safari_fujao.sql` (cole e clique em **Run**).
 
 O 0002, o 0003 e o 0004 devem ser rodados uma vez só: o 0004 dá 15 bolas extras a quem já jogava, o 0002 dá erro se for rodado depois do 0005, e o 0003 recria uma versão antiga da Captura (o 0010 apaga essa versão se ela existir). Do 0005 em diante, todos podem ser rodados de novo sem problema.
 
@@ -239,3 +239,16 @@ Na Liga e nos duelos, o banco controla tudo o que dá para controlar sem rodar a
 - **Ovo**: a cada 25 passos no mapa o ovo ganha 1 passo (no máximo 1 a cada 5 s e 10 por dia, controlado no banco).
 - **Salvo na conta**: a posição, a direção e o visual do treinador (`pokehub_town`). Ao sair de um prédio, ele aparece na porta, do lado de fora.
 - **Arte**: [Tiny City](https://kenney.nl/assets/tiny-city) (prédios, calçadas, árvores, postes e pessoas), [Tiny Town](https://kenney.nl/assets/tiny-town) (grama, cerca, placas) [RPG Urban Pack](https://kenney.nl/assets/rpg-urban-pack) (o treinador andando nas 4 direções), [Roguelike RPG Pack](https://kenney.nl/assets/roguelike-rpg-pack) (pisos, paredes, estantes, estátuas, tapetes) e [Roguelike Indoors](https://kenney.nl/assets/roguelike-indoors) (balcões, computadores, plantas, quadros, piano), todos de Kenney, licença CC0 (domínio público). Os arquivos ficam em `public/assets/kenney/`. O Tiny City não tem grama nem personagem com animação de andar, por isso os outros dois pacotes. A grama alta é desenhada pelo próprio jogo.
+
+## Safari fujão
+
+- Abra pelo item **SAFARI FUJAO** no menu, pela aba **Safari fujão** no topo, pelo guarda do Safari no mapa (na entrada da grama alta do sul) ou pelo link `#fuga`.
+- Shmup vertical: você é um Pokémon selvagem sorteado (sem lendários e míticos; o botão **Trocar** sorteia outro) e foge das bolas que um treinador lança de cima. O Pokémon ataca sozinho, sem parar.
+- **Controles**: no celular, arraste o dedo em qualquer lugar da tela (o Pokémon anda junto, sem ficar embaixo do dedo). No computador o Pokémon segue o mouse, ou use setas/WASD (Shift anda devagar). P ou Esc pausa; a fuga também pausa sozinha ao trocar de aba.
+- **Bolas**: Safari Ball e Poké Ball (vêm em fila mirando você), Great Ball (rápida), Ultra Ball (persegue por 1,6 s), bolas que quicam nas paredes, leque de 7 com um buraco e, a partir de 75 s, chuva de bolas blindadas (contorno vermelho, não quebram). Depois de 30 s todas aguentam um golpe a mais. Só o pontinho branco no meio do Pokémon conta para ser pego.
+- **Treinador**: acertar enche a barra de tontura (36 golpes); tonto, ele para de lançar por 2,2 s (+50 pontos) e depois fica 6 s imune.
+- **Itens**: Oran Berry (+1 vida, ou +100 com as 3 vidas cheias) e Smoke Ball (5 s de fumaça que destrói as bolas).
+- **Vidas**: 3. Cada bola que pega o Pokémon balança e ele escapa; a terceira é GOTCHA e a fuga acaba.
+- **Pontos**: 10 por segundo + 5/10/15 por bola destruída + 50 por tontura + 100 por berry extra. Recorde na aba **Safari fujão** do Ranking.
+- **PokéMoedas**: 1 a cada 50 pontos, até 60 por fuga e 300 por dia (meia-noite de Brasília). Fugas com menos de 15 s contam para o recorde, mas não pagam.
+- **No banco** (`0015_safari_fujao.sql`): `pokehub_fuga_start` abre a fuga e `pokehub_fuga_end(p_score)` fecha, recusa pontuação acima de 60 por segundo desde o começo (+100), grava o recorde (`pokehub_scores`, jogo `fuga`) e paga as moedas. Como no Quiz e na Batalha, o jogo roda no navegador, então quem sabe usar o console pode inventar uma pontuação, mas nunca acima desses tetos.

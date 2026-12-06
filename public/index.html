@@ -1169,6 +1169,20 @@ button.du-slot{cursor:pointer}
 .tw-ab button.on,.tw-ab button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
 .tw-keys{font-size:13px}
 @media (pointer:coarse),(max-width:760px){.tw-pad{display:flex}.tw-keys{display:none}}
+/* ---------- Safari fujão (#fuga) */
+.fg{display:grid;gap:10px;justify-items:center}
+.fg-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}
+.fg-who{display:flex;align-items:center;gap:6px;font-family:var(--f-pix);font-size:8px;line-height:1.6;background:#1a1a1a;color:#e9f1ff;padding:4px 10px 4px 4px;border-radius:6px;flex:1;min-width:170px}
+.fg-who img{width:36px;height:36px;image-rendering:pixelated;background:#2c6b2a;border-radius:4px}
+.fg-who b{color:#9ff0cc;font-weight:400}
+.fg-best{font-family:var(--f-pix);font-size:9px;color:#1a1a1a;background:#ffd34d;padding:8px 10px;border-radius:6px;box-shadow:2px 2px 0 #1a1a1a}
+.fg-stage{position:relative;border:4px solid #1a1a1a;border-radius:12px;overflow:hidden;background:#5fae4a;box-shadow:4px 4px 0 #000;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair;max-width:100%}
+.fg-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 2px,transparent 2px 4px)}
+#fgcv{display:block;image-rendering:pixelated;touch-action:none}
+.fg-msg{font-size:14px;text-align:center;min-height:1.5em;max-width:640px}
+.fg .note{max-width:820px}
+@media (max-width:760px){.fg-top{gap:6px}.fg-top .btn{padding:6px 10px;font-size:12px}.fg-who{flex:1 1 100%;min-width:0}.fg-best{flex:1;text-align:center}}
+@media (pointer:coarse){.fg-stage{cursor:default}}
 </style>
 
 <section class="hub" id="hubview" hidden aria-label="Menu de jogos">
@@ -1283,6 +1297,18 @@ button.du-slot{cursor:pointer}
         <rect x="1" y="24" width="30" height="1" fill="#2c6b2a"/><rect x="1" y="28" width="30" height="1" fill="#2c6b2a"/>
       </svg></span>
       <span class="lbl">CAPTURA<span class="sub">30 Poké Bolas. Lance quando a grama se mexer.</span></span></button>
+    <button class="mitem" data-go="fuga"><span class="cur">▶</span>
+      <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" fill="#1a1a1a"/><rect x="2" y="2" width="28" height="28" fill="#5fae4a"/>
+        <rect x="12" y="2" width="8" height="28" fill="#c8a86a"/><rect x="4" y="22" width="2" height="5" fill="#2c6b2a"/><rect x="26" y="8" width="2" height="5" fill="#2c6b2a"/>
+        <rect x="5" y="4" width="8" height="8" fill="#1a1a1a"/><rect x="6" y="5" width="6" height="3" fill="#6f9a3c"/><rect x="7" y="5" width="1" height="1" fill="#c9dc62"/><rect x="6" y="9" width="6" height="2" fill="#f3f3f3"/><rect x="8" y="7" width="2" height="2" fill="#fff"/>
+        <rect x="19" y="9" width="8" height="8" fill="#1a1a1a"/><rect x="20" y="10" width="6" height="3" fill="#e8402f"/><rect x="20" y="14" width="6" height="2" fill="#f3f3f3"/><rect x="22" y="12" width="2" height="2" fill="#fff"/>
+        <rect x="3" y="13" width="3" height="1" fill="#fff"/><rect x="2" y="15" width="4" height="1" fill="#fff"/><rect x="27" y="18" width="3" height="1" fill="#fff"/>
+        <rect x="11" y="18" width="10" height="10" fill="#1a1a1a"/><rect x="12" y="19" width="8" height="8" fill="#e0a85a"/><rect x="11" y="16" width="3" height="3" fill="#1a1a1a"/><rect x="18" y="16" width="3" height="3" fill="#1a1a1a"/>
+        <rect x="12" y="17" width="1" height="2" fill="#e0a85a"/><rect x="19" y="17" width="1" height="2" fill="#e0a85a"/><rect x="13" y="21" width="2" height="2" fill="#1a1a1a"/><rect x="17" y="21" width="2" height="2" fill="#1a1a1a"/><rect x="15" y="24" width="2" height="1" fill="#9a5f22"/>
+        <rect x="14" y="28" width="1" height="2" fill="#fff"/><rect x="17" y="28" width="1" height="2" fill="#fff"/>
+      </svg></span>
+      <span class="lbl">SAFARI FUJAO<span class="sub">Você é o Pokémon: fuja das Poké Bolas do treinador.</span></span></button>
     </nav>
   </div>
   <div class="press" id="press">CARREGANDO...</div>
@@ -1311,6 +1337,7 @@ button.du-slot{cursor:pointer}
         <button id="m-rank" aria-pressed="false">Ranking</button>
         <button id="m-bag" aria-pressed="false">Bolsa</button>
         <button id="m-egg" aria-pressed="false">Ovo</button>
+        <button id="m-fuga" aria-pressed="false">Safari fujão</button>
       </div>
     </div>
     <div class="controls" id="ctl">
@@ -1411,10 +1438,10 @@ button.du-slot{cursor:pointer}
 <main class="wrap" id="rankview" hidden>
   <div class="rank">
     <div class="rtabs" id="ranktabs" role="tablist">
-      <button role="tab" data-g="battle" aria-selected="true">Batalha</button><button role="tab" data-g="quiz" aria-selected="false">Quem é?</button><button role="tab" data-g="dex" aria-selected="false">Pokédex</button><button role="tab" data-g="safari" aria-selected="false">Captura</button><button role="tab" data-g="gym" aria-selected="false">Ginásios</button><button role="tab" data-g="league" aria-selected="false">Liga</button><button role="tab" data-g="duel" aria-selected="false">Amigos</button>
+      <button role="tab" data-g="battle" aria-selected="true">Batalha</button><button role="tab" data-g="quiz" aria-selected="false">Quem é?</button><button role="tab" data-g="dex" aria-selected="false">Pokédex</button><button role="tab" data-g="safari" aria-selected="false">Captura</button><button role="tab" data-g="gym" aria-selected="false">Ginásios</button><button role="tab" data-g="league" aria-selected="false">Liga</button><button role="tab" data-g="duel" aria-selected="false">Amigos</button><button role="tab" data-g="fuga" aria-selected="false">Safari fujão</button>
     </div>
     <div id="rankbody"></div>
-    <p class="note">Batalha: 100 pontos por Pokémon da CPU nocauteado e, se você vencer, mais 500, mais 150 por Pokémon seu de pé e até 200 pela vida que sobrou. Quem é?: maior sequência de acertos. Pokédex: quantos Pokémon diferentes você já abriu na ficha. Captura: quantas espécies diferentes estão no seu PC agora (soltar a última de uma espécie tira o ponto). Ginásios: quantas insígnias você já ganhou (empate: quem chegou primeiro). Liga: quantas vezes você venceu a Campeã (embaixo, o Hall da Fama com os times campeões). Amigos: vitórias desafiando times de outros treinadores.</p>
+    <p class="note">Batalha: 100 pontos por Pokémon da CPU nocauteado e, se você vencer, mais 500, mais 150 por Pokémon seu de pé e até 200 pela vida que sobrou. Quem é?: maior sequência de acertos. Pokédex: quantos Pokémon diferentes você já abriu na ficha. Captura: quantas espécies diferentes estão no seu PC agora (soltar a última de uma espécie tira o ponto). Ginásios: quantas insígnias você já ganhou (empate: quem chegou primeiro). Liga: quantas vezes você venceu a Campeã (embaixo, o Hall da Fama com os times campeões). Amigos: vitórias desafiando times de outros treinadores. Safari fujão: maior pontuação numa fuga (10 por segundo mais bolas destruídas, tonturas do treinador e berries).</p>
   </div>
 </main>
 
@@ -1487,11 +1514,27 @@ button.du-slot{cursor:pointer}
       <ul>
         <li><b>QUEM E ESSE POKEMON?</b><span class="g">+5 por acerto</span><span>Até 300 moedas por dia.</span></li>
         <li><b>BATALHA DE CARTAS</b><span class="g">+100 por vitória</span><span>Até 1.000 moedas por dia (10 vitórias).</span></li>
+        <li><b>SAFARI FUJAO</b><span class="g">+1 a cada 50 pontos</span><span>Até 60 por fuga e 300 por dia.</span></li>
         <li><b>CAPTURA</b><span class="g">+10 por captura</span><span>+15 se for uma espécie nova no PC e +50 se for brilhante.</span></li>
       </ul>
       <div class="mk-today" id="mktoday"></div>
     </div>
     <p class="note">Os itens de batalha vão para a Bag (no máximo 10 de cada) e são usados na Batalha de cartas. A bolsa guarda no máximo 30 bolas no total. Comprar quando as bolas acabaram cancela a espera da recarga; se elas acabarem de novo, a recarga grátis de 12 horas recomeça. Todo treinador começa com 100 PokéMoedas. O saldo e as compras ficam no servidor.</p>
+  </div>
+</main>
+
+<main class="wrap" id="fugaview" hidden>
+  <div class="fg">
+    <div class="fg-top">
+      <span class="fg-who" id="fgwho">CARREGANDO...</span>
+      <span class="fg-best" id="fgbest">RECORDE 0</span>
+      <button class="btn" id="fgswap" title="Sortear outro Pokémon">Trocar</button>
+      <button class="btn" id="fgpause" disabled>Pausar</button>
+    </div>
+    <div class="fg-stage" id="fgstage"><canvas id="fgcv" width="240" height="360" role="img" aria-label="Safari fujão: o seu Pokémon embaixo foge das bolas que o treinador lança de cima."></canvas></div>
+    <div class="fg-msg" id="fgmsg" aria-live="polite"></div>
+    <p class="note fg-keys"><b>Celular:</b> arraste o dedo em qualquer lugar da tela (o Pokémon anda junto, sem ficar embaixo do dedo). <b>Computador:</b> o Pokémon segue o mouse, ou use <b>setas</b>/<b>WASD</b> (<b>Shift</b> anda devagar). <b>P</b> ou <b>Esc</b> pausa.</p>
+    <p class="note">Você é um Pokémon selvagem no Safari e um treinador quer te capturar. Ele lança Safari Balls e Poké Balls, depois Great Balls (rápidas e mais resistentes), Ultra Balls (perseguem você) e bolas que quicam nas paredes; depois de 30 segundos todas aguentam um golpe a mais. De tempos em tempos vem uma chuva de bolas blindadas (contorno vermelho, não quebram): ache o buraco para passar. O seu Pokémon ataca sozinho: destrua as bolas (+5 a +15) e acerte o treinador para encher a barra de tontura (+50 e ele para de lançar por 2 segundos; depois fica alguns segundos imune). Só o pontinho branco no meio do Pokémon conta para ser pego. Pegue a Oran Berry (+1 vida) e a Smoke Ball (5 s de fumaça que destrói as bolas). São 3 vidas: cada bola que te pega balança e você escapa, mas a terceira é GOTCHA. Pontos: 10 por segundo de fuga mais os bônus. Cada 50 pontos vale 1 PokéMoeda (até 60 por fuga e 300 por dia; fugas com menos de 15 segundos não pagam). O recorde entra no Ranking.</p>
   </div>
 </main>
 
@@ -1791,6 +1834,7 @@ function route(){
   if (h === 'pc') { setMode('pc'); return; }
   if (h === 'market') { setMode('market'); return; }
   if (h === 'bolsa') { setMode('bag'); return; }
+  if (h === 'fuga') { setMode('fuga'); return; }
   const m = /^p(\d+)$/.exec(h);
   if (m && S.byId.has(+m[1])) { setMode('dex'); showDetail(+m[1]); } else if (h === 'dex') { setMode('dex'); closeDetail(true); } else { setMode('hub'); }
 }
@@ -2031,10 +2075,10 @@ function tabForms(id, d, sp){
 
 // ---------- game
 const G = { score:0, streak:0, answer:null, done:false };
-const VIEWS = { town:'#townview', dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview', egg:'#eggview' };
-const TITLES = { town:'MAPA DA CIDADE', dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKE MARKET', bag:'BAG', egg:'OVO DIARIO' };
-const TRACK = { town:'town', hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc', egg:'pc' };
-const TABS = { town:'#m-town', dex:'#m-dex', game:'#m-game', battle:'#m-battle', ranking:'#m-rank', safari:'#m-safari', pc:'#m-pc', market:'#m-market', bag:'#m-bag', egg:'#m-egg' };
+const VIEWS = { town:'#townview', dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview', egg:'#eggview', fuga:'#fugaview' };
+const TITLES = { town:'MAPA DA CIDADE', dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKE MARKET', bag:'BAG', egg:'OVO DIARIO', fuga:'SAFARI FUJAO' };
+const TRACK = { town:'town', hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc', egg:'pc', fuga:'fuga' };
+const TABS = { town:'#m-town', dex:'#m-dex', game:'#m-game', battle:'#m-battle', ranking:'#m-rank', safari:'#m-safari', pc:'#m-pc', market:'#m-market', bag:'#m-bag', egg:'#m-egg', fuga:'#m-fuga' };
 function setMode(m){
   if (m !== 'hub' && m !== 'ranking' && !Rank.me) { setMode('hub'); Rank.ask(() => setMode(m)); return; }
   const hub = m === 'hub';
@@ -2046,7 +2090,7 @@ function setMode(m){
   if (m === 'hub') Town.from = false;
   $('#m-back').hidden = !(Town.from && m !== 'town' && m !== 'hub');
   if (!hub) Arena.stop();
-  if (hub) { Market.leave(); Bag.leave(); Egg.leave(); closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
+  if (hub) { Market.leave(); Bag.leave(); Egg.leave(); Fuga.leave(); closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
   $('#modeTitle').textContent = TITLES[m];
   for (const [k, v] of Object.entries(TABS)) $(v).setAttribute('aria-pressed', k === m);
   $('#m-home').setAttribute('aria-pressed', false);
@@ -2061,9 +2105,11 @@ function setMode(m){
   if (m === 'bag') Bag.enter(); else Bag.leave();
   if (m === 'egg') Egg.enter(); else Egg.leave();
   if (m === 'town') Town.enter();
+  if (m === 'fuga') Fuga.enter(); else Fuga.leave();
 }
 $('#m-bag').addEventListener('click', () => { location.hash = 'bolsa'; });
 $('#m-egg').addEventListener('click', () => { location.hash = 'ovo'; });
+$('#m-fuga').addEventListener('click', () => { location.hash = 'fuga'; });
 $('#m-safari').addEventListener('click', () => { location.hash = 'captura'; });
 $('#m-pc').addEventListener('click', () => { location.hash = 'pc'; });
 $('#m-market').addEventListener('click', () => { location.hash = 'market'; });
@@ -2702,6 +2748,9 @@ const Music = (() => {
     safari: { name:'Captura', bpm:124, lead:'square', vol:.5,
       lead_: bars(`D5 . F#5 . A5 . F#5 . D5 . E5 . F#5 - - . | G5 . B5 . D6 . B5 . G5 . A5 . B5 - - . | A5 . F#5 . D5 . F#5 . E5 . C#5 . A4 - - . | B4 . D5 . F#5 . A5 . G5 - F#5 - E5 - D5 -`),
       bass: pulse(['D','G','A','D'], 'r . o . r . o . r . o . r . o .'.split(' ')), drums:'k...h.h.k...h.h.' },
+    fuga: { name:'Safari fujão', bpm:168, lead:'square', vol:.5,
+      lead_: bars(`E5 . E5 . G5 . A5 - E5 . D5 . C5 - D5 . | E5 . E5 . G5 . A5 - C6 . B5 . A5 - G5 . | F5 . F5 . A5 . C6 - A5 . G5 . F5 - E5 . | D5 . E5 . F5 . G5 - B5 - - . G#5 - - .`),
+      bass: pulse(['A','A','F','E'], 'r o r o r o r o r o r o r o r o'.split(' ')), drums:'k.h.s.h.k.h.s.hh' },
     pc: { name:'PC', bpm:88, lead:'triangle', vol:.75,
       lead_: bars(`C5 . E5 . G5 . E5 . C5 . E5 . G5 . B5 . | A4 . C5 . E5 . C5 . A4 . C5 . E5 . G5 . | F4 . A4 . C5 . A4 . F4 . A4 . C5 . E5 . | G4 . B4 . D5 . B4 . G4 . B4 . D5 - - .`),
       bass: pulse(['C','A','F','G'], 'r - - - . . . . o - - - . . . .'.split(' ')), drums:'k.......h.......' }
@@ -2813,8 +2862,8 @@ const Rank = (() => {
   const CFG = window.POKEHUB_CONFIG || {};
   const online = !!(CFG.supabaseUrl && CFG.supabaseKey);
   const AVATARS = [25, 1, 4, 7, 133, 152, 155, 158, 252, 255, 258, 393];
-  const GAMES = { battle: 'Batalha de cartas', quiz: 'Quem é esse Pokémon?', dex: 'Pokédex', safari: 'Captura', gym: 'Ginásios', league: 'Liga Pokémon', duel: 'Contra amigos' };
-  const UNIT = { battle: 'pontos', quiz: 'acertos seguidos', dex: 'Pokémon pesquisados', safari: 'espécies capturadas', gym: 'insígnias', league: 'títulos', duel: 'vitórias' };
+  const GAMES = { battle: 'Batalha de cartas', quiz: 'Quem é esse Pokémon?', dex: 'Pokédex', safari: 'Captura', gym: 'Ginásios', league: 'Liga Pokémon', duel: 'Contra amigos', fuga: 'Safari fujão' };
+  const UNIT = { battle: 'pontos', quiz: 'acertos seguidos', dex: 'Pokémon pesquisados', safari: 'espécies capturadas', gym: 'insígnias', league: 'títulos', duel: 'vitórias', fuga: 'pontos' };
   let me = null;
   try { me = JSON.parse(store.get('pokehub-profile') || 'null'); } catch (e) {}
   // recordes e Pokédex guardados por conta: cada perfil tem as suas chaves neste navegador
@@ -2982,7 +3031,7 @@ const Rank = (() => {
   async function submit(game, score, finished = true){
     score = Math.max(0, Math.round(score));
     if (score > (localBest[game] || 0)) { localBest[game] = score; store.set(pkey('pokehub-best'), JSON.stringify(localBest)); }
-    if (!online || !me || !me.secret || game === 'dex' || game === 'safari') return;   // Pokédex e Captura são contados no banco
+    if (!online || !me || !me.secret || game === 'dex' || game === 'safari' || game === 'fuga') return;   // Pokédex, Captura e Safari fujão são contados no banco
     try { await rpc('pokehub_submit_score', { p_profile: me.id, p_secret: me.secret, p_game: game, p_score: score, p_finished: finished }); } catch (e) { console.warn('ranking', e.message); }
   }
   // recordes da conta que estão no servidor (valem em qualquer navegador)
@@ -2993,7 +3042,7 @@ const Rank = (() => {
     try {
       const rows = await api(`pokehub_scores?select=game,best&profile_id=eq.${me.id}`);
       server = {}; for (const r of rows || []) server[r.game] = r.best;
-      for (const g of ['quiz', 'battle']) if ((server[g] || 0) > (localBest[g] || 0)) localBest[g] = server[g];
+      for (const g of ['quiz', 'battle', 'fuga']) if ((server[g] || 0) > (localBest[g] || 0)) localBest[g] = server[g];
       store.set(pkey('pokehub-best'), JSON.stringify(localBest));
       try { drawScore(); } catch (e) {}
     } catch (e) { console.warn('ranking', e.message); }
@@ -4652,6 +4701,7 @@ const Town = (() => {
     sign(24, 30, ['CUIDADO: GRAMA ALTA', 'Pokémon selvagens aparecem quando você anda pela grama.']);
     npc(0, 9, 19, 27, ['Na ARENA dá para jogar a Batalha de cartas livre ou desafiar os times dos seus amigos!']);
     npc(0, 10, 27, 31, ['Ande pela grama alta! Quando um Pokémon aparecer, você vai direto para a Captura.', 'Cada 25 passos no mapa contam 1 passo para o seu ovo (até 10 por dia).']);
+    put('city', 1, 10, 27, 36); at.set(idx(27, 36), { t: 'act', a: { lines: ['Sou o guarda do Safari. Aqui os treinadores caçam Pokémon com Safari Balls...', 'Quer ver como é do outro lado? No SAFARI FUJÃO você é o Pokémon e tem que escapar das bolas!'], ask: 'Jogar o Safari fujão?', yes: 'FUGIR', go: 'fuga' } });
     npcs.push({ skin: 2, x: 35, y: 17, dir: 0, lines: ['Os ginásios abrem em ordem: vença o 1 para liberar o 2, e assim por diante.', 'Com as 8 insígnias, o guarda abre o portão da Liga lá no norte.'] });
     for (const n of npcs) solid[idx(n.x, n.y)] = 1;
     return { id: 'vila', w: MW, h: MH, g, obj, solid, kind, at, plates, blds, npcs };
@@ -5103,6 +5153,470 @@ const Town = (() => {
   }
   Rank.onProfile(() => { T.loaded = false; });
   return { enter, leave, hud, get map(){ return M; }, get from(){ return T.from; }, set from(v){ T.from = v; }, goBack, room: id => { const b = M && M.blds.find(x => x.id === id); return b ? goRoom(b) : null; }, get state(){ return { x: T.x, y: T.y, dir: T.dir, skin: T.skin, busy: T.busy, dlg: !!T.dlg }; }, _t: T };
+})();
+
+
+// ---------- Safari fujão (#fuga): shmup vertical. Você é o Pokémon selvagem e foge das bolas do treinador.
+const Fuga = (() => {
+  const W = 240, H = 360;
+  // 1 PokéMoeda a cada 50 pontos, até 60 por fuga e 300 por dia; fuga com menos de 15 s não paga
+  const RULE = { per: 50, run: 60, day: 300, min: 15000, ttl: 3600e3 };
+  const BALLS = {
+    safari: { r: 6, top: '#6f9a3c', spot: '#c9dc62', hp: 1, pts: 5 },
+    poke:   { r: 6, top: '#e8402f', hp: 1, pts: 5 },
+    great:  { r: 6, top: '#2f74e8', band: '#ef4a3f', hp: 2, pts: 10 },
+    ultra:  { r: 7, top: '#34342e', band: '#ffd34d', hp: 3, pts: 15 } };
+  const TCOL = { normal:'#e8e8c8', fire:'#ff8a3d', water:'#5da9ff', grass:'#7be05a', electric:'#ffe14d', ice:'#a8f0f0', fighting:'#ff7a5c', poison:'#d070e0',
+    ground:'#e0c070', flying:'#c0b8ff', psychic:'#ff6fa0', bug:'#c8e040', rock:'#d8c060', ghost:'#a888e0', dragon:'#9a80ff', dark:'#b09080', steel:'#d0d0f0', fairy:'#ffb0d8' };
+  const F = { active: false, state: 'idle', raf: 0, last: 0, t: 0, bonus: 0, lives: 3, inv: 0, shield: 0, fire: 0, nextThrow: 1.2, nextItem: 12, rain: null, nextRain: 75,
+    you: null, tr: null, balls: [], shots: [], items: [], fx: [], txt: [], cap: null, keys: new Set(), drag: null, tx: null, ty: null, ptr: 'mouse',
+    scroll: 0, overAt: 0, startP: null, best: 0, newBest: false, result: null, sending: false, shake: 0, flash: 0 };
+  const cv = $('#fgcv'), c = cv.getContext('2d'), stage = $('#fgstage');
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
+  const ids = () => ({ p_profile: Rank.me.id, p_secret: Rank.me.secret });
+  const one = x => Array.isArray(x) ? x[0] : x;
+  const fmtN = n => Number(n).toLocaleString('pt-BR');
+  const pts = () => Math.floor(F.t * 10) + F.bonus;
+  const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+  // ----- imagens
+  function loadImg(src){ return new Promise(res => { if (!src) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
+  const svgUrl = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" '));
+  const IMG = {};
+  loadImg(SPR.item('oran-berry')).then(i => { IMG.oran = i; });
+  loadImg(SPR.item('smoke-ball')).then(i => { IMG.smoke = i; });
+  // bolas desenhadas em pixel (não dependem de internet)
+  const BSPR = {};
+  function ballSprite(k){
+    if (BSPR[k]) return BSPR[k];
+    const B = BALLS[k], r = B.r, d = r * 2 + 1, o = document.createElement('canvas'); o.width = o.height = d; const g = o.getContext('2d');
+    for (let y = 0; y < d; y++) for (let x = 0; x < d; x++) {
+      const dx = x - r, dy = y - r, q = Math.hypot(dx, dy); if (q > r + .35) continue;
+      let col = dy < 0 ? B.top : '#f3f3f3';
+      if (dy < 0 && k === 'great' && Math.abs(dx) >= 2 && Math.abs(dx) <= 3 && dy <= -2) col = B.band;
+      if (dy < 0 && k === 'ultra' && ((Math.abs(dx) === 3 && dy <= -1) || (dy === -3 && Math.abs(dx) <= 3))) col = B.band;
+      if (dy < 0 && k === 'safari' && ((x * 7 + y * 13) % 5 === 0)) col = B.spot;
+      if (dy === 0) col = '#1a1a1a';
+      if (q > r - .65) col = '#1a1a1a';
+      if (q <= 2.2) col = q <= 1.2 ? '#fff' : '#1a1a1a';
+      if (dx === -Math.round(r / 2) && dy === -Math.round(r / 2)) col = '#fff';
+      g.fillStyle = col; g.fillRect(x, y, 1, 1);
+    }
+    return (BSPR[k] = o);
+  }
+  // chão do Safari: grama com moitas, flores e trilhas, repetido na vertical
+  let ground = null;
+  function makeGround(){
+    const o = document.createElement('canvas'); o.width = W; o.height = H; const g = o.getContext('2d');
+    g.fillStyle = '#5fae4a'; g.fillRect(0, 0, W, H);
+    const h = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+    for (let y = 0; y < H; y += 4) for (let x = 0; x < W; x += 4) { const v = h(x, y); if (v < .18) { g.fillStyle = v < .07 ? '#4f9a3e' : '#6cbf55'; g.fillRect(x, y, 4, 4); } }
+    // trilha de terra que serpenteia
+    for (let y = 0; y < H; y += 2) { const cx = W / 2 + Math.sin(y / H * Math.PI * 2) * 60; g.fillStyle = '#c8a86a'; g.fillRect(Math.round(cx - 14), y, 28, 2); g.fillStyle = '#b8955a'; g.fillRect(Math.round(cx - 14), y, 2, 2); g.fillRect(Math.round(cx + 12), y, 2, 2); }
+    // moitas de grama alta
+    const TUFT = ['...l....', '.l.lm.l.', '.lmlmdlm', 'lmdmmdmd', 'mdDmdDmd', 'dDdDdDdD'];
+    const P = { l: '#9be08a', m: '#6cbf55', d: '#3f8f37', D: '#2c6b2a' };
+    for (let k = 0; k < 46; k++) { const x = Math.floor(h(k, 3) * (W - 16)), y = Math.floor(h(k, 9) * (H - 10)); const cx = W / 2 + Math.sin(y / H * Math.PI * 2) * 60; if (Math.abs(x + 8 - cx) < 24) continue;
+      for (const [ox, oy] of [[0, 0], [6, 2], [3, 5]]) TUFT.forEach((row, ty) => [...row].forEach((ch, tx) => { if (ch !== '.') { g.fillStyle = P[ch]; g.fillRect(x + ox + tx, y + oy + ty, 1, 1); } })); }
+    // flores
+    for (let k = 0; k < 40; k++) { const x = Math.floor(h(k, 21) * W), y = Math.floor(h(k, 33) * H); g.fillStyle = ['#fff6dc', '#ffd34d', '#ff9ab0'][k % 3]; g.fillRect(x, y, 2, 2); g.fillStyle = '#e0862f'; g.fillRect(x + 2, y + 2, 1, 1); }
+    return o;
+  }
+
+  // ----- quem joga: um Pokémon selvagem sorteado (sem lendários e míticos)
+  async function pickYou(id){
+    const pool = S.index.filter(r => !/[FLM]/.test(r[6]) && S.front[r[0]]);
+    if (!pool.length) return;
+    const r = id ? S.byId.get(id) : pool[Math.floor(Math.random() * pool.length)];
+    const back = await getBack();
+    const im = await loadImg(back[r[0]] || S.front[r[0]]);
+    F.you = { id: r[0], sid: r[2], name: r[1], type: r[3][0] || 'normal', img: im, x: W / 2, y: H - 46, flip: !back[r[0]] };
+    store.set(lkey('mon'), String(r[0]));
+    hudDom();
+  }
+  async function pickTrainer(){
+    const t = FOES[Math.floor(Math.random() * FOES.length)];
+    const fb = svgUrl(SPR.TR_FB);
+    const im = (await loadImg(SPR.trainer(t.spr))) || (await loadImg(fb));
+    F.tr = { x: W / 2, y: 40, vx: 0, img: im, name: t.name, stun: 0, dizzy: 0, arm: 0, say: null };
+    hudDom();
+  }
+  const lkey = k => 'pokehub-fuga-' + k + ':' + (Rank.me && Rank.me.id || 'local');
+
+  // ----- tamanho da tela (cabe no celular em pé)
+  function fit(){
+    if (!F.active) return;
+    const wrap = $('#fugaview .fg'), wmax = Math.min(wrap.clientWidth || W, 520);
+    const top = $('#fugaview .fg-top').offsetHeight || 40;
+    const hd = document.querySelector('header.top'), hh = hd && getComputedStyle(hd).position !== 'static' ? hd.offsetHeight : 0;
+    const avail = Math.max(300, innerHeight - hh - top - 40);
+    let h = Math.min(avail, wmax * 1.5, 780), w = h / 1.5;
+    w = Math.floor(w); h = Math.floor(w * 1.5);
+    stage.style.width = w + 'px'; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    const k = Math.max(1, Math.ceil(w * (devicePixelRatio || 1) / W));
+    if (cv.width !== W * k) { cv.width = W * k; cv.height = H * k; }
+    F.k = k; F.cssW = w;
+  }
+  addEventListener('resize', () => { if (F.active) fit(); });
+
+  // ----- partida
+  function reset(){
+    Object.assign(F, { t: 0, bonus: 0, lives: 3, inv: 0, shield: 0, fire: 0, nextThrow: 1.4, nextItem: rnd(10, 14), rain: null, nextRain: 75, balls: [], shots: [], items: [], fx: [], txt: [], cap: null, newBest: false, result: null, shake: 0, flash: 0, ready: 1.6 });
+    if (F.you) { F.you.x = W / 2; F.you.y = H - 46; }
+    if (F.tr) Object.assign(F.tr, { x: W / 2, vx: 0, stun: 0, dizzy: 0, arm: 0, say: null });
+    F.tx = F.ty = null;
+  }
+  function begin(){
+    if (!F.you || !F.tr) return;
+    reset(); F.state = 'ready'; F.best = Math.max(F.best, Rank.best('fuga'));
+    $('#fgmsg').textContent = `${F.tr.name} quer capturar ${F.you.name}! Fuja das bolas.`;
+    $('#fgpause').disabled = false; $('#fgswap').disabled = true;
+    F.startP = serverStart();
+    Music.fx('throw');
+    const hd = document.querySelector('header.top'), hh = hd && getComputedStyle(hd).position !== 'static' ? hd.offsetHeight : 0;
+    const r = stage.getBoundingClientRect(); if (r.top < hh || r.bottom > innerHeight) scrollTo({ top: scrollY + r.top - hh - 8, behavior: 'smooth' });
+  }
+  function serverStart(){
+    if (!Rank.me) return Promise.resolve();
+    if (online()) return Rank.rpc('pokehub_fuga_start', ids()).then(r => { r = one(r); if (r && r.best > F.best) F.best = r.best; }).catch(e => console.warn('fuga', e.message));
+    const d = lload(); d.at = Date.now(); lsave(d); return Promise.resolve();
+  }
+  // modo sem servidor: mesmas regras no navegador
+  const today = () => { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }); } catch (e) { return new Date().toISOString().slice(0, 10); } };
+  function lload(){ let d = null; try { d = JSON.parse(store.get(lkey('day')) || 'null'); } catch (e) {} if (!d || d.day !== today()) d = { day: today(), coins: 0, at: d && d.at || 0 }; return d; }
+  const lsave = d => store.set(lkey('day'), JSON.stringify(d));
+
+  async function finish(){
+    F.state = 'over'; F.overAt = performance.now(); $('#fgpause').disabled = true; $('#fgswap').disabled = false;
+    const score = pts(), secs = F.t;
+    const prev = F.best; F.newBest = score > F.best; if (F.newBest) F.best = score;
+    F.result = { score, secs, gained: null, reason: null };
+    let r = null;
+    if (Rank.me) {
+      if (online()) {
+        await F.startP;
+        try { r = one(await Rank.rpc('pokehub_fuga_end', { ...ids(), p_score: score })); } catch (e) { console.warn('fuga', e.message); }
+        if (r) { if (r.best > F.best) F.best = r.best; Market.credit(r.gained || 0, r.coins); }
+      } else {
+        const d = lload(), el = d.at ? Date.now() - d.at : 0; let gained = 0, reason = null;
+        if (!d.at || el > RULE.ttl) reason = 'sem_partida';
+        else if (el < RULE.min) reason = 'rapido';
+        else { gained = Math.min(Math.floor(score / RULE.per), RULE.run, RULE.day - d.coins); if (gained <= 0) { gained = 0; reason = 'limite'; } }
+        d.at = 0; d.coins += gained; lsave(d);
+        if (gained) Market.credit(gained, null);
+        r = { gained, reason, coins_today: d.coins };
+      }
+    }
+    if (r) { F.result.gained = r.gained || 0; F.result.reason = r.reason; F.result.today = r.coins_today; }
+    if (r && r.reason === 'invalida') { F.best = prev; F.newBest = false; } else Rank.submit('fuga', score);
+    const why = { rapido: 'Fuga curta demais (menos de 15 s): não paga PokéMoedas.', limite: `Você já ganhou as ${RULE.day} PokéMoedas de hoje no Safari fujão.`,
+      sem_partida: 'Esta fuga não valeu PokéMoedas (o servidor não viu o começo).', invalida: 'O servidor não aceitou esta pontuação.' }[F.result.reason];
+    $('#fgmsg').textContent = `${F.you.name} foi capturado depois de ${mmss(secs)} · ${fmtN(score)} pontos${F.result.gained ? ` · +${F.result.gained} PokéMoedas` : ''}${F.newBest ? ' · NOVO RECORDE!' : ''}${why ? ' · ' + why : ''}`;
+    hudDom();
+  }
+  function pause(on){
+    if (on && F.state === 'play') { F.state = 'pause'; F.keys.clear(); F.drag = null; $('#fgpause').textContent = 'Continuar'; }
+    else if (!on && F.state === 'pause') { F.state = 'play'; F.last = performance.now(); $('#fgpause').textContent = 'Pausar'; }
+  }
+
+  // ----- bolas
+  function spawn(kind, x, y, ang, sp, o = {}){ const B = BALLS[kind]; F.balls.push({ kind, x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: B.r, hp: B.hp + (F.t > 30 ? 1 : 0), rot: 0, ...o }); }
+  const speed = base => base * (1 + Math.min(F.t, 150) / 170);
+  function throwBalls(){
+    const T = F.tr, Y = F.you, t = F.t, x = T.x + (Math.random() < .5 ? -12 : 12), y = T.y + 14, a = Math.atan2(Y.y - y, Y.x - x);
+    const opts = [['aim', 3]];
+    if (t > 12) opts.push(['spread', 2.2]);
+    if (t > 24) opts.push(['great', 2]);
+    if (t > 36) opts.push(['ultra', 1.4]);
+    if (t > 48) opts.push(['bounce', 1.5]);
+    if (t > 62) opts.push(['fan', 1.1]);
+    let w = Math.random() * opts.reduce((s, o) => s + o[1], 0), k = 'aim';
+    for (const [n, p] of opts) { w -= p; if (w <= 0) { k = n; break; } }
+    if (k === 'aim') { const kk = Math.random() < .5 ? 'safari' : 'poke', n = t > 20 ? 3 : 2; for (let i = 0; i < n; i++) spawn(kk, x, y, a, speed(115) * (1 - i * .16)); }
+    else if (k === 'spread') for (const d of [-.32, 0, .32]) spawn('safari', x, y, a + d, speed(95));
+    else if (k === 'great') { spawn('great', x, y, a, speed(165)); if (t > 70) spawn('great', x, y, a + rnd(-.25, .25), speed(150)); }
+    else if (k === 'ultra') spawn('ultra', x, y, a, speed(80), { home: 1.6 });
+    else if (k === 'bounce') { const s = Math.random() < .5 ? -1 : 1; spawn('poke', x, y, Math.PI / 2 + s * .75, speed(120), { bounce: 2 }); spawn('poke', x, y, Math.PI / 2 - s * .75, speed(120), { bounce: 2 }); }
+    else { const gap = Math.floor(rnd(1, 6)); for (let i = 0; i < 7; i++) if (i !== gap) spawn('safari', x, y, Math.PI / 2 + (i - 3) * .3, speed(85)); }
+    T.arm = .25; Music.fx('throw');
+    if (Math.random() < .18) T.say = { txt: ['VAI, BOLA!', 'TE PEGO!', 'FICA PARADO!', 'AGORA VAI!'][Math.floor(Math.random() * 4)], t: 1.2 };
+  }
+  function burst(x, y, col, n = 10, sp = 70){ for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = rnd(.3, 1) * sp; F.fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(.3, .6), max: .6, col: i % 3 ? col : '#fff', s: Math.random() < .3 ? 3 : 2 }); } }
+  function say(x, y, txt, col = '#ffd34d'){ F.txt.push({ x: clamp(x, txt.length * 4 + 4, W - txt.length * 4 - 4), y, txt, col, life: 1 }); }
+  function kill(b, why){ b.dead = true; F.bonus += BALLS[b.kind].pts; burst(b.x, b.y, BALLS[b.kind].top, 8); if (why) say(b.x, b.y, '+' + BALLS[b.kind].pts, '#fff'); }
+
+  // ----- passo do jogo
+  function step(dt){
+    F.scroll = (F.scroll + dt * (F.state === 'play' ? 40 : 14)) % H;
+    for (const p of F.fx) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 60 * dt; p.life -= dt; }
+    F.fx = F.fx.filter(p => p.life > 0);
+    for (const s of F.txt) { s.y -= 18 * dt; s.life -= dt; }
+    F.txt = F.txt.filter(s => s.life > 0);
+    F.flash = Math.max(0, F.flash - dt * 3); F.shake = Math.max(0, F.shake - dt);
+    const T = F.tr, Y = F.you;
+    if (T && T.say) { T.say.t -= dt; if (T.say.t <= 0) T.say = null; }
+    if (F.state === 'ready') { F.ready -= dt; move(dt); if (F.ready <= 0) { F.state = 'play'; T.say = { txt: 'VAI, SAFARI BALL!', t: 1.4 }; } return; }
+    if (F.state === 'caught') { capture(dt); return; }
+    if (F.state !== 'play') return;
+    F.t += dt; F.inv = Math.max(0, F.inv - dt); F.shield = Math.max(0, F.shield - dt);
+    move(dt);
+    // treinador segue o Pokémon devagar (mais rápido com o tempo); tonto, fica parado
+    T.calm = Math.max(0, (T.calm || 0) - dt);
+    if (T.stun > 0) { T.stun -= dt; if (T.stun <= 0) { T.say = { txt: 'AI, MINHA CABECA...', t: 1 }; F.nextThrow = .8; } }
+    else {
+      const want = clamp(Y.x + Math.sin(F.t * 1.3) * 40, 20, W - 20), vmax = 50 + Math.min(F.t, 120) * .6;
+      T.vx = clamp((want - T.x) * 2, -vmax, vmax); T.x = clamp(T.x + T.vx * dt, 18, W - 18);
+      T.arm = Math.max(0, T.arm - dt);
+      F.nextThrow -= dt;
+      if (F.nextThrow <= 0) { throwBalls(); F.nextThrow = Math.max(.42, 1.2 - F.t * .008) * rnd(.85, 1.15); }
+    }
+    // chuva de bolas: fileiras com um buraco para passar
+    F.nextRain -= dt;
+    if (!F.rain && F.nextRain <= 0) { F.rain = { warn: 1.3, rows: 4, gap: rnd(40, W - 40), next: 0 }; say(W / 2, H / 2 - 40, 'CHUVA DE BOLAS!', '#ff5a4a'); Music.fx('nope'); }
+    if (F.rain) { const R = F.rain;
+      if (R.warn > 0) R.warn -= dt;
+      else { R.next -= dt; if (R.next <= 0) { for (let x = 10; x < W; x += 20) if (Math.abs(x - R.gap) > 26) spawn('safari', x, -8, Math.PI / 2, speed(100), { armor: true }); R.gap = clamp(R.gap + rnd(-50, 50), 34, W - 34); R.next = .7; if (--R.rows <= 0) { F.rain = null; F.nextRain = rnd(16, 22); } } } }
+    // tiros do Pokémon (automáticos)
+    F.fire -= dt;
+    if (F.fire <= 0) { F.fire = .24; F.shots.push({ x: Y.x - 5, y: Y.y - 16 }, { x: Y.x + 5, y: Y.y - 16 }); }
+    for (const s of F.shots) s.y -= 330 * dt;
+    // bolas
+    for (const b of F.balls) {
+      if (b.home > 0) { b.home -= dt; const sp = Math.hypot(b.vx, b.vy), cur = Math.atan2(b.vy, b.vx), want = Math.atan2(Y.y - b.y, Y.x - b.x);
+        let d = want - cur; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
+        const na = cur + clamp(d, -2.4 * dt, 2.4 * dt), ns = Math.min(sp + 60 * dt, speed(150)); b.vx = Math.cos(na) * ns; b.vy = Math.sin(na) * ns; }
+      b.x += b.vx * dt; b.y += b.vy * dt; b.rot += dt * (b.vx >= 0 ? 9 : -9);
+      if (b.bounce && (b.x < b.r || b.x > W - b.r)) { b.vx = -b.vx; b.x = clamp(b.x, b.r, W - b.r); b.bounce--; }
+      if (b.y > H + 14 || b.y < -40 || b.x < -20 || b.x > W + 20) b.dead = true;
+    }
+    for (const s of F.shots) {
+      if (s.dead) continue;
+      if (s.y < -10) { s.dead = true; continue; }
+      for (const b of F.balls) if (!b.dead && Math.abs(s.x - b.x) < b.r + 2 && Math.abs(s.y - b.y) < b.r + 4) { s.dead = true; if (b.armor) { burst(s.x, s.y, '#fff', 2, 30); break; } if (--b.hp <= 0) kill(b, true); else { b.hit = .1; burst(b.x, b.y, '#fff', 3, 40); } break; }
+      if (!s.dead && T.stun <= 0 && Math.abs(s.x - T.x) < 15 && s.y < T.y + 20 && s.y > T.y - 22) {
+        s.dead = true; if (T.calm > 0) break; T.dizzy += 1 / 36; burst(s.x, s.y, TCOL[Y.type] || '#fff', 3, 40);
+        if (T.dizzy >= 1) { T.dizzy = 0; T.stun = 2.2; T.calm = 6; F.bonus += 50; say(T.x, T.y + 26, 'TONTO! +50'); T.say = { txt: '@#!', t: 1 }; Music.fx('pop'); F.balls.forEach(b => { if (b.y < T.y + 60) kill(b); }); }
+      }
+    }
+    F.shots = F.shots.filter(s => !s.dead);
+    for (const b of F.balls) if (b.hit) b.hit = Math.max(0, b.hit - dt);
+    // itens que caem do céu
+    F.nextItem -= dt;
+    if (F.nextItem <= 0) { F.nextItem = rnd(14, 20); const oran = F.lives < 3 ? Math.random() < .65 : Math.random() < .3; F.items.push({ k: oran ? 'oran' : 'smoke', x: rnd(20, W - 20), y: -10, vy: 52, w: 0 }); }
+    for (const it of F.items) {
+      it.y += it.vy * dt; it.w += dt; if (it.y > H + 12) it.dead = true;
+      if (Math.hypot(it.x - Y.x, it.y - Y.y) < 16) { it.dead = true; Music.fx('item');
+        if (it.k === 'oran') { if (F.lives < 3) { F.lives++; say(Y.x, Y.y - 24, '+1 VIDA', '#4fdc7f'); } else { F.bonus += 100; say(Y.x, Y.y - 24, '+100', '#4fdc7f'); } }
+        else { F.shield = 5; say(Y.x, Y.y - 24, 'FUMACA!', '#c0c8e0'); } }
+    }
+    F.items = F.items.filter(i => !i.dead);
+    // bola acertou o Pokémon
+    for (const b of F.balls) {
+      if (b.dead) continue;
+      const d = Math.hypot(b.x - Y.x, b.y - (Y.y + 2));
+      if (F.shield > 0 && d < 22) { kill(b, true); continue; }
+      if (F.inv <= 0 && d < b.r + 5) { b.dead = true; caught(b); break; }
+    }
+    F.balls = F.balls.filter(b => !b.dead);
+  }
+  function move(dt){
+    const Y = F.you; let dx = 0, dy = 0;
+    const K = F.keys; if (K.has('l')) dx--; if (K.has('r')) dx++; if (K.has('u')) dy--; if (K.has('d')) dy++;
+    if (dx || dy) { const v = K.has('slow') ? 75 : 150, n = Math.hypot(dx, dy); Y.x += dx / n * v * dt; Y.y += dy / n * v * dt; F.tx = F.ty = null; }
+    else if (F.tx != null) {
+      const ex = F.tx - Y.x, ey = F.ty - Y.y, d = Math.hypot(ex, ey), vmax = (F.ptr === 'mouse' ? 300 : 520) * dt;
+      if (d > .5) { const k = Math.min(1, vmax / d); Y.x += ex * k; Y.y += ey * k; }
+    }
+    Y.x = clamp(Y.x, 12, W - 12); Y.y = clamp(Y.y, H * .42, H - 20);
+  }
+  function caught(b){
+    F.cap = { kind: b.kind, x: F.you.x, y: F.you.y + 6, t: 0, phase: 'suck', shakes: F.lives <= 1 ? 3 : 1 + Math.floor(Math.random() * 3), n: 0 };
+    F.state = 'caught'; F.flash = 1; F.drag = null; Music.fx('pop'); F.tr.say = { txt: 'PEGUEI!', t: 1.4 };
+  }
+  function capture(dt){
+    const C = F.cap; C.t += dt;
+    if (C.phase === 'suck' && C.t > .45) { C.phase = 'shake'; C.t = 0; Music.fx('wobble'); }
+    else if (C.phase === 'shake' && C.t > .55) {
+      C.n++; C.t = 0;
+      if (C.n < C.shakes) Music.fx('wobble');
+      else if (F.lives <= 1) { F.lives = 0; C.phase = 'done'; Music.fx('catch'); for (let i = 0; i < 3; i++) setTimeout(() => burst(C.x, C.y - 6, '#ffd34d', 6, 40), i * 140); finish(); }
+      else {
+        F.lives--; F.cap = null; F.state = 'play'; F.inv = 2.2; F.shake = .3; Music.fx('escape');
+        burst(C.x, C.y, BALLS[C.kind].top, 16, 110); say(C.x, C.y - 26, 'ESCAPOU!', '#fff');
+        F.balls.forEach(b => { if (Math.hypot(b.x - C.x, b.y - C.y) < 90) kill(b); });
+        F.last = performance.now();
+      }
+    }
+  }
+
+  // ----- desenho
+  function txt(s, x, y, o = {}){
+    c.font = `${o.size || 8}px "Press Start 2P", monospace`; c.textAlign = o.align || 'left'; c.textBaseline = 'top';
+    c.fillStyle = '#1a1a1a'; c.fillText(s, x + 1, y + 1); c.fillStyle = o.col || '#fff'; c.fillText(s, x, y);
+  }
+  function heart(x, y, on){
+    const P = ['.xx.xx.', 'xooxoox', 'xoooool', 'xooooox', '.xooox.', '..xox..', '...x...'];
+    P.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; c.fillStyle = ch === 'x' ? '#1a1a1a' : on ? (ch === 'l' ? '#ffb3a8' : '#ef4a3f') : '#55505a'; c.fillRect(x + i, y + j, 1, 1); }));
+  }
+  function draw(){
+    const k = F.k || 1; c.setTransform(k, 0, 0, k, 0, 0); c.imageSmoothingEnabled = false;
+    const sx = F.shake > 0 ? Math.round(rnd(-2, 2)) : 0, sy = F.shake > 0 ? Math.round(rnd(-2, 2)) : 0;
+    c.save(); c.translate(sx, sy);
+    if (!ground) ground = makeGround();
+    const off = Math.floor(F.scroll); c.drawImage(ground, 0, off - H); c.drawImage(ground, 0, off);
+    const T = F.tr, Y = F.you;
+    // itens
+    for (const it of F.items) { const bob = Math.sin(it.w * 5) * 2, im = IMG[it.k];
+      c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(it.x - 6, it.y + 9, 12, 2);
+      if (im) c.drawImage(im, Math.round(it.x - 12), Math.round(it.y - 12 + bob), 24, 24);
+      else { c.fillStyle = it.k === 'oran' ? '#3f7fe0' : '#9aa0b8'; c.beginPath(); c.arc(it.x, it.y + bob, 7, 0, 7); c.fill(); }
+      if (Math.floor(it.w * 6) % 2) { c.fillStyle = '#fff'; c.fillRect(Math.round(it.x + 7), Math.round(it.y - 9 + bob), 2, 2); } }
+    // treinador
+    if (T) {
+      c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(T.x, T.y + 24, 14, 4, 0, 0, 7); c.fill();
+      if (T.img) { c.save(); c.translate(Math.round(T.x), Math.round(T.y)); if (T.stun > 0) c.rotate(Math.sin(F.t * 18) * .12); if (T.arm > 0) c.translate(0, -2); c.drawImage(T.img, -28, -28, 56, 56); c.restore(); }
+      if (T.stun > 0) for (let i = 0; i < 3; i++) { const a = F.t * 5 + i * 2.1; c.fillStyle = '#ffd34d'; c.fillRect(Math.round(T.x + Math.cos(a) * 14) - 1, Math.round(T.y - 26 + Math.sin(a) * 4) - 1, 3, 3); }
+      if (F.state === 'play' || F.state === 'pause' || F.state === 'caught') { c.fillStyle = '#1a1a1a'; c.fillRect(T.x - 16, T.y + 28, 32, 4); c.fillStyle = T.stun > 0 ? '#ffd34d' : T.calm > 0 ? '#6a6a7a' : '#c060d0'; c.fillRect(T.x - 15, T.y + 29, Math.round(30 * (T.stun > 0 ? T.stun / 2.2 : T.dizzy)), 2); }
+      if (T.say) { c.font = '6px "Press Start 2P", monospace'; const w = c.measureText(T.say.txt).width + 8, bx = clamp(T.x + 18, 2, W - w - 2), by = T.y - 34;
+        c.fillStyle = '#1a1a1a'; c.fillRect(bx - 1, by - 1, w + 2, 13); c.fillStyle = '#fff'; c.fillRect(bx, by, w, 11); c.fillStyle = '#1a1a1a'; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(T.say.txt, bx + 4, by + 3); }
+    }
+    // tiros
+    const sc = TCOL[Y && Y.type] || '#fff';
+    for (const s of F.shots) { c.fillStyle = '#1a1a1a'; c.fillRect(Math.round(s.x) - 2, Math.round(s.y) - 1, 4, 9); c.fillStyle = sc; c.fillRect(Math.round(s.x) - 1, Math.round(s.y), 2, 7); c.fillStyle = '#fff'; c.fillRect(Math.round(s.x) - 1, Math.round(s.y), 2, 2); }
+    // Pokémon
+    if (Y && F.state !== 'caught' && !(F.state === 'over' && F.cap)) {
+      const blink = F.inv > 0 && Math.floor(F.inv * 12) % 2;
+      c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(Y.x, Y.y + 16, 13, 4, 0, 0, 7); c.fill();
+      if (!blink && Y.img) { c.save(); c.translate(Math.round(Y.x), Math.round(Y.y - 6 + Math.sin(performance.now() / 140) * 1)); if (Y.flip) c.scale(-1, 1); c.drawImage(Y.img, -28, -28, 56, 56); c.restore(); }
+      if (F.shield > 0) { const a = .35 + .2 * Math.sin(performance.now() / 90); c.fillStyle = `rgba(210,215,235,${F.shield < 1.2 && Math.floor(F.shield * 8) % 2 ? .1 : a})`; c.beginPath(); c.arc(Y.x, Y.y, 22, 0, 7); c.fill(); }
+      if (F.state === 'play' || F.state === 'ready') { c.fillStyle = '#1a1a1a'; c.fillRect(Math.round(Y.x) - 2, Math.round(Y.y) + 1, 5, 5); c.fillStyle = '#fff'; c.fillRect(Math.round(Y.x) - 1, Math.round(Y.y) + 2, 3, 3); }
+    }
+    // bolas
+    for (const b of F.balls) { const sp = ballSprite(b.kind); c.save(); c.translate(Math.round(b.x), Math.round(b.y)); c.rotate(Math.round(b.rot / (Math.PI / 4)) * Math.PI / 4); c.drawImage(sp, -b.r, -b.r); c.restore();
+      if (b.armor) { c.strokeStyle = 'rgba(255,90,74,.8)'; c.lineWidth = 1; c.beginPath(); c.arc(Math.round(b.x) + .5, Math.round(b.y) + .5, b.r + 1.5, 0, 7); c.stroke(); }
+      if (b.hit) { c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.fill(); } }
+    // captura em andamento
+    if (F.cap) { const C = F.cap, sp = ballSprite(C.kind); let a = 0, dy = 0;
+      if (C.phase === 'suck') { const p = Math.min(1, C.t / .45); c.fillStyle = `rgba(255,255,255,${.8 * (1 - p)})`; c.beginPath(); c.arc(C.x, C.y - 10, 26 * (1 - p) + 4, 0, 7); c.fill(); dy = -Math.sin(p * Math.PI) * 10; }
+      if (C.phase === 'shake') a = Math.sin(C.t / .55 * Math.PI * 2) * .5 * (C.t < .4 ? 1 : 0);
+      c.save(); c.translate(Math.round(C.x), Math.round(C.y + dy)); c.rotate(a); c.scale(2, 2); c.drawImage(sp, -BALLS[C.kind].r, -BALLS[C.kind].r); c.restore();
+      if (C.phase === 'done') for (let i = 0; i < 3; i++) { c.fillStyle = '#ffd34d'; c.fillRect(Math.round(C.x - 14 + i * 12), Math.round(C.y - 22 - (i % 2) * 4), 3, 3); }
+    }
+    for (const p of F.fx) { c.globalAlpha = Math.max(0, p.life / p.max); c.fillStyle = p.col; c.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); }
+    c.globalAlpha = 1;
+    for (const s of F.txt) { c.globalAlpha = Math.min(1, s.life * 2); txt(s.txt, Math.round(s.x), Math.round(s.y), { align: 'center', col: s.col }); }
+    c.globalAlpha = 1;
+    if (F.rain && F.rain.warn > 0 && Math.floor(F.rain.warn * 8) % 2) { c.fillStyle = 'rgba(255,90,74,.18)'; c.fillRect(0, 0, W, H); }
+    c.restore();
+    // HUD
+    if (F.state !== 'idle') {
+      c.fillStyle = 'rgba(10,16,40,.55)'; c.fillRect(0, 0, W, 14);
+      txt(String(pts()).padStart(6, '0'), 4, 3, { col: '#ffd34d' });
+      txt(mmss(F.t), W / 2, 3, { align: 'center' });
+      for (let i = 0; i < 3; i++) heart(W - 30 + i * 9, 3, i < F.lives);
+    }
+    if (F.flash > 0) { c.fillStyle = `rgba(255,255,255,${F.flash * .7})`; c.fillRect(0, 0, W, H); }
+    // telas por cima
+    const dim = a => { c.fillStyle = `rgba(8,12,30,${a})`; c.fillRect(0, 0, W, H); };
+    const blinkOn = Math.floor(performance.now() / 450) % 2 === 0;
+    if (F.state === 'idle') {
+      dim(.55);
+      txt('SAFARI', W / 2, 60, { align: 'center', size: 16, col: '#ffd34d' }); txt('FUJAO', W / 2, 82, { align: 'center', size: 16, col: '#ffd34d' });
+      if (Y) { txt('VOCE E O', W / 2, 128, { align: 'center' }); txt(pixTxt(Y.name), W / 2, 142, { align: 'center', col: '#9ff0cc' }); }
+      txt('DESVIE DAS BOLAS', W / 2, 186, { align: 'center', size: 7 }); txt('E ACERTE O TREINADOR', W / 2, 198, { align: 'center', size: 7 });
+      if (F.best) txt('RECORDE ' + fmtN(F.best).replace(/\./g, ' '), W / 2, 224, { align: 'center', size: 7, col: '#ffd34d' });
+      if (blinkOn) txt(F.you ? 'TOQUE PARA FUGIR' : 'CARREGANDO...', W / 2, 262, { align: 'center' });
+    } else if (F.state === 'ready') {
+      txt(F.ready > .6 ? 'PRONTO?' : 'FUJA!', W / 2, H / 2 - 30, { align: 'center', size: 14, col: '#ffd34d' });
+    } else if (F.state === 'pause') {
+      dim(.6); txt('PAUSA', W / 2, H / 2 - 30, { align: 'center', size: 14, col: '#ffd34d' }); if (blinkOn) txt('TOQUE PARA CONTINUAR', W / 2, H / 2 + 4, { align: 'center', size: 7 });
+    } else if (F.state === 'over') {
+      const e = (performance.now() - F.overAt) / 1000;
+      if (e > .9) { dim(.6);
+        txt('GOTCHA!', W / 2, 70, { align: 'center', size: 16, col: '#ff5a4a' });
+        txt(pixTxt(Y.name), W / 2, 100, { align: 'center', col: '#9ff0cc' }); txt('FOI CAPTURADO', W / 2, 114, { align: 'center' });
+        const R = F.result || { score: pts(), secs: F.t };
+        txt('TEMPO  ' + mmss(R.secs), W / 2, 150, { align: 'center' });
+        txt('PONTOS ' + R.score, W / 2, 166, { align: 'center', col: '#ffd34d' });
+        if (F.newBest && blinkOn) txt('NOVO RECORDE!', W / 2, 184, { align: 'center', col: '#4fdc7f' }); else if (!F.newBest) txt('RECORDE ' + F.best, W / 2, 184, { align: 'center', size: 7 });
+        if (R.gained) txt('+' + R.gained + ' POKEMOEDAS', W / 2, 204, { align: 'center', col: '#ffd34d' });
+        if (e > 1.6 && blinkOn) txt('TOQUE PARA JOGAR', W / 2, 250, { align: 'center' });
+      }
+    }
+  }
+  function frame(now){
+    if (!F.active) return;
+    const dt = Math.min(.05, (now - (F.last || now)) / 1000); F.last = now;
+    if (F.state !== 'pause') step(dt);
+    draw();
+    F.raf = requestAnimationFrame(frame);
+  }
+
+  // ----- controles: arrastar (toque), mouse, teclado
+  function local(e){ const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
+  function tap(){
+    if (F.state === 'idle') { if (F.you && F.tr) begin(); return true; }
+    if (F.state === 'over') { if (performance.now() - F.overAt > 1600 && !F.sending) { pickTrainer().then(begin); } return true; }
+    if (F.state === 'pause') { pause(false); return true; }
+    return false;
+  }
+  stage.addEventListener('pointerdown', e => {
+    F.ptr = e.pointerType === 'mouse' ? 'mouse' : 'touch';
+    if (tap()) { e.preventDefault(); if (F.state !== 'ready') return; }
+    if (F.state !== 'play' && F.state !== 'ready') return;
+    e.preventDefault(); try { stage.setPointerCapture(e.pointerId); } catch (er) {}
+    const [x, y] = local(e);
+    F.drag = { id: e.pointerId, x, y, yx: F.you.x, yy: F.you.y };
+    if (F.ptr === 'mouse') { F.tx = x; F.ty = y; }
+  });
+  stage.addEventListener('pointermove', e => {
+    if (F.state !== 'play' && F.state !== 'ready') return;
+    const [x, y] = local(e);
+    if (e.pointerType === 'mouse') { F.ptr = 'mouse'; F.tx = x; F.ty = y; return; }   // mouse: o Pokémon segue a seta
+    const D = F.drag; if (!D || D.id !== e.pointerId) return;
+    e.preventDefault();
+    F.tx = D.yx + (x - D.x) * 1.35; F.ty = D.yy + (y - D.y) * 1.35;                     // toque: arrasta de qualquer lugar da tela
+  });
+  const up = e => { if (F.drag && F.drag.id === e.pointerId) F.drag = null; if (e.pointerType !== 'mouse') F.tx = F.ty = null; };
+  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  stage.addEventListener('mouseleave', () => { if (F.ptr === 'mouse') F.tx = F.ty = null; });
+  stage.addEventListener('contextmenu', e => e.preventDefault());
+  const KEYS = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowUp: 'u', w: 'u', W: 'u', ArrowDown: 'd', s: 'd', S: 'd', Shift: 'slow' };
+  document.addEventListener('keydown', e => {
+    if (!F.active || $('#fugaview').hidden || e.target.closest('input,select,textarea') || !$('#drawer').hidden) return;
+    const k = KEYS[e.key];
+    if (k) { e.preventDefault(); F.keys.add(k); return; }
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'z' || e.key === 'Z') { if (e.target.closest('button')) return; e.preventDefault(); tap(); return; }
+    if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') { e.preventDefault(); pause(F.state === 'play'); }
+  });
+  document.addEventListener('keyup', e => { const k = KEYS[e.key]; if (k) F.keys.delete(k); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
+  addEventListener('blur', () => { F.keys.clear(); });
+  $('#fgpause').addEventListener('click', e => { e.currentTarget.blur(); if (F.state === 'play') pause(true); else if (F.state === 'pause') pause(false); });
+  $('#fgswap').addEventListener('click', async e => { e.currentTarget.blur(); if (F.state === 'play' || F.state === 'ready' || F.state === 'caught') return; await pickYou(); F.state = 'idle'; Music.blip(880, .06); });
+
+  function hudDom(){
+    $('#fgwho').innerHTML = F.you ? `${S.front[F.you.id] ? `<img src="${S.front[F.you.id]}" alt="">` : ''}<span>VOCE: <b>${esc(pixTxt(F.you.name))}</b>${F.tr ? `<br>CACADOR: ${esc(pixTxt(F.tr.name))}` : ''}</span>` : 'CARREGANDO...';
+    $('#fgbest').textContent = `RECORDE ${fmtN(F.best)}`;
+  }
+  async function enter(){
+    F.active = true; F.best = Math.max(F.best, Rank.best('fuga'));
+    fit(); requestAnimationFrame(fit);
+    if (!F.you) { const saved = +store.get(lkey('mon')); await pickYou(saved && S.byId.has(saved) ? saved : 0); }
+    if (!F.tr) await pickTrainer();
+    hudDom();
+    if (F.state === 'play' || F.state === 'ready') pause(true);
+    if (!$('#fgmsg').textContent) $('#fgmsg').textContent = 'Toque na tela (ou aperte Enter) para começar a fuga.';
+    cancelAnimationFrame(F.raf); F.last = performance.now(); F.raf = requestAnimationFrame(frame);
+  }
+  function leave(){
+    if (!F.active) return;
+    pause(true); F.active = false; cancelAnimationFrame(F.raf); F.keys.clear(); F.drag = null;
+  }
+  Rank.onProfile(() => { F.best = 0; F.you = null; if (F.state !== 'idle') { F.state = 'idle'; $('#fgmsg').textContent = ''; } });
+  return { enter, leave, get state(){ return F.state; }, _f: F };
 })();
 
 
