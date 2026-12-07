@@ -1534,7 +1534,7 @@ button.du-slot{cursor:pointer}
     <div class="fg-stage" id="fgstage"><canvas id="fgcv" width="240" height="360" role="img" aria-label="Safari fujão: o seu Pokémon embaixo foge das bolas que o treinador lança de cima."></canvas></div>
     <div class="fg-msg" id="fgmsg" aria-live="polite"></div>
     <p class="note fg-keys"><b>Celular:</b> arraste o dedo em qualquer lugar da tela (o Pokémon anda junto, sem ficar embaixo do dedo). <b>Computador:</b> o Pokémon segue o mouse, ou use <b>setas</b>/<b>WASD</b> (<b>Shift</b> anda devagar). <b>P</b> ou <b>Esc</b> pausa.</p>
-    <p class="note">Você é um Pokémon selvagem no Safari e um treinador quer te capturar. Você começa no 1º estágio e evolui com o tempo (aos 35 e aos 85 segundos), ganhando um golpe mais forte do seu tipo: raios de fogo, água e gelo, choques, ondas psíquicas, bolas sombrias, folhas, rochas, lâminas de ar, estrelas e mais. O PP Up que cai do céu aumenta o poder do golpe (até o nível 5); ser pego tira 1 nível. Ele lança Safari Balls e Poké Balls, depois Great Balls (rápidas e mais resistentes), Ultra Balls (perseguem você) e bolas que quicam nas paredes; depois de 30 segundos todas aguentam um golpe a mais. De tempos em tempos vem uma chuva de bolas blindadas (contorno vermelho, não quebram): ache o buraco para passar. O seu Pokémon ataca sozinho: destrua as bolas (+5 a +15) e acerte o treinador para encher a barra de tontura (+50 e ele para de lançar por 2 segundos; depois fica alguns segundos imune). Só o pontinho branco no meio do Pokémon conta para ser pego. Pegue a Oran Berry (+1 vida) e a Smoke Ball (5 s de fumaça que destrói as bolas). São 3 vidas: cada bola que te pega balança e você escapa, mas a terceira é GOTCHA. Pontos: 10 por segundo de fuga mais os bônus. Cada 50 pontos vale 1 PokéMoeda (até 60 por fuga e 300 por dia; fugas com menos de 15 segundos não pagam). O recorde entra no Ranking.</p>
+    <p class="note">Você é um Pokémon selvagem no Safari e um treinador quer te capturar. Você começa no 1º estágio e evolui com o tempo (aos 35 e aos 85 segundos), ganhando um golpe mais forte do seu tipo: raios de fogo, água e gelo, choques, ondas psíquicas, bolas sombrias, folhas, rochas, lâminas de ar, estrelas e mais. O PP Up que cai do céu aumenta o poder do golpe (até o nível 5); ser pego tira 1 nível. Raramente cai um <b>Cogumelo Max</b>: por 8 segundos o Pokémon vira Mega, Gigantamax ou Dinamax (se não tiver Mega nem Gigantamax), fica gigante e invencível, destrói as bolas encostando nelas, solta ondas de choque e ataca com força máxima. Ele lança Safari Balls e Poké Balls, depois Great Balls (rápidas e mais resistentes), Ultra Balls (perseguem você) e bolas que quicam nas paredes; depois de 30 segundos todas aguentam um golpe a mais. De tempos em tempos vem uma chuva de bolas blindadas (contorno vermelho, não quebram): ache o buraco para passar. O seu Pokémon ataca sozinho: destrua as bolas (+5 a +15) e acerte o treinador para encher a barra de tontura (+50 e ele para de lançar por 2 segundos; depois fica alguns segundos imune). Só o pontinho branco no meio do Pokémon conta para ser pego. Pegue a Oran Berry (+1 vida) e a Smoke Ball (5 s de fumaça que destrói as bolas). São 3 vidas: cada bola que te pega balança e você escapa, mas a terceira é GOTCHA. Pontos: 10 por segundo de fuga mais os bônus. Cada 50 pontos vale 1 PokéMoeda (até 60 por fuga e 300 por dia; fugas com menos de 15 segundos não pagam). O recorde entra no Ranking.</p>
   </div>
 </main>
 
@@ -5210,6 +5210,8 @@ const Fuga = (() => {
   loadImg(SPR.item('oran-berry')).then(i => { IMG.oran = i; });
   loadImg(SPR.item('smoke-ball')).then(i => { IMG.smoke = i; });
   loadImg(SPR.item('pp-up')).then(i => { IMG.up = i; });
+  loadImg(SPR.item('max-mushrooms')).then(i => { IMG.max = i; });
+  const MAX_DUR = 8;   // segundos do modo Max (Mega, Gigantamax ou Dinamax)
   // bolas desenhadas em pixel (não dependem de internet)
   const BSPR = {};
   function ballSprite(k){
@@ -5271,7 +5273,11 @@ const Fuga = (() => {
     if (!sid || !pool.includes(sid)) sid = pool[Math.floor(Math.random() * pool.length)];
     const back = await getBack();
     const forms = await Promise.all(line(sid).map(async s2 => { const id = S.species[s2].def, r = S.byId.get(id), im = await loadImg(back[id] || S.front[id]);
-      return { id, sid: s2, name: r[1], type: r[3][0] || 'normal', img: im, flip: !back[id], sil: silhouette(im) }; }));
+      const vars = S.index.filter(x => x[2] === s2 && x[0] !== id), mg = vars.filter(x => x[6].includes('X')), gm = vars.filter(x => x[6].includes('G'));
+      const mr = mg.length ? mg[Math.floor(Math.random() * mg.length)] : gm[0];
+      let max = null;
+      if (mr) { const mi = await loadImg(back[mr[0]] || S.front[mr[0]]); if (mi) max = { kind: mg.length ? 'mega' : 'gmax', name: mr[1], img: mi, flip: !back[mr[0]] }; }
+      return { id, sid: s2, name: r[1], type: r[3][0] || 'normal', img: im, flip: !back[id], sil: silhouette(im), max }; }));
     F.you = { forms, stage: 0, x: W / 2, y: H - 46 }; useForm(0);
     store.set(lkey('mon'), String(sid));
     hudDom();
@@ -5308,7 +5314,7 @@ const Fuga = (() => {
   function reset(){
     Object.assign(F, { t: 0, bonus: 0, lives: 3, inv: 0, shield: 0, fire: 0, nextThrow: 1.4, nextItem: rnd(10, 14), rain: null, nextRain: 75, balls: [], shots: [], items: [], fx: [], txt: [], cap: null, newBest: false, result: null, shake: 0, flash: 0, ready: 1.6 });
     if (F.you) { F.you.x = W / 2; F.you.y = H - 46; useForm(0); }
-    F.lv = 1; F.evo = null; F.nextUp = rnd(7, 9);
+    F.lv = 1; F.evo = null; F.nextUp = rnd(7, 9); F.max = null; F.nextMax = rnd(40, 55);
     if (F.tr) Object.assign(F.tr, { x: W / 2, vx: 0, stun: 0, dizzy: 0, arm: 0, say: null });
     F.tx = F.ty = null;
   }
@@ -5424,7 +5430,11 @@ const Fuga = (() => {
       if (R.warn > 0) R.warn -= dt;
       else { R.next -= dt; if (R.next <= 0) { for (let x = 10; x < W; x += 20) if (Math.abs(x - R.gap) > 26) spawn('safari', x, -8, Math.PI / 2, speed(100), { armor: true }); R.gap = clamp(R.gap + rnd(-50, 50), 34, W - 34); R.next = .7; if (--R.rows <= 0) { F.rain = null; F.nextRain = rnd(16, 22); } } } }
     // evolui com o tempo
-    if (Y.forms[Y.stage + 1] && F.t >= EVO_AT[Y.stage]) { F.state = 'evolve'; F.evo = { t: 0, from: Y.forms[Y.stage], to: Y.forms[Y.stage + 1] }; F.drag = null; Music.fx('shiny'); return; }
+    if (F.max) { F.max.t -= dt; F.max.wave -= dt;
+      if (F.max.wave <= 0) { F.max.wave = 1.1; F.max.ring = 0; Music.fx('pop'); }
+      if (F.max.ring != null) { F.max.ring += dt * 260; F.balls.forEach(b => { if (!b.dead && Math.abs(Math.hypot(b.x - Y.x, b.y - Y.y) - F.max.ring) < 12) kill(b, true); }); if (F.max.ring > 260) F.max.ring = null; }
+      if (F.max.t <= 0) { F.max = null; F.inv = 1.5; say(Y.x, Y.y - 40, 'FIM DO MODO MAX', '#ff9ad0'); hudDom(); } }
+    if (!F.max && Y.forms[Y.stage + 1] && F.t >= EVO_AT[Y.stage]) { F.state = 'evolve'; F.evo = { t: 0, from: Y.forms[Y.stage], to: Y.forms[Y.stage + 1] }; F.drag = null; Music.fx('shiny'); return; }
     // golpe do Pokémon (automático)
     F.fire -= dt;
     if (F.fire <= 0) shoot();
@@ -5460,6 +5470,8 @@ const Fuga = (() => {
     for (const b of F.balls) if (b.hit) b.hit = Math.max(0, b.hit - dt);
     // itens que caem do céu
     F.nextItem -= dt;
+    F.nextMax -= dt;
+    if (F.nextMax <= 0) { F.nextMax = rnd(50, 70); if (!F.max) { F.items.push({ k: 'max', x: rnd(30, W - 30), y: -12, vy: 40, w: 0 }); say(W / 2, 40, 'COGUMELO MAX!', '#ff6fa0'); } }
     F.nextUp -= dt;
     if (F.nextUp <= 0) { F.nextUp = rnd(11, 15) + F.lv * 2; if (F.lv < MAXLV) F.items.push({ k: 'up', x: rnd(24, W - 24), y: -10, vy: 48, w: 0 }); }
     if (F.nextItem <= 0) { F.nextItem = rnd(14, 20); const oran = F.lives < 3 ? Math.random() < .65 : Math.random() < .3; F.items.push({ k: oran ? 'oran' : 'smoke', x: rnd(20, W - 20), y: -10, vy: 52, w: 0 }); }
@@ -5467,6 +5479,7 @@ const Fuga = (() => {
       it.y += it.vy * dt; it.w += dt; if (it.y > H + 12) it.dead = true;
       if (Math.hypot(it.x - Y.x, it.y - Y.y) < 16) { it.dead = true; Music.fx('item');
         if (it.k === 'oran') { if (F.lives < 3) { F.lives++; say(Y.x, Y.y - 24, '+1 VIDA', '#4fdc7f'); } else { F.bonus += 100; say(Y.x, Y.y - 24, '+100', '#4fdc7f'); } }
+        else if (it.k === 'max') goMax();
         else if (it.k === 'up') { if (F.lv < MAXLV) { F.lv++; say(Y.x, Y.y - 24, 'PODER NV ' + F.lv, '#ffd34d'); } else { F.bonus += 100; say(Y.x, Y.y - 24, '+100', '#ffd34d'); } }
         else { F.shield = 5; say(Y.x, Y.y - 24, 'FUMACA!', '#c0c8e0'); } }
     }
@@ -5475,6 +5488,7 @@ const Fuga = (() => {
     for (const b of F.balls) {
       if (b.dead) continue;
       const d = Math.hypot(b.x - Y.x, b.y - (Y.y + 2));
+      if (F.max && d < 34) { kill(b, true); continue; }
       if (F.shield > 0 && d < 22) { kill(b, true); continue; }
       if (F.inv <= 0 && d < b.r + 5) { b.dead = true; caught(b); break; }
     }
@@ -5495,18 +5509,18 @@ const Fuga = (() => {
   function nearest(s){ let best = null, bd = 1e9; for (const b of F.balls) { if (b.dead || b.armor || b.y > s.y) continue; const d = Math.hypot(b.x - s.x, b.y - s.y); if (d < bd) { bd = d; best = b; } } return best; }
   function shot(o){ F.shots.push({ age: 0, r: 2, ...o }); }
   function shoot(){
-    const Y = F.you, M = mv(), L = F.lv, D = dps(), x = Y.x, y = Y.y - 18, up = -Math.PI / 2;
+    const Y = F.you, M = mv(), L = F.max ? MAXLV : F.lv, D = dps() * (F.max ? 3.5 : 1), x = Y.x, y = Y.y - (F.max ? 34 : 18), up = -Math.PI / 2;
     const fan = (n, step, sp, o) => { for (let i = 0; i < n; i++) { const a = up + (i - (n - 1) / 2) * step; shot({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, ...o }); } };
     switch (M.st) {
       case 'beam': case 'bolt': case 'wave': {          // raio contínuo: pedacinhos rápidos que formam o feixe
-        const iv = .05, side = L >= 3 ? (L >= 5 ? 2 : 1) : 0, w = 3 + L;
+        const iv = .05, side = L >= 3 ? (L >= 5 ? 2 : 1) : 0, w = 3 + L + (F.max ? 6 : 0);
         F.fire = iv;
         shot({ x, y: y - 10, vx: 0, vy: -540, dmg: D * iv * (side ? .6 : 1), r: w / 2 + 2, w, ph: Math.random() * 6 });
         for (let k = 1; k <= side; k++) for (const sg of [-1, 1]) { const a = up + sg * k * .22; shot({ x: x + sg * 6, y, vx: Math.cos(a) * 500, vy: Math.sin(a) * 500, dmg: D * iv * .4 / side, r: 2, w: 2, ph: Math.random() * 6 }); }
         break; }
       case 'orb': {                                    // bolas de energia grandes que atravessam
         const iv = .42, n = L >= 4 ? 3 : L >= 2 ? 2 : 1; F.fire = iv;
-        fan(n, .2, 210, { dmg: D * iv / n * 1.1, r: 4 + Math.min(L, 4), orb: true, pierce: L >= 5 ? 2 : L >= 3 ? 1 : 0 }); break; }
+        fan(n, .2, 210, { dmg: D * iv / n * 1.1, r: 4 + Math.min(L, 4) + (F.max ? 5 : 0), orb: true, pierce: L >= 5 ? 2 : L >= 3 ? 1 : 0 }); break; }
       case 'leaf': case 'needle': case 'rock': case 'blade': {   // disparos que se espalham
         const iv = M.st === 'needle' ? .16 : .3, n = [3, 3, 5, 5, 7][L - 1], step = M.st === 'blade' ? .16 : .13; F.fire = iv;
         fan(n, step, M.st === 'rock' ? 260 : 320, { dmg: D * iv / (n * .55), r: M.st === 'rock' ? 4 : 3, spin: M.st === 'leaf' || M.st === 'blade' ? 14 : 0 }); break; }
@@ -5514,6 +5528,16 @@ const Fuga = (() => {
         const iv = .3, n = Math.ceil(L / 2) + (L >= 5 ? 1 : 0); F.fire = iv;
         fan(n, .5, 260, { dmg: D * iv / n, r: M.st === 'aura' ? 4 : 3, seek: 5, spin: 10 }); }
     }
+  }
+  function goMax(){
+    const Y = F.you, f = Y.forms[Y.stage], m = f.max;
+    F.max = { t: MAX_DUR, dur: MAX_DUR, wave: .3, ring: 0, kind: m ? m.kind : 'dmax', name: m ? m.name : 'Dinamax ' + Y.name, img: m ? m.img : Y.img, flip: m ? m.flip : Y.flip };
+    F.flash = 1; F.shake = .6; F.cap = null;
+    F.balls.forEach(b => kill(b)); F.tr.stun = Math.max(F.tr.stun, 1.6); F.tr.say = { txt: 'O QUE E ISSO?!', t: 1.6 };
+    const label = { mega: 'MEGA EVOLUCAO!', gmax: 'GIGANTAMAX!', dmax: 'DINAMAX!' }[F.max.kind];
+    say(W / 2, H / 2 - 70, label, '#ff6fa0'); say(W / 2, H / 2 - 54, pixTxt(F.max.name), '#fff');
+    burst(Y.x, Y.y - 10, '#ff6fa0', 30, 150); Music.fx('shiny'); setTimeout(() => Music.fx('item'), 300);
+    $('#fgmsg').textContent = `${label.replace('EVOLUCAO', 'EVOLUÇÃO')} ${F.max.name} fica invencível por ${MAX_DUR} segundos!`;
   }
   function evolving(dt){
     const E = F.evo; E.t += dt;
@@ -5599,9 +5623,10 @@ const Fuga = (() => {
     const T = F.tr, Y = F.you;
     // itens
     for (const it of F.items) { const bob = Math.sin(it.w * 5) * 2, im = IMG[it.k];
+      if (it.k === 'max') { c.globalAlpha = .4 + .25 * Math.sin(it.w * 10); c.fillStyle = '#ff3a5a'; c.beginPath(); c.arc(it.x, it.y + bob, 15, 0, 7); c.fill(); c.globalAlpha = 1; }
       c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(it.x - 6, it.y + 9, 12, 2);
       if (im) c.drawImage(im, Math.round(it.x - 12), Math.round(it.y - 12 + bob), 24, 24);
-      else { c.fillStyle = it.k === 'oran' ? '#3f7fe0' : it.k === 'up' ? '#ffd34d' : '#9aa0b8'; c.beginPath(); c.arc(it.x, it.y + bob, 7, 0, 7); c.fill(); }
+      else { c.fillStyle = it.k === 'oran' ? '#3f7fe0' : it.k === 'up' ? '#ffd34d' : it.k === 'max' ? '#ff3a5a' : '#9aa0b8'; c.beginPath(); c.arc(it.x, it.y + bob, 7, 0, 7); c.fill(); }
       if (Math.floor(it.w * 6) % 2) { c.fillStyle = '#fff'; c.fillRect(Math.round(it.x + 7), Math.round(it.y - 9 + bob), 2, 2); } }
     // treinador
     if (T) {
@@ -5621,7 +5646,17 @@ const Fuga = (() => {
       c.save(); c.translate(Math.round(Y.x), Math.round(Y.y - 6)); if (which.flip) c.scale(-1, 1); c.drawImage(which.sil, -s / 2, -s / 2, s, s); c.restore();
       for (let i = 0; i < 6; i++) { const a = E.t * 4 + i * 1.05, d = 34 - p * 20; c.fillStyle = '#fff'; c.fillRect(Math.round(Y.x + Math.cos(a) * d), Math.round(Y.y - 6 + Math.sin(a) * d), 2, 2); }
     }
-    if (Y && F.state !== 'caught' && F.state !== 'evolve' && !(F.state === 'over' && F.cap)) {
+    if (Y && F.max && F.state !== 'evolve') {
+      const X = F.max, nowT = performance.now() / 1000, big = X.kind === 'mega' ? 74 : 96, p = X.t / X.dur, end = X.t < 2 && Math.floor(X.t * 8) % 2;
+      const col = X.kind === 'mega' ? `hsl(${(nowT * 240) % 360},90%,65%)` : '#ff3a5a';
+      c.globalAlpha = .35; c.fillStyle = col; c.beginPath(); c.arc(Y.x, Y.y - 10, 34 + Math.sin(nowT * 12) * 3, 0, 7); c.fill(); c.globalAlpha = 1;
+      if (X.ring != null) { c.strokeStyle = col; c.lineWidth = 3; c.globalAlpha = Math.max(0, 1 - X.ring / 260); c.beginPath(); c.arc(Y.x, Y.y - 10, X.ring, 0, 7); c.stroke(); c.globalAlpha = 1; }
+      if (X.kind !== 'mega') for (let i = 0; i < 5; i++) { const a = nowT * 2 + i * 1.26; c.fillStyle = i % 2 ? '#ff3a5a' : '#ff9aa8'; c.fillRect(Math.round(Y.x + Math.cos(a) * 22) - 4, Math.round(Y.y - 52 + Math.sin(a) * 4) - 2, 8, 4); }
+      else for (let i = 0; i < 8; i++) { const a = nowT * 5 + i * .785; c.fillStyle = `hsl(${(i * 45 + nowT * 200) % 360},90%,70%)`; c.fillRect(Math.round(Y.x + Math.cos(a) * 30) - 1, Math.round(Y.y - 10 + Math.sin(a) * 30) - 1, 3, 3); }
+      if (!end) { c.save(); c.translate(Math.round(Y.x), Math.round(Y.y - 14)); if (X.flip) c.scale(-1, 1); if (X.kind === 'dmax') { c.shadowColor = '#ff3a5a'; c.shadowBlur = 10; } c.drawImage(X.img, -big / 2, -big / 2, big, big); c.restore(); }
+      c.fillStyle = '#1a1a1a'; c.fillRect(0, 17, W, 3); c.fillStyle = col; c.fillRect(0, 18, Math.round(W * p), 1);
+    }
+    if (Y && !F.max && F.state !== 'caught' && F.state !== 'evolve' && !(F.state === 'over' && F.cap)) {
       const blink = F.inv > 0 && Math.floor(F.inv * 12) % 2;
       c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(Y.x, Y.y + 16, 13, 4, 0, 0, 7); c.fill();
       if (!blink && Y.img) { c.save(); c.translate(Math.round(Y.x), Math.round(Y.y - 6 + Math.sin(performance.now() / 140) * 1)); if (Y.flip) c.scale(-1, 1); c.drawImage(Y.img, -28, -28, 56, 56); c.restore(); }
