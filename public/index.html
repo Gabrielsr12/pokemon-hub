@@ -503,6 +503,42 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
 .sf-heart{position:absolute;pointer-events:none;z-index:31;color:#ff6fa8;font-size:22px;text-shadow:2px 2px 0 #000}
 .sf-field .fieldmsg{z-index:40}
 .sf-field.empty .tuft{filter:saturate(.4) brightness(.8);cursor:not-allowed}
+.cico{display:inline-block;width:20px;height:20px;flex:none}.cico svg{width:100%;height:100%;display:block}
+.sf-candy{display:flex;align-items:center;gap:6px;padding:6px 9px;border:3px dashed var(--line);color:var(--fg);font-family:var(--f-pix);font-size:8px;line-height:1.4}
+.sf-candy b{font-weight:400;color:#ff8ac8}.sf-candy.bump{animation:bump .5s steps(4)}
+.ce{display:flex;flex-direction:column;border:3px solid var(--line);box-shadow:4px 4px 0 #000;background:var(--panel)}
+.ce-stage{position:relative;height:clamp(360px,64vh,560px);overflow:hidden;cursor:crosshair;user-select:none;-webkit-user-select:none;touch-action:manipulation;image-rendering:pixelated;
+  background:linear-gradient(180deg,#7cc8f5 0,#a9dcf7 30%,#d6f0f7 41%,#6aab4f 41%,#7cc160 55%,#8fcf6a 100%)}
+.ce-stage::before{content:"";position:absolute;inset:41% 0 0 0;background:repeating-linear-gradient(0deg,transparent 0 14px,rgba(0,0,0,.05) 14px 16px),repeating-linear-gradient(90deg,transparent 0 22px,rgba(255,255,255,.05) 22px 24px);pointer-events:none}
+.ce-hills{position:absolute;left:0;right:0;top:27%;height:15%;background:radial-gradient(circle at 10% 100%,#3f8f37 0 40%,transparent 41%) 0 0/120px 100% repeat-x,radial-gradient(circle at 50% 110%,#2c6b2a 0 45%,transparent 46%) 30px 0/90px 100% repeat-x;opacity:.9}
+.ce-plat{position:absolute;left:50%;top:62%;width:min(52%,340px);aspect-ratio:4/1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#a7dc7d 0 45%,#6aab4f 46% 70%,#3f7f34 71%);box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.ce-info{position:absolute;left:12px;top:12px;z-index:20;display:flex;flex-direction:column;gap:6px;min-width:min(240px,62%);padding:8px 12px;background:#f4f1e4;color:#1a1a1a;border:3px solid #1a1a1a;box-shadow:3px 3px 0 #000;font-family:var(--f-pix);font-size:10px;line-height:1.5}
+.ce-info b{font-weight:400}.ce-info b .st{color:#e0a91f;font-size:14px}
+.ce-joy{display:flex;align-items:center;gap:4px;font-size:8px}.ce-joy i{font-style:normal;font-size:14px;color:#c9c2a8;line-height:1}.ce-joy i.on{color:#ff5c93}
+.ce-odds{font-size:8px;display:flex;align-items:center;gap:6px}.ce-odds::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--rc,#5cd65c);border:2px solid #1a1a1a}
+.ce-mon{position:absolute;--w:clamp(132px,34vmin,250px);width:var(--w);height:var(--w);left:calc(50% - var(--w) / 2);top:calc(62% - var(--w) * .9);image-rendering:pixelated;pointer-events:none;z-index:5;opacity:0}
+.ce-mon.on{opacity:1}
+.ce-target{position:absolute;--t:clamp(84px,19vmin,124px);width:var(--t);height:var(--t);margin:calc(var(--t) / -2) 0 0 calc(var(--t) / -2);padding:0;border:0;background:none;border-radius:50%;z-index:12;cursor:pointer;animation:cein .35s steps(5)}
+.ce-target .ce-ring{position:absolute;inset:0;border-radius:50%;border:5px solid var(--rc,#5cd65c);box-shadow:0 0 0 3px rgba(0,0,0,.55),inset 0 0 0 3px rgba(0,0,0,.35);background:radial-gradient(circle,rgba(255,255,255,.25) 0 14%,transparent 15%)}
+.ce-target .ce-pulse{position:absolute;inset:6px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.45);transform:scale(var(--s,1))}
+.ce-target:focus-visible{outline:3px dashed #ffd34d;outline-offset:4px}
+@keyframes cein{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.ce .sfball{width:30px;height:30px;z-index:14}.ce .sfball .bspr{inset:-85%;width:270%;height:270%}
+.ce-q{position:absolute;z-index:16;pointer-events:none;font-family:var(--f-pix);font-size:12px;color:#fff;text-shadow:2px 2px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000;white-space:nowrap;transform:translate(-50%,-50%)}
+.ce-q.ex{color:#ffd34d}.ce-q.gr{color:#9ff0cc}.ce-q.heart-p{color:#ff5c93;font-size:18px}
+.ce-fly{position:absolute;left:0;top:0;width:30px;height:30px;z-index:15;pointer-events:none}
+.ce-msg{z-index:40}
+.ce-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-top:3px solid var(--line)}
+.ce-balls{flex:1 1 auto}
+.ce-bar .btn{display:flex;align-items:center;gap:8px;min-height:44px}
+.ce-candy b{font-weight:400;color:#ff8ac8}
+.ce-run{margin-left:auto;background:#5a2230;border-color:#ef4a3f}
+.ce-result{position:absolute;inset:0;z-index:45;display:grid;place-items:center;background:rgba(10,14,18,.45);animation:cein .3s steps(4)}
+.ce-result>div{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:86%;padding:14px 18px;background:#f4f1e4;color:#1a1a1a;border:3px solid #1a1a1a;box-shadow:4px 4px 0 #000;text-align:center;font-family:var(--f-pix);font-size:10px;line-height:1.7}
+.ce-result h3{font-size:14px;color:#c0392b;margin:0}.ce-result .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ce-result img{width:96px;height:96px;image-rendering:pixelated}
+@media (max-width:600px){.ce-stage{height:min(66vh,520px)}.ce-mon{--w:clamp(150px,46vw,240px)}.ce-plat{width:80%}.ce-info{font-size:9px;min-width:0;max-width:70%}.ce-bar{gap:8px;padding:8px}.ce-bar .sf-pick button{padding:6px 7px}.ce-run{margin-left:0}.ce-bar .btn{flex:1 1 40%;justify-content:center}.ce-balls{flex:1 1 100%;justify-content:space-between}}
+@media (prefers-reduced-motion:reduce){.ce-target{animation:none}}
 .sf-last{display:flex;flex-direction:column;gap:8px}
 .sf-last h3,.pc-side h3{font-family:var(--f-pix);font-size:10px;color:var(--accent);line-height:1.6}
 .sf-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
@@ -1485,6 +1521,7 @@ button.du-slot{cursor:pointer}
         <button data-b="poke" aria-pressed="true" title="Poké Bola (tecla 1)"><span class="ball" data-spr="poke"></span>POKE <b>0</b></button>
         <button data-b="great" aria-pressed="false" title="Great Ball: chance de captura x1,5 (tecla 2)"><span class="ball great" data-spr="great"></span>GREAT <b>0</b></button>
         <button data-b="ultra" aria-pressed="false" title="Ultra Ball: chance de captura x2 (tecla 3)"><span class="ball ultra" data-spr="ultra"></span>ULTRA <b>0</b></button>
+        <span class="sf-candy" id="sfcandy" title="Doces: dê na tela de captura para o Pokémon ficar feliz"><span class="cico" aria-hidden="true"></span>DOCES <b>10</b></span>
       </div>
       <button class="btn sf-coins" id="sfmarket" title="Comprar bolas no Market"><i class="coin" aria-hidden="true"></i><span class="coinval">...</span> · Market</button>
       <button class="btn sf-bagbtn" id="sfbag" title="Abrir a Bag"><span class="iico" aria-hidden="true"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
@@ -1502,10 +1539,24 @@ button.du-slot{cursor:pointer}
       <div id="sftufts"></div>
       <div class="fieldmsg" id="sfmsg" aria-live="polite">Fique de olho na grama...</div>
     </div>
+    <div class="ce" id="sfenc" hidden>
+      <div class="ce-stage" id="cestage" aria-label="Captura: toque no círculo para lançar a bola">
+        <i class="ce-hills" aria-hidden="true"></i><i class="ce-plat" aria-hidden="true"></i>
+        <div class="ce-info"><b id="cename">???</b><span class="ce-joy" id="cejoy" aria-label="Felicidade"></span><span class="ce-odds" id="ceodds"></span></div>
+        <img class="ce-mon" id="cemon" alt="">
+        <button class="ce-target" id="cetarget" aria-label="Lançar a bola no círculo (Espaço)" hidden><i class="ce-ring"></i><i class="ce-pulse"></i></button>
+        <div class="fieldmsg ce-msg" id="cemsg" aria-live="polite"></div>
+      </div>
+      <div class="ce-bar">
+        <div class="sf-pick ce-balls" id="ceballs" role="group" aria-label="Escolher a bola (teclas 1, 2 e 3)"></div>
+        <button class="btn ce-candy" id="cecandy" title="Dar um doce (tecla D)"><span class="cico" aria-hidden="true"></span>DOCE <b>x0</b></button>
+        <button class="btn ce-run" id="cerun" title="Fugir (tecla F ou Esc)">FUGIR</button>
+      </div>
+    </div>
     <div class="sf-last"><h3>ULTIMAS CAPTURAS</h3><div class="sf-strip" id="sflast"></div></div>
-    <p class="note">Quando uma moita balançar, clique nela (ou aperte Espaço) para lançar uma Poké Bola. O Pokémon e a captura são sorteados na hora: os comuns aparecem mais e são mais fáceis de pegar; os lendários são raros e difíceis. Há 1 chance em 256 de aparecer um Pokémon brilhante. Você tem 30 Poké Bolas. Quando elas acabam, as 30 voltam 12 horas depois. Tudo que você pega vai para o PC.</p>
+    <p class="note">Quando uma moita balançar, clique nela (ou aperte Espaço) para lançar uma Poké Bola. Se tiver um Pokémon escondido, abre a tela de captura e só lá você descobre quem é (essa primeira bola não é gasta). Na tela de captura aparece um círculo pulsante: toque nele (ou aperte Espaço) e a bola vai até lá. Acertar o círculo é fácil; o difícil é o Pokémon ficar na bola. Lançar quando o anel de dentro está pequeno dá um arremesso Ótimo (x1,1) ou Excelente (x1,2). A cor do círculo mostra a chance: verde é fácil, amarelo médio, laranja difícil e vermelho muito difícil. Dê até 3 <b>Doces</b> (tecla D) para o Pokémon ficar feliz: a chance de captura vai a x1,3, x1,6 e x2 e ele foge menos. Cada bola que ele escapa pode fazer ele fugir (de 5% nos comuns a 15% nos lendários). Se não quiser, aperte FUGIR. Os comuns aparecem mais e são mais fáceis de pegar; os lendários são raros e difíceis. Há 1 chance em 256 de aparecer um Pokémon brilhante. Você tem 30 Poké Bolas. Quando elas acabam, as 30 voltam 12 horas depois. Tudo que você pega vai para o PC.</p>
     <p class="note">Itens na grama: se você tiver menos de 30 bolas, às vezes a moita esconde uma Poké Bola (16,8% das moitas), uma Great Ball (5,3%) ou uma Ultra Ball (1,9%) em vez de um Pokémon. Acertou a moita, o item é seu na hora e a bola lançada volta para a bolsa. A bolsa nunca passa de 30 bolas; com ela cheia, só aparecem Pokémon. Escolha a bola no topo (ou aperte 1, 2 e 3): a Great Ball aumenta a chance de captura em 1,5 vez e a Ultra Ball dobra.</p>
-    <p class="note">Itens de batalha: algumas moitas escondem uma Oran Berry, Sitrus Berry, Potion, Super Potion ou Revive. Eles vão para a Bag (até 10 de cada) e servem na Batalha de cartas. A bola lançada também volta para a bolsa.</p>
+    <p class="note">Itens de batalha: algumas moitas escondem uma Oran Berry, Sitrus Berry, Potion, Super Potion ou Revive. Eles vão para a Bag (até 10 de cada) e servem na Batalha de cartas. A bola lançada também volta para a bolsa. Às vezes a moita tem 3 Doces. Você começa com 10 doces e guarda até 50; o Market vende por 10 PokéMoedas cada.</p>
   </div>
 </main>
 
@@ -3110,8 +3161,9 @@ const Rank = (() => {
 // ---------- jogo de captura (Poké Bolas, grama, sorteio) + PC do treinador
 const Safari = (() => {
   const MAX = 30, REFILL_MS = 12 * 3600e3, LKEY = 'pokehub-safari';
-  const C = { loaded:false, balls:MAX, great:0, ultra:0, ball:'poke', refill:null, skew:0, catches:[], species:new Set(), busy:false, active:false, rustle:-1, rtimer:0, clock:0, err:false };
+  const C = { loaded:false, balls:MAX, great:0, ultra:0, candy:10, enc:null, ball:'poke', refill:null, skew:0, catches:[], species:new Set(), busy:false, active:false, rustle:-1, rtimer:0, clock:0, err:false };
   const BALL = { poke: 'Poké Bola', great: 'Great Ball', ultra: 'Ultra Ball' }, BONUS = { poke: 1, great: 1.5, ultra: 2 };
+  const CANDY_MAX = 50, HAPPY = [1, 1.3, 1.6, 2], QUAL = [1, 1.1, 1.2];
   const KEY = { poke: 'balls', great: 'great', ultra: 'ultra' };
   const total = () => C.balls + C.great + C.ultra;
   // bola que será lançada: a escolhida, ou outra se ela acabou (mesma regra do banco)
@@ -3123,8 +3175,8 @@ const Safari = (() => {
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
   // ----- modo sem servidor (prévia): mesmo sorteio do banco, guardado no navegador
-  const blank = () => ({ balls: MAX, great: 0, ultra: 0, refill: null, catches: [], seq: 1 });
-  function lload(){ let d; try { d = JSON.parse(store.get(LKEY) || 'null') || blank(); } catch (e) { d = blank(); } d.great = d.great || 0; d.ultra = d.ultra || 0; return d; }
+  const blank = () => ({ balls: MAX, great: 0, ultra: 0, candy: 10, enc: null, refill: null, catches: [], seq: 1 });
+  function lload(){ let d; try { d = JSON.parse(store.get(LKEY) || 'null') || blank(); } catch (e) { d = blank(); } d.great = d.great || 0; d.ultra = d.ultra || 0; if (d.candy == null) d.candy = 10; if (d.enc && Date.now() - d.enc.at > 30 * 60e3) d.enc = null; return d; }
   const ltotal = d => d.balls + d.great + d.ultra;
   function lsave(d){ store.set(LKEY, JSON.stringify(d)); }
   let cum = null;
@@ -3157,53 +3209,92 @@ const Safari = (() => {
           allCatches(Rank.me.id)]);
         const s = Array.isArray(st) ? st[0] : st;
         setState(s.balls, s.great, s.ultra, s.refill_at, s.server_now); C.catches = rows || [];
+        if (s.candy != null) C.candy = s.candy;
+        C.enc = s.enc_species ? { species: s.enc_species, shiny: !!s.enc_shiny, candy: s.enc_candy || 0 } : null;
       } catch (e) { console.warn('captura', e.message); C.err = true; }
     } else {
       const d = lload();
       if (!ltotal(d) && d.refill && d.refill <= Date.now()){ d.balls = MAX; d.great = d.ultra = 0; d.refill = null; lsave(d); }
       setState(d.balls, d.great, d.ultra, d.refill); C.skew = 0; C.catches = d.catches;
+      C.candy = d.candy; C.enc = d.enc ? { species: d.enc.species, shiny: d.enc.shiny, candy: d.enc.candy } : null;
     }
     syncSpecies(); C.loaded = true;
     render(); drawHud(); drawLast(); PC.refresh();
+    if (C.active && C.enc && !E.open && !C.busy) openEnc(C.enc, true);   // voltou com um Pokémon ainda esperando
   }
 
-  async function doThrow(){
+  // ----- pedidos ao servidor (sem servidor: mesmas regras, guardadas no navegador)
+  // 1) bola na moita: item (a bola volta) ou Pokémon (abre o encontro; a bola não é gasta)
+  async function encounterReq(){
     if (online()){
-      const r = await Rank.rpc('pokehub_safari_throw', { p_profile: Rank.me.id, p_secret: Rank.me.secret, p_ball: usable() });
-      const x = Array.isArray(r) ? r[0] : r; setState(x.balls, x.great, x.ultra, x.refill_at, x.server_now);
+      const x = one(await Rank.rpc('pokehub_safari_encounter', { p_profile: Rank.me.id, p_secret: Rank.me.secret }));
+      setState(x.balls, x.great, x.ultra, x.refill_at, x.server_now); if (x.candy != null) C.candy = x.candy;
       if (x.item || x.species) Egg.thrown(true);
-      if (x.item) { if (ITEMS[x.item]) Bag.found(x.item, true); return x; }
-      if (!x.species) return null;
-      if (x.caught) { Market.caught(x, true); C.catches.unshift({ id: x.catch_id, species: x.species, shiny: x.shiny, nickname: null, friendship: 0, caught_at: x.server_now }); C.species.add(x.species); }
-      return x;
+      if (x.item && ITEMS[x.item]) Bag.found(x.item, true);
+      if (x.species) C.enc = { species: x.species, shiny: !!x.shiny, candy: 0 };
+      return x.item || x.species ? x : null;
     }
     const d = lload();
     if (!ltotal(d) && d.refill && d.refill <= Date.now()){ d.balls = MAX; d.great = d.ultra = 0; d.refill = null; }
     if (ltotal(d) <= 0) { setState(0, 0, 0, d.refill); return null; }
-    let used = usable(); if (!d[KEY[used]]) used = d.balls ? 'poke' : d.great ? 'great' : 'ultra';
-    Egg.thrown(false);
+    Egg.thrown(false); d.enc = null;
+    const out = item => { lsave(d); setState(d.balls, d.great, d.ultra, d.refill); C.candy = d.candy; return { species: null, item }; };
     // item na moita: só com espaço na bolsa (24%: Poké 70%, Great 22%, Ultra 8%)
     if (ltotal(d) < MAX && Math.random() < .24){
       const q = Math.random(), item = q < .7 ? 'poke' : q < .92 ? 'great' : 'ultra';
-      d[KEY[item]]++; d.refill = null; lsave(d); setState(d.balls, d.great, d.ultra, null);
-      return { species: null, item, balls: d.balls, great: d.great, ultra: d.ultra };
+      d[KEY[item]]++; d.refill = null; return out(item);
     }
     // item de batalha na moita (12%), se ainda cabe aquele item (máx. 10)
     if (Math.random() < .12){
       const q = Math.random(), k = q < .35 ? 'oran' : q < .55 ? 'sitrus' : q < .8 ? 'potion' : q < .93 ? 'superpotion' : 'revive';
-      if (Bag.found(k, false)) return { species: null, item: k, balls: d.balls, great: d.great, ultra: d.ultra };
+      if (Bag.found(k, false)) return out(k);
     }
-    const sp = pickSpecies(), cr = (S.species[sp] && S.species[sp].cr) || 45;
-    const shiny = Math.random() < 1 / 256, caught = Math.random() < 1.35 * (.04 + .21 * cr / 255) * BONUS[used];
+    if (d.candy <= CANDY_MAX - 3 && Math.random() < .08){ d.candy += 3; return out('candy'); }
+    const sp = pickSpecies(), shiny = Math.random() < 1 / 256;
+    d.enc = { species: sp, shiny, candy: 0, at: Date.now() }; lsave(d);
+    C.enc = { species: sp, shiny, candy: 0 };
+    return { species: sp, shiny };
+  }
+  // 2) dar um doce
+  async function candyReq(){
+    if (online()){ const x = one(await Rank.rpc('pokehub_safari_candy', { p_profile: Rank.me.id, p_secret: Rank.me.secret })); C.candy = x.candy; return x.given; }
+    const d = lload(); if (!d.enc) throw new Error('sem encontro'); if (d.enc.candy >= 3) throw new Error('satisfeito'); if (d.candy < 1) throw new Error('sem doce');
+    d.candy--; d.enc.candy++; lsave(d); C.candy = d.candy; return d.enc.candy;
+  }
+  // 3) lançar a bola no Pokémon (q: 0 bom, 1 ótimo, 2 excelente)
+  async function catchReq(ball, q){
+    if (online()){
+      const x = one(await Rank.rpc('pokehub_safari_catch', { p_profile: Rank.me.id, p_secret: Rank.me.secret, p_ball: ball, p_quality: q }));
+      setState(x.balls, x.great, x.ultra, x.refill_at, x.server_now);
+      if (x.caught) { Market.caught(x, true); C.catches.unshift({ id: x.catch_id, species: x.species, shiny: x.shiny, nickname: null, friendship: 0, caught_at: x.server_now }); C.species.add(x.species); }
+      if (x.caught || x.fled) C.enc = null;
+      return x;
+    }
+    const d = lload(); if (!d.enc) throw new Error('sem encontro');
+    if (!ltotal(d) && d.refill && d.refill <= Date.now()){ d.balls = MAX; d.great = d.ultra = 0; d.refill = null; }
+    if (ltotal(d) <= 0) throw new Error('sem bolas');
+    let used = ball; if (!d[KEY[used]]) used = d.balls ? 'poke' : d.great ? 'great' : 'ultra';
+    const sp = d.enc.species, shiny = d.enc.shiny, cr = (S.species[sp] && S.species[sp].cr) || 45;
+    const caught = Math.random() < Math.min(.95, 1.35 * (.04 + .21 * cr / 255) * BONUS[used] * HAPPY[d.enc.candy] * QUAL[q]);
     const shakes = caught ? 3 : Math.floor(Math.random() * 3);
+    const fled = !caught && Math.random() < (.05 + .10 * (1 - cr / 255)) * (1 - .2 * d.enc.candy);
     d[KEY[used]]--; if (!ltotal(d)) d.refill = Date.now() + REFILL_MS;
     const is_new = caught && !d.catches.some(c => c.species === sp);
     let id = null;
     if (caught){ id = d.seq++; d.catches.unshift({ id, species: sp, shiny, nickname: null, friendship: 0, caught_at: new Date().toISOString() }); }
+    if (caught || fled) d.enc = null;
     lsave(d); setState(d.balls, d.great, d.ultra, d.refill); C.catches = d.catches; syncSpecies();
+    if (caught || fled) C.enc = null;
     if (caught) { Rank.submit('safari', C.species.size, true); Market.caught({ shiny, is_new }, false); }
-    return { species: sp, shiny, caught, shakes, balls: d.balls, great: d.great, ultra: d.ultra, catch_id: id, is_new, used };
+    return { species: sp, shiny, caught, shakes, fled, balls: d.balls, great: d.great, ultra: d.ultra, catch_id: id, is_new, used };
   }
+  // 4) fugir
+  async function fleeReq(){
+    C.enc = null;
+    if (online()) return Rank.rpc('pokehub_safari_flee', { p_profile: Rank.me.id, p_secret: Rank.me.secret });
+    const d = lload(); d.enc = null; lsave(d);
+  }
+  const one = x => Array.isArray(x) ? x[0] : x;
 
   async function act(c, action, value){
     let f = 0;
@@ -3245,6 +3336,8 @@ const Safari = (() => {
     if (g3 && !C[KEY[C.ball]]) C.ball = usable();   // a escolhida acabou: passa para a que tiver
     const cur = C.ball;
     $('#sfpick').querySelectorAll('[data-b]').forEach(b => { const n = C[KEY[b.dataset.b]]; b.querySelector('b').textContent = n; b.disabled = !n; b.setAttribute('aria-pressed', String(b.dataset.b === cur)); });
+    $('#sfcandy b').textContent = C.candy;
+    if (E.open) drawEncBar();
     const empty = g3 <= 0;
     field.classList.toggle('empty', empty);
     $('#sftimer').textContent = empty && C.refill ? `NOVAS BOLAS EM ${fmt(C.refill - now())}` : C.err ? 'SEM CONEXAO COM O SERVIDOR' : 'RECARGA: 12H APOS ACABAREM';
@@ -3285,13 +3378,13 @@ const Safari = (() => {
   function flash(){ const f = document.createElement('div'); f.style.cssText = 'position:absolute;inset:0;background:#fff;z-index:35;pointer-events:none'; field.appendChild(f); f.animate([{ opacity: .85 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).finished.then(() => f.remove()); }
 
   async function throwAt(i){
-    if (C.busy || !Rank.me) return;
+    if (C.busy || !Rank.me || E.open) return;
     if (total() <= 0) { Music.fx('nope'); msg(C.refill ? `Suas Poké Bolas acabaram. Novas em ${fmt(C.refill - now())}, ou compre mais no Market.` : 'Suas Poké Bolas acabaram. Compre mais no Market.'); return; }
     if (i !== C.rustle) { Music.blip(220, .05); msg('Essa moita está parada. Espere a grama se mexer!'); return; }
     C.busy = true; clearTimeout(C.rtimer); clearInterval(C.lt);
     const p = pos(i), f = field.getBoundingClientRect();
     const kind = usable();
-    const req = doThrow().catch(e => ({ error: e }));
+    const req = encounterReq().catch(e => ({ error: e }));
     // arremesso
     Music.fx('throw'); msg(`Vai, ${BALL[kind]}!`);
     const ball = document.createElement('div'); ball.className = `ball sfball ${kind === 'poke' ? '' : kind}`; ball.innerHTML = SPR.ballImg(kind); field.appendChild(ball);
@@ -3302,74 +3395,247 @@ const Safari = (() => {
     tuft(i).classList.remove('rustle'); C.rustle = -1;
     if (!r || r.error){
       ball.animate([{ transform: `translate(${tx - 11}px,${ty - 11}px)` }, { transform: `translate(${tx - 11}px,${p.bot - 11}px)`, opacity: 0 }], { duration: 400, fill: 'forwards' }).finished.then(() => ball.remove());
-      msg(r && r.error ? 'Sem conexão com o servidor. A Poké Bola não foi gasta. Tente de novo.' : `Suas Poké Bolas acabaram. Novas em ${fmt(C.refill - now())}.`);
+      const m = r && r.error ? String(r.error.message || '') : '';
+      msg(/calma/.test(m) ? 'Calma! Espere um pouquinho entre uma moita e outra.' : /limite/.test(m) ? 'Você já mexeu em muitas moitas hoje. Volte amanhã!'
+        : r && r.error ? 'Sem conexão com o servidor. A Poké Bola não foi gasta. Tente de novo.' : `Suas Poké Bolas acabaram. Novas em ${fmt(C.refill - now())}.`);
       drawHud(); C.busy = false; schedule(); return;
     }
     if (r.item){ await foundItem(r.item, ball, p, f, tx, ty, sx, sy); C.busy = false; schedule(); return; }
+    // tem um Pokémon! A moita treme, a bola volta e abre a tela de captura (ele só aparece lá)
     drawHud();
-    const name = nameOf(r.species);
-    let src = S.front[r.species] || '';
-    if (r.shiny) { try { const sh = await getShiny(); src = sh[r.species] || src; } catch (e) {} }
-    // o Pokémon sai da grama
-    const mon = document.createElement('img'); mon.className = 'sf-mon'; mon.alt = name; mon.src = src;
-    mon.style.left = tx + 'px'; mon.style.top = (p.top + p.w * .55) + 'px'; mon.style.zIndex = 20; field.appendChild(mon);
-    PokeAnim.attach(mon, r.species, { shiny: r.shiny, react: 'surprise', delay: 380 });
-    flash(); Music.fx('pop');
-    await mon.animate([{ transform: 'translate(-50%,-100%) scale(.1)', filter: 'brightness(8)' }, { transform: 'translate(-50%,-100%) scale(1.15)', filter: 'brightness(3)', offset: .6 }, { transform: 'translate(-50%,-100%) scale(1)', filter: 'brightness(1)' }], { duration: 380, easing: 'ease-out', fill: 'forwards' }).finished;
-    if (r.shiny) { const mr = mon.getBoundingClientRect(); for (let k = 0; k < 3; k++) setTimeout(() => burst(tx, mr.top - f.top + mr.height / 2, ['#fff', '#ffd34d', '#9ff0cc'], 10, 60), k * 200); Music.fx('shiny'); }
-    msg(r.shiny ? `Um ${name} BRILHANTE saiu da grama!` : `Um ${name} selvagem saiu da grama!`);
-    await wait(r.shiny ? 1100 : 700);
-    // é puxado para dentro da bola
-    ball.animate([{ transform: `translate(${tx - 11}px,${ty - 11}px) rotate(0)` }, { transform: `translate(${tx - 11}px,${ty - 25}px) rotate(-20deg)` }], { duration: 300, fill: 'forwards' });
-    await mon.animate([{ transform: 'translate(-50%,-100%) scale(1)', filter: 'brightness(1)', opacity: 1 }, { transform: 'translate(-50%,-60%) scale(.05)', filter: 'brightness(6) sepia(1) hue-rotate(-40deg) saturate(6)', opacity: 0 }], { duration: 420, easing: 'ease-in', fill: 'forwards' }).finished;
-    // cai no chão
-    const gy = p.bot - 16;
+    const t = tuft(i); t.classList.add('rustle');
+    flash(); Music.fx('pop'); burst(tx, ty, ['#fff', '#ffd34d'], 10, 50);
+    particle(tx, p.top - 6, { html: '!', cls: 'sf-heart', dx: 0, dy: -22, life: 900 });
+    msg('Tem alguma coisa na grama!');
+    ball.animate([{ transform: `translate(${tx - 11}px,${ty - 11}px)` }, { transform: `translate(${tx - 11}px,${ty - 60}px)`, offset: .4 }, { transform: `translate(${sx - 11}px,${sy - 11}px)`, opacity: .3 }], { duration: 700, easing: 'ease-in', fill: 'forwards' }).finished.then(() => ball.remove());
+    const pre = prepMon(r.species, r.shiny);
+    await wait(750); t.classList.remove('rustle');
+    await openEnc({ species: r.species, shiny: !!r.shiny, candy: 0 }, false, pre);
+  }
+
+  // ----- tela de captura ("batalha"): revela o Pokémon, círculo pulsante, doces e fugir
+  const E = { open: false, busy: false, sp: 0, shiny: false, given: 0, name: '', tx: .5, ty: .5, s: 1, t0: 0, raf: 0, pull: null };
+  const stage = $('#cestage'), cmon = $('#cemon'), target = $('#cetarget');
+  const CANDY_SVG = `<svg viewBox="0 0 20 20" shape-rendering="crispEdges" aria-hidden="true"><polygon points="0,6 5,8 5,12 0,14" fill="#1a1a1a"/><polygon points="20,6 15,8 15,12 20,14" fill="#1a1a1a"/><polygon points="1,8 5,9 5,11 1,12" fill="#ff8ac8"/><polygon points="19,8 15,9 15,11 19,12" fill="#ff8ac8"/>
+    <rect x="5" y="4" width="10" height="12" fill="#1a1a1a"/><rect x="4" y="5" width="12" height="10" fill="#1a1a1a"/><rect x="5" y="5" width="10" height="10" fill="#ff5c93"/><rect x="6" y="5" width="2" height="10" fill="#fff"/><rect x="10" y="5" width="2" height="10" fill="#fff"/><rect x="14" y="6" width="1" height="8" fill="#fff"/><rect x="6" y="6" width="3" height="1" fill="#ffe0ee"/></svg>`;
+  document.querySelectorAll('.cico').forEach(x => { x.innerHTML = CANDY_SVG; });
+  const crOf = sp => (S.species[sp] && S.species[sp].cr) || 45;
+  const chance = () => Math.min(.95, 1.35 * (.04 + .21 * crOf(E.sp) / 255) * BONUS[usable()] * HAPPY[E.given]);
+  const odds = p => p >= .5 ? ['#5cd65c', 'FACIL'] : p >= .25 ? ['#ffd34d', 'MEDIA'] : p >= .14 ? ['#ff9a3c', 'DIFICIL'] : ['#ef4a3f', 'MUITO DIFICIL'];
+  const emsg = t => { $('#cemsg').textContent = t; };
+  // sprite pronto antes de aparecer: GIF animado se der, senão o sprite parado (nunca troca um pelo outro na tela)
+  async function prepMon(sp, shiny){
+    let src = S.front[sp] || '';
+    if (shiny) { try { const sh = await getShiny(); src = sh[sp] || src; } catch (e) {} }
+    const gif = await PokeAnim.preload(sp, { shiny });
+    return { src: gif || src, gif: !!gif };
+  }
+  function drawEncBar(){
+    $('#ceballs').innerHTML = ['poke', 'great', 'ultra'].map(b => { const n = C[KEY[b]];
+      return `<button data-b="${b}" aria-pressed="${b === usable() && n > 0}" ${n ? '' : 'disabled'}><span class="ball${b === 'poke' ? '' : ' ' + b}">${SPR.ballImg(b)}</span>${b === 'poke' ? 'POKE' : b.toUpperCase()} <b>${n}</b></button>`; }).join('');
+    const cb = $('#cecandy'); cb.querySelector('b').textContent = `x${C.candy}`; cb.disabled = E.given >= 3 || C.candy <= 0;
+    cb.title = E.given >= 3 ? 'Ele já está muito feliz' : C.candy <= 0 ? 'Sem doces (compre no Market)' : 'Dar um doce (tecla D)';
+    $('#cejoy').innerHTML = 'FELIZ ' + [0, 1, 2].map(k => `<i class="${k < E.given ? 'on' : ''}">♥</i>`).join('');
+    $('#cejoy').setAttribute('aria-label', `Felicidade ${E.given} de 3`);
+    const [col, txt] = odds(chance());
+    stage.style.setProperty('--rc', col); $('#ceodds').textContent = `CHANCE: ${txt}`;
+  }
+  function placeTarget(){
+    // lugar aleatório, longe da caixa do nome (canto de cima) e da mensagem (embaixo)
+    let x, y, k = 0; do { x = .14 + Math.random() * .72; y = .3 + Math.random() * .42; k++; } while (k < 20 && x < .45 && y < .38);
+    E.tx = x; E.ty = y; target.style.left = (x * 100).toFixed(1) + '%'; target.style.top = (y * 100).toFixed(1) + '%';
+    target.hidden = false; target.style.animation = 'none'; void target.offsetWidth; target.style.animation = '';
+    E.t0 = performance.now();
+  }
+  // o anel de dentro encolhe e volta: menor = arremesso melhor
+  function pulse(t){
+    if (!E.open) { E.raf = 0; return; }
+    const P = 1500, u = ((t - E.t0) % P) / P;
+    E.s = reduced ? .7 : 1 - .72 * (u < .85 ? u / .85 : 1);
+    target.style.setProperty('--s', E.s.toFixed(3));
+    E.raf = requestAnimationFrame(pulse);
+  }
+  const quality = () => E.s < .45 ? 2 : E.s < .72 ? 1 : 0;
+  function popText(x, y, text, cls){
+    const q = document.createElement('div'); q.className = 'ce-q ' + (cls || ''); q.textContent = text; q.style.left = x + 'px'; q.style.top = y + 'px'; stage.appendChild(q);
+    q.animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 -8px', offset: .25 }, { opacity: 1, translate: '0 -18px', offset: .75 }, { opacity: 0, translate: '0 -26px' }], { duration: 1100, fill: 'forwards' }).finished.then(() => q.remove());
+  }
+  function sparks(x, y, cols, n = 12, spread = 60){
+    for (let k = 0; k < n; k++){ const a = Math.PI * 2 * k / n + Math.random() * .3, d = spread * (.5 + Math.random() * .6);
+      const p = document.createElement('div'); p.className = 'sf-p'; p.style.background = cols[k % cols.length]; p.style.zIndex = 16; p.style.width = p.style.height = (5 + Math.random() * 4) + 'px'; stage.appendChild(p);
+      p.animate([{ transform: `translate(${x}px,${y}px)`, opacity: 1 }, { transform: `translate(${x + Math.cos(a) * d}px,${y + Math.sin(a) * d}px)`, opacity: 0 }], { duration: 500 + Math.random() * 300, easing: 'cubic-bezier(.2,.8,.4,1)', fill: 'forwards' }).finished.then(() => p.remove()); }
+  }
+  function stageFlash(col = '#fff', ms = 260){ const f = document.createElement('div'); f.style.cssText = `position:absolute;inset:0;background:${col};z-index:44;pointer-events:none`; stage.appendChild(f); return f.animate([{ opacity: .9 }, { opacity: 0 }], { duration: ms, fill: 'forwards' }).finished.then(() => f.remove()); }
+  function monBox(){ const sr = stage.getBoundingClientRect(), r = cmon.getBoundingClientRect(); return { x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height * .6, w: r.width, h: r.height, top: r.top - sr.top }; }
+
+  async function openEnc(enc, resumed, pre){
+    E.open = true; E.busy = true; E.sp = enc.species; E.shiny = !!enc.shiny; E.given = enc.candy || 0; E.name = nameOf(enc.species);
+    C.busy = true; stopRustle();
+    $('#sfenc').querySelector('.ce-result')?.remove();
+    cmon.classList.remove('on'); cmon.getAnimations().forEach(a => a.cancel()); PokeAnim.reset(cmon); cmon.removeAttribute('src');
+    target.hidden = true; $('#cename').textContent = '???'; emsg(resumed ? 'Um Pokémon ainda está esperando por você...' : 'Um Pokémon selvagem apareceu!');
+    field.hidden = true; $('.sf-last').hidden = true; $('#sfenc').hidden = false; drawHud();
+    if (!resumed) { await stageFlash('#fff', 420); }
+    if (window.innerWidth < 900) $('#sfenc').scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    const m = await (pre || prepMon(E.sp, E.shiny));
+    if (!E.open) return;
+    // mostra só depois que o sprite certo (animado ou parado) está carregado e encaixado
+    await new Promise(res => { if (cmon.getAttribute('src') === m.src && cmon.complete) return res(); cmon.onload = cmon.onerror = () => res(); cmon.src = m.src; });
+    cmon.alt = E.name;
+    PokeAnim.attach(cmon, E.sp, { shiny: E.shiny, noGif: !m.gif });
+    await Promise.race([PokeAnim.ready(cmon), wait(1200)]);
+    if (!E.open) return;
+    cmon.classList.add('on');
+    Music.fx('pop');
+    await cmon.animate([{ opacity: 0, filter: 'brightness(0) invert(1)', transform: 'scale(.3)' }, { opacity: 1, filter: 'brightness(0) invert(1)', transform: 'scale(1.08)', offset: .55 }, { opacity: 1, filter: 'brightness(1)', transform: 'scale(1)' }], { duration: reduced ? 1 : 650, easing: 'ease-out' }).finished;
+    PokeAnim.act(cmon, 'surprise');
+    $('#cename').innerHTML = `${esc(pixTxt(E.name))}${E.shiny ? ' <span class="st">★</span>' : ''}`;
+    if (E.shiny) { const b = monBox(); for (let k = 0; k < 3; k++) setTimeout(() => sparks(b.x, b.y - b.h * .2, ['#fff', '#ffd34d', '#9ff0cc'], 10, 70), k * 220); Music.fx('shiny'); }
+    emsg(resumed ? `${E.name} ainda está aqui! Toque no círculo para lançar a bola.` : E.shiny ? `Um ${E.name} BRILHANTE apareceu! Toque no círculo para lançar a bola.` : `Um ${E.name} selvagem apareceu! Toque no círculo para lançar a bola.`);
+    drawEncBar(); placeTarget(); if (!E.raf) E.raf = requestAnimationFrame(pulse);
+    E.busy = false;
+  }
+  function closeEnc(){
+    E.open = false; E.busy = false; cancelAnimationFrame(E.raf); E.raf = 0;
+    cmon.getAnimations().forEach(a => a.cancel()); PokeAnim.reset(cmon); cmon.classList.remove('on');
+    target.hidden = true; $('#sfenc').hidden = true; $('#sfenc').querySelector('.ce-result')?.remove();
+    field.hidden = false; $('.sf-last').hidden = false;
+    C.busy = false; drawHud(); drawLast(); schedule();
+  }
+
+  async function throwBall(q){
+    if (!E.open || E.busy) return;
+    if (total() <= 0) { Music.fx('nope'); emsg(C.refill ? `Suas bolas acabaram. Novas em ${fmt(C.refill - now())}, ou compre no Market. Ele vai esperar um pouco.` : 'Suas bolas acabaram. Compre mais no Market.'); return; }
+    E.busy = true;
+    const kind = usable(), sr = stage.getBoundingClientRect(), W = sr.width, H = sr.height;
+    const tx = E.tx * W, ty = E.ty * H, req = catchReq(kind, q).catch(e => ({ error: e }));
+    target.hidden = true;
+    popText(tx, ty - 34, ['BOM!', 'OTIMO!', 'EXCELENTE!'][q], ['', 'gr', 'ex'][q]);
+    Music.fx('throw');
+    const ball = document.createElement('div'); ball.className = `ball sfball ${kind === 'poke' ? '' : kind}`; ball.innerHTML = SPR.ballImg(kind); stage.appendChild(ball);
+    const sx = W / 2, sy = H + 12, kf = [];
+    for (let k = 0; k <= 14; k++){ const t = k / 14; kf.push({ transform: `translate(${sx + (tx - sx) * t - 15}px,${sy + (ty - sy) * t - Math.sin(t * Math.PI) * H * .22 - 15}px) rotate(${t * 1080}deg) scale(${1.4 - .4 * t})` }); }
+    await ball.animate(kf, { duration: reduced ? 200 : 600, easing: 'linear', fill: 'forwards' }).finished;
+    const r = await req;
+    if (r.error){
+      const m = String(r.error.message || '');
+      ball.animate([{ transform: `translate(${tx - 15}px,${ty - 15}px)` }, { transform: `translate(${tx - 15}px,${H}px)`, opacity: 0 }], { duration: 400, fill: 'forwards' }).finished.then(() => ball.remove());
+      if (/sem encontro/.test(m)) { emsg(`${E.name} não está mais aqui.`); await wait(1400); closeEnc(); return; }
+      emsg(/sem bolas/.test(m) ? 'Suas bolas acabaram.' : 'Sem conexão com o servidor. A bola não foi gasta. Tente de novo.');
+      drawHud(); placeTarget(); E.busy = false; return;
+    }
+    drawHud();
+    // o Pokémon vira luz e é puxado para dentro da bola
+    stageFlash('#fff', 200); Music.fx('pop'); sparks(tx, ty, ['#fff', '#ffd34d'], 10, 40);
+    const b = monBox(), dx = tx - b.x, dy = ty - b.y;
+    E.pull = cmon.animate([{ transform: 'translate(0,0) scale(1)', filter: 'brightness(1)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(.05)`, filter: 'brightness(6) sepia(1) hue-rotate(-40deg) saturate(6)', opacity: 0 }], { duration: reduced ? 1 : 420, easing: 'ease-in', fill: 'forwards' });
+    ball.animate([{ transform: `translate(${tx - 15}px,${ty - 15}px)` }, { transform: `translate(${tx - 15}px,${ty - 30}px) rotate(-20deg)` }], { duration: 300, fill: 'forwards' });
+    await E.pull.finished;
+    // cai, balança
+    const gy = Math.min(H - 70, ty + 46);
     Music.fx('drop');
-    await ball.animate([{ transform: `translate(${tx - 11}px,${ty - 25}px)` }, { transform: `translate(${tx - 11}px,${gy - 11}px)`, offset: .6 }, { transform: `translate(${tx - 11}px,${gy - 21}px)`, offset: .8 }, { transform: `translate(${tx - 11}px,${gy - 11}px)` }], { duration: 520, easing: 'ease-in', fill: 'forwards' }).finished;
-    msg('...');
+    await ball.animate([{ transform: `translate(${tx - 15}px,${ty - 30}px)` }, { transform: `translate(${tx - 15}px,${gy - 15}px)`, offset: .6 }, { transform: `translate(${tx - 15}px,${gy - 27}px)`, offset: .8 }, { transform: `translate(${tx - 15}px,${gy - 15}px)` }], { duration: 520, easing: 'ease-in', fill: 'forwards' }).finished;
+    emsg('...');
     for (let k = 0; k < r.shakes; k++){
-      await wait(420);
-      Music.fx('wobble');
-      await ball.animate([{ transform: `translate(${tx - 11}px,${gy - 11}px) rotate(0)` }, { transform: `translate(${tx - 14}px,${gy - 11}px) rotate(-28deg)` }, { transform: `translate(${tx - 8}px,${gy - 11}px) rotate(28deg)` }, { transform: `translate(${tx - 11}px,${gy - 11}px) rotate(0)` }], { duration: 420, easing: 'ease-in-out', fill: 'forwards' }).finished;
-      msg('.'.repeat(3 + (k + 1) * 2));
+      await wait(450); Music.fx('wobble');
+      await ball.animate([{ transform: `translate(${tx - 15}px,${gy - 15}px) rotate(0)` }, { transform: `translate(${tx - 19}px,${gy - 15}px) rotate(-30deg)` }, { transform: `translate(${tx - 11}px,${gy - 15}px) rotate(30deg)` }, { transform: `translate(${tx - 15}px,${gy - 15}px) rotate(0)` }], { duration: 440, easing: 'ease-in-out', fill: 'forwards' }).finished;
+      emsg('.'.repeat(3 + (k + 1) * 2));
     }
     await wait(450);
     if (r.caught){
-      Music.fx('click'); burst(tx, gy, ['#ffd34d', '#fff', '#ffd34d', '#ef4a3f'], 16, 60);
+      Music.fx('click'); sparks(tx, gy, ['#ffd34d', '#fff', '#ffd34d', '#ef4a3f'], 16, 70);
       ball.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(.55)' }], { duration: 300, fill: 'forwards' });
       await wait(250); Music.fx('catch');
-      msg(`Peguei! ${name} foi capturado${r.is_new ? ' e registrado na Pokédex!' : '!'} Ele foi para o PC. +${Market.catchGain(r)} PokéMoedas.`);
       drawLast(); render(); PC.refresh();
-      await wait(1500);
-      await ball.animate([{ opacity: 1, transform: `translate(${tx - 11}px,${gy - 11}px) scale(1)` }, { opacity: 0, transform: `translate(${tx - 11}px,${gy - 40}px) scale(.4)` }], { duration: 500, fill: 'forwards' }).finished;
-      ball.remove(); mon.remove();
-    } else {
-      flash(); Music.fx('escape'); ball.remove();
-      burst(tx, gy, ['#fff', '#ef4a3f'], 10, 40);
-      const dir = Math.random() < .5 ? -1 : 1;
-      await mon.animate([{ transform: 'translate(-50%,-60%) scale(.05)', filter: 'brightness(6)', opacity: 0 }, { transform: 'translate(-50%,-100%) scale(1)', filter: 'brightness(1)', opacity: 1 }], { duration: 300, fill: 'forwards' }).finished;
-      msg(r.shakes === 2 ? `Ah, não! Foi por pouco... ${name} escapou!` : `Ah, não! ${name} escapou!`);
-      await wait(400);
-      await mon.animate([{ transform: 'translate(-50%,-100%)' }, { transform: `translate(${-50 + dir * 40}%,-130%)`, offset: .25 }, { transform: `translate(${-50 + dir * 80}%,-100%)`, offset: .5 }, { transform: `translate(${-50 + dir * 300}%,-100%)`, opacity: 0 }], { duration: 900, easing: 'ease-in', fill: 'forwards' }).finished;
-      mon.remove();
+      emsg(`Peguei! ${E.name} foi capturado!`);
+      await wait(900);
+      const res = document.createElement('div'); res.className = 'ce-result';
+      res.innerHTML = `<div><h3>PEGUEI!</h3><img src="${cmon.getAttribute('src')}" alt=""><span>${esc(E.name)}${E.shiny ? ' ★ BRILHANTE' : ''} foi para o PC${r.is_new ? ' e entrou na Pokédex' : ''}.</span><span>+${Market.catchGain(r)} POKEMOEDAS</span>
+        <div class="row"><button class="btn primary" data-ce="back">Voltar para a grama</button><button class="btn" data-ce="pc" data-c="${r.catch_id}">Ver no PC</button></div></div>`;
+      stage.appendChild(res); ball.remove(); res.querySelector('[data-ce="back"]').focus();
+      return;   // E.busy fica true até fechar
     }
-    drawHud();
-    if (total() <= 0) msg(`${r.caught ? `${name} foi para o PC. ` : ''}Suas Poké Bolas acabaram! Elas voltam em ${fmt(C.refill - now())}, ou compre mais no Market.`);
-    C.busy = false; schedule();
+    // escapou
+    stageFlash('#fff', 260); Music.fx('escape'); ball.remove(); sparks(tx, gy, ['#fff', '#ef4a3f'], 10, 40);
+    E.pull.reverse(); await E.pull.finished; E.pull.cancel(); E.pull = null;
+    PokeAnim.act(cmon, 'shake');
+    if (r.fled){
+      emsg(`Ah, não! ${E.name} escapou e fugiu!`);
+      await wait(700);
+      const dir = Math.random() < .5 ? -1 : 1;
+      await cmon.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${dir * 30}px,-24px)`, offset: .3 }, { transform: `translate(${dir * W * .7}px,0)`, opacity: 0 }], { duration: reduced ? 1 : 800, easing: 'ease-in', fill: 'forwards' }).finished;
+      await wait(500); emsg(''); closeEnc();
+      msg(`${E.name} fugiu. Fique de olho na grama!`);
+      return;
+    }
+    emsg(r.shakes === 2 ? `Ah, não! Foi por pouco... ${E.name} escapou da bola!` : `${E.name} escapou da bola!`);
+    if (total() <= 0) emsg(`${E.name} escapou e suas bolas acabaram! Compre no Market (ele espera um pouco) ou fuja.`);
+    drawEncBar(); placeTarget(); E.busy = false;
   }
+
+  async function giveCandy(){
+    if (!E.open || E.busy) return;
+    if (E.given >= 3) { Music.fx('nope'); emsg(`${E.name} já está muito feliz! Agora é com a bola.`); return; }
+    if (C.candy <= 0) { Music.fx('nope'); emsg('Você não tem doces. Ache nas moitas ou compre no Market.'); return; }
+    E.busy = true; target.hidden = true;
+    const req = candyReq().then(g => ({ g })).catch(e => ({ error: e }));
+    const sr = stage.getBoundingClientRect(), b = monBox(), sx = sr.width / 2, sy = sr.height + 10;
+    const c = document.createElement('div'); c.className = 'ce-fly'; c.innerHTML = CANDY_SVG; stage.appendChild(c);
+    const kf = []; for (let k = 0; k <= 10; k++){ const t = k / 10; kf.push({ transform: `translate(${sx + (b.x - sx) * t - 15}px,${sy + (b.y - sy) * t - Math.sin(t * Math.PI) * sr.height * .2 - 15}px) rotate(${t * 540}deg)` }); }
+    Music.blip(880, .05);
+    await c.animate(kf, { duration: reduced ? 1 : 520, easing: 'linear', fill: 'forwards' }).finished;
+    const r = await req; c.remove();
+    if (r.error){
+      const m = String(r.error.message || '');
+      emsg(/satisfeito/.test(m) ? `${E.name} já está muito feliz!` : /sem doce/.test(m) ? 'Você não tem doces.' : /sem encontro/.test(m) ? `${E.name} não está mais aqui.` : 'Sem conexão com o servidor. O doce não foi gasto.');
+      if (/sem encontro/.test(m)) { await wait(1200); closeEnc(); return; }
+      placeTarget(); E.busy = false; drawEncBar(); return;
+    }
+    E.given = r.g; PokeAnim.act(cmon, 'happy'); Music.fx('heart');
+    for (let k = 0; k < 3; k++) setTimeout(() => popText(b.x + (k - 1) * 26, b.top + 10, '♥', 'heart-p'), k * 120);
+    const [, txt] = odds(chance());
+    emsg(E.given >= 3 ? `${E.name} amou os doces! Está muito feliz (chance ${txt.toLowerCase()}).` : `${E.name} comeu o doce e ficou mais feliz! (${E.given} de 3)`);
+    drawHud(); drawEncBar(); placeTarget(); E.busy = false;
+  }
+  async function runAway(){
+    if (!E.open || E.busy) return;
+    E.busy = true; target.hidden = true; Music.fx('escape');
+    fleeReq().catch(e => console.warn('fugir', e.message));
+    emsg('Você fugiu em segurança!');
+    await cmon.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduced ? 1 : 350, fill: 'forwards' }).finished;
+    await wait(250); closeEnc(); msg(`Você deixou ${E.name} para lá. Fique de olho na grama!`);
+  }
+  // toque/clique: dentro do círculo (com folga) lança; fora, só avisa
+  stage.addEventListener('pointerdown', e => {
+    if (!E.open || E.busy || target.hidden || e.target.closest('.ce-result')) return;
+    const sr = stage.getBoundingClientRect(), x = e.clientX - sr.left, y = e.clientY - sr.top;
+    const tr = target.getBoundingClientRect(), rad = tr.width / 2, d = Math.hypot(x - E.tx * sr.width, y - E.ty * sr.height);
+    if (d <= rad * 1.45) { e.preventDefault(); throwBall(quality()); }
+    else { Music.blip(220, .04); emsg('Toque dentro do círculo para lançar a bola!'); }
+  });
+  target.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!E.busy) throwBall(quality()); } });
+  stage.addEventListener('click', e => {
+    const b = e.target.closest('[data-ce]'); if (!b) return;
+    closeEnc(); msg('Fique de olho na grama...');
+    if (b.dataset.ce === 'pc') { PC.select(+b.dataset.c); location.hash = 'pc'; }
+  });
+  $('#ceballs').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b && !b.disabled) pick(b.dataset.b); });
+  $('#cecandy').addEventListener('click', giveCandy);
+  $('#cerun').addEventListener('click', runAway);
+
   // a moita tinha um item: ele sai da grama, vai para a bolsa e a bola lançada volta
   async function foundItem(item, ball, p, f, tx, ty, sx, sy){
-    const bi = ITEMS[item];
-    const it = document.createElement('div'); it.className = bi ? 'sf-item sf-bitem' : `ball sf-item ${item === 'poke' ? '' : item}`; it.innerHTML = bi ? bi.icon : SPR.ballImg(item); field.appendChild(it);
+    const bi = ITEMS[item], candy = item === 'candy';
+    const it = document.createElement('div'); it.className = bi || candy ? 'sf-item sf-bitem' : `ball sf-item ${item === 'poke' ? '' : item}`; it.innerHTML = candy ? CANDY_SVG : bi ? bi.icon : SPR.ballImg(item); field.appendChild(it);
     flash(); Music.fx('pop'); burst(tx, ty, ['#ffd34d', '#fff', '#9ff0cc'], 14, 60);
     ball.animate([{ transform: `translate(${tx - 11}px,${ty - 11}px)` }, { transform: `translate(${tx - 11}px,${p.bot - 11}px)`, opacity: .9 }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
     await it.animate([{ transform: `translate(${tx - 17}px,${p.top + p.w * .3 - 17}px) scale(.2)`, opacity: 0 }, { transform: `translate(${tx - 17}px,${p.top - 34}px) scale(1.3)`, opacity: 1, offset: .6 }, { transform: `translate(${tx - 17}px,${p.top - 26}px) scale(1)`, opacity: 1 }], { duration: 520, easing: 'ease-out', fill: 'forwards' }).finished;
     Music.fx('item');
     const a = bi ? `uma ${bi.name}` : item === 'ultra' ? 'uma Ultra Ball' : item === 'great' ? 'uma Great Ball' : 'uma Poké Bola';
-    msg(bi ? `Você achou ${a} escondida na grama! Ela foi para a Bag e serve na Batalha.` : `Você achou ${a} escondida na grama! Ela foi para a bolsa.`);
+    msg(candy ? 'Você achou 3 Doces na grama! Dê doces na tela de captura para o Pokémon ficar feliz.' : bi ? `Você achou ${a} escondida na grama! Ela foi para a Bag e serve na Batalha.` : `Você achou ${a} escondida na grama! Ela foi para a bolsa.`);
     for (let k = 0; k < 2; k++) setTimeout(() => burst(tx, p.top - 10, ['#fff', '#ffd34d'], 8, 40), 150 + k * 250);
     await wait(900);
-    const dest = bi ? $('#sfbag') : $('#sfpick [data-b="' + item + '"]'), box = dest.getBoundingClientRect();
+    const dest = candy ? $('#sfcandy') : bi ? $('#sfbag') : $('#sfpick [data-b="' + item + '"]'), box = dest.getBoundingClientRect();
     const hx = box.left - f.left + box.width / 2, hy = box.top - f.top + box.height / 2;
     ball.animate([{ transform: `translate(${tx - 11}px,${p.bot - 11}px)`, opacity: .9 }, { transform: `translate(${sx - 11}px,${sy - 11}px)`, opacity: 0 }], { duration: 600, easing: 'ease-in', fill: 'forwards' }).finished.then(() => ball.remove());
     await it.animate([{ transform: `translate(${tx - 17}px,${p.top - 26}px) scale(1)`, opacity: 1 }, { transform: `translate(${hx - 17}px,${hy - 17}px) scale(.5)`, opacity: .2 }], { duration: 650, easing: 'ease-in', fill: 'forwards' }).finished;
@@ -3377,12 +3643,26 @@ const Safari = (() => {
     const btn = dest; btn.classList.remove('bump'); void btn.offsetWidth; btn.classList.add('bump');
     await wait(400);
   }
-  function pick(b){ if (!C[KEY[b]]) { Music.fx('nope'); msg(`Você não tem ${b === 'poke' ? 'Poké Bolas' : BALL[b] + 's'}.`); return; } C.ball = b; Music.blip(880, .05); drawHud(); msg(`${BALL[b]} pronta${b === 'poke' ? '' : ` (chance de captura x${String(BONUS[b]).replace('.', ',')})`}. Espere a grama se mexer!`); }
+  function pick(b){
+    const say = E.open ? emsg : msg;
+    if (E.open && E.busy) return;
+    if (!C[KEY[b]]) { Music.fx('nope'); say(`Você não tem ${b === 'poke' ? 'Poké Bolas' : BALL[b] + 's'}.`); return; }
+    C.ball = b; Music.blip(880, .05); drawHud();
+    say(`${BALL[b]} pronta${b === 'poke' ? '' : ` (chance de captura x${String(BONUS[b]).replace('.', ',')})`}. ${E.open ? 'Toque no círculo!' : 'Espere a grama se mexer!'}`);
+  }
   $('#sfpick').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b && !b.disabled) pick(b.dataset.b); });
   tuftsBox.addEventListener('click', e => { const t = e.target.closest('[data-t]'); if (t) throwAt(+t.dataset.t); });
   field.addEventListener('click', e => { if (!e.target.closest('[data-t]') && !C.busy && C.rustle < 0 && e.target.closest('#sffield')) msg('Nada por aqui. Espere uma moita balançar!'); });
   document.addEventListener('keydown', e => {
     if (!C.active || e.repeat || e.target.matches('input,select,textarea')) return;
+    if (E.open) {
+      if (e.key === ' ' && !e.target.closest('button:not(#cetarget)')) { e.preventDefault(); if (!E.busy && !target.hidden) throwBall(quality()); return; }
+      const k = e.key.toLowerCase();
+      if (k === 'd') { giveCandy(); return; }
+      if (k === 'f' || k === 'escape') { runAway(); return; }
+      const nb = { '1': 'poke', '2': 'great', '3': 'ultra' }[e.key]; if (nb) pick(nb);
+      return;
+    }
     if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button')) { e.preventDefault(); if (C.rustle >= 0) throwAt(C.rustle); else if (total() > 0) msg('Espere uma moita balançar!'); }
     const nb = { '1': 'poke', '2': 'great', '3': 'ultra' }[e.key]; if (nb && !C.busy) pick(nb);
   });
@@ -3394,11 +3674,13 @@ const Safari = (() => {
   function enter(){
     C.active = true; drawHud(); drawLast();
     if (!C.loaded) load();
+    else if (C.enc && !E.open) { openEnc(C.enc, true); }
     msg(total() > 0 ? 'Fique de olho na grama. Quando uma moita balançar, clique nela!' : `Suas Poké Bolas acabaram. Novas em ${fmt(C.refill - now())}, ou compre mais no Market.`);
     clearInterval(C.clock); C.clock = setInterval(tick, 1000);
     if (!C.busy) schedule();
   }
-  function leave(){ C.active = false; stopRustle(); clearInterval(C.clock); }
+  // sair da tela não solta o Pokémon: ele espera (até 30 min) e volta quando você voltar
+  function leave(){ C.active = false; stopRustle(); clearInterval(C.clock); if (E.open && !E.busy) closeEnc(); }
   Rank.onProfile(() => { C.loaded = false; load(); });
 
   // ----- usado pelo Market
@@ -3410,7 +3692,10 @@ const Safari = (() => {
     d[KEY[ball]] += qty; d.refill = null; lsave(d); applyBag(d.balls, d.great, d.ultra, null);
     return { balls: d.balls, great: d.great, ultra: d.ultra };
   }
-  const bag = () => ({ balls: C.balls, great: C.great, ultra: C.ultra, refill: C.refill, now: now(), loaded: C.loaded, err: C.err });
+  const bag = () => ({ balls: C.balls, great: C.great, ultra: C.ultra, candy: C.candy, refill: C.refill, now: now(), loaded: C.loaded, err: C.err });
+  // doces comprados no Market (online o banco devolve o total; sem servidor guarda aqui)
+  function setCandy(n){ C.candy = n; drawHud(); }
+  function localCandy(qty){ const d = lload(); if (d.candy + qty > CANDY_MAX) { const e = new Error('bolsa cheia'); e.hint = String(CANDY_MAX - d.candy); throw e; } d.candy += qty; lsave(d); setCandy(d.candy); return d.candy; }
   // ovo chocado: no servidor já está no PC; sem servidor guarda aqui
   function addCatch(c){ if (C.loaded) { C.catches.unshift(c); C.species.add(c.species); } render(); drawLast(); PC.refresh(); }
   function localAdd(sp, shiny){
@@ -3419,7 +3704,7 @@ const Safari = (() => {
     C.catches = d.catches; syncSpecies(); Rank.submit('safari', C.species.size, true); render(); drawLast(); PC.refresh();
     return { id, is_new };
   }
-  return { load, enter, leave, act, label, nameOf, applyBag, localBuy, bag, fmt, addCatch, localAdd, drawHud, has: sid => C.species.has(sid), get count(){ return C.species.size; }, get catches(){ return C.catches; }, get loaded(){ return C.loaded; } };
+  return { load, enter, leave, act, label, nameOf, applyBag, localBuy, bag, fmt, addCatch, localAdd, drawHud, setCandy, localCandy, CANDY_MAX, CANDY_SVG, has: sid => C.species.has(sid), get count(){ return C.species.size; }, get catches(){ return C.catches; }, get loaded(){ return C.loaded; } };
 })();
 
 const PC = (() => {
@@ -3600,7 +3885,9 @@ const Bag = (() => {
     $('#bgballtxt').textContent = `${tb} / 30`;
     $('#bgballs').innerHTML = [['poke', 'POKE BOLA', bag.balls, 'Chance de captura normal.'], ['great', 'GREAT BALL', bag.great, 'Chance de captura 1,5 vez maior.'], ['ultra', 'ULTRA BALL', bag.ultra, 'Dobra a chance de captura.']]
       .map(([b, nm, n, d]) => `<div class="bg-row${n ? '' : ' none'}" role="listitem"><span class="iico" aria-hidden="true"><span class="ball${b === 'poke' ? '' : ' ' + b}">${SPR.ballImg(b)}</span></span>
-        <span class="bg-nm"><b>${nm}</b><span>${d} Usada na Captura.</span></span><span class="bg-n">x${n}</span></div>`).join('');
+        <span class="bg-nm"><b>${nm}</b><span>${d} Usada na Captura.</span></span><span class="bg-n">x${n}</span></div>`).join('')
+      + `<div class="bg-row${bag.candy ? '' : ' none'}" role="listitem"><span class="iico" aria-hidden="true">${Safari.CANDY_SVG}</span>
+        <span class="bg-nm"><b>DOCE</b><span>Dê na tela de captura (até 3 por Pokémon): ele fica feliz e fica mais fácil de pegar.</span></span><span class="bg-n">x${bag.candy || 0}<small>/${Safari.CANDY_MAX}</small></span></div>`;
   }
   $('#bgitems').addEventListener('click', e => {
     const r = e.target.closest('[data-k]'); if (!r) return; const it = ITEMS[r.dataset.k], n = count(r.dataset.k);
@@ -3622,14 +3909,14 @@ const Bag = (() => {
 
 const Market = (() => {
   const MAX = 30, LKEY = 'pokehub-wallet';
-  const PRICE = { poke: 20, great: 50, ultra: 100 };
+  const PRICE = { poke: 20, great: 50, ultra: 100 }, CANDY_PRICE = 10;
   const RULE = { quiz: { gain: 5, cap: 300, cool: 1500 }, battle: { gain: 100, cap: 1000, min: 15000, ttl: 3 * 3600e3 } };
   const BALLS = [
     { b: 'poke', name: 'POKE BOLA', plural: 'Poké Bolas', one: 'Poké Bola', desc: 'A bola de sempre. Chance de captura normal.' },
     { b: 'great', name: 'GREAT BALL', plural: 'Great Balls', one: 'Great Ball', desc: 'Chance de captura 1,5 vez maior.' },
     { b: 'ultra', name: 'ULTRA BALL', plural: 'Ultra Balls', one: 'Ultra Ball', desc: 'Dobra a chance de captura. Boa para os raros.' }];
   const KEY = { poke: 'balls', great: 'great', ultra: 'ultra' };
-  const M = { coins: null, quiz: 0, battle: 0, qty: { poke: 1, great: 1, ultra: 1, oran: 1, sitrus: 1, potion: 1, superpotion: 1, revive: 1 }, busy: false, clock: 0, active: false };
+  const M = { coins: null, quiz: 0, battle: 0, qty: { poke: 1, great: 1, ultra: 1, oran: 1, sitrus: 1, potion: 1, superpotion: 1, revive: 1, candy: 1 }, busy: false, clock: 0, active: false };
   const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
   const ids = () => ({ p_profile: Rank.me.id, p_secret: Rank.me.secret });
   const one = x => Array.isArray(x) ? x[0] : x;
@@ -3739,7 +4026,21 @@ const Market = (() => {
           <button data-q="1" aria-label="Mais uma" ${q >= space ? 'disabled' : ''}>+</button>
           <button class="max" data-q="max" ${maxAfford > 1 && maxAfford !== q ? '' : 'disabled'}>MAX</button></div>
         <button class="btn primary mk-buy" data-buy="${it.b}" ${canBuy ? '' : 'disabled'}>Comprar por <i class="coin" aria-hidden="true"></i>${fmtN(cost)}</button>
-      </div>`; }).join('');
+      </div>`; }).join('') + (() => {
+      const p = CANDY_PRICE, room = Math.max(0, Safari.CANDY_MAX - (bag.candy || 0));
+      const q = M.qty.candy = Math.max(1, Math.min(M.qty.candy || 1, Math.max(1, room))), cost = p * q;
+      const canBuy = room > 0 && coins >= cost && M.coins != null && !M.busy, maxAfford = Math.min(room, Math.floor(coins / p));
+      return `<div class="mk-item" data-i="candy">
+        <span class="mk-ico mk-candy" aria-hidden="true">${Safari.CANDY_SVG}</span>
+        <h3>DOCE</h3><p>Dê na tela de captura: o Pokémon fica feliz e fica mais fácil de pegar (até 3 por Pokémon).</p>
+        <div class="mk-price"><i class="coin" aria-hidden="true"></i>${p} <small>CADA</small></div>
+        <div class="mk-own">NA BOLSA: ${bag.candy || 0} / ${Safari.CANDY_MAX}</div>
+        <div class="mk-qty" role="group" aria-label="Quantidade de doces">
+          <button data-q="-1" aria-label="Menos um" ${q <= 1 ? 'disabled' : ''}>-</button><span class="n num" aria-live="polite">${q}</span>
+          <button data-q="1" aria-label="Mais um" ${q >= room ? 'disabled' : ''}>+</button>
+          <button class="max" data-q="max" ${maxAfford > 1 && maxAfford !== q ? '' : 'disabled'}>MAX</button></div>
+        <button class="btn primary mk-buy" data-buy="candy" ${canBuy ? '' : 'disabled'}>${room ? `Comprar por <i class="coin" aria-hidden="true"></i>${fmtN(cost)}` : `Bolsa cheia (${Safari.CANDY_MAX})`}</button>
+      </div>`; })();
     $('#mkitems').innerHTML = ITEM_KEYS.map(k => {
       const it = ITEMS[k], p = it.price, room = Math.max(0, Bag.MAXI - Bag.count(k));
       const q = M.qty[k] = Math.max(1, Math.min(M.qty[k], Math.max(1, room))), cost = p * q;
@@ -3764,7 +4065,13 @@ const Market = (() => {
   }
   $('#mkshelf').addEventListener('click', async e => {
     const it = e.target.closest('[data-i]'); if (!it || M.busy) return;
-    const b = it.dataset.i, bag = Safari.bag(), space = MAX - (bag.balls + bag.great + bag.ultra);
+    const b = it.dataset.i, bag = Safari.bag(), space = b === 'candy' ? Safari.CANDY_MAX - (bag.candy || 0) : MAX - (bag.balls + bag.great + bag.ultra);
+    if (b === 'candy') {
+      const q = e.target.closest('[data-q]');
+      if (q && !q.disabled) { M.qty.candy = q.dataset.q === 'max' ? Math.max(1, Math.min(space, Math.floor((M.coins || 0) / CANDY_PRICE))) : M.qty.candy + +q.dataset.q; Music.blip(660, .04); draw(); $(`#mkshelf [data-i="candy"] [data-q="${q.dataset.q}"]`)?.focus(); return; }
+      const bt = e.target.closest('[data-buy]'); if (bt && !bt.disabled) buyCandy(M.qty.candy);
+      return;
+    }
     const q = e.target.closest('[data-q]');
     if (q && !q.disabled) {
       M.qty[b] = q.dataset.q === 'max' ? Math.max(1, Math.min(space, Math.floor((M.coins || 0) / PRICE[b]))) : M.qty[b] + +q.dataset.q;
@@ -3801,6 +4108,24 @@ const Market = (() => {
       M.busy = false; Music.fx('nope');
       const m = String(e.message || '');
       if (/bolsa cheia/.test(m)) { msg('A Bag guarda no máximo 10 de cada item.'); Bag.load(); }
+      else if (/moedas insuficientes/.test(m)) { msg('PokéMoedas insuficientes. Vença no Quem é esse Pokémon?, na Batalha ou capture Pokémon para ganhar mais.'); load(); }
+      else msg('Sem conexão com o servidor. Nada foi cobrado. Tente de novo.');
+      draw();
+    }
+  }
+  async function buyCandy(qty){
+    const cost = CANDY_PRICE * qty;
+    M.busy = true; draw(); msg('Registrando a compra...');
+    try {
+      if (online()) { const r = one(await Rank.rpc('pokehub_market_candy', { ...ids(), p_qty: qty })); M.coins = r.coins; Safari.setCandy(r.candy); }
+      else { const d = lload(); if (d.coins < cost) throw new Error('moedas insuficientes'); Safari.localCandy(qty); d.coins -= cost; lsave(d); M.coins = d.coins; }
+      M.busy = false; M.qty.candy = 1; paint(); Music.fx('item');
+      const card = $('#mkshelf [data-i="candy"]'); if (card) { card.classList.remove('bump'); void card.offsetWidth; card.classList.add('bump'); }
+      msg(`Obrigado! Você comprou ${qty} ${qty === 1 ? 'Doce' : 'Doces'} por ${fmtN(cost)} PokéMoedas. Use na tela de captura.`);
+    } catch (e) {
+      M.busy = false; Music.fx('nope');
+      const m = String(e.message || '');
+      if (/bolsa cheia/.test(m)) { msg(`Não cabe tudo isso: o máximo é ${Safari.CANDY_MAX} doces.`); Safari.load(); }
       else if (/moedas insuficientes/.test(m)) { msg('PokéMoedas insuficientes. Vença no Quem é esse Pokémon?, na Batalha ou capture Pokémon para ganhar mais.'); load(); }
       else msg('Sem conexão com o servidor. Nada foi cobrado. Tente de novo.');
       draw();
@@ -5216,22 +5541,31 @@ const PokeAnim = (() => {
   }
   function tryGif(img, E, o){
     const key = (o.back ? 'back/' : '') + (o.shiny ? 'shiny/' : '') + o.id;
-    if (noGif.has(key) || o.noGif) return;
+    if (noGif.has(key) || o.noGif) { E.done(false); return; }
     const im = new Image(); im.crossOrigin = 'anonymous';
-    im.onload = () => { if (live.get(img) !== E) return;
+    im.onload = () => { if (live.get(img) !== E) return E.done(false);
       E.gw = im.naturalWidth; E.gh = im.naturalHeight; E.gif = true;
       img.style.aspectRatio = '1 / 1'; img.style.objectFit = 'contain'; img.style.boxSizing = 'border-box';
-      const apply = () => { img.src = im.src; fit(img); };
+      const apply = () => { img.src = im.src; fit(img); E.done(true); };
       if (img.complete && img.naturalWidth) apply(); else img.addEventListener('load', apply, { once: true });
     };
-    im.onerror = () => noGif.add(key);
+    im.onerror = () => { noGif.add(key); E.done(false); };
     im.src = GIF + key + '.gif';
   }
+  // baixa o GIF antes de mostrar o Pokémon (assim ele nunca troca do sprite parado para o animado na frente do jogador)
+  function preload(id, o = {}, ms = 2500){
+    const key = (o.back ? 'back/' : '') + (o.shiny ? 'shiny/' : '') + id;
+    if (reduced || noGif.has(key)) return Promise.resolve(null);
+    return new Promise(res => { const im = new Image(); im.crossOrigin = 'anonymous'; const t = setTimeout(() => res(null), ms);
+      im.onload = () => { clearTimeout(t); res(im.src); }; im.onerror = () => { clearTimeout(t); noGif.add(key); res(null); }; im.src = GIF + key + '.gif'; });
+  }
+  const ready = img => { const E = live.get(img); return E ? E.ready : Promise.resolve(false); };
   function attach(img, id, o = {}){
     if (!img || !id) return;
     reset(img);
     if (reduced) return;
     const E = { img, ...profile(id), t: R() * 9, act: null, next: 2 + R() * 4, dir: o.dir || 0 };
+    E.ready = new Promise(r => { E.done = r; });
     live.set(img, E);
     img.style.transformOrigin = '50% 92%';
     tryGif(img, E, { id, back: !!o.back, shiny: !!o.shiny, noGif: o.noGif });
@@ -5357,14 +5691,14 @@ const PokeAnim = (() => {
     raf = any ? requestAnimationFrame(loop) : 0;
   }
   window.addEventListener('resize', () => { for (const img of live.keys()) fit(img); });
-  return { attach, reset, act, fit };
+  return { attach, reset, act, fit, preload, ready };
 })();
 
 // ----- Lighting fora do mapa: batalha e captura recebem a mesma cor da hora do dia (e da chuva), bem mais suave
 (function todFields(){
   function paint(){
     const E = World.env, mix = v => Math.round(255 - (255 - v) * .5); let t = E.tint; if (E.rain) t = t.map((v, i) => Math.round(v * [.86, .9, .95][i]));
-    for (const id of ['bfield', 'sffield']) { const f = document.getElementById(id); if (!f) continue; let o = f.querySelector(':scope > .tod'); if (!o) { o = document.createElement('i'); o.className = 'tod'; o.setAttribute('aria-hidden', 'true'); f.appendChild(o); } o.style.background = `rgb(${t.map(mix)})`; }
+    for (const id of ['bfield', 'sffield', 'cestage']) { const f = document.getElementById(id); if (!f) continue; let o = f.querySelector(':scope > .tod'); if (!o) { o = document.createElement('i'); o.className = 'tod'; o.setAttribute('aria-hidden', 'true'); f.appendChild(o); } o.style.background = `rgb(${t.map(mix)})`; }
   }
   paint(); setInterval(() => { World.refreshEnv(); paint(); }, 60000);
 })();
