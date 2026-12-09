@@ -189,6 +189,7 @@ O site usa imagens direto dos repositórios públicos, sem copiar milhares de ar
 | Ícones de tipo | etiquetas de tipo na Pokédex e nas cartas | `.../sprites/types/generation-viii/sword-shield/small/` |
 | Treinadores | líderes de ginásio, oponentes da partida livre (18 classes), tela VS, 36 avatares de perfil | `play.pokemonshowdown.com/sprites/trainers/` (alguns com segunda opção no pokemythology.net) |
 | Cenários da batalha | um por tipo de ginásio e 10 sorteados na partida livre | `play.pokemonshowdown.com/fx/bg-*.png/jpg` |
+| Pokémon animados (batalha, captura, ovo) | GIF em ordem: Showdown `sprites/ani*` (3D), Showdown `gen5ani*`, PokeAPI Black/White animado (até #649), PokeAPI `other/showdown`, sprite parado. Sempre em escala inteira (pixelated), pés alinhados pela base | `play.pokemonshowdown.com/sprites/` e `raw.githubusercontent.com/PokeAPI/sprites` |
 
 Se alguma imagem não carregar, o site volta sozinho para o desenho antigo (SVG/CSS) daquele item, insígnia ou cenário, e para uma silhueta pixelada no lugar do treinador. Nada trava.
 

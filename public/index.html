@@ -75,7 +75,7 @@ select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;backgroun
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:left;position:relative;transition:transform .12s,border-color .12s}
 .card:hover{transform:translateY(-2px);border-color:var(--muted)}
 .card .pic{height:96px;display:grid;place-items:center;background:var(--sunk);border-radius:7px}
-.card .pic img{max-height:80px;image-rendering:pixelated;transform:scale(1.15)}
+.card .pic img{max-height:84px;image-rendering:pixelated}
 .card .no{font-size:11px;color:var(--muted)}
 .card .nm{font-weight:600;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
 .card .tot{position:absolute;top:14px;right:14px;font-size:10px;color:var(--muted)}
@@ -177,8 +177,8 @@ tr:last-child td{border-bottom:0}
 .field{position:relative;aspect-ratio:16/9;max-height:440px;width:100%;border-radius:14px;overflow:hidden;
   background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 52%,var(--grass1) 52%,var(--grass2) 100%);border:1px solid var(--line)}
 .pad{position:absolute;border-radius:50%;background:var(--padc);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12)}
-.pad.cpu{width:34%;height:12%;right:7%;top:42%}
-.pad.you{width:40%;height:13%;left:5%;bottom:6%}
+.pad.cpu{width:26%;height:9%;right:8.5%;top:40.5%}
+.pad.you{width:30%;height:10%;left:6.5%;bottom:7.5%}
 .mon{position:absolute;image-rendering:pixelated;transition:transform .25s ease,opacity .4s,filter .2s}
 .mon.cpu{right:12%;top:12%;height:34%}
 .mon.you{left:12%;bottom:11%;height:34%}
@@ -509,9 +509,9 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
 .ce{display:flex;flex-direction:column;border:3px solid var(--line);box-shadow:4px 4px 0 #000;background:var(--panel)}
 .ce-stage{position:relative;height:clamp(360px,64vh,560px);overflow:hidden;cursor:crosshair;user-select:none;-webkit-user-select:none;touch-action:manipulation;image-rendering:pixelated;
   background:linear-gradient(180deg,#7cc8f5 0,#a9dcf7 30%,#d6f0f7 41%,#6aab4f 41%,#7cc160 55%,#8fcf6a 100%)}
-.ce-stage::before{content:"";position:absolute;inset:41% 0 0 0;background:repeating-linear-gradient(0deg,transparent 0 14px,rgba(0,0,0,.05) 14px 16px),repeating-linear-gradient(90deg,transparent 0 22px,rgba(255,255,255,.05) 22px 24px);pointer-events:none}
-.ce-hills{position:absolute;left:0;right:0;top:27%;height:15%;background:radial-gradient(circle at 10% 100%,#3f8f37 0 40%,transparent 41%) 0 0/120px 100% repeat-x,radial-gradient(circle at 50% 110%,#2c6b2a 0 45%,transparent 46%) 30px 0/90px 100% repeat-x;opacity:.9}
-.ce-plat{position:absolute;left:50%;top:62%;width:min(52%,340px);aspect-ratio:4/1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#a7dc7d 0 45%,#6aab4f 46% 70%,#3f7f34 71%);box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.ce-stage::before{content:"";position:absolute;inset:41% 0 0 0;background:repeating-linear-gradient(0deg,transparent 0 10px,rgba(0,0,0,.05) 10px 12px),repeating-linear-gradient(90deg,transparent 0 16px,rgba(255,255,255,.05) 16px 18px);pointer-events:none}
+.ce-hills{position:absolute;left:0;right:0;top:31.5%;height:10%;background:radial-gradient(circle at 10% 100%,#3f8f37 0 40%,transparent 41%) 0 0/84px 100% repeat-x,radial-gradient(circle at 50% 110%,#2c6b2a 0 45%,transparent 46%) 21px 0/63px 100% repeat-x;opacity:.9}
+.ce-plat{position:absolute;left:50%;top:62%;width:min(40%,260px);aspect-ratio:4/1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#a7dc7d 0 45%,#6aab4f 46% 70%,#3f7f34 71%);box-shadow:0 6px 0 rgba(0,0,0,.18)}
 .ce-info{position:absolute;left:12px;top:12px;z-index:20;display:flex;flex-direction:column;gap:6px;min-width:min(240px,62%);padding:8px 12px;background:#f4f1e4;color:#1a1a1a;border:3px solid #1a1a1a;box-shadow:3px 3px 0 #000;font-family:var(--f-pix);font-size:10px;line-height:1.5}
 .ce-info b{font-weight:400}.ce-info b .st{color:#e0a91f;font-size:14px}
 .ce-joy{display:flex;align-items:center;gap:4px;font-size:8px}.ce-joy i{font-style:normal;font-size:14px;color:#c9c2a8;line-height:1}.ce-joy i.on{color:#ff5c93}
@@ -537,7 +537,7 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
 .ce-result>div{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:86%;padding:14px 18px;background:#f4f1e4;color:#1a1a1a;border:3px solid #1a1a1a;box-shadow:4px 4px 0 #000;text-align:center;font-family:var(--f-pix);font-size:10px;line-height:1.7}
 .ce-result h3{font-size:14px;color:#c0392b;margin:0}.ce-result .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .ce-result img{width:96px;height:96px;image-rendering:pixelated}
-@media (max-width:600px){.ce-stage{height:min(66vh,520px)}.ce-mon{--w:clamp(150px,46vw,240px)}.ce-plat{width:80%}.ce-info{font-size:9px;min-width:0;max-width:70%}.ce-bar{gap:8px;padding:8px}.ce-bar .sf-pick button{padding:6px 7px}.ce-run{margin-left:0}.ce-bar .btn{flex:1 1 40%;justify-content:center}.ce-balls{flex:1 1 100%;justify-content:space-between}}
+@media (max-width:600px){.ce-stage{height:min(66vh,520px)}.ce-mon{--w:clamp(150px,46vw,240px)}.ce-plat{width:62%}.ce-info{font-size:9px;min-width:0;max-width:70%}.ce-bar{gap:8px;padding:8px}.ce-bar .sf-pick button{padding:6px 7px}.ce-run{margin-left:0}.ce-bar .btn{flex:1 1 40%;justify-content:center}.ce-balls{flex:1 1 100%;justify-content:space-between}}
 @media (prefers-reduced-motion:reduce){.ce-target{animation:none}}
 .sf-last{display:flex;flex-direction:column;gap:8px}
 .sf-last h3,.pc-side h3{font-family:var(--f-pix);font-size:10px;color:var(--accent);line-height:1.6}
@@ -1074,7 +1074,9 @@ svg.trspr,svg.sprfb.trspr{display:block}
 .ibar span{max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ibar.top{padding-right:30%}.ibar.bot{padding-left:30%}
 /* cenários da batalha (Showdown); sem imagem fica o céu e grama de antes */
-#bfield.has-scene{background:var(--scene) center 62%/cover no-repeat,#5d8f4a}
+/* cenário em escala menor (proporcional aos Pokémon): a foto nítida ocupa 80% e se funde num fundo da mesma foto, esmaecido */
+#bfield.has-scene{background:linear-gradient(rgba(214,232,255,.38),rgba(214,232,255,.38)),var(--scene) center 62%/cover no-repeat,#5d8f4a}
+#bfield.has-scene::before{content:"";position:absolute;left:10%;right:10%;top:20%;bottom:0;pointer-events:none;background:var(--scene) center 62%/cover no-repeat;-webkit-mask-image:radial-gradient(ellipse 50% 58% at 50% 58%,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse 50% 58% at 50% 58%,#000 78%,transparent 100%)}
 #bfield.has-scene .pad{opacity:.7}
 @media (max-width:760px),(max-height:500px){
   .ibar span{font-size:clamp(18px,5.5vw,40px)}
@@ -2476,7 +2478,7 @@ function showMon(side, f){
   img.hidden = false; $(side === 'you' ? '#bhy' : '#bhc').hidden = false; setHP(side, f);
   PokeAnim.attach(img, f.id, { back: side === 'you' && !!B.back[f.id], dir: side === 'you' ? -1 : 1 });
 }
-window.__bt = { showMon: (s2, f) => showMon(s2, f), anim: () => PokeAnim };
+window.__bt = { showMon: (s2, f) => showMon(s2, f), anim: () => PokeAnim, state: () => ({ S, B, Rank }) };
 async function sendOut(side, f){ showMon(side, f); if (!reduced) await FX.throwBall(side, side === 'you' ? $('#bmy') : $('#bmc')); }
 async function newMatch(){
   if (!S.dict) return;
@@ -5514,15 +5516,68 @@ const World = (() => {
     get t(){ return S.t; }, get env(){ return S.env; }, refreshEnv(){ S.env = env(); S.envT = 30; } };
 })();
 
+// ---------- Pixel art sempre em escala inteira. 1 pixel do sprite vira n pixels físicos da tela (n inteiro), nunca 1,4x:
+// é o que evita sprites "tortos" com colunas mais largas que outras. Sprite maior que a caixa: divide por inteiro.
+function pixScale(w, h, bw, bh, unit){
+  const dpr = window.devicePixelRatio || 1, maxN = Math.floor(Math.min(bw * dpr / w, bh * dpr / h) + 1e-6);
+  if (maxN >= 1) return { s: Math.max(1, Math.min(maxN, unit ? Math.round(unit * dpr) || 1 : maxN)) / dpr, up: true };
+  return { s: 1 / (Math.ceil(Math.max(w / (bw * dpr), h / (bh * dpr))) * dpr), up: false };
+}
+// caixa fixa (batalha, captura, ovo, arena): centraliza, pés a 6 px (do quadro de 96) do chão. Sprite grande pode passar
+// da caixa até "over" vezes (a caixa cresce para cima e para os lados); o que sobrar de deslocamento volta em ox/oy
+function pixBox(img, w, h, tb = 0, over = 1, div = 1){
+  if (!w || !h) return null;
+  const st = img.style; st.padding = '0'; st.width = st.height = ''; st.boxSizing = 'border-box'; st.objectFit = 'contain'; st.aspectRatio = '1 / 1';
+  const cs = getComputedStyle(img), W = parseFloat(cs.width), H = parseFloat(cs.height); if (!W || !H) return null;
+  const unit = H / 96, { s, up } = pixScale(w, h, W * over, H * over, unit / div), q = v => Math.ceil(v * 64 - 1e-6) / 64, cw = q(w * s), ch = q(h * s);
+  let padB = 6 * unit - tb * s, oy = 0, ox = 0; if (padB < 0){ oy = -padB; padB = 0; }
+  padB = Math.floor(padB * 64) / 64; const BW = Math.max(W, cw), BH = Math.max(H, ch + padB);
+  if (BW > W || BH > H){ const L0 = img.offsetLeft, T0 = img.offsetTop; st.width = BW + 'px'; st.height = BH + 'px';
+    ox = (L0 + W / 2) - (img.offsetLeft + BW / 2); oy += (T0 + H) - (img.offsetTop + BH); }
+  st.padding = `${Math.max(0, BH - ch - padB)}px ${Math.max(0, (BW - cw) / 2)}px ${padB}px`; st.imageRendering = up ? 'pixelated' : 'auto';
+  return { s, ox, oy, H };
+}
+// tamanho livre (cartas, PC, ficha): maior múltiplo inteiro que cabe no espaço
+function pixSize(img, bw, bh){
+  const w = img.naturalWidth, h = img.naturalHeight; if (!w || !h || !bw || !bh) return;
+  const { s, up } = pixScale(w, h, bw, bh); img.style.width = w * s + 'px'; img.style.height = h * s + 'px'; img.style.imageRendering = up ? 'pixelated' : 'auto';
+}
+document.addEventListener('load', e => {
+  const im = e.target; if (!im || im.tagName !== 'IMG' || !im.isConnected) return;
+  if (im.matches('.card .pic img')) { const p = im.parentElement; pixSize(im, p.clientWidth - 8, 84); }
+  else if (im.matches('.pcard .art img')) pixSize(im, im.parentElement.clientWidth - 4, 60);
+  else if (im.matches('.pc-slot img')) { const p = im.parentElement; pixSize(im, p.clientWidth * .96, p.clientHeight * .96); }
+  else if (im.matches('#heroimg')) { if (im.style.imageRendering === 'pixelated' || (im.src.startsWith('data:image/png') && im.naturalWidth <= 120)) { const p = im.parentElement; pixSize(im, p.clientWidth * .88, p.clientHeight * .8); } else { im.style.width = im.style.height = ''; } }
+  else if (im.matches('.amon')) pixBox(im, im.naturalWidth, im.naturalHeight);
+}, true);
+
+// desenha pixel art num canvas sem esticar: mantém a proporção e usa escala inteira (ou 1/n) centrada em (x, y)
+function pixDraw(c, im, x, y, box){
+  const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height; if (!w || !h) return;
+  const n = Math.floor(box / Math.max(w, h)), s = n >= 1 ? n : 1 / Math.ceil(Math.max(w, h) / box), dw = w * s, dh = h * s;
+  c.drawImage(im, Math.round(x - dw / 2), Math.round(y - dh / 2), dw, dh);
+}
 // ---------- Pokémon vivos (Pokemon / PokemonAnimations): sprite animado quando existe (GIFs do Pokémon Showdown no
 // repositório PokeAPI/sprites, com piscar, orelhas e cauda de cada espécie) + uma camada procedural que respeita o corpo:
 // respiração, flutuar, nadar, serpentear, troca de peso, pequenos gestos de personalidade e partículas do tipo.
 // Combate: preparação, recuo ao levar dano, vitória, felicidade e surpresa. Tudo com delta time num único rAF.
 const PokeAnim = (() => {
-  const GIF = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/';
-  const live = new Map(), noGif = new Set(), fxC = new Map();
+  // Fontes, em ordem: Pokémon Showdown animado (modelos 3D "ani"), Showdown gen5ani (pixel art), PokeAPI Black/White
+  // animado (até #649), espelho do Showdown na PokeAPI e, por último, o sprite parado do site.
+  const SD = 'https://play.pokemonshowdown.com/sprites/', PA = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
+  const live = new Map(), fxC = new Map(), found = new Map();
   let raf = 0, last = 0;
   const TAU = Math.PI * 2, R = Math.random;
+  // hosts que não mandam CORS: carrega sem crossOrigin (não dá para medir a base pelos pixels, mas mostra igual)
+  const noCors = new Set((() => { try { return JSON.parse(localStorage.getItem('pa-nocors') || '[]'); } catch (e) { return []; } })());
+  const miss = (() => { try { return new Set(JSON.parse(sessionStorage.getItem('pa-miss') || '[]')); } catch (e) { return new Set(); } })();
+  const keep = () => { try { localStorage.setItem('pa-nocors', JSON.stringify([...noCors])); sessionStorage.setItem('pa-miss', JSON.stringify([...miss].slice(-600))); } catch (e) {} };
+  const host = u => u.slice(0, u.indexOf('/', 8));
+  // nome do Pokémon no Showdown: espécie sem pontuação + "-" + forma junta (mr-mime → mrmime, charizard-mega-x → charizard-megax)
+  const toID = s => String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+  const SD_BASE = { 29: 'nidoranf', 32: 'nidoranm' };
+  const SD_FIX = { 'necrozma-dusk': 'necrozma-duskmane', 'necrozma-dawn': 'necrozma-dawnwings', 'tauros-paldeacombatbreed': 'tauros-paldeacombat', 'tauros-paldeablazebreed': 'tauros-paldeablaze',
+    'tauros-paldeaaquabreed': 'tauros-paldeaaqua', 'zygarde-10powerconstruct': 'zygarde-10', 'zygarde-50powerconstruct': 'zygarde', 'greninja-battlebond': 'greninja', 'maushold-familyofthree': 'maushold' };
   function profile(id){
     const r = S.byId && S.byId.get(id), sid = r ? r[2] : id, sp = (S.species && S.species[sid]) || {}, ty = r ? r[3] : ['normal'], st = r ? r[4] : [60, 60, 60, 60, 60, 60];
     const sh = sp.sh || 'upright', has = t => ty.includes(t);
@@ -5532,49 +5587,95 @@ const PokeAnim = (() => {
     return { id, ty, sh, mode, ph: R() * TAU, period: Math.max(1.3, 2.9 - spd / 90) * (bulk > 100 ? 1.25 : 1), amp: { blob: .04, quad: .02, stand: .024, heavy: .012, snake: .02, swim: .02, hover: .015 }[mode],
       hopper: has('fairy') || has('normal') || has('electric') || sh === 'ball' || sh === 'blob', calm: has('rock') || has('steel') || has('ground') || sh === 'armor' };
   }
-  // ----- encaixa o GIF no mesmo quadrado de 96 px do sprite parado (mesma escala de pixel, pés no mesmo lugar)
-  function fit(img){
-    const E = live.get(img); if (!E || !E.gw) return;
-    img.style.padding = '0'; const box = img.getBoundingClientRect().height; if (!box) return;
-    const k = box / 96, gw = E.gw * k, gh = E.gh * k, padB = Math.max(0, Math.min(box - gh, 8 * k));
-    img.style.padding = `${Math.max(0, box - gh - padB)}px ${Math.max(0, (box - gw) / 2)}px ${padB}px`;
+  function sdName(id){
+    const r = S.byId && S.byId.get(id); if (!r) return null;
+    const sid = r[2], b = S.byId.get(sid) || r, base = SD_BASE[sid] || toID(b[1]);
+    if (id === sid || id <= 1025) return base;
+    const a = r[7].split('-'), c = b[7].split('-'); let i = 0; while (i < a.length && i < c.length && a[i] === c[i]) i++;
+    let f = a.slice(i).join(''); if (!f) return base;
+    if (f === 'female') f = 'f'; f = f.replace(/mask$/, '').replace(/^(\w+)cap$/, sid === 25 ? '$1' : '$1cap');
+    const n = base + '-' + f; return SD_FIX[n] || n;
   }
-  function tryGif(img, E, o){
-    const key = (o.back ? 'back/' : '') + (o.shiny ? 'shiny/' : '') + o.id;
-    if (noGif.has(key) || o.noGif) { E.done(false); return; }
-    const im = new Image(); im.crossOrigin = 'anonymous';
-    im.onload = () => { if (live.get(img) !== E) return E.done(false);
-      E.gw = im.naturalWidth; E.gh = im.naturalHeight; E.gif = true;
-      img.style.aspectRatio = '1 / 1'; img.style.objectFit = 'contain'; img.style.boxSizing = 'border-box';
-      const apply = () => { img.src = im.src; fit(img); E.done(true); };
-      if (img.complete && img.naturalWidth) apply(); else img.addEventListener('load', apply, { once: true });
-    };
-    im.onerror = () => { noGif.add(key); E.done(false); };
-    im.src = GIF + key + '.gif';
+  function urls(id, o){
+    const sd = sdName(id), dir = (o.back ? '-back' : '') + (o.shiny ? '-shiny' : ''), pa = (o.back ? 'back/' : '') + (o.shiny ? 'shiny/' : ''), out = [];
+    if (sd) out.push(SD + 'ani' + dir + '/' + sd + '.gif', SD + 'gen5ani' + dir + '/' + sd + '.gif');
+    if (id <= 649) out.push(PA + 'versions/generation-v/black-white/animated/' + pa + id + '.gif');
+    out.push(PA + 'other/showdown/' + pa + id + '.gif');
+    return out;
+  }
+  // linhas transparentes embaixo do 1º quadro (para alinhar os pés de GIFs de tamanhos diferentes)
+  function measure(im){
+    try { const w = im.naturalWidth, h = im.naturalHeight, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(im, 0, 0); const d = c.getImageData(0, 0, w, h).data;
+      for (let y = h - 1; y >= 0; y--) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 24) return h - 1 - y;
+      return 0; } catch (e) { return 0; }
+  }
+  function load1(u, cors){
+    return new Promise(res => { const im = new Image(); if (cors) im.crossOrigin = 'anonymous';
+      im.onload = () => res(im); im.onerror = () => res(null); im.src = u; });
+  }
+  async function loadUrl(u){
+    const h = host(u);
+    if (!noCors.has(h)) { const im = await load1(u, true); if (im) return { im, cors: true };
+      const im2 = await load1(u, false); if (!im2) return null; noCors.add(h); keep(); return { im: im2, cors: false }; }
+    const im = await load1(u, false); return im ? { im, cors: false } : null;
+  }
+  // descobre (uma vez por sessão) qual fonte tem o GIF; cada falha vira a próxima fonte da lista
+  function resolve(id, o = {}){
+    const key = (o.back ? 'b' : '') + (o.shiny ? 's' : '') + id;
+    if (found.has(key)) return found.get(key);
+    const p = (async () => {
+      for (const u of urls(id, o)){
+        if (miss.has(u)) continue;
+        const L = await loadUrl(u);
+        if (!L) { miss.add(u); keep(); continue; }
+        // os GIFs 3D (Showdown "ani" e o espelho dele na PokeAPI) já vêm ~1,5x maiores que a pixel art de 96 px
+        return { url: u, w: L.im.naturalWidth, h: L.im.naturalHeight, tb: L.cors ? measure(L.im) : 0, cors: L.cors, div: /\/ani[\/-]|other\/showdown/.test(u) ? 1.5 : 1 };
+      }
+      return null;
+    })();
+    found.set(key, p); return p;
+  }
+  // ----- encaixe em escala inteira: 1 pixel do sprite = n pixels da tela (nunca 1,3 ou 2,7), pés na mesma linha
+  function fit(img){
+    const E = live.get(img), nat = E && E.gw ? [E.gw, E.gh, E.tb, E.div] : img.naturalWidth ? [img.naturalWidth, img.naturalHeight, 0, 1] : null;
+    if (!nat) return;
+    const r = pixBox(img, nat[0], nat[1], nat[2], 1.45, nat[3]); if (!r) return; img.style.translate = `${r.ox}px ${r.oy}px`; if (E){ E.ox = r.ox; E.oy = r.oy; E.px = r.s; E.box = r.H; }
   }
   // baixa o GIF antes de mostrar o Pokémon (assim ele nunca troca do sprite parado para o animado na frente do jogador)
-  function preload(id, o = {}, ms = 2500){
-    const key = (o.back ? 'back/' : '') + (o.shiny ? 'shiny/' : '') + id;
-    if (reduced || noGif.has(key)) return Promise.resolve(null);
-    return new Promise(res => { const im = new Image(); im.crossOrigin = 'anonymous'; const t = setTimeout(() => res(null), ms);
-      im.onload = () => { clearTimeout(t); res(im.src); }; im.onerror = () => { clearTimeout(t); noGif.add(key); res(null); }; im.src = GIF + key + '.gif'; });
+  function preload(id, o = {}, ms = 3500){
+    if (reduced) return Promise.resolve(null);
+    return Promise.race([resolve(id, o).then(g => g && g.url), new Promise(res => setTimeout(() => res(null), ms))]);
   }
   const ready = img => { const E = live.get(img); return E ? E.ready : Promise.resolve(false); };
   function attach(img, id, o = {}){
     if (!img || !id) return;
     reset(img);
-    if (reduced) return;
-    const E = { img, ...profile(id), t: R() * 9, act: null, next: 2 + R() * 4, dir: o.dir || 0 };
+    const E = { img, ...profile(id), t: R() * 9, act: null, next: 2 + R() * 4, dir: o.dir || 0, ox: 0, oy: 0, px: 1 };
     E.ready = new Promise(r => { E.done = r; });
     live.set(img, E);
+    // sprite parado também fica em escala inteira (e é o que aparece com movimento reduzido)
+    const still = () => { if (live.get(img) === E && !E.gif) fit(img); };
+    if (img.complete && img.naturalWidth) still(); else img.addEventListener('load', still, { once: true });
+    if (reduced || o.noGif) { E.done(false); return; }
+    const k0 = img.getAttribute('src');
+    resolve(id, { back: !!o.back, shiny: !!o.shiny }).then(g => {
+      if (live.get(img) !== E || !g) return E.done(false);
+      if (img.getAttribute('src') !== k0 && img.getAttribute('src') !== g.url) return E.done(false);
+      E.gw = g.w; E.gh = g.h; E.tb = g.tb; E.div = g.div; E.gif = true;
+      const apply = () => { if (live.get(img) !== E) return E.done(false); fit(img); E.done(true); };
+      if (img.getAttribute('src') === g.url && img.complete) return apply();
+      img.addEventListener('load', apply, { once: true });
+      if (g.cors) img.crossOrigin = 'anonymous'; else img.removeAttribute('crossorigin');
+      img.src = g.url;
+    });
     img.style.transformOrigin = '50% 92%';
-    tryGif(img, E, { id, back: !!o.back, shiny: !!o.shiny, noGif: o.noGif });
     if (o.react) setTimeout(() => act(img, o.react), o.delay || 0);
     if (!raf){ last = performance.now(); raf = requestAnimationFrame(loop); }
   }
   function reset(img){
     if (!img) return; live.delete(img);
-    img.style.translate = img.style.rotate = img.style.scale = img.style.padding = img.style.aspectRatio = img.style.objectFit = img.style.boxSizing = '';
+    img.style.translate = img.style.rotate = img.style.scale = img.style.padding = img.style.aspectRatio = img.style.objectFit = img.style.boxSizing = img.style.imageRendering = img.style.width = img.style.height = '';
   }
   // ações: duração e curva de cada uma
   const ACT = {
@@ -5627,7 +5728,7 @@ const PokeAnim = (() => {
   function spawn(E, kind, n = 1){
     const img = E.img, L = layerFor(img); if (!L) return;
     const hr = L.cv.getBoundingClientRect(), r = img.getBoundingClientRect(); if (!r.width || !hr.width) return;
-    const px = r.width / 96, x0 = r.left - hr.left, y0 = r.top - hr.top, cx = x0 + r.width / 2, w = (E.gw ? E.gw * px : r.width * .6), h = (E.gh ? E.gh * px : r.height * .6), top = y0 + r.height * .92 - h;
+    const px = r.width / 96, x0 = r.left - hr.left, y0 = r.top - hr.top, cx = x0 + r.width / 2, w = (E.gw ? E.gw * E.px : r.width * .6), h = (E.gh ? E.gh * E.px : r.height * .6), top = y0 + r.height * .92 - h;
     for (let i = 0; i < n && L.ps.length < 70; i++){
       const p = { k: kind, x: cx + (R() - .5) * w, y: top + R() * h, vx: 0, vy: 0, t: 0, life: 1, s: Math.max(2, Math.round(px * 1.5)), ph: R() * 9 };
       switch (kind){
@@ -5682,7 +5783,10 @@ const PokeAnim = (() => {
       if (!img.isConnected){ live.delete(img); continue; }
       if (img.hidden || img.offsetParent === null) continue;
       const P = pose(E, dt);
-      img.style.translate = `${P.tx.toFixed(2)}% ${P.ty.toFixed(2)}%`; img.style.rotate = `${P.rot.toFixed(2)}deg`; img.style.scale = `${P.sx.toFixed(4)} ${P.sy.toFixed(4)}`;
+      // só deslocamento, em passos de 1 pixel do sprite: girar ou esticar pixel art é o que a deixava distorcida
+      const u = E.px || 1, H = E.box || img.offsetHeight || 96, snap = v => Math.round(v / u) * u;
+      const br = !E.gif && E.mode !== 'hover' && Math.sin(E.t * TAU / E.period + E.ph) > .35 ? -u : 0;
+      img.style.translate = `${snap(P.tx * H / 100) + (E.ox || 0)}px ${snap(P.ty * H / 100) + br + E.oy}px`;
       const op = parseFloat(getComputedStyle(img).opacity); if (op < .5 || img.classList.contains('faint')) continue;
       for (const ty of E.ty.slice(0, 2)){ const F = TYPEFX[ty]; if (F && R() < F[0] * dt * (ty === E.ty[0] ? 1 : .5)) spawn(E, F[1]); }
     }
@@ -6531,7 +6635,7 @@ const Fuga = (() => {
     for (let cur = sid; out.length < 3;) { const kids = ch.filter(x => x[1] === cur).map(x => x[0]).filter(k => S.species[k] && S.front[S.species[k].def]); if (!kids.length) break; cur = kids[Math.floor(Math.random() * kids.length)]; out.push(cur); }
     return out;
   }
-  function silhouette(im){ const o = document.createElement('canvas'); o.width = o.height = 96; const g = o.getContext('2d'); if (im) g.drawImage(im, 0, 0, 96, 96); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, 96, 96); return o; }
+  function silhouette(im){ const o = document.createElement('canvas'); o.width = o.height = 56; const g = o.getContext('2d'); if (im) pixDraw(g, im, 28, 28, 56); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, 56, 56); return o; }
   async function pickYou(sid){
     const pool = firstStage(); if (!pool.length) return;
     if (!sid || !pool.includes(sid)) sid = pool[Math.floor(Math.random() * pool.length)];
@@ -6895,7 +6999,7 @@ const Fuga = (() => {
     // treinador
     if (T) {
       c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(T.x, T.y + 24, 14, 4, 0, 0, 7); c.fill();
-      if (T.img) { c.save(); c.translate(Math.round(T.x), Math.round(T.y)); if (T.stun > 0) c.rotate(Math.sin(F.t * 18) * .12); if (T.arm > 0) c.translate(0, -2); c.drawImage(T.img, -28, -28, 56, 56); c.restore(); }
+      if (T.img) { c.save(); c.translate(Math.round(T.x), Math.round(T.y)); if (T.stun > 0) c.rotate(Math.sin(F.t * 18) * .12); if (T.arm > 0) c.translate(0, -2); pixDraw(c, T.img, 0, 0, 56); c.restore(); }
       if (T.stun > 0) for (let i = 0; i < 3; i++) { const a = F.t * 5 + i * 2.1; c.fillStyle = '#ffd34d'; c.fillRect(Math.round(T.x + Math.cos(a) * 14) - 1, Math.round(T.y - 26 + Math.sin(a) * 4) - 1, 3, 3); }
       if (F.state === 'play' || F.state === 'pause' || F.state === 'caught') { c.fillStyle = '#1a1a1a'; c.fillRect(T.x - 16, T.y + 28, 32, 4); c.fillStyle = T.stun > 0 ? '#ffd34d' : T.calm > 0 ? '#6a6a7a' : '#c060d0'; c.fillRect(T.x - 15, T.y + 29, Math.round(30 * (T.stun > 0 ? T.stun / 2.2 : T.dizzy)), 2); }
       if (T.say) { c.font = '6px "Press Start 2P", monospace'; const w = c.measureText(T.say.txt).width + 8, bx = clamp(T.x + 18, 2, W - w - 2), by = T.y - 34;
@@ -6917,13 +7021,13 @@ const Fuga = (() => {
       if (X.ring != null) { c.strokeStyle = col; c.lineWidth = 3; c.globalAlpha = Math.max(0, 1 - X.ring / 260); c.beginPath(); c.arc(Y.x, Y.y - 10, X.ring, 0, 7); c.stroke(); c.globalAlpha = 1; }
       if (X.kind !== 'mega') for (let i = 0; i < 5; i++) { const a = nowT * 2 + i * 1.26; c.fillStyle = i % 2 ? '#ff3a5a' : '#ff9aa8'; c.fillRect(Math.round(Y.x + Math.cos(a) * 22) - 4, Math.round(Y.y - 52 + Math.sin(a) * 4) - 2, 8, 4); }
       else for (let i = 0; i < 8; i++) { const a = nowT * 5 + i * .785; c.fillStyle = `hsl(${(i * 45 + nowT * 200) % 360},90%,70%)`; c.fillRect(Math.round(Y.x + Math.cos(a) * 30) - 1, Math.round(Y.y - 10 + Math.sin(a) * 30) - 1, 3, 3); }
-      if (!end) { c.save(); c.translate(Math.round(Y.x), Math.round(Y.y - 14)); if (X.flip) c.scale(-1, 1); if (X.kind === 'dmax') { c.shadowColor = '#ff3a5a'; c.shadowBlur = 10; } c.drawImage(X.img, -big / 2, -big / 2, big, big); c.restore(); }
+      if (!end) { c.save(); c.translate(Math.round(Y.x), Math.round(Y.y - 14)); if (X.flip) c.scale(-1, 1); if (X.kind === 'dmax') { c.shadowColor = '#ff3a5a'; c.shadowBlur = 10; } pixDraw(c, X.img, 0, 0, big); c.restore(); }
       c.fillStyle = '#1a1a1a'; c.fillRect(0, 17, W, 3); c.fillStyle = col; c.fillRect(0, 18, Math.round(W * p), 1);
     }
     if (Y && !F.max && F.state !== 'caught' && F.state !== 'evolve' && !(F.state === 'over' && F.cap)) {
       const blink = F.inv > 0 && Math.floor(F.inv * 12) % 2;
       c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(Y.x, Y.y + 16, 13, 4, 0, 0, 7); c.fill();
-      if (!blink && Y.img) { c.save(); c.translate(Math.round(Y.x), Math.round(Y.y - 6 + Math.sin(performance.now() / 140) * 1)); if (Y.flip) c.scale(-1, 1); c.drawImage(Y.img, -28, -28, 56, 56); c.restore(); }
+      if (!blink && Y.img) { c.save(); c.translate(Math.round(Y.x), Math.round(Y.y - 6 + Math.sin(performance.now() / 140) * 1)); if (Y.flip) c.scale(-1, 1); pixDraw(c, Y.img, 0, 0, 56); c.restore(); }
       if (F.shield > 0) { const a = .35 + .2 * Math.sin(performance.now() / 90); c.fillStyle = `rgba(210,215,235,${F.shield < 1.2 && Math.floor(F.shield * 8) % 2 ? .1 : a})`; c.beginPath(); c.arc(Y.x, Y.y, 22, 0, 7); c.fill(); }
       if (F.state === 'play' || F.state === 'ready') { c.fillStyle = '#1a1a1a'; c.fillRect(Math.round(Y.x) - 2, Math.round(Y.y) + 1, 5, 5); c.fillStyle = '#fff'; c.fillRect(Math.round(Y.x) - 1, Math.round(Y.y) + 2, 3, 3); }
     }
