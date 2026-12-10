@@ -1237,10 +1237,106 @@ button.du-slot{cursor:pointer}
 .pc-rename input::placeholder{color:var(--fg);opacity:.45}
 .pc-rename input:focus{outline:3px solid var(--accent);outline-offset:2px}
 .pc-act .pc-rename .btn{width:auto;flex:0 0 auto;min-width:72px;min-height:56px;font-size:17px}
+
+/* ===== menu principal v2 (2026-12-10): hierarquia, painéis agrupados, foco na batalha ===== */
+.hub{--hgold:#ffd34d;--hline:#3a54a0;--hpanel:rgba(6,12,34,.62);gap:18px;padding-block:22px 30px}
+.hubgrid{flex:0 0 auto}
+@media (min-height:700px){.hub{justify-content:center}}
+.hub .stars i:nth-child(5n){width:2px;height:2px;opacity:.9;box-shadow:0 0 6px #bcd2ff}
+/* topo: treinador | título | atalhos */
+.hub-head{position:relative;z-index:1;width:min(1280px,100%);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:14px}
+.hub-title{margin-top:0}
+.hub-title h1{text-shadow:3px 3px 0 #c0392b,6px 6px 0 #101836,0 0 26px rgba(255,211,77,.25)}
+.hub-title p{color:#b4ccff;margin-top:12px;text-shadow:2px 2px 0 #0a1330}
+.hub-bar{width:100%}
+@media (min-width:1180px){
+  .hub-head{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:24px}
+  .hub-bar{display:contents}
+  .hub-head .pchip{grid-column:1;grid-row:1;justify-self:start}
+  .hub-head .hub-title{grid-column:2;grid-row:1}
+  .hub-head .quick{grid-column:3;grid-row:1;justify-self:end}
+}
+/* painel do treinador */
+.hub .pchip{background:var(--hpanel);border:3px solid var(--hline);border-radius:12px;box-shadow:4px 4px 0 #000,inset 0 1px 0 rgba(255,255,255,.08);padding:8px 12px;color:#a9bfef;gap:12px}
+.hub .pchip:has(.pcoins){display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:12px;row-gap:6px;align-items:center}
+.hub .pchip:has(.pcoins)>:first-child{grid-row:1 / 3;grid-column:1}
+.hub .pchip:has(.pcoins)>span:not(.pcoins){grid-row:1 / 3;grid-column:2;min-width:0}
+.hub .pchip:has(.pcoins) .pcoins{grid-row:1;grid-column:3;justify-self:stretch;justify-content:center;border-left:0;margin:0;background:rgba(0,0,0,.35);border:2px solid #2a3c78;border-radius:8px;padding:5px 10px}
+.hub .pchip:has(.pcoins) .btn{grid-row:2;grid-column:3;justify-self:stretch}
+.hub .pchip img.avtr,.hub .pchip svg.trspr{width:52px;height:52px;padding:4px;background:linear-gradient(180deg,#1d2f68,#0d1838);border:2px solid #2a3c78;border-radius:8px;box-sizing:border-box}
+.hub .pchip b{font-size:17px;color:#fff}
+.hub .pchip .btn{font-size:8px;padding:7px 10px}
+/* atalhos OVO/PC/MARKET/BAG/RANK: ladrilhos iguais */
+.hub-bar .quick{gap:10px}
+.hub-bar .quick .mitem{width:74px;height:74px;padding:6px 4px 6px;gap:6px;border:3px solid var(--hline);border-radius:12px;background:linear-gradient(180deg,#1f3270,#111f48);
+  box-shadow:3px 3px 0 #000,inset 0 2px 0 rgba(255,255,255,.1),inset 0 -3px 0 rgba(0,0,0,.35);transition:transform .14s,border-color .14s,box-shadow .14s}
+.hub-bar .quick .mitem .ico{width:32px;height:32px}
+.hub-bar .quick .mitem .lbl{font-size:8px;color:#e6eeff;text-shadow:1px 1px 0 #000}
+.hub-bar .quick .mitem.sel,.hub-bar .quick .mitem:hover{border-color:var(--hgold);background:linear-gradient(180deg,#2b3f80,#17275a);
+  box-shadow:3px 3px 0 #000,0 0 0 2px rgba(255,211,77,.25),0 0 18px rgba(255,211,77,.45),inset 0 2px 0 rgba(255,255,255,.14);transform:scale(1.06)}
+/* contorno e sombra iguais em todos os ícones */
+.hub .mitem .ico svg{filter:drop-shadow(2px 2px 0 rgba(0,0,0,.45))}
+.hubgrid .mitem .silwrap{background:#13225a;border:3px solid #0d0d14;box-shadow:inset 0 0 0 2px #3a54a0}
+.hubgrid .mitem .silwrap b{color:var(--hgold)}
+/* grade: painéis Coleção e Modos de jogo + batalha em destaque */
+.hubgrid{width:min(1280px,100%);grid-template-columns:minmax(0,1fr) minmax(0,2.25fr) minmax(0,1fr);gap:30px;align-items:center}
+.hubgrid .side,.hubgrid .side.right{display:grid;grid-template-columns:1fr;grid-auto-rows:auto;justify-items:center;gap:14px;padding:14px 12px 18px;background:var(--hpanel);
+  border:3px solid rgba(58,84,160,.75);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),6px 6px 0 rgba(0,0,0,.45);backdrop-filter:blur(2px)}
+.hub-grp{margin:0 0 2px;justify-self:stretch;text-align:center;font-family:var(--pix);font-size:9px;letter-spacing:.14em;color:#8fb0ff;padding-bottom:10px;border-bottom:2px dashed rgba(58,84,160,.7)}
+.hubgrid .mitem,.hubgrid .side.right .mitem{width:100%;max-width:190px;animation:none;padding:8px 6px 6px;gap:10px;border:0;transition:transform .16s ease-out}
+.hubgrid .mitem .ico{width:100px;height:100px;padding:13px;border:4px solid var(--hline);border-radius:14px;background:linear-gradient(180deg,#24397e,#122150);
+  box-shadow:5px 5px 0 #000,inset 0 3px 0 rgba(255,255,255,.12),inset 0 -5px 0 rgba(0,0,0,.35);transition:border-color .16s,box-shadow .16s}
+.hubgrid .mitem .lbl{font-size:10px;line-height:1.7;min-height:3.4em;display:flex;align-items:flex-start;justify-content:center;color:#f2f6ff;text-shadow:2px 2px 0 #000}
+.hubgrid .mitem.sel,.hubgrid .mitem:hover{transform:scale(1.07)}
+.hubgrid .mitem.sel .ico,.hubgrid .mitem:hover .ico{border-color:var(--hgold);box-shadow:5px 5px 0 #000,0 0 0 3px rgba(255,211,77,.28),0 0 30px rgba(255,211,77,.55),inset 0 3px 0 rgba(255,255,255,.18)}
+.hubgrid .mitem.sel .ico{animation:hbob 1.2s steps(2) infinite}
+@keyframes hbob{50%{transform:translateY(-3px)}}
+.hubgrid .mitem.sel .lbl{color:var(--hgold);text-shadow:2px 2px 0 #000,0 0 10px rgba(255,211,77,.55)}
+.arena-wrap{gap:14px}
+.arena{box-shadow:0 0 0 4px #4a66b8,0 0 0 8px #0a1330,0 0 0 11px #2a3c78,0 0 60px 10px rgba(90,140,255,.28),12px 12px 0 10px rgba(0,0,0,.6)}
+.amsg{font-size:17px;padding:10px 14px;min-height:48px}
+.hubdesc{background:var(--hpanel);border-color:rgba(58,84,160,.75);border-radius:12px;padding:12px 16px;min-height:76px}
+.hubdesc b{text-shadow:2px 2px 0 #000}
+.hubdesc span{color:#dbe7ff}
+/* START + controles */
+.press{font-size:13px;letter-spacing:.08em;margin-top:6px;text-shadow:2px 2px 0 #7a1d16,0 0 10px rgba(255,211,77,.75),0 0 22px rgba(255,170,40,.45);animation:hpress 1.6s ease-in-out infinite}
+@keyframes hpress{0%,100%{opacity:1}50%{opacity:.55;text-shadow:2px 2px 0 #7a1d16,0 0 4px rgba(255,211,77,.4)}}
+.hub-foot{display:flex;flex-direction:column;align-items:center;gap:8px;color:#9fb6e6;font-size:9px}
+.hub-foot .keys{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:5px}
+.hub-foot kbd{font-family:var(--pix);font-size:8px;color:#e6eeff;background:#16275a;border:2px solid #3a54a0;border-bottom-width:4px;border-radius:5px;padding:4px 6px 2px;line-height:1}
+.hub-foot kbd+kbd{margin-left:-1px}
+.hub-foot kbd.ar{font-family:system-ui,sans-serif;font-size:11px;font-weight:700;padding:2px 6px 1px}
+.hub-foot .keys kbd:nth-of-type(5){margin-left:10px}
+.hub-foot .src{color:#6f88c4;font-size:8px}
+.hub-foot .tapk{display:none}
+@media (hover:none) and (pointer:coarse){.hub-foot .keys{display:none}.hub-foot .tapk{display:block}}
+.hub .mitem:focus-visible .ico,.hub-bar .quick .mitem:focus-visible{outline:3px dashed var(--hgold);outline-offset:4px}
+@media (max-width:1179px) and (min-width:761px){.hubgrid{gap:20px}.hubgrid .mitem .ico{width:86px;height:86px;padding:11px}.hubgrid .mitem .lbl{font-size:9px}}
+@media (max-width:760px){
+  .hub{gap:14px;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .hub-head{gap:12px}
+  .hub .pchip:has(.pcoins){grid-template-columns:auto minmax(0,1fr) auto;justify-content:stretch}
+  .hub-bar .quick{gap:6px}
+  .hub-bar .quick .mitem{width:auto;height:66px}
+  .hubgrid{grid-template-columns:minmax(0,1fr);gap:16px}
+  .hubgrid .side,.hubgrid .side.right{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:8px;padding:10px 8px 12px}
+  .hub-grp{grid-column:1 / -1;font-size:8px;padding-bottom:8px}
+  .hubgrid .mitem,.hubgrid .side.right .mitem{width:100%;padding:6px 2px 2px;gap:8px}
+  .hubgrid .mitem .ico{width:min(86px,100%);height:auto;aspect-ratio:1;padding:10px;border-width:3px;box-shadow:3px 3px 0 #000,inset 0 2px 0 rgba(255,255,255,.12),inset 0 -4px 0 rgba(0,0,0,.35)}
+  .hubgrid .mitem.sel .ico{box-shadow:3px 3px 0 #000,0 0 0 2px rgba(255,211,77,.3),0 0 20px rgba(255,211,77,.55)}
+  .hubgrid .mitem .lbl{font-size:8px;line-height:1.6}
+  .hubgrid .mitem.sel,.hubgrid .mitem:hover{transform:scale(1.05)}
+  .arena{box-shadow:0 0 0 3px #4a66b8,0 0 0 6px #0a1330,0 0 40px 6px rgba(90,140,255,.25),6px 6px 0 6px rgba(0,0,0,.55)}
+  .amsg{font-size:14px;min-height:40px;padding:7px 10px}
+  .press{font-size:11px}
+  .hub-foot .keys{display:none}.hub-foot .tapk{display:block}
+}
+@media (prefers-reduced-motion:reduce){.hubgrid .mitem.sel .ico,.press{animation:none!important}.hubgrid .mitem.sel,.hubgrid .mitem:hover,.hub-bar .quick .mitem.sel{transform:none}}
 </style>
 
 <section class="hub" id="hubview" hidden aria-label="Menu de jogos">
   <div class="stars" id="stars" aria-hidden="true"></div>
+  <div class="hub-head">
   <div class="hub-title"><h1>POKE HUB</h1><p>SELECIONE UM JOGO</p></div>
   <div class="hub-bar">
     <div class="pchip" id="pchip"></div>
@@ -1295,8 +1391,10 @@ button.du-slot{cursor:pointer}
       <span class="lbl">RANK<span class="sub">Veja os melhores treinadores em cada jogo.</span></span></button>
     </nav>
   </div>
+  </div>
   <div class="hubgrid" id="menu">
-    <nav class="menu side left" aria-label="Jogos">
+    <nav class="menu side left" aria-label="Coleção">
+    <p class="hub-grp" aria-hidden="true">COLEÇÃO</p>
     <button class="mitem sel" data-go="dex"><span class="cur">▶</span>
       <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="3" y="2" width="26" height="28" fill="#1a1a1a"/><rect x="4" y="3" width="24" height="26" fill="#d6312b"/><rect x="4" y="3" width="24" height="7" fill="#ef4a3f"/>
@@ -1332,7 +1430,8 @@ button.du-slot{cursor:pointer}
       </div>
       <div class="hubdesc" id="hubdesc" aria-live="polite"><b>POKEDEX</b><span>Consulte os 1.025 Pokémon.</span></div>
     </div>
-    <nav class="menu side right" aria-label="Mais jogos">
+    <nav class="menu side right" aria-label="Modos de jogo">
+    <p class="hub-grp" aria-hidden="true">MODOS DE JOGO</p>
     <button class="mitem" data-go="batalha"><span class="cur">▶</span>
       <span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <g transform="rotate(-14 11 17)"><rect x="3" y="6" width="14" height="20" fill="#1a1a1a"/><rect x="4" y="7" width="12" height="18" fill="#2a8de0"/><rect x="6" y="9" width="8" height="8" fill="#bfe6ff"/><rect x="6" y="19" width="8" height="1" fill="#fff"/><rect x="6" y="21" width="5" height="1" fill="#fff"/></g>
@@ -1362,11 +1461,11 @@ button.du-slot{cursor:pointer}
         <rect x="12" y="17" width="1" height="2" fill="#e0a85a"/><rect x="19" y="17" width="1" height="2" fill="#e0a85a"/><rect x="13" y="21" width="2" height="2" fill="#1a1a1a"/><rect x="17" y="21" width="2" height="2" fill="#1a1a1a"/><rect x="15" y="24" width="2" height="1" fill="#9a5f22"/>
         <rect x="14" y="28" width="1" height="2" fill="#fff"/><rect x="17" y="28" width="1" height="2" fill="#fff"/>
       </svg></span>
-      <span class="lbl">SAFARI FUJAO<span class="sub">Você é o Pokémon: fuja das Poké Bolas do treinador.</span></span></button>
+      <span class="lbl">SAFARI FUJÃO<span class="sub">Você é o Pokémon: fuja das Poké Bolas do treinador.</span></span></button>
     </nav>
   </div>
   <div class="press" id="press">CARREGANDO...</div>
-  <div class="hub-foot">SETAS PARA ESCOLHER · ENTER PARA JOGAR<br>DADOS: POKEAPI V2</div>
+  <div class="hub-foot"><span class="keys"><kbd class="ar">↑</kbd><kbd class="ar">↓</kbd><kbd class="ar">←</kbd><kbd class="ar">→</kbd> ESCOLHER <kbd>ENTER</kbd> JOGAR</span><span class="tapk">TOQUE EM UM JOGO PARA ABRIR</span><span class="src">DADOS: POKEAPI V2</span></div>
 </section>
 <header class="top">
   <div class="progress" id="prog"><i></i></div>
