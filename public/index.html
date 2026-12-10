@@ -508,15 +508,15 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
 .sf-candy b{font-weight:400;color:#ff8ac8}.sf-candy.bump{animation:bump .5s steps(4)}
 .ce{display:flex;flex-direction:column;border:3px solid var(--line);box-shadow:4px 4px 0 #000;background:var(--panel)}
 .ce-stage{position:relative;height:clamp(360px,64vh,560px);overflow:hidden;cursor:crosshair;user-select:none;-webkit-user-select:none;touch-action:manipulation;image-rendering:pixelated;
-  background:linear-gradient(180deg,#7cc8f5 0,#a9dcf7 30%,#d6f0f7 41%,#6aab4f 41%,#7cc160 55%,#8fcf6a 100%)}
-.ce-stage::before{content:"";position:absolute;inset:41% 0 0 0;background:repeating-linear-gradient(0deg,transparent 0 10px,rgba(0,0,0,.05) 10px 12px),repeating-linear-gradient(90deg,transparent 0 16px,rgba(255,255,255,.05) 16px 18px);pointer-events:none}
-.ce-hills{position:absolute;left:0;right:0;top:31.5%;height:10%;background:radial-gradient(circle at 10% 100%,#3f8f37 0 40%,transparent 41%) 0 0/84px 100% repeat-x,radial-gradient(circle at 50% 110%,#2c6b2a 0 45%,transparent 46%) 21px 0/63px 100% repeat-x;opacity:.9}
-.ce-plat{position:absolute;left:50%;top:62%;width:min(40%,260px);aspect-ratio:4/1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#a7dc7d 0 45%,#6aab4f 46% 70%,#3f7f34 71%);box-shadow:0 6px 0 rgba(0,0,0,.18)}
+  background:url(assets/cenarios/campo-lago.jpg) center 62%/cover no-repeat,linear-gradient(180deg,#7cc8f5 0,#a9dcf7 30%,#d6f0f7 41%,#6aab4f 41%,#7cc160 55%,#8fcf6a 100%)}
+.ce-stage::before{content:none;position:absolute;inset:41% 0 0 0;background:repeating-linear-gradient(0deg,transparent 0 10px,rgba(0,0,0,.05) 10px 12px),repeating-linear-gradient(90deg,transparent 0 16px,rgba(255,255,255,.05) 16px 18px);pointer-events:none}
+.ce-hills{display:none;position:absolute;left:0;right:0;top:31.5%;height:10%;background:radial-gradient(circle at 10% 100%,#3f8f37 0 40%,transparent 41%) 0 0/84px 100% repeat-x,radial-gradient(circle at 50% 110%,#2c6b2a 0 45%,transparent 46%) 21px 0/63px 100% repeat-x;opacity:.9}
+.ce-plat{position:absolute;left:50%;top:71%;width:min(30%,200px);aspect-ratio:4/1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(40,70,20,.42) 0 45%,rgba(40,70,20,.18) 62%,transparent 72%)}
 .ce-info{position:absolute;left:12px;top:12px;z-index:20;display:flex;flex-direction:column;gap:6px;min-width:min(240px,62%);padding:8px 12px;background:#f4f1e4;color:#1a1a1a;border:3px solid #1a1a1a;box-shadow:3px 3px 0 #000;font-family:var(--f-pix);font-size:10px;line-height:1.5}
 .ce-info b{font-weight:400}.ce-info b .st{color:#e0a91f;font-size:14px}
 .ce-joy{display:flex;align-items:center;gap:4px;font-size:8px}.ce-joy i{font-style:normal;font-size:14px;color:#c9c2a8;line-height:1}.ce-joy i.on{color:#ff5c93}
 .ce-odds{font-size:8px;display:flex;align-items:center;gap:6px}.ce-odds::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--rc,#5cd65c);border:2px solid #1a1a1a}
-.ce-mon{position:absolute;--w:clamp(132px,34vmin,250px);width:var(--w);height:var(--w);left:calc(50% - var(--w) / 2);top:calc(62% - var(--w) * .9);image-rendering:pixelated;pointer-events:none;z-index:5;opacity:0}
+.ce-mon{position:absolute;--w:clamp(132px,34vmin,250px);width:var(--w);height:var(--w);left:calc(50% - var(--w) / 2);top:calc(71% - var(--w) * .9);image-rendering:pixelated;pointer-events:none;z-index:5;opacity:0}
 .ce-mon.on{opacity:1}
 .ce-target{position:absolute;--t:clamp(84px,19vmin,124px);width:var(--t);height:var(--t);margin:calc(var(--t) / -2) 0 0 calc(var(--t) / -2);padding:0;border:0;background:none;border-radius:50%;z-index:12;cursor:pointer;animation:cein .35s steps(5)}
 .ce-target .ce-ring{position:absolute;inset:0;border-radius:50%;border:5px solid var(--rc,#5cd65c);box-shadow:0 0 0 3px rgba(0,0,0,.55),inset 0 0 0 3px rgba(0,0,0,.35);background:radial-gradient(circle,rgba(255,255,255,.25) 0 14%,transparent 15%)}
@@ -537,7 +537,7 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
 .ce-result>div{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:86%;padding:14px 18px;background:#f4f1e4;color:#1a1a1a;border:3px solid #1a1a1a;box-shadow:4px 4px 0 #000;text-align:center;font-family:var(--f-pix);font-size:10px;line-height:1.7}
 .ce-result h3{font-size:14px;color:#c0392b;margin:0}.ce-result .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .ce-result img{width:96px;height:96px;image-rendering:pixelated}
-@media (max-width:600px){.ce-stage{height:min(66vh,520px)}.ce-mon{--w:clamp(150px,46vw,240px)}.ce-plat{width:62%}.ce-info{font-size:9px;min-width:0;max-width:70%}.ce-bar{gap:8px;padding:8px}.ce-bar .sf-pick button{padding:6px 7px}.ce-run{margin-left:0}.ce-bar .btn{flex:1 1 40%;justify-content:center}.ce-balls{flex:1 1 100%;justify-content:space-between}}
+@media (max-width:600px){.ce-stage{height:min(66vh,520px)}.ce-mon{--w:clamp(150px,46vw,240px)}.ce-plat{width:44%}.ce-info{font-size:9px;min-width:0;max-width:70%}.ce-bar{gap:8px;padding:8px}.ce-bar .sf-pick button{padding:6px 7px}.ce-run{margin-left:0}.ce-bar .btn{flex:1 1 40%;justify-content:center}.ce-balls{flex:1 1 100%;justify-content:space-between}}
 @media (prefers-reduced-motion:reduce){.ce-target{animation:none}}
 .sf-last{display:flex;flex-direction:column;gap:8px}
 .sf-last h3,.pc-side h3{font-family:var(--f-pix);font-size:10px;color:var(--accent);line-height:1.6}
@@ -1078,6 +1078,13 @@ svg.trspr,svg.sprfb.trspr{display:block}
 #bfield.has-scene{background:linear-gradient(rgba(214,232,255,.38),rgba(214,232,255,.38)),var(--scene) center 62%/cover no-repeat,#5d8f4a}
 #bfield.has-scene::before{content:"";position:absolute;left:10%;right:10%;top:20%;bottom:0;pointer-events:none;background:var(--scene) center 62%/cover no-repeat;-webkit-mask-image:radial-gradient(ellipse 50% 58% at 50% 58%,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse 50% 58% at 50% 58%,#000 78%,transparent 100%)}
 #bfield.has-scene .pad{opacity:.7}
+/* cenário pintado do site (batalha contra amigos: arena à beira do lago): imagem inteira, sem plataformas; Pokémon em cima da arena */
+#bfield.own-scene{background:var(--scene) center 68%/cover no-repeat,#c9a06a}
+#bfield.own-scene::before,#bfield.own-scene .pad{display:none}
+#bfield.own-scene .mon.cpu{right:21%;top:30%}
+#bfield.own-scene .mon.you{left:13%;bottom:7%}
+#bfield.own-scene .hud.you{top:6%;bottom:auto!important}
+@media (max-width:720px){#bfield.own-scene .hud{width:46%}}
 @media (max-width:760px),(max-height:500px){
   .ibar span{font-size:clamp(18px,5.5vw,40px)}
   .gi-leader{width:56px;height:56px}
@@ -1738,7 +1745,7 @@ const SPR = (() => {
   const typeIco = t => TYPE_ID[t] ? PK + 'types/generation-viii/sword-shield/small/' + TYPE_ID[t] + '.png' : '';
   const trainer = name => PS + 'sprites/trainers/' + name + '.png';
   const trainerAlt = name => MYALT[name] ? MY + MYALT[name] : '';
-  const bg = file => PS + 'fx/' + file;
+  const bg = file => file.includes('/') ? file : PS + 'fx/' + file;   // 'assets/...' = cenário do próprio site
   // retrato de treinador; sem imagem, vira uma silhueta pixelada
   const TR_FB = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="6" height="2" fill="#d6312b"/><rect x="4" y="3" width="8" height="1" fill="#1a1a1a"/><rect x="5" y="4" width="6" height="4" fill="#f2c79a"/><rect x="6" y="5" width="1" height="1" fill="#1a1a1a"/><rect x="9" y="5" width="1" height="1" fill="#1a1a1a"/><rect x="4" y="8" width="8" height="5" fill="#2f74e8"/><rect x="3" y="9" width="1" height="3" fill="#f2c79a"/><rect x="12" y="9" width="1" height="3" fill="#f2c79a"/><rect x="5" y="13" width="2" height="3" fill="#1a1a1a"/><rect x="9" y="13" width="2" height="3" fill="#1a1a1a"/></svg>`;
   const trainerImg = (name, o = {}) => img(trainer(name), { fb: TR_FB, alt2: trainerAlt(name), ...o, cls: 'trspr' + (o.cls ? ' ' + o.cls : '') });
@@ -1747,10 +1754,10 @@ const SPR = (() => {
   // pré-carrega um cenário e só aplica se a imagem existir
   function setBg(el, file){
     if (!el) return; const url = bg(file); el.dataset.bg = file;
-    const im = new Image(); im.onload = () => { if (el.dataset.bg === file) { el.style.setProperty('--scene', `url("${url}")`); el.classList.add('has-scene'); } };
+    const im = new Image(); im.onload = () => { if (el.dataset.bg === file) { el.style.setProperty('--scene', `url("${url}")`); el.classList.add('has-scene'); el.classList.toggle('own-scene', file.startsWith('assets/')); } };
     im.onerror = () => { if (el.dataset.bg === file) clearBg(el); }; im.src = url;
   }
-  function clearBg(el){ if (!el) return; delete el.dataset.bg; el.style.removeProperty('--scene'); el.classList.remove('has-scene'); }
+  function clearBg(el){ if (!el) return; delete el.dataset.bg; el.style.removeProperty('--scene'); el.classList.remove('has-scene', 'own-scene'); }
   return { img, fail, fb, item, badge, typeIco, trainer, trainerImg, ballImg, bg, setBg, clearBg, TR_FB };
 })();
 window.SPR = SPR; // os onerror inline dos <img> procuram SPR no escopo global
@@ -2488,7 +2495,7 @@ async function newMatch(){
   const g = B.gym ? GYMS[B.gym - 1] : null, L = B.league ? LEAGUE[B.league.stage - 1] : null, D = B.duel;
   B.foeT = g || L || D ? null : FOES[Math.floor(Math.random() * FOES.length)];
   $('#bfoe').innerHTML = foeImg('foespr') + `<span>${esc(pixTxt(foeShort()))}</span>`;
-  SPR.setBg($('#bfield'), g ? g.bg : L ? L.bg : FREE_BGS[Math.floor(Math.random() * FREE_BGS.length)]);
+  SPR.setBg($('#bfield'), g ? g.bg : L ? L.bg : D ? 'assets/cenarios/arena-lago.jpg' : FREE_BGS[Math.floor(Math.random() * FREE_BGS.length)]);
   $('#bnew').textContent = g ? 'Mapa dos ginásios' : L ? 'Desistir da Liga' : D ? 'Voltar aos amigos' : 'Nova partida'; delete $('#bnew').dataset.armed;
   let you, cpu, back;
   if (L) {
