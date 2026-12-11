@@ -1332,6 +1332,258 @@ button.du-slot{cursor:pointer}
   .hub-foot .keys{display:none}.hub-foot .tapk{display:block}
 }
 @media (prefers-reduced-motion:reduce){.hubgrid .mitem.sel .ico,.press{animation:none!important}.hubgrid .mitem.sel,.hubgrid .mitem:hover,.hub-bar .quick .mitem.sel{transform:none}}
+
+/* ===== v3 (2026-12-11): visual atual. Sem linhas de TV, jogos em tela cheia, dicas só no ícone "i" ===== */
+body::after,.hub::before,.screen::after,.field::after,.sf-field::after,.arena::after,.silwrap::after,.gym-map::after,.eg-stage::after,.fg-stage::after{content:none!important;display:none!important}
+
+/* dicas: botão "i" + balão que abre no clique */
+.tipi{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;padding:0;margin:0 0 0 8px;vertical-align:middle;border-radius:50%;border:2px solid rgba(255,211,77,.8);background:rgba(255,211,77,.1);color:#ffd34d;font:italic 700 16px/1 Georgia,"Times New Roman",serif;cursor:pointer;box-shadow:none;text-shadow:none;transition:background .15s,color .15s,transform .15s}
+.tipi:hover,.tipi[aria-expanded="true"]{background:#ffd34d;color:#141a33}
+.tipi:active{transform:scale(.94)}
+.tipi:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.tiprow{display:flex;justify-content:flex-end;margin:0 0 6px}
+.tipsrc{display:none!important}
+.meta .tipi{margin-left:auto}
+.tippop{position:fixed;left:0;top:0;z-index:300;width:max-content;max-width:min(400px,calc(100vw - 20px));max-height:min(70vh,520px);overflow:auto;overscroll-behavior:contain;padding:14px 18px 14px;border-radius:16px;background:rgba(13,22,52,.98);border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 60px rgba(0,0,0,.55);color:#dbe6ff;font-family:var(--f-body);font-size:15px;line-height:1.55;text-align:left;animation:tipin .16s ease-out}
+@keyframes tipin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.tippop .tiphd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;font-family:var(--f-pix);font-size:9px;letter-spacing:.06em;color:#ffd34d}
+.tippop .tipx{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font:400 20px/1 system-ui,sans-serif;cursor:pointer}
+.tippop .tipx:hover{background:rgba(255,255,255,.2)}
+.tippop p{margin:0 0 10px}.tippop p:last-child{margin-bottom:0}
+.tippop b{color:#fff}
+.tippop .mk-how{background:none;border:0;box-shadow:none;padding:0;margin:0 0 12px}
+.tippop .mk-how ul{grid-template-columns:1fr;gap:8px}
+@media (prefers-reduced-motion:reduce){.tippop{animation:none}}
+
+/* telas de jogo em tela cheia (batalha, captura, mapa, Safari fujão) */
+body.gfull{overflow:hidden}
+body.gfull header.top{display:none!important}
+body.gfull .sndbox{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;right:calc(10px + env(safe-area-inset-right,0px));flex-direction:column-reverse}
+body.gfull .sndbtn{width:38px;height:38px;border:0;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:1}
+body.gfull .sndbtn svg{width:20px;height:20px}
+.gback,.gopt{display:none}
+.gfs{position:fixed!important;inset:0;z-index:45;margin:0!important;max-width:none!important;width:auto!important;display:flex!important;flex-direction:column;gap:0!important;overflow:hidden;background:#0a1228}
+.gfs > .gtop{position:relative;z-index:30;flex:none;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;width:auto;margin:0;padding:calc(8px + env(safe-area-inset-top,0px)) 58px 8px calc(10px + env(safe-area-inset-left,0px));min-height:54px;
+  background:linear-gradient(180deg,rgba(9,16,40,.97),rgba(9,16,40,.9));border:0;border-bottom:1px solid rgba(255,255,255,.08);border-radius:0;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.gfs .gback{display:inline-flex;align-items:center;gap:6px;flex:none;height:38px;padding:0 14px 0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-family:var(--f-pix);font-size:9px;line-height:1;cursor:pointer}
+.gfs .gback span{font:700 17px/1 system-ui,sans-serif}
+.gfs .gback:hover{background:rgba(255,255,255,.16)}
+.gsp{flex:1 1 0;min-width:0}
+.gfs .gtop .btn,.gfs .ce-bar .btn{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);box-shadow:none;border-radius:999px;padding:10px 14px;color:#fff}
+.gfs .gtop .btn:hover,.gfs .ce-bar .btn:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3)}
+.gfs .gtop .btn:active,.gfs .ce-bar .btn:active{transform:scale(.97);box-shadow:none}
+.gfs .gtop select{height:38px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;box-shadow:none;padding:0 12px}
+.gfs .gtop select option{background:#13224d}
+.gfs .fieldmsg{left:50%;right:auto;bottom:14px;transform:translateX(-50%);width:min(760px,calc(100% - 24px));border:1px solid rgba(255,255,255,.14);border-top:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(8,14,34,.82);color:#f3f6ff;
+  font-family:var(--f-body);font-size:16px;font-weight:600;line-height:1.4;letter-spacing:0;padding:10px 16px;min-height:0;box-shadow:0 10px 30px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.gfs .fieldmsg:empty{display:none}
+
+/* menu "⋯" das barras de cima (no celular os botões extras entram nele) */
+.gfs .gopt{place-items:center;flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font:700 20px/1 system-ui,sans-serif;cursor:pointer;padding:0}
+.gfs .gopt[aria-expanded="true"]{background:#ffd34d;color:#141a33}
+.gm-box{display:contents}
+@media (max-width:760px){
+  .gfs .gm-btn{display:inline-grid}
+  .gfs .gm-box{display:none;position:absolute;top:calc(100% + 6px);right:10px;z-index:40;flex-direction:column;align-items:stretch;gap:8px;width:min(260px,calc(100vw - 20px));padding:12px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:#111d44;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+  .gfs .gtop.mopen .gm-box{display:flex}
+  .gfs .gm-box .btn{width:100%;justify-content:center;font-size:9px!important;padding:12px!important}
+}
+/* batalha */
+body.gfull #battleview .bt{background:radial-gradient(120% 80% at 50% 100%,#13224d,#0a1228 70%)}
+.bt-opts{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
+.bt-slot{margin-right:auto;min-width:0}
+.bt-top .gsp{display:none}
+body.gfull #battleview .bmodes{margin:0;gap:2px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:3px}
+body.gfull #battleview .bmodes button{flex:none;border:0;box-shadow:none;border-radius:999px;background:transparent;color:#b9c7ea;padding:10px 14px;font-size:8px}
+body.gfull #battleview .bmodes button:hover{color:#fff}
+body.gfull #battleview .bmodes button[aria-selected="true"]{background:#ffd34d;color:#141a33;box-shadow:none}
+body.gfull #battleview .bt-score{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:6px 16px;background:rgba(9,16,40,.75);border-bottom:1px solid rgba(255,255,255,.06)}
+body.gfull #battleview #bround{grid-column:2;grid-row:1;font-size:8px;color:#9fb0d8;text-align:center;line-height:1.6}
+body.gfull #battleview .bt-score .pts{grid-row:1;font-size:10px;gap:10px}
+body.gfull #battleview .bt-score .pts:first-of-type{grid-column:1}
+body.gfull #battleview .bt-score .pts:last-of-type{grid-column:3;justify-self:end}
+body.gfull #battleview .field{flex:1 1 auto;min-height:0;height:auto;max-height:none;aspect-ratio:auto;width:100%;border:0;border-radius:0;box-shadow:none}
+body.gfull #battleview .hud{background:rgba(8,14,34,.8);color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:8px 12px}
+body.gfull #battleview .hud .hpn{color:#c9d6f5}
+body.gfull #battleview .hud .hp{background:rgba(255,255,255,.16)}
+body.gfull #battleview .bt-dock{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,440px);gap:16px;align-items:end;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,rgba(11,20,48,.96),rgba(7,12,30,.99));border-top:1px solid rgba(255,255,255,.08);box-shadow:0 -10px 30px rgba(0,0,0,.25);position:relative;z-index:10}
+body.gfull #battleview .bt-act{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:8px;min-width:0;align-self:stretch;justify-content:flex-end}
+body.gfull #battleview .prompt{font-family:var(--f-body);font-size:15px;font-weight:600;color:#ffd34d;line-height:1.35}
+body.gfull #battleview .prompt:empty{display:none}
+body.gfull #battleview .moves:empty{display:none}
+body.gfull #battleview .hand{grid-column:1;grid-row:1;position:relative;height:auto;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,150px));justify-content:center;gap:10px;overflow:visible;max-width:none;width:100%}
+body.gfull #battleview .pcard{position:relative;left:auto;bottom:auto;width:auto;min-width:0;margin:0;padding:7px;gap:4px;transform:none!important;z-index:auto!important;border:1px solid rgba(255,255,255,.14);border-radius:12px;
+  background:linear-gradient(180deg,rgba(32,52,112,.96),rgba(18,30,70,.96));box-shadow:0 6px 16px rgba(0,0,0,.35);transition:transform .15s,border-color .15s,box-shadow .15s,opacity .2s}
+body.gfull #battleview .pcard:not(:disabled){border-color:rgba(255,211,77,.75)}
+body.gfull #battleview .pcard:hover:not(:disabled),body.gfull #battleview .pcard:focus-visible:not(:disabled){transform:translateY(-4px)!important;box-shadow:0 0 0 2px #ffd34d,0 12px 26px rgba(0,0,0,.45)}
+body.gfull #battleview .pcard:active:not(:disabled){transform:scale(.97)!important}
+body.gfull #battleview .pcard.onfield{border-color:var(--good);box-shadow:0 0 0 2px var(--good),0 6px 16px rgba(0,0,0,.35)}
+body.gfull #battleview .pcard .art{height:62px;border-radius:9px;background:rgba(5,10,28,.5)}
+body.gfull #battleview .pcard .art img{max-height:58px}
+body.gfull #battleview .pcard .res{border-radius:6px}
+body.gfull #battleview .mbtn{border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(24,40,90,.95);box-shadow:0 4px 12px rgba(0,0,0,.3);padding:8px 12px 8px 16px}
+body.gfull #battleview .mbtn:hover:not(:disabled){border-color:var(--mt);transform:translateY(-1px)}
+body.gfull #battleview .mbtn strong{font-size:15px}
+body.gfull #battleview .bitems .ibtn{border:1px solid rgba(255,255,255,.16);border-radius:12px;box-shadow:none;background:rgba(24,40,90,.95)}
+body.gfull #battleview .bitems .bagbtn{border-color:rgba(255,160,60,.7);background:rgba(120,60,20,.35)}
+body.gfull #battleview .bitems .ipick{border-radius:12px}
+body.gfull #battleview .log{display:none;position:absolute;z-index:55;top:calc(62px + env(safe-area-inset-top,0px));right:12px;width:min(400px,calc(100% - 24px));max-height:min(50vh,420px);border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(8,14,34,.97);box-shadow:0 18px 50px rgba(0,0,0,.5);color:#dbe6ff}
+body.gfull #battleview .bt.showlog .log{display:flex}
+body.gfull #battleview #bfinal:not([hidden]){position:absolute;inset:0;z-index:60;display:grid;place-items:center;padding:16px;overflow:auto;background:rgba(4,8,22,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+body.gfull #battleview #bfinal .final{width:min(540px,100%);border-radius:18px;border:1px solid rgba(255,255,255,.14);background:rgba(13,22,52,.98);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+/* Pokémon maiores na tela cheia (caixa maior = escala inteira maior no pixBox) */
+body.gfull #battleview .mon.cpu{top:auto;bottom:46%;right:10%;height:50%}
+body.gfull #battleview .pad.cpu{top:auto;bottom:42%;right:5%;width:32%;height:9%}
+body.gfull #battleview .mon.you{left:7%;bottom:5%;height:58%}
+body.gfull #battleview .pad.you{left:3%;bottom:1%;width:38%;height:10%}
+body.gfull #battleview .hud.you{bottom:auto;top:6%}
+body.gfull #battleview #bfield.own-scene .mon.cpu{top:auto;bottom:34%;right:20%}
+body.gfull #battleview #bfield.own-scene .mon.you{left:11%;bottom:3%}
+/* cenário do ginásio (imagem enviada pelo usuário): arena com o círculo no chão */
+#bfield[data-bg$="ginasio.jpg"].own-scene{background:var(--scene) center 70%/cover no-repeat,#8d93a6}
+body.gfull #battleview #bfield[data-bg$="ginasio.jpg"].own-scene .mon.cpu{right:22%;top:auto;bottom:38%}
+body.gfull #battleview #bfield[data-bg$="ginasio.jpg"].own-scene .mon.you{left:10%;bottom:2%}
+/* barra de cima menor: abas, velocidade, nova partida e registro num menu */
+@media (max-width:1100px){
+  body.gfull #battleview .bt-top .gsp{display:block}
+  .gfs #btmore{display:inline-grid}
+  body.gfull #battleview .bt-opts{display:none;position:absolute;top:calc(100% + 6px);right:10px;z-index:40;flex-direction:column;align-items:stretch;gap:8px;width:min(300px,calc(100vw - 20px));padding:12px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:#111d44;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+  body.gfull #battleview .bt.optsopen .bt-opts{display:flex}
+  body.gfull #battleview .bt-slot{margin:0}
+  body.gfull #battleview .bt-opts .bmodes{flex-direction:column;border-radius:14px}
+  body.gfull #battleview .bt-opts .bmodes button{border-radius:11px;text-align:left;padding:12px}
+  body.gfull #battleview .bt-opts .btn,body.gfull #battleview .bt-opts select{width:100%}
+}
+@media (max-width:760px){
+  .gfs > .gtop{min-height:50px;gap:6px;padding-right:56px}
+  .gfs .gback{width:38px;padding:0;justify-content:center;font-size:0}
+  .gfs .gback span{font-size:18px}
+  body.gfull #battleview .bt-score{grid-template-columns:1fr 1fr;padding:5px 10px}
+  body.gfull #battleview #bround{display:none}
+  body.gfull #battleview .bt-score .pts{font-size:9px;gap:6px}
+  body.gfull #battleview .bt-score .pts:last-of-type{grid-column:2}
+  body.gfull #battleview .bt-dock{grid-template-columns:minmax(0,1fr);gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+  body.gfull #battleview .bt-act{grid-column:1;grid-row:1;gap:6px}
+  body.gfull #battleview .hand{grid-column:1;grid-row:2;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  body.gfull #battleview .pcard{padding:4px 4px 5px;gap:3px;border-radius:10px}
+  body.gfull #battleview .pcard .art{height:44px;border-radius:7px}
+  body.gfull #battleview .pcard .art img{max-height:40px}
+  body.gfull #battleview .prompt{font-size:13px}
+  body.gfull #battleview .mbtn{min-height:50px;padding:6px 8px 6px 14px}
+  body.gfull #battleview .mbtn strong{font-size:14px}
+  .gfs .fieldmsg{font-size:14px;padding:8px 12px;bottom:10px}
+  body.gfull #battleview .hud{padding:5px 8px}
+}
+/* celular em pé: campo alto, Pokémon medidos pela largura e apoiados nas plataformas */
+@media (max-width:760px) and (orientation:portrait){
+  body.gfull #battleview .mon.cpu{top:auto;bottom:50%;right:6%;height:min(40%,54vw)}
+  body.gfull #battleview .pad.cpu{top:auto;bottom:47%;right:2%;width:58%;height:6%}
+  body.gfull #battleview .mon.you{left:3%;bottom:9%;height:min(46%,66vw)}
+  body.gfull #battleview .pad.you{left:0;bottom:6%;width:64%;height:7%}
+  body.gfull #battleview .hud.you{bottom:auto;top:auto;bottom:24%}
+  body.gfull #battleview #bfield[data-bg$="ginasio.jpg"].own-scene .mon.cpu{bottom:40%;right:10%;height:min(36%,50vw)}
+}
+/* celular deitado: campo à esquerda, cartas e golpes à direita */
+@media (max-height:520px) and (orientation:landscape){
+  body.gfull #battleview .bt.gfs{display:grid!important;grid-template-columns:minmax(0,1fr) min(48vw,400px);grid-template-rows:auto auto minmax(0,1fr)}
+  body.gfull #battleview .bt-top{grid-column:1 / -1;min-height:44px;padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px}
+  body.gfull #battleview .bt-score{grid-column:1 / -1;padding:3px 12px}
+  body.gfull #battleview .field{grid-column:1;grid-row:3;height:100%}
+  body.gfull #battleview .bt-dock{grid-column:2;grid-row:3;grid-template-columns:minmax(0,1fr);align-content:end;overflow:auto;gap:6px;padding:8px 10px;border-top:0;border-left:1px solid rgba(255,255,255,.08)}
+  body.gfull #battleview .bt-act{grid-column:1;grid-row:2}
+  body.gfull #battleview .hand{grid-column:1;grid-row:1;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  body.gfull #battleview .pcard .art{height:38px}
+  body.gfull #battleview .pcard .art img{max-height:34px}
+  body.gfull #battleview .mbtn{min-height:44px}
+  .gfs .gback{width:34px;height:34px;padding:0;justify-content:center;font-size:0}
+  body.gfull .sndbtn{width:34px;height:34px}
+  body.gfull .sndbox{top:calc(5px + env(safe-area-inset-top,0px))}
+  .gfs .gopt{width:34px;height:34px}
+  .gfs .fieldmsg{font-size:13px;padding:6px 10px;bottom:8px}
+  body.gfull #battleview .prompt{display:none}
+  body.gfull #battleview .pcard .st{display:none}
+  body.gfull #battleview .mon.cpu,body.gfull #battleview #bfield.own-scene .mon.cpu{height:40%;bottom:42%}
+  body.gfull #battleview .mon.you{height:54%}
+  body.gfull #battleview .pcard .nm{font-size:9px}
+  body.gfull #battleview .moves{gap:6px}
+  body.gfull #battleview .mbtn{min-height:0;padding:5px 8px 5px 13px;gap:2px}
+  body.gfull #battleview .mbtn strong{font-size:13px}
+  body.gfull #battleview .mbtn .mi{font-size:10px;gap:4px;flex-wrap:nowrap;overflow:hidden}
+  body.gfull #battleview .mbtn .mi .num{display:none}
+  body.gfull #battleview .bitems .bagbtn{padding:6px}
+}
+
+/* captura (moitas e tela de captura) */
+body.gfull #safariview .sf-top{flex-wrap:wrap;row-gap:6px}
+body.gfull #safariview .sf-balls{display:none}
+body.gfull #safariview .sf-info{font-size:8px;color:#ffd34d;margin-right:auto}
+body.gfull #safariview .sf-pick button,body.gfull #safariview .sf-candy{border-radius:999px;border-width:1px;box-shadow:none;background:rgba(255,255,255,.06);padding:8px 11px}
+body.gfull #safariview .sf-pick button[aria-pressed="true"]{border-color:#ffd34d;background:rgba(255,211,77,.16)}
+body.gfull #safariview .sf-candy{border-style:dashed}
+body.gfull #safariview .sf-field{flex:1 1 auto;min-height:0;aspect-ratio:auto;width:100%;border:0;border-radius:0;box-shadow:none}
+body.gfull #safariview .sf-field::before{background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.18))}
+body.gfull #safariview .sf-last{display:none}
+body.gfull #safariview .sf.showlast .sf-last:not([hidden]){display:block;position:absolute;z-index:35;right:12px;width:min(520px,calc(100% - 24px));padding:12px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(13,22,52,.97);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+body.gfull #safariview .sf-lastbtn[aria-pressed="true"]{background:#ffd34d;color:#141a33;border-color:#ffd34d}
+body.gfull #safariview .ce:not([hidden]){flex:1 1 auto;min-height:0;display:flex;flex-direction:column;border:0;box-shadow:none;background:#0a1228;border-radius:0}
+body.gfull #safariview .ce-stage{flex:1 1 auto;height:auto;min-height:0}
+body.gfull #safariview .ce-bar{flex:none;justify-content:center;border-top:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(11,20,48,.97),rgba(7,12,30,.99));padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+body.gfull #safariview .ce-balls{flex:0 1 auto}
+body.gfull #safariview .ce-run{margin-left:0;background:rgba(214,49,43,.25);border-color:rgba(239,74,63,.8)}
+body.gfull #safariview .ce-info{border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(8,14,34,.8);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+body.gfull #safariview .ce-joy i{color:rgba(255,255,255,.3)}
+body.gfull #safariview .ce-odds::before{border-color:#fff}
+body.gfull #safariview .ce-result>div{border:1px solid rgba(255,255,255,.16);border-radius:18px;background:rgba(13,22,52,.98);color:#fff;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+body.gfull #safariview .ce-result h3{color:#ffd34d}
+body.gfull #safariview .sf:has(#sfenc:not([hidden])) .sf-top .sf-pick{display:none}
+@media (max-width:760px){
+  body.gfull #safariview .sf-top{gap:6px}
+  body.gfull #safariview .sf-info{flex:1 1 0;min-width:0;margin:0}
+  body.gfull #safariview .sf-info #sfleft{white-space:normal}
+  body.gfull #safariview .sf-info #sftimer{display:none}
+  body.gfull #safariview .sf-top .btn{padding:9px 10px;font-size:8px}
+  body.gfull #safariview .sf-pick{order:5;flex:1 1 100%;justify-content:center}
+  body.gfull #safariview .sf-pick{flex-wrap:nowrap;gap:4px}
+  body.gfull #safariview .sf-pick button,body.gfull #safariview .sf-candy{padding:7px 6px;gap:4px;font-size:7px;white-space:nowrap}
+  body.gfull #safariview .sf-pick .cico{width:16px;height:16px}
+  body.gfull #safariview .sf.showlast .sf-last:not([hidden]){left:10px;right:10px;width:auto}
+}
+
+/* mapa da cidade */
+body.gfull #townview .tw{display:flex!important}
+body.gfull #townview .tw-top{flex-wrap:nowrap}
+body.gfull #townview .tw-place{border-radius:999px;background:rgba(255,211,77,.14);padding:9px 12px;white-space:nowrap}
+body.gfull #townview .tw-stat{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.gfull #townview .tw-stage{flex:1 1 auto;min-height:0;border:0;border-radius:0;box-shadow:none}
+body.gfull #townview #twcv{position:absolute;inset:0;width:100%;height:100%}
+body.gfull #townview .tw-pad{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:25;padding:0 16px;pointer-events:none}
+body.gfull #townview .tw-pad > *{pointer-events:auto;opacity:.88}
+@media (max-width:760px){
+  body.gfull #townview .tw-place{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:9px}
+  body.gfull #fugaview .fg-who{display:none}
+  body.gfull #fugaview .fg-best{margin-left:auto;white-space:nowrap;font-size:8px}
+}
+@media (pointer:coarse),(max-width:760px){
+  body.gfull #townview .tw-msg{bottom:auto;top:12px}
+  body.gfull #townview .tw-stat{display:none}
+  body.gfull #townview .tw-top .btn{padding:9px 10px;font-size:8px}
+}
+
+/* Safari fujão */
+body.gfull #fugaview .fg{align-items:center;background:radial-gradient(120% 90% at 50% 30%,#21542a,#0c2213 75%)}
+body.gfull #fugaview .fg-top{align-self:stretch}
+body.gfull #fugaview .fg-who{background:rgba(255,255,255,.06);border-radius:999px;padding:3px 14px 3px 3px;flex:0 1 auto}
+body.gfull #fugaview .fg-who img{border-radius:50%}
+body.gfull #fugaview .fg-best{border-radius:999px;box-shadow:none;margin-left:auto}
+body.gfull #fugaview .fg-msg{margin-bottom:auto}
+body.gfull #fugaview .fg-stage{margin-top:auto;border:0;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+body.gfull #fugaview .fg-msg{color:#e9f5ea;padding:8px 12px}
+@media (max-width:760px){
+  body.gfull #fugaview .fg-who{font-size:7px}
+  body.gfull #fugaview .fg-top .btn{padding:9px 10px;font-size:8px}
+  body.gfull #fugaview .fg-stage{border-radius:12px}
+}
 </style>
 
 <section class="hub" id="hubview" hidden aria-label="Menu de jogos">
@@ -1515,7 +1767,7 @@ button.du-slot{cursor:pointer}
 </header>
 
 <main class="wrap" id="dexview">
-  <div class="meta"><span id="count">Carregando a Pokédex…</span><span id="hint">Clique num Pokémon para ver a ficha completa. Use ← → no painel para navegar.</span></div>
+  <div class="meta" data-tip-anchor><span id="count">Carregando a Pokédex…</span><span id="hint">Clique num Pokémon para ver a ficha completa. Use ← → no painel para navegar.</span></div>
   <div class="grid" id="grid"></div>
   <div class="more"><button class="btn" id="morebtn" hidden>Mostrar mais</button></div>
 </main>
@@ -1559,7 +1811,19 @@ button.du-slot{cursor:pointer}
     <p class="note">O duelo é aberto no servidor, que entrega os dois times: o seu e o do adversário, exatamente como foram registrados. Vencer dá 50 PokéMoedas (até 5 vitórias pagas por dia, 1 por adversário por dia). Uma vitória em menos de 20 s não vale, e sair no meio de um duelo conta como derrota. O seu time ganha pontos de defesa quando alguém perde para ele. Soltar um Pokémon do time no PC deixa o time incompleto até você montar de novo.</p>
   </section>
   <div class="bt">
+    <div class="gtop bt-top" data-tip-anchor>
+      <button class="gback" id="btback" aria-label="Sair da batalha"><span aria-hidden="true">←</span> Sair</button>
+      <span class="gsp"></span>
+      <button class="gopt" id="btmore" aria-expanded="false" aria-controls="btopts" aria-label="Opções da batalha"><span aria-hidden="true">⋯</span></button>
+      <div class="bt-opts" id="btopts">
+        <div class="bt-slot" id="btslot"></div>
+        <select id="bspeed" aria-label="Velocidade da batalha"><option value="1">Velocidade normal</option><option value="2">Rápida</option><option value="4">Muito rápida</option></select>
+        <button class="btn" id="bnew">Nova partida</button>
+        <button class="btn" id="blogbtn" aria-pressed="false">Registro</button>
+      </div>
+    </div>
     <div class="bt-score">
+      <strong id="bround">Nocauteie os 5 Pokémon da CPU para vencer</strong>
       <div class="pts"><span>Você</span><span class="cpuhand" id="bteamy"></span></div>
       <div class="pts"><span class="cpuhand" id="bteamc"></span><span id="bfoe">CPU</span></div>
     </div>
@@ -1571,18 +1835,15 @@ button.du-slot{cursor:pointer}
       <canvas class="fxcanvas" id="bfx" aria-hidden="true"></canvas>
       <div class="fieldmsg" id="bmsg" aria-live="polite">Preparando as cartas…</div>
     </div>
-    <div class="prompt" id="bprompt"></div>
-    <div class="moves" id="bmoves"></div>
-    <div class="bitems" id="bitems"></div>
-    <div class="hand" id="bhand" aria-label="Sua mão de cartas"></div>
-    <div id="bfinal" hidden></div>
-    <div class="bt-bar">
-      <strong id="bround">Nocauteie os 5 Pokémon da CPU para vencer</strong>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <select id="bspeed" aria-label="Velocidade da batalha"><option value="1">Velocidade normal</option><option value="2">Rápida</option><option value="4">Muito rápida</option></select>
-        <button class="btn" id="bnew">Nova partida</button>
+    <div class="bt-dock">
+      <div class="bt-act">
+        <div class="prompt" id="bprompt"></div>
+        <div class="moves" id="bmoves"></div>
+        <div class="bitems" id="bitems"></div>
       </div>
+      <div class="hand" id="bhand" aria-label="Sua mão de cartas"></div>
     </div>
+    <div id="bfinal" hidden></div>
     <div class="log" id="blog" aria-label="Registro da batalha"></div>
     <p class="note">Cada lado tem 5 Pokémon aleatórios no nível 50, com até 4 golpes de ataque aprendidos por nível. A vida continua entre as trocas: você pode recolher um Pokémon e mandá-lo de volta depois, mas trocar gasta o seu turno. Um Pokémon que desmaia sai do jogo, a não ser que você use um Revive. Na sua vez, toque em BOLSA para usar Berries, Potions e Revives: escolha o item e depois a carta. Usar um item também gasta o turno. O dano segue a fórmula dos jogos, com status, bônus do mesmo tipo (1,5×), vantagem de tipo (até 4×), crítico e precisão.</p>
   </div>
@@ -1600,11 +1861,14 @@ button.du-slot{cursor:pointer}
 
 <main class="wrap" id="townview" hidden>
   <div class="tw">
-    <div class="tw-top">
+    <div class="tw-top gtop" data-tip-anchor>
+      <button class="gback" aria-label="Sair"><span aria-hidden="true">←</span> Sair</button>
       <span class="tw-place" id="twplace">VILA AURORA</span>
       <span class="tw-stat" id="twstat"></span>
+      <button class="gopt gm-btn" aria-label="Mais opções" aria-expanded="false"><span aria-hidden="true">⋯</span></button><div class="gm-box">
       <button class="btn" id="twskin" title="Trocar o visual do treinador">Trocar visual</button>
       <button class="btn" id="twhelp">Como jogar</button>
+      </div>
     </div>
     <div class="tw-stage" id="twstage">
       <canvas id="twcv" role="img" aria-label="Mapa da Vila Aurora visto de cima. Setas para andar, Enter para falar."></canvas>
@@ -1622,7 +1886,8 @@ button.du-slot{cursor:pointer}
 
 <main class="wrap" id="safariview" hidden>
   <div class="sf">
-    <div class="sf-top">
+    <div class="sf-top gtop" data-tip-anchor>
+      <button class="gback" aria-label="Sair"><span aria-hidden="true">←</span> Sair</button>
       <div class="sf-balls" id="sfballs" role="img" aria-label="Poké Bolas"></div>
       <div class="sf-info"><span id="sfleft">30 / 30 BOLAS</span><span id="sftimer">RECARGA: 12H APOS ACABAREM</span></div>
       <div class="sf-pick" id="sfpick" role="group" aria-label="Escolher a bola (teclas 1, 2 e 3)">
@@ -1631,6 +1896,7 @@ button.du-slot{cursor:pointer}
         <button data-b="ultra" aria-pressed="false" title="Ultra Ball: chance de captura x2 (tecla 3)"><span class="ball ultra" data-spr="ultra"></span>ULTRA <b>0</b></button>
         <span class="sf-candy" id="sfcandy" title="Doces: dê na tela de captura para o Pokémon ficar feliz"><span class="cico" aria-hidden="true"></span>DOCES <b>10</b></span>
       </div>
+      <button class="gopt gm-btn" aria-label="Mais opções" aria-expanded="false"><span aria-hidden="true">⋯</span></button><div class="gm-box">
       <button class="btn sf-coins" id="sfmarket" title="Comprar bolas no Market"><i class="coin" aria-hidden="true"></i><span class="coinval">...</span> · Market</button>
       <button class="btn sf-bagbtn" id="sfbag" title="Abrir a Bag"><span class="iico" aria-hidden="true"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="11" y="2" width="10" height="2" fill="#1a1a1a"/><rect x="9" y="4" width="3" height="5" fill="#1a1a1a"/><rect x="20" y="4" width="3" height="5" fill="#1a1a1a"/>
@@ -1641,6 +1907,7 @@ button.du-slot{cursor:pointer}
         <rect x="2" y="13" width="2" height="12" fill="#1a1a1a"/><rect x="28" y="13" width="2" height="12" fill="#1a1a1a"/>
       </svg></span>Bag</button>
       <button class="btn" id="sfpc">Abrir PC</button>
+      <button class="btn sf-lastbtn" id="sflastbtn" aria-pressed="false">Últimas</button></div>
     </div>
     <div class="sf-field" id="sffield">
       <i class="sf-cloud c1"></i><i class="sf-cloud c2"></i><div class="sf-trees"></div>
@@ -1693,11 +1960,12 @@ button.du-slot{cursor:pointer}
 
 <main class="wrap" id="fugaview" hidden>
   <div class="fg">
-    <div class="fg-top">
+    <div class="fg-top gtop" data-tip-anchor>
+      <button class="gback" aria-label="Sair"><span aria-hidden="true">←</span> Sair</button>
       <span class="fg-who" id="fgwho">CARREGANDO...</span>
       <span class="fg-best" id="fgbest">RECORDE 0</span>
-      <button class="btn" id="fgswap" title="Sortear outro Pokémon">Trocar</button>
       <button class="btn" id="fgpause" disabled>Pausar</button>
+      <button class="gopt gm-btn" aria-label="Mais opções" aria-expanded="false"><span aria-hidden="true">⋯</span></button><div class="gm-box"><button class="btn" id="fgswap" title="Sortear outro Pokémon">Trocar</button></div>
     </div>
     <div class="fg-stage" id="fgstage"><canvas id="fgcv" width="240" height="360" role="img" aria-label="Safari fujão: o seu Pokémon embaixo foge das bolas que o treinador lança de cima."></canvas></div>
     <div class="fg-msg" id="fgmsg" aria-live="polite"></div>
@@ -2238,7 +2506,7 @@ function tabForms(id, d, sp){
   const v = sp.var.map(p => S.byId.get(p)).filter(Boolean);
   return `<div><h3>Formas jogáveis (${v.length})</h3><div class="forms">${v.map(card).join('').replace(/data-id=/g,'data-go=')}</div></div>
     ${d.cos.length ? `<div><h3>Variações visuais de ${esc(S.byId.get(id)[1])}</h3><div class="formtags">${d.cos.map(c=>`<span>${esc(c)}</span>`).join('')}</div></div>` : ''}
-    ${d.form ? `<p class="note">Esta ficha mostra a forma: ${esc(d.form)}.</p>` : ''}`;
+    ${d.form ? `<p class="note keep">Esta ficha mostra a forma: ${esc(d.form)}.</p>` : ''}`;
 }
 
 // ---------- game
@@ -2252,6 +2520,7 @@ function setMode(m){
   const hub = m === 'hub';
   for (const [k, v] of Object.entries(VIEWS)) $(v).hidden = k !== m;
   $('#hubview').hidden = !hub; document.querySelector('header.top').hidden = hub;
+  gfsSync();
   Music.play(TRACK[m] || 'hub');
   if (m !== 'safari') Safari.leave();
   if (m !== 'town') Town.leave();
@@ -2275,6 +2544,123 @@ function setMode(m){
   if (m === 'town') Town.enter();
   if (m === 'fuga') Fuga.enter(); else Fuga.leave();
 }
+
+// ---------- v3: telas de jogo em tela cheia + dicas no ícone "i"
+// Batalha, Captura, Mapa e Safari fujão ocupam a tela inteira (classe .gfs no contêiner, body.gfull).
+const GFS_SEL = ['#battleview .bt', '#safariview .sf', '#townview .tw', '#fugaview .fg'];
+function gfsSync(){
+  let on = null;
+  for (const sel of GFS_SEL) {
+    const el = document.querySelector(sel); if (!el) continue;
+    const vis = !el.closest('[hidden]'); el.classList.toggle('gfs', vis); if (vis) on = el;
+  }
+  document.body.classList.toggle('gfull', !!on);
+  // as abas da batalha (livre, ginásios, amigos) sobem para a barra de cima durante a partida
+  const bm = document.querySelector('#battleview .bmodes'), slot = $('#btslot'), bv = $('#battleview');
+  if (bm && slot) {
+    const inBt = !!on && on.matches('.bt');
+    if (inBt && bm.parentElement !== slot) slot.appendChild(bm);
+    else if (!inBt && bm.parentElement === slot) bv.insertBefore(bm, bv.firstElementChild);
+  }
+  if (!on || !on.matches('.bt')) { const bt = $('#battleview .bt'); bt.classList.remove('optsopen'); $('#btmore').setAttribute('aria-expanded', 'false'); }
+  if (typeof Tips !== 'undefined') Tips.close();
+}
+{
+  let q = false;
+  new MutationObserver(() => { if (q) return; q = true; queueMicrotask(() => { q = false; gfsSync(); }); })
+    .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+}
+document.addEventListener('click', e => {
+  const back = e.target.closest('.gback');
+  if (back) {
+    if (back.id === 'btback') {
+      if (B.gym && !B.busy) { Gym.showMap(); return; }
+      if (B.league || B.duel) { $('#bnew').click(); return; }
+    }
+    if (!$('#m-back').hidden) $('#m-back').click(); else location.hash = 'menu';
+    return;
+  }
+  const bt = $('#battleview .bt');
+  if (e.target.closest('#btmore')) { const o = bt.classList.toggle('optsopen'); $('#btmore').setAttribute('aria-expanded', o); return; }
+  if (e.target.closest('#blogbtn')) { const o = bt.classList.toggle('showlog'); $('#blogbtn').setAttribute('aria-pressed', o); bt.classList.remove('optsopen'); $('#btmore').setAttribute('aria-expanded', 'false'); return; }
+  const gm = e.target.closest('.gm-btn');
+  document.querySelectorAll('.gtop.mopen').forEach(t => { if (!gm || t !== gm.closest('.gtop')) { t.classList.remove('mopen'); t.querySelector('.gm-btn').setAttribute('aria-expanded', 'false'); } });
+  if (gm) { const t = gm.closest('.gtop'), o = t.classList.toggle('mopen'); gm.setAttribute('aria-expanded', o); return; }
+  if (e.target.closest('#sflastbtn')) {
+    const sf = $('#safariview .sf'), o = sf.classList.toggle('showlast'); $('#sflastbtn').setAttribute('aria-pressed', o);
+    $('.sf-last').style.top = (sf.querySelector('.sf-top').offsetHeight + 8) + 'px'; return;
+  }
+  // clicar fora fecha o menu de opções da batalha
+  if (bt.classList.contains('optsopen') && !e.target.closest('#btopts')) { bt.classList.remove('optsopen'); $('#btmore').setAttribute('aria-expanded', 'false'); }
+  else if (e.target.closest('#btopts button:not(#blogbtn), #btopts .bmodes button')) { bt.classList.remove('optsopen'); $('#btmore').setAttribute('aria-expanded', 'false'); }
+});
+
+// Dicas: os textos de ajuda saem da tela e ficam num balão que só abre no clique do "i".
+var Tips = (() => {
+  const SEL = 'p.note:not(.keep), #hint, .gym-head > p, .mk-how';
+  const OWN = '.gym, .duel, .bt, .sf, .tw, .fg, .mk, .rank, .sec > div, main.wrap';
+  let pop = null, cur = null;
+  const owner = el => el.closest(OWN) || el.parentElement;
+  function scan(root){
+    const els = [...(root.matches && root.matches(SEL) ? [root] : []), ...root.querySelectorAll(SEL)].filter(el => !el.closest('.tipsrc, .tippop'));
+    if (!els.length) return;
+    const groups = new Map();
+    for (const el of els) { const o = owner(el); if (!o) continue; if (!groups.has(o)) groups.set(o, []); groups.get(o).push(el); }
+    for (const [o, list] of groups) {
+      let src = [...o.children].find(c => c.classList.contains('tipsrc'));
+      if (!src) {
+        src = document.createElement('div'); src.className = 'tipsrc'; src.hidden = true;
+        for (const el of list) src.appendChild(el);
+        o.appendChild(src);
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'tipi';
+        b.setAttribute('aria-label', 'Informações e dicas'); b.setAttribute('aria-expanded', 'false'); b.title = 'Informações';
+        b.innerHTML = '<span aria-hidden="true">i</span>'; b._src = src;
+        const anc = [...o.querySelectorAll('[data-tip-anchor], h2, h3')].find(a => !a.closest('.tipsrc') && owner(a) === o || a.matches('[data-tip-anchor]') && a.closest(OWN) === o);
+        if (anc) anc.appendChild(b);
+        else { const row = document.createElement('div'); row.className = 'tiprow'; row.appendChild(b); o.prepend(row); }
+      } else for (const el of list) src.appendChild(el);
+    }
+  }
+  function body(src){
+    return [...src.children].map(c => {
+      if (c.matches('p, span')) return `<p>${c.innerHTML}</p>`;
+      const k = c.cloneNode(true); k.removeAttribute('id'); k.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); return k.outerHTML;
+    }).join('');
+  }
+  function place(){
+    if (!pop || !cur) return;
+    const r = cur.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    const x = Math.max(10, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 10));
+    let y = r.bottom + 8; if (y + h > innerHeight - 10 && r.top - h - 8 >= 10) y = r.top - h - 8;
+    y = Math.max(10, Math.min(y, innerHeight - h - 10));
+    pop.style.left = Math.round(x) + 'px'; pop.style.top = Math.round(y) + 'px';
+  }
+  function open(b){
+    close(); cur = b; b.setAttribute('aria-expanded', 'true');
+    pop = document.createElement('div'); pop.className = 'tippop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Informações');
+    pop.innerHTML = `<div class="tiphd"><span>INFORMAÇÕES</span><button type="button" class="tipx" aria-label="Fechar">×</button></div>${body(b._src)}`;
+    document.body.appendChild(pop); place();
+    pop.querySelector('.tipx').focus({ preventScroll: true });
+  }
+  function close(){
+    if (cur) cur.setAttribute('aria-expanded', 'false');
+    if (pop) pop.remove(); pop = cur = null;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.tipi');
+    if (b) { e.preventDefault(); e.stopPropagation(); if (cur === b) close(); else open(b); return; }
+    if (!pop) return;
+    if (e.target.closest('.tipx') || !e.target.closest('.tippop')) { const was = cur; close(); if (e.target.closest('.tipx') && was) was.focus({ preventScroll: true }); }
+  }, true);
+  addEventListener('keydown', e => { if (pop && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); const was = cur; close(); if (was) was.focus({ preventScroll: true }); } }, true);
+  addEventListener('resize', () => place());
+  addEventListener('scroll', e => { if (pop && !(e.target instanceof Element && e.target.closest('.tippop'))) close(); }, true);
+  // dicas que aparecem depois (fichas da Pokédex etc.)
+  new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && !n.closest('.tipsrc, .tippop') && (n.matches(SEL) || n.querySelector(SEL))) scan(n.closest(OWN) || n); })
+    .observe(document.body, { childList: true, subtree: true });
+  scan(document);
+  return { scan, close };
+})();
 $('#m-bag').addEventListener('click', () => { location.hash = 'bolsa'; });
 $('#m-egg').addEventListener('click', () => { location.hash = 'ovo'; });
 $('#m-fuga').addEventListener('click', () => { location.hash = 'fuga'; });
@@ -2594,7 +2980,7 @@ async function newMatch(){
   const g = B.gym ? GYMS[B.gym - 1] : null, L = B.league ? LEAGUE[B.league.stage - 1] : null, D = B.duel;
   B.foeT = g || L || D ? null : FOES[Math.floor(Math.random() * FOES.length)];
   $('#bfoe').innerHTML = foeImg('foespr') + `<span>${esc(pixTxt(foeShort()))}</span>`;
-  SPR.setBg($('#bfield'), g ? g.bg : L ? L.bg : D ? 'assets/cenarios/arena-lago.jpg' : FREE_BGS[Math.floor(Math.random() * FREE_BGS.length)]);
+  SPR.setBg($('#bfield'), g ? 'assets/cenarios/ginasio.jpg' : L ? L.bg : D ? 'assets/cenarios/arena-lago.jpg' : FREE_BGS[Math.floor(Math.random() * FREE_BGS.length)]);
   $('#bnew').textContent = g ? 'Mapa dos ginásios' : L ? 'Desistir da Liga' : D ? 'Voltar aos amigos' : 'Nova partida'; delete $('#bnew').dataset.armed;
   let you, cpu, back;
   if (L) {
@@ -2617,7 +3003,6 @@ async function newMatch(){
   if (L && B.league.stage > 1) log(`Seus Pokémon continuam com a vida da luta anterior: ${B.you.map(f => `${esc(f.name)} ${Math.max(0, f.hp)}/${f.max}`).join(' · ')}.`);
   say(`${foe()} mandou ${B.ac.name}! Escolha o seu Pokémon.`);
   B.busy = false; B.phase = 'pick'; drawAll();
-  if (matchMedia('(max-width:760px),(max-height:500px)').matches) { const t = $('#battleview .bt').getBoundingClientRect().top + scrollY - 6; scrollTo({ top: t, behavior: reduced ? 'auto' : 'smooth' }); }
 }
 $('#bnew').addEventListener('click', () => {
   if (B.busy) return;
@@ -3454,7 +3839,7 @@ const Safari = (() => {
     const box = $('#sflast'); if (!box) return;
     const last = C.catches.slice(0, 12);
     box.innerHTML = last.length ? last.map(c => `<button data-c="${c.id}"><img src="${(c.shiny && S.shiny[c.species]) || S.front[c.species] || ''}" alt="">${c.shiny ? '<span class="shiny"><i class="star">★</i> brilhante</span>' : ''}<span>${esc(label(c))}</span></button>`).join('')
-      : '<p class="note" style="margin:0">Nenhuma captura ainda. Sua primeira está a uma moita de distância.</p>';
+      : '<p class="note keep" style="margin:0">Nenhuma captura ainda. Sua primeira está a uma moita de distância.</p>';
   }
   $('#sflast').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { PC.select(+b.dataset.c); location.hash = 'pc'; } });
   $('#sfpc').addEventListener('click', () => { location.hash = 'pc'; });
@@ -6553,8 +6938,9 @@ const Town = (() => {
   function resize(){
     const st = $('#twstage'), cv = $('#twcv'); if (!st || st.offsetParent === null) return;
     const dpr = Math.min(3, window.devicePixelRatio || 1), w = st.clientWidth, coarse = matchMedia('(pointer:coarse)').matches || w < 640;
-    const h = Math.round(Math.max(240, Math.min(window.innerHeight * (coarse ? .5 : .66), w * (coarse ? 1 : .62), 640)));
-    cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    const full = !!st.closest('.gfs');
+    const h = full ? Math.max(200, st.clientHeight) : Math.round(Math.max(240, Math.min(window.innerHeight * (coarse ? .5 : .66), w * (coarse ? 1 : .62), 640)));
+    cv.style.height = full ? '' : h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     T.s = Math.max(2, Math.round(Math.min(cv.width / ((coarse ? 11 : 15) * TS), cv.height / ((coarse ? 9 : 11) * TS))));
   }
   function hud(){
