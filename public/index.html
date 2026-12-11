@@ -1584,6 +1584,114 @@ body.gfull #fugaview .fg-msg{color:#e9f5ea;padding:8px 12px}
   body.gfull #fugaview .fg-top .btn{padding:9px 10px;font-size:8px}
   body.gfull #fugaview .fg-stage{border-radius:12px}
 }
+
+/* ===== v3.1 (2026-12-11): batalha minimalista. Vida nos cantos, menu de ações à direita, painéis para golpes/Pokémon/bolsa ===== */
+html body.gfull #battleview .bt.gfs{display:block!important}
+html body.gfull #battleview .bt-top{position:absolute;left:0;right:0;top:0;z-index:65;justify-content:flex-start;background:none;border:0;box-shadow:none;min-height:0;padding:calc(10px + env(safe-area-inset-top,0px)) 60px 0 calc(10px + env(safe-area-inset-left,0px));pointer-events:none}
+html body.gfull #battleview .bt-top > *{pointer-events:auto}
+html body.gfull #battleview .bt-top .gsp{display:none}
+html body.gfull #battleview .gback,html body.gfull #battleview #btmore,html body.gfull #battleview .bt-top .tipi{background:rgba(8,14,34,.72);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);margin:0}
+html body.gfull #battleview .bt-top .tipi{width:38px;height:38px}
+html body.gfull #battleview #btmore{display:inline-grid}
+html body.gfull #battleview .bt-opts{display:none;position:absolute;top:calc(100% + 8px);left:10px;right:auto;z-index:40;flex:none;flex-direction:column;align-items:stretch;gap:8px;width:min(300px,calc(100vw - 20px));padding:12px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:#111d44;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+html body.gfull #battleview .bt.optsopen .bt-opts{display:flex}
+html body.gfull #battleview .bt-slot{margin:0}
+html body.gfull #battleview .bt-opts .bmodes{flex-direction:column;border-radius:14px}
+html body.gfull #battleview .bt-opts .bmodes button{border-radius:11px;text-align:left;padding:12px}
+html body.gfull #battleview .bt-opts .btn,html body.gfull #battleview .bt-opts select{width:100%}
+html body.gfull #battleview .bt-score{display:none}
+html body.gfull #battleview .field{position:absolute;inset:0;height:auto;width:auto}
+/* quadros de vida finos nos cantos */
+html body.gfull #battleview #bfield .hud{padding:8px 12px 7px;border:0;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);background:linear-gradient(90deg,rgba(8,14,34,.86),rgba(8,14,34,.66));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;flex-direction:column;gap:5px}
+html body.gfull #battleview #bfield .hud.cpu{left:auto!important;right:calc(12px + env(safe-area-inset-right,0px))!important;top:calc(60px + env(safe-area-inset-top,0px))!important;bottom:auto!important;width:min(360px,46%)}
+html body.gfull #battleview #bfield .hud.you{right:auto!important;left:calc(12px + env(safe-area-inset-left,0px))!important;top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;width:min(380px,46%)}
+html body.gfull #battleview #bfield .hud .row{font-family:var(--f-body);font-size:16px;font-weight:600;line-height:1.1}
+html body.gfull #battleview #bfield .hud .row .num{font-size:14px;color:#ffd34d}
+html body.gfull #battleview #bfield .hud .hp{height:7px;border-radius:99px;background:rgba(255,255,255,.18);margin:0}
+html body.gfull #battleview #bfield .hud .hp i{border-radius:99px}
+html body.gfull #battleview #bfield .hud .hpn{font-size:14px;color:#dbe6ff;margin:0;text-align:right;order:3}
+html body.gfull #battleview #bfield .hud .cpuhand{order:4;gap:4px;flex-wrap:nowrap}
+html body.gfull #battleview #bfield .hud .cpuhand .ball{width:11px;height:11px;border-width:1.5px}
+html body.gfull #battleview #bfield .hud .cpuhand .ball::after{width:3px;height:3px;border-width:1px}
+html body.gfull #battleview #bfield .hud.cpu .cpuhand{justify-content:flex-end}
+/* mensagem da batalha no alto, no meio */
+html body.gfull #battleview #bfield .fieldmsg{top:calc(60px + env(safe-area-inset-top,0px));bottom:auto;width:min(600px,calc(100% - 800px));min-width:280px}
+/* Pokémon e plataformas no campo inteiro */
+html body.gfull #battleview #bfield .mon.cpu{top:auto;right:14%;bottom:44%;height:34%}
+html body.gfull #battleview #bfield .pad.cpu{top:auto;right:9%;bottom:41%;width:28%;height:7%}
+html body.gfull #battleview #bfield .mon.you{left:9%;bottom:13%;height:42%}
+html body.gfull #battleview #bfield .pad.you{left:4%;bottom:10%;width:36%;height:8%}
+html body.gfull #battleview #bfield.own-scene .mon.cpu{right:20%;bottom:38%}
+html body.gfull #battleview #bfield.own-scene .mon.you{left:10%;bottom:12%}
+/* camada das ações */
+html body.gfull #battleview .bt-dock{position:absolute;inset:0;z-index:30;display:block;padding:0;background:none;border:0;box-shadow:none;pointer-events:none}
+html body.gfull #battleview .bt-dock > *{pointer-events:auto}
+html body.gfull #battleview .bt-menu{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:none;flex-direction:column;gap:10px;align-items:flex-end}
+html body.gfull #battleview .bt[data-ui="root"] .bt-menu{display:flex}
+.bt-menu button{position:relative;display:flex;align-items:center;justify-content:flex-end;width:250px;height:50px;padding:0 26px 0 64px;border:0;border-radius:999px;background:rgba(14,20,40,.86);color:#fff;font-family:var(--f-pix);font-size:12px;letter-spacing:.06em;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3);transition:background .15s,color .15s,transform .15s}
+.bt-menu button span{flex:1;text-align:center}
+.bt-menu button b{font-weight:400;color:#ffd34d;margin-left:4px}
+.bt-menu .ai{position:absolute;left:-6px;top:50%;width:58px;height:58px;transform:translateY(-50%);display:grid;place-items:center;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+.bt-menu .ai svg{width:100%;height:100%}
+.bt-menu button:hover,.bt-menu button:focus-visible{background:#ffd34d;color:#141a33;transform:translateX(-4px);outline:none}
+.bt-menu button:hover b,.bt-menu button:focus-visible b{color:#141a33}
+.bt-menu button:active{transform:translateX(-4px) scale(.97)}
+/* painéis: golpes e bolsa à direita, troca de Pokémon no meio */
+html body.gfull #battleview .bt-sheet{position:absolute;display:none;flex-direction:column;gap:10px;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100% - 28px));max-height:calc(100% - 140px);overflow:auto;padding:12px;border-radius:18px;border:1px solid rgba(255,255,255,.12);background:rgba(10,16,38,.92);box-shadow:0 20px 50px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html body.gfull #battleview .bt:is([data-ui="fight"],[data-ui="bag"],[data-ui="mon"]) .bt-sheet{display:flex}
+html body.gfull #battleview .bt[data-ui="mon"] .bt-sheet{left:50%;right:auto;transform:translateX(-50%);width:min(880px,calc(100% - 28px))}
+.bt-sheethd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
+.bt-sheethd b{font-family:var(--f-pix);font-size:10px;line-height:1.5;color:#ffd34d;font-weight:400}
+.bt-back{flex:none;height:34px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-family:var(--f-pix);font-size:9px;cursor:pointer}
+.bt-back:hover{background:rgba(255,255,255,.18)}
+html body.gfull #battleview .bt-sheet .prompt{display:none}
+html body.gfull #battleview .bt-sheet > .moves,html body.gfull #battleview .bt-sheet > .bitems,html body.gfull #battleview .bt-sheet > .hand{display:none}
+html body.gfull #battleview .bt[data-ui="fight"] .bt-sheet > .moves{display:grid}
+html body.gfull #battleview .bt[data-ui="bag"] .bt-sheet > .bitems,html body.gfull #battleview .bt[data-ui="mon"] .bt-sheet > .bitems:has(.ipick){display:block}
+html body.gfull #battleview .bt[data-ui="mon"] .bt-sheet > .hand{display:grid}
+html body.gfull #battleview .bt-sheet .bitems .iclose{display:none}
+html body.gfull #battleview .bt-sheet .hand{grid-template-columns:repeat(5,minmax(0,1fr));justify-content:stretch}
+html body.gfull #battleview .bt-sheet .mbtn{min-height:64px}
+/* no celular em pé */
+@media (max-width:760px){
+  html body.gfull #battleview #bfield .hud.cpu{width:62%}
+  html body.gfull #battleview #bfield .hud.you{width:54%}
+  html body.gfull #battleview #bfield .hud .row{font-size:14px}
+  html body.gfull #battleview #bfield .hud .row .num,html body.gfull #battleview #bfield .hud .hpn{font-size:12px}
+  html body.gfull #battleview #bfield .fieldmsg{top:calc(150px + env(safe-area-inset-top,0px));width:calc(100% - 24px);min-width:0}
+  .bt-menu button{width:min(42vw,190px);height:44px;padding:0 12px 0 46px;font-size:9px}
+  .bt-menu .ai{width:46px;height:46px;left:-4px}
+  html body.gfull #battleview .bt-menu{gap:8px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  html body.gfull #battleview .bt-sheet,html body.gfull #battleview .bt[data-ui="mon"] .bt-sheet{left:8px;right:8px;transform:none;width:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:calc(100% - 120px);padding:10px}
+  html body.gfull #battleview .bt-sheet .mbtn{min-height:56px}
+}
+@media (max-width:760px) and (orientation:portrait){
+  html body.gfull #battleview #bfield .mon.cpu{right:6%;bottom:52%;height:min(28%,46vw)}
+  html body.gfull #battleview #bfield .pad.cpu{right:2%;bottom:49.5%;width:56%;height:5%}
+  html body.gfull #battleview #bfield .mon.you{left:2%;bottom:112px;height:min(32%,60vw)}
+  html body.gfull #battleview #bfield .pad.you{left:0;bottom:100px;width:62%;height:5%}
+  html body.gfull #battleview #bfield.own-scene .mon.cpu{right:10%;bottom:44%}
+  html body.gfull #battleview #bfield.own-scene .mon.you{left:2%;bottom:112px}
+}
+/* celular deitado */
+@media (max-height:520px) and (orientation:landscape){
+  html body.gfull #battleview .bt-top{padding-top:calc(6px + env(safe-area-inset-top,0px))}
+  html body.gfull #battleview #bfield .hud.cpu{top:calc(8px + env(safe-area-inset-top,0px))!important;right:calc(56px + env(safe-area-inset-right,0px))!important;width:min(300px,36%)}
+  html body.gfull #battleview #bfield .hud.you{width:min(300px,36%);bottom:8px!important}
+  html body.gfull #battleview #bfield .hud{padding:5px 10px;gap:3px}
+  html body.gfull #battleview #bfield .hud .row{font-size:13px}
+  html body.gfull #battleview #bfield .fieldmsg{top:auto;bottom:8px;left:calc(36% + 24px);right:calc(min(170px,30vw) + 24px);transform:none;width:auto;min-width:0;font-size:12px}
+  html body.gfull #battleview #bfield .mon.cpu{right:22%;bottom:42%;height:40%}
+  html body.gfull #battleview #bfield .pad.cpu{right:17%;bottom:39%;width:26%;height:7%}
+  html body.gfull #battleview #bfield .mon.you{left:6%;bottom:22%;height:46%}
+  html body.gfull #battleview #bfield .pad.you{left:2%;bottom:19%;width:32%;height:8%}
+  .bt-menu button{width:min(30vw,170px);height:38px;padding:0 10px 0 40px;font-size:8px}
+  .bt-menu .ai{width:40px;height:40px}
+  html body.gfull #battleview .bt-menu{gap:6px;bottom:8px;right:10px}
+  html body.gfull #battleview .bt-sheet,html body.gfull #battleview .bt[data-ui="mon"] .bt-sheet{left:auto;right:8px;transform:none;top:auto;bottom:8px;width:min(480px,62vw);max-height:calc(100% - 60px)}
+  html body.gfull #battleview .bt[data-ui="mon"] .bt-sheet{width:min(560px,74vw)}
+  html body.gfull #battleview .bt-sheet .mbtn{min-height:44px}
+}
 </style>
 
 <section class="hub" id="hubview" hidden aria-label="Menu de jogos">
@@ -1836,12 +1944,19 @@ body.gfull #fugaview .fg-msg{color:#e9f5ea;padding:8px 12px}
       <div class="fieldmsg" id="bmsg" aria-live="polite">Preparando as cartas…</div>
     </div>
     <div class="bt-dock">
-      <div class="bt-act">
+      <nav class="bt-menu" aria-label="Ações da batalha">
+        <button data-act="fight"><i class="ai" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 2l3.2 8.4 8.8-2.6-5 7.6 7 5.2-8.9.6.4 8.8L16 25l-5.5 7 .4-8.8L2 22.6l7-5.2-5-7.6 8.8 2.6z" fill="#ef4a3f" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></i><span>LUTAR</span></button>
+        <button data-act="mon"><i class="ai" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#3fbf5a" stroke="#fff" stroke-width="2"/><path d="M3 16h26" stroke="#fff" stroke-width="2"/><circle cx="16" cy="16" r="4.5" fill="#3fbf5a" stroke="#fff" stroke-width="2"/></svg></i><span>POKEMON</span></button>
+        <button data-act="bag"><i class="ai" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M11 9V7a5 5 0 0 1 10 0v2" fill="none" stroke="#fff" stroke-width="2"/><rect x="5" y="9" width="22" height="20" rx="5" fill="#e0a13a" stroke="#fff" stroke-width="2"/><rect x="10" y="17" width="12" height="7" rx="2" fill="#c47f22" stroke="#fff" stroke-width="1.5"/></svg></i><span>BOLSA <b class="bagn"></b></span></button>
+        <button data-act="run"><i class="ai" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 22c4 0 6-2 8-6l2-4c1-2 4-2 5 0l3 6c1 2 3 3 5 3v5H8c-2 0-3-1-3-4z" fill="#a46be0" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></i><span>FUGIR</span></button>
+      </nav>
+      <div class="bt-sheet" role="group" aria-labelledby="bsheett">
+        <div class="bt-sheethd"><b id="bsheett"></b><button class="bt-back" id="bsheetback">Voltar</button></div>
         <div class="prompt" id="bprompt"></div>
         <div class="moves" id="bmoves"></div>
         <div class="bitems" id="bitems"></div>
+        <div class="hand" id="bhand" aria-label="Seus Pokémon"></div>
       </div>
-      <div class="hand" id="bhand" aria-label="Sua mão de cartas"></div>
     </div>
     <div id="bfinal" hidden></div>
     <div class="log" id="blog" aria-label="Registro da batalha"></div>
@@ -2595,6 +2710,46 @@ document.addEventListener('click', e => {
   else if (e.target.closest('#btopts button:not(#blogbtn), #btopts .bmodes button')) { bt.classList.remove('optsopen'); $('#btmore').setAttribute('aria-expanded', 'false'); }
 });
 
+// ---------- v3.1: HUD minimalista da batalha. Menu de ações (Lutar, Pokémon, Bolsa, Fugir) e painéis próprios
+// ui: root (menu), fight (golpes), mon (trocar / escolher Pokémon), bag (itens), none (animação ou fim)
+function btUi(){
+  const bt = document.querySelector('#battleview .bt'); if (!bt) return;
+  if (B.busy && !B.item) B.ui = 'root';
+  let ui = 'none';
+  if (B.started && B.phase !== 'over') {
+    if (B.item && !B.busy) ui = 'mon';
+    else if (B.phase === 'pick' && !B.busy) ui = 'mon';
+    else if (B.phase === 'move' && !B.busy) ui = B.bagOpen ? 'bag' : (B.ui || 'root');
+  }
+  bt.dataset.ui = ui;
+  const t = { fight: 'GOLPES', bag: 'BOLSA',
+    mon: B.item ? `${ITEMS[B.item] ? ITEMS[B.item].pix : 'ITEM'}: EM QUAL POKEMON?` : B.phase === 'pick' ? (B.ay ? 'SEU POKEMON DESMAIOU: ESCOLHA OUTRO' : 'ESCOLHA SEU POKEMON') : 'TROCAR DE POKEMON (GASTA O TURNO)' }[ui] || '';
+  $('#bsheett').textContent = t;
+  $('#bsheetback').hidden = !(ui === 'fight' || ui === 'bag' || (ui === 'mon' && B.phase === 'move' && !B.item));
+  const n = bt.querySelector('.bt-menu .bagn'); if (n) try { n.textContent = Bag.total(); } catch (e) {}
+}
+{
+  // as Poké Bolas de cada time ficam dentro do quadro de vida
+  const hc = $('#bhc'), hy = $('#bhy'), tc = $('#bteamc'), ty = $('#bteamy');
+  if (hc && tc) hc.appendChild(tc); if (hy && ty) hy.appendChild(ty);
+  $('#battleview .bt-menu').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b || B.busy) return;
+    const a = b.dataset.act;
+    if (a === 'run') { $('#btback').click(); return; }
+    if (a === 'bag') { B.bagOpen = true; B.ui = 'root'; } else { B.ui = a; B.bagOpen = false; }
+    Music.blip(880, .05); drawAll();
+    const f = document.querySelector('#battleview .bt-sheet button:not([disabled]):not(#bsheetback), #battleview .bt-sheet .pcard:not(:disabled)');
+    if (f && e.detail === 0) f.focus({ preventScroll: true });
+  });
+  const back = () => { if (B.busy) return; B.ui = 'root'; B.bagOpen = false; Music.blip(440, .05); drawAll(); };
+  $('#bsheetback').addEventListener('click', back);
+  addEventListener('keydown', e => {
+    if (e.key !== 'Escape' && e.key !== 'Backspace') return;
+    const bt = document.querySelector('#battleview .bt.gfs'); if (!bt || $('#bsheetback').hidden || bt.dataset.ui === 'root' || bt.dataset.ui === 'none') return;
+    if (e.target.closest && e.target.closest('input, select, textarea')) return;
+    e.preventDefault(); back();
+  });
+}
 // Dicas: os textos de ajuda saem da tela e ficam num balão que só abre no clique do "i".
 var Tips = (() => {
   const SEL = 'p.note:not(.keep), #hint, .gym-head > p, .mk-how';
@@ -2960,6 +3115,7 @@ function drawAll(){
     : B.phase === 'pick' ? (B.ay ? 'Seu Pokémon desmaiou. Escolha a próxima carta da sua mão.' : 'Escolha uma carta da sua mão para mandar ao campo.')
     : B.phase === 'move' && !B.busy ? `O que ${B.ay.name} vai fazer? Ataque, use um item da BOLSA ou troque de carta (gasta o turno).` : '';
   $('#bround').textContent = `${B.league ? `Liga ${B.league.stage}/5 · ` : ''}Seus Pokémon: ${alive(B.you).length} de ${B.you.length} · ${B.gym || B.league ? foe() : B.duel ? B.duel.nickname : B.foeT ? B.foeT.name : 'CPU'}: ${alive(B.cpu).length} de ${B.cpu.length}`;
+  btUi();
 }
 function showMon(side, f){
   const img = side === 'you' ? $('#bmy') : $('#bmc');
