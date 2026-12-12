@@ -285,3 +285,12 @@ Na Liga e nos duelos, o banco controla tudo o que dá para controlar sem rodar a
   - Preço e troca são conferidos no banco (`pokehub_luxo_item`, `pokehub_luxo_trade`). Mudar preços = nova migração + lista `LUXO` em `js/luxo.js`.
   - Na Batalha de cartas o Pokémon com roupa aparece com o sprite normal da espécie.
 - Rode a `0018_drop_brilhante_luxo.sql` **antes** de publicar os arquivos novos. Sem ela o PC continua abrindo (sem roupas), mas a captura pelo site novo usa a função antiga e a troca na PokéLuxo avisa que falta a migração.
+
+## Arte do PixelLab (2026-12-12, sem migração)
+
+O chão do mapa, as árvores, os arbustos, as pedras, os prédios da Vila Aurora e os fundos da batalha e da captura foram gerados uma vez no [PixelLab](https://www.pixellab.ai) e ficam como PNG em `public/assets/pixellab/`. O site **não chama a API** e não precisa de chave nenhuma.
+
+- `js/pixellab.js` (módulo `PL`, carregado antes de `mapa.js`): monta o chão com tiles Wang 16 px (água, terra, calçada, grama alta e chão de mata, todos ligados à mesma grama), desenha árvores (carvalho e cerejeira com 9 quadros de vento), arbustos, pedras, tronco e os prédios por cima do lugar dos prédios antigos. Os 8 ginásios usam o mesmo prédio com o telhado tingido na cor do tipo.
+- Fundos: `fundo-batalha.png` (CPU), `fundo-captura.png` (captura e batalha contra amigos), `fundo-ginasio.png`, `fundo-liga.png`. O Safari fujão monta o chão com os mesmos tiles.
+- Penhasco e cachoeira do Bosque, interiores das salas e personagens continuam como antes.
+- Para comparar com o visual antigo, abra o mapa com `?pl=0` na URL. Se algum PNG faltar, o mapa volta sozinho para o desenho antigo.
