@@ -1,0 +1,66 @@
+/* ===== menu principal minimalista (2026-12-12) =====
+   Topo: foto do treinador à esquerda (abre o painel do perfil) e atalhos só em ícone à direita
+   (PC, Ovo, Bolsa, Mercado, Ranking). No meio: o nome e a lista de jogos, com a Batalha em destaque. */
+.hub{--hgold:#ffd34d;--hline:rgba(143,176,255,.16);--hcard:rgba(255,255,255,.035);
+  min-height:100vh;min-height:100dvh;box-sizing:border-box;position:relative;display:flex;flex-direction:column;color:#e9f1ff;
+  background:#0a1330 radial-gradient(90% 60% at 50% 0,#13234f,transparent 70%) no-repeat;
+  padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+
+/* topo */
+.hb-top{width:min(980px,100%);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hb-me{position:relative;width:52px;height:52px;flex:none;padding:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;overflow:hidden;
+  background:#16275a;border:2px solid rgba(255,211,77,.65);box-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .15s,border-color .15s}
+.hb-me img.avtr,.hb-me svg.trspr{width:44px;height:44px;image-rendering:pixelated;object-fit:contain}
+.hb-me>b{font-family:var(--f-pix);font-size:16px;color:var(--hgold)}
+.hb-me.nome{border-style:dashed}
+.hb-me:hover,.hb-me:focus-visible{transform:scale(1.06);border-color:var(--hgold);outline:none}
+.hb-dot{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #0a1330}
+.hb-icons{display:flex;gap:6px}
+.hb-ico{position:relative;width:46px;height:46px;padding:0;display:grid;place-items:center;cursor:pointer;color:inherit;
+  background:var(--hcard);border:1px solid var(--hline);border-radius:14px;transition:background .15s,border-color .15s,transform .15s}
+.hb-ico .ico{width:26px;height:26px;display:block;image-rendering:pixelated}
+.hb-ico .ico svg{width:100%;height:100%;display:block}
+.hb-ico.sel,.hb-ico:hover{background:rgba(255,211,77,.1);border-color:rgba(255,211,77,.6);transform:translateY(-1px)}
+.hb-ico:focus-visible{outline:2px solid var(--hgold);outline-offset:2px}
+.hb-ico .eggtag{position:absolute;top:-6px;right:-6px}
+
+/* nome e jogos */
+.hb-main{flex:1;width:min(640px,100%);margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:28px;padding-block:24px}
+.hb-logo{margin:0;text-align:center;font-family:var(--f-pix);font-weight:400;font-size:clamp(20px,4.6vw,30px);letter-spacing:.06em;color:var(--hgold);text-shadow:3px 3px 0 #a82a22}
+.hb-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hb-mode{display:flex;align-items:center;gap:14px;min-width:0;padding:12px 14px;cursor:pointer;color:inherit;text-align:left;font:inherit;
+  background:var(--hcard);border:1px solid var(--hline);border-radius:16px;transition:background .15s,border-color .15s,transform .15s}
+.hb-mode .ico{width:44px;height:44px;flex:none;display:grid;place-items:center;image-rendering:pixelated}
+.hb-mode .ico svg,.hb-mode .ico .silwrap{width:100%;height:100%}
+.hb-mode .silwrap{border:2px solid #e9f1ff;border-radius:8px;box-shadow:none;background:#1a2a66}
+.hb-mode .silwrap b{font-size:11px;right:3px;top:1px}
+.hb-mode .lbl{display:flex;flex-direction:column;gap:3px;min-width:0;font-family:var(--f-body);font-size:18px;font-weight:600;line-height:1.15;color:#f3f6ff}
+.hb-mode .lbl small{font-size:13px;font-weight:400;color:#9fb3df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-mode.sel,.hb-mode:hover{background:rgba(255,211,77,.08);border-color:rgba(255,211,77,.55);transform:translateY(-1px)}
+.hb-mode.sel .lbl{color:var(--hgold)}
+.hb-mode:focus-visible{outline:2px solid var(--hgold);outline-offset:2px}
+.hb-hero{grid-column:1 / -1;padding:18px 20px;gap:18px;background:linear-gradient(135deg,rgba(214,49,43,.22),rgba(47,68,134,.25));border-color:rgba(255,211,77,.3)}
+.hb-hero .ico{width:64px;height:64px}
+.hb-hero .lbl{font-size:22px}
+.hb-hero .lbl small{font-size:14px;white-space:normal}
+@media (max-width:560px){
+  .hb-me{width:46px;height:46px}.hb-me img.avtr,.hb-me svg.trspr{width:38px;height:38px}
+  .hb-icons{gap:4px}
+  .hb-ico{width:40px;height:40px;border-radius:12px}.hb-ico .ico{width:22px;height:22px}
+  .hb-main{gap:20px;justify-content:flex-start;padding-top:30px}
+  .hb-modes{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .hb-mode{flex-direction:column;align-items:center;text-align:center;gap:8px;padding:14px 8px}
+  .hb-mode .lbl{font-size:15px;align-items:center}
+  .hb-mode .lbl small{display:none}
+  .hb-hero{flex-direction:row;text-align:left;padding:14px 16px}
+  .hb-hero .ico{width:52px;height:52px}
+  .hb-hero .lbl{font-size:18px;align-items:flex-start}
+  .hb-hero .lbl small{display:block;font-size:13px}
+}
+@media (max-width:360px){.hb-ico{width:36px;height:36px}.hb-ico .ico{width:20px;height:20px}}
+@media (prefers-reduced-motion:reduce){.hb-me,.hb-ico,.hb-mode{transition:none;transform:none!important}}
+/* o último jogo ocupa a linha inteira quando sobra sozinho */
+.hb-modes>.hb-mode:last-child:nth-child(even){grid-column:1 / -1}
+@media (max-width:560px){.hb-modes>.hb-mode:last-child:nth-child(even){flex-direction:row;justify-content:center;text-align:left}}
+/* botão de som discreto no menu */
+body:has(#hubview:not([hidden])) .sndbtn{width:42px;height:42px;border:0;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.35)}

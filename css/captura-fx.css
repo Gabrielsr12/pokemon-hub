@@ -1,0 +1,30 @@
+/* ---------- Captura: moitas em canvas, efeitos em pixel e a Poké Bola desenhada (js/captura-fx.js) */
+.tuft{width:auto;aspect-ratio:auto;scale:none}
+.tuft .tuft-cv{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.tuft:hover .tuft-cv{filter:brightness(1.08)}
+.sf-field.empty .tuft .tuft-cv{filter:saturate(.4) brightness(.8)}
+.sf-fx,.ce-fx{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
+.sf-fx{z-index:25}.ce-fx{z-index:9}
+/* bola: 14x14 de arte numa caixa 18x22 (folga para a tampa abrir), ampliada por --u inteiro */
+.pball{position:absolute;left:0;top:0;width:calc(18px * var(--u,3));height:calc(22px * var(--u,3));pointer-events:none;z-index:30}
+.ce .pball{z-index:14}
+.pball svg{width:100%;height:100%;display:block;overflow:visible;image-rendering:pixelated;transform-origin:50% 68%}
+.pball .pb-t{transform-box:view-box;transform-origin:1px 7px}
+.pball .pb-in{opacity:0}
+.pball.open .pb-in{opacity:1}
+.pball.lit .pb-n rect{fill:#ff5a4a}
+.pball.lit .pb-n rect[fill="#ffffff"]{fill:#ffd0c8}
+.pball.done svg{filter:brightness(.82) saturate(.85)}
+.pshadow{position:absolute;left:0;top:0;width:calc(14px * var(--u,3));height:calc(4px * var(--u,3));margin:calc(-2px * var(--u,3)) 0 0 calc(-7px * var(--u,3));background:rgba(20,40,10,.38);
+  clip-path:polygon(25% 0,75% 0,100% 34%,100% 66%,75% 100%,25% 100%,0 66%,0 34%);pointer-events:none;z-index:13}
+.pbeam{position:absolute;left:0;top:0;height:calc(2px * var(--u,3));transform-origin:0 50%;pointer-events:none;z-index:13;
+  background:repeating-linear-gradient(90deg,#fff 0 calc(3px * var(--u,3)),#ff7a6a calc(3px * var(--u,3)) calc(5px * var(--u,3)))}
+.pfx-star{position:absolute;width:calc(9px * (var(--u,3) + 1));height:calc(9px * (var(--u,3) + 1));pointer-events:none;z-index:46;
+  filter:drop-shadow(var(--u,3px) 0 0 #6b4300) drop-shadow(0 1px 0 #6b4300)}
+.pfx-star svg{width:100%;height:100%;display:block}
+.pfx-tw,.pfx-dot{position:absolute;pointer-events:none;z-index:46;width:calc(1px * var(--u,3));height:calc(1px * var(--u,3));background:var(--c,#fff)}
+.pfx-tw{box-shadow:calc(-1px * var(--u,3)) 0 0 var(--c,#fff),calc(1px * var(--u,3)) 0 0 var(--c,#fff),0 calc(-1px * var(--u,3)) 0 var(--c,#fff),0 calc(1px * var(--u,3)) 0 var(--c,#fff);transform:translate(-50%,-50%)}
+@media (prefers-reduced-motion:reduce){.sf-fx,.ce-fx{display:none}}
+.sf-ground{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges;z-index:0}
+.sf-field.has-ground::before,.sf-field.has-ground .sf-trees{display:none}
+.sf-field.has-ground .sf-cloud{z-index:1}

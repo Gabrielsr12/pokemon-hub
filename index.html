@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="POKE HUB: Pokédex, Quem é esse Pokémon?, Batalha de cartas, Captura com PC e ranking.">
+<title>POKE HUB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;600;700&family=VT323&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/jogos.css">
+<link rel="stylesheet" href="css/tema.css">
+<link rel="stylesheet" href="css/telas.css">
+<link rel="stylesheet" href="css/market.css">
+<link rel="stylesheet" href="css/luxo.css">
+<link rel="stylesheet" href="css/bolsa.css">
+<link rel="stylesheet" href="css/batalha-celular.css">
+<link rel="stylesheet" href="css/ginasios-ovo-mapa.css">
+<link rel="stylesheet" href="css/sprites.css">
+<link rel="stylesheet" href="css/liga-amigos.css">
+<link rel="stylesheet" href="css/mapa-fuga.css">
+<link rel="stylesheet" href="css/menu.css">
+<link rel="stylesheet" href="css/perfil-ranking.css">
+<link rel="stylesheet" href="css/tela-cheia.css">
+<link rel="stylesheet" href="css/batalha-hud.css">
+<link rel="stylesheet" href="css/captura-fx.css">
+</head>
+<body>
+
+<section class="hub" id="hubview" hidden aria-label="Menu principal">
+  <header class="hb-top">
+    <button class="hb-me" id="pchip" type="button" aria-haspopup="dialog" aria-label="Abrir o perfil do treinador"></button>
+    <nav class="hb-icons" aria-label="Atalhos">
+    <button class="mitem hb-ico" data-go="pc" type="button" aria-label="PC: seus Pokémon" title="PC"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="3" y="3" width="26" height="20" fill="#1a1a1a"/><rect x="4" y="4" width="24" height="18" fill="#c9d6e8"/><rect x="6" y="6" width="20" height="13" fill="#1a1a1a"/>
+        <rect x="7" y="7" width="18" height="11" fill="#3c5fa8"/><rect x="8" y="8" width="4" height="4" fill="#ffd34d"/><rect x="14" y="8" width="4" height="4" fill="#9ff0cc"/><rect x="20" y="8" width="4" height="4" fill="#ef4a3f"/>
+        <rect x="8" y="13" width="4" height="4" fill="#9ff0cc"/><rect x="14" y="13" width="4" height="4" fill="#ef4a3f"/><rect x="20" y="13" width="4" height="4" fill="#ffd34d"/>
+        <rect x="13" y="23" width="6" height="3" fill="#1a1a1a"/><rect x="7" y="26" width="18" height="4" fill="#1a1a1a"/><rect x="8" y="27" width="16" height="2" fill="#93a9da"/>
+        <rect x="22" y="20" width="2" height="1" fill="#4fdc7f"/>
+      </svg></span></button>
+    <button class="mitem hb-ico" data-go="ovo" type="button" aria-label="Ovo diário" title="Ovo"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="13" y="2" width="6" height="2" fill="#1a1a1a"/><rect x="10" y="4" width="12" height="2" fill="#1a1a1a"/><rect x="8" y="6" width="16" height="4" fill="#1a1a1a"/><rect x="6" y="10" width="20" height="16" fill="#1a1a1a"/><rect x="8" y="26" width="16" height="2" fill="#1a1a1a"/><rect x="11" y="28" width="10" height="2" fill="#1a1a1a"/>
+        <rect x="13" y="4" width="6" height="2" fill="#fff6dc"/><rect x="10" y="6" width="12" height="4" fill="#fff6dc"/><rect x="8" y="10" width="16" height="16" fill="#fff6dc"/><rect x="11" y="26" width="10" height="2" fill="#f0dfb0"/><rect x="8" y="22" width="16" height="4" fill="#f0dfb0"/>
+        <rect x="12" y="7" width="4" height="3" fill="#5cc44a"/><rect x="18" y="13" width="5" height="4" fill="#5cc44a"/><rect x="9" y="17" width="4" height="4" fill="#5cc44a"/><rect x="15" y="22" width="4" height="3" fill="#3f9a45"/>
+        <rect x="11" y="11" width="2" height="3" fill="#fff"/>
+      </svg></span><b class="eggtag" hidden></b></button>
+    <button class="mitem hb-ico" data-go="bolsa" type="button" aria-label="Bolsa" title="Bolsa"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="11" y="2" width="10" height="2" fill="#1a1a1a"/><rect x="9" y="4" width="3" height="5" fill="#1a1a1a"/><rect x="20" y="4" width="3" height="5" fill="#1a1a1a"/>
+        <rect x="4" y="8" width="24" height="22" fill="#1a1a1a"/><rect x="5" y="9" width="22" height="20" fill="#e0862f"/>
+        <rect x="5" y="9" width="22" height="8" fill="#c96a1c"/><rect x="7" y="10" width="4" height="2" fill="#f0a65a"/><rect x="5" y="17" width="22" height="1" fill="#1a1a1a"/>
+        <rect x="14" y="14" width="4" height="6" fill="#1a1a1a"/><rect x="15" y="15" width="2" height="4" fill="#ffd34d"/>
+        <rect x="8" y="21" width="16" height="7" fill="#1a1a1a"/><rect x="9" y="22" width="14" height="5" fill="#c96a1c"/><rect x="9" y="22" width="14" height="1" fill="#f0a65a"/>
+        <rect x="2" y="13" width="2" height="12" fill="#1a1a1a"/><rect x="28" y="13" width="2" height="12" fill="#1a1a1a"/>
+      </svg></span></button>
+    <button class="mitem hb-ico" data-go="market" type="button" aria-label="Mercado" title="Mercado"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="2" y="3" width="28" height="10" fill="#1a1a1a"/>
+        <rect x="3" y="4" width="4" height="7" fill="#ef4a3f"/><rect x="7" y="4" width="4" height="7" fill="#f3f3f3"/><rect x="11" y="4" width="4" height="7" fill="#ef4a3f"/><rect x="15" y="4" width="4" height="7" fill="#f3f3f3"/>
+        <rect x="19" y="4" width="4" height="7" fill="#ef4a3f"/><rect x="23" y="4" width="4" height="7" fill="#f3f3f3"/><rect x="27" y="4" width="2" height="7" fill="#ef4a3f"/>
+        <rect x="3" y="11" width="4" height="2" fill="#ef4a3f"/><rect x="11" y="11" width="4" height="2" fill="#ef4a3f"/><rect x="19" y="11" width="4" height="2" fill="#ef4a3f"/><rect x="27" y="11" width="2" height="2" fill="#ef4a3f"/>
+        <rect x="4" y="13" width="2" height="9" fill="#1a1a1a"/><rect x="26" y="13" width="2" height="9" fill="#1a1a1a"/>
+        <rect x="9" y="14" width="6" height="2" fill="#1a1a1a"/><rect x="8" y="16" width="8" height="5" fill="#1a1a1a"/><rect x="9" y="16" width="6" height="2" fill="#ef4a3f"/><rect x="9" y="19" width="6" height="1" fill="#f3f3f3"/><rect x="11" y="17" width="2" height="2" fill="#fff"/>
+        <rect x="18" y="14" width="7" height="7" fill="#1a1a1a"/><rect x="19" y="15" width="5" height="5" fill="#ffd34d"/><rect x="20" y="16" width="1" height="3" fill="#c99a1a"/><rect x="21" y="16" width="2" height="1" fill="#c99a1a"/><rect x="21" y="18" width="1" height="1" fill="#c99a1a"/><rect x="22" y="17" width="1" height="1" fill="#c99a1a"/>
+        <rect x="2" y="21" width="28" height="9" fill="#1a1a1a"/><rect x="3" y="22" width="26" height="7" fill="#c98a3a"/><rect x="3" y="22" width="26" height="2" fill="#e8b062"/><rect x="3" y="26" width="26" height="1" fill="#9a5f22"/>
+      </svg></span></button>
+    <button class="mitem hb-ico" data-go="luxo" type="button" aria-label="PokéLuxo: roupas para seus Pokémon" title="PokéLuxo"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="3" y="8" width="4" height="4" fill="#1a1a1a"/><rect x="14" y="4" width="4" height="4" fill="#1a1a1a"/><rect x="25" y="8" width="4" height="4" fill="#1a1a1a"/>
+        <rect x="4" y="9" width="2" height="2" fill="#ff8ac8"/><rect x="15" y="5" width="2" height="2" fill="#9ff0cc"/><rect x="26" y="9" width="2" height="2" fill="#ff8ac8"/>
+        <polygon points="4,12 10,18 16,8 22,18 28,12 26,26 6,26" fill="#1a1a1a"/><polygon points="6,15 10,20 16,11 22,20 26,15 24.5,24 7.5,24" fill="#ffd34d"/>
+        <rect x="8" y="21" width="16" height="3" fill="#e0a91f"/><rect x="14" y="18" width="4" height="4" fill="#ef4a3f"/><rect x="15" y="19" width="1" height="1" fill="#fff"/>
+        <rect x="5" y="26" width="22" height="4" fill="#1a1a1a"/><rect x="6" y="27" width="20" height="2" fill="#c99a1a"/>
+      </svg></span></button>
+    <button class="mitem hb-ico" data-go="ranking" type="button" aria-label="Ranking" title="Ranking"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="8" y="4" width="16" height="2" fill="#1a1a1a"/><rect x="7" y="6" width="18" height="10" fill="#1a1a1a"/><rect x="8" y="6" width="16" height="9" fill="#ffd34d"/><rect x="10" y="7" width="3" height="6" fill="#fff3b0"/>
+        <rect x="3" y="7" width="5" height="2" fill="#1a1a1a"/><rect x="3" y="9" width="2" height="4" fill="#1a1a1a"/><rect x="4" y="12" width="4" height="2" fill="#1a1a1a"/>
+        <rect x="24" y="7" width="5" height="2" fill="#1a1a1a"/><rect x="27" y="9" width="2" height="4" fill="#1a1a1a"/><rect x="24" y="12" width="4" height="2" fill="#1a1a1a"/>
+        <rect x="10" y="15" width="12" height="2" fill="#c99a1a"/><rect x="14" y="17" width="4" height="5" fill="#c99a1a"/><rect x="13" y="17" width="1" height="5" fill="#1a1a1a"/><rect x="18" y="17" width="1" height="5" fill="#1a1a1a"/>
+        <rect x="9" y="22" width="14" height="6" fill="#1a1a1a"/><rect x="10" y="23" width="12" height="4" fill="#d6312b"/><rect x="14" y="24" width="4" height="2" fill="#ffd34d"/>
+      </svg></span></button>
+    </nav>
+  </header>
+  <div class="hb-main">
+    <h1 class="hb-logo">POKE HUB</h1>
+    <nav class="hb-modes" id="menu" aria-label="Jogos">
+    <button class="mitem hb-mode hb-hero sel" data-go="batalha" type="button"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <g transform="rotate(-14 11 17)"><rect x="3" y="6" width="14" height="20" fill="#1a1a1a"/><rect x="4" y="7" width="12" height="18" fill="#2a8de0"/><rect x="6" y="9" width="8" height="8" fill="#bfe6ff"/><rect x="6" y="19" width="8" height="1" fill="#fff"/><rect x="6" y="21" width="5" height="1" fill="#fff"/></g>
+        <g transform="rotate(14 21 17)"><rect x="15" y="6" width="14" height="20" fill="#1a1a1a"/><rect x="16" y="7" width="12" height="18" fill="#d6312b"/><rect x="18" y="9" width="8" height="8" fill="#ffd1c9"/><rect x="18" y="19" width="8" height="1" fill="#fff"/><rect x="18" y="21" width="5" height="1" fill="#fff"/></g>
+        <rect x="11" y="18" width="10" height="10" fill="#1a1a1a"/><rect x="12" y="19" width="8" height="4" fill="#ef4a3f"/><rect x="12" y="23" width="8" height="1" fill="#1a1a1a"/><rect x="12" y="24" width="8" height="3" fill="#f3f3f3"/><rect x="15" y="22" width="2" height="3" fill="#1a1a1a"/><rect x="15" y="23" width="2" height="1" fill="#fff"/>
+      </svg></span><span class="lbl">Batalha de cartas<small>CPU, ginásios, Liga e duelos contra jogadores</small></span></button>
+    <button class="mitem hb-mode" data-go="captura" type="button"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="10" y="2" width="12" height="2" fill="#1a1a1a"/><rect x="8" y="4" width="16" height="2" fill="#1a1a1a"/><rect x="6" y="6" width="20" height="8" fill="#1a1a1a"/>
+        <rect x="10" y="4" width="12" height="2" fill="#ef4a3f"/><rect x="8" y="6" width="16" height="6" fill="#ef4a3f"/><rect x="10" y="6" width="3" height="3" fill="#ffb3a8"/>
+        <rect x="6" y="12" width="20" height="2" fill="#1a1a1a"/><rect x="13" y="10" width="6" height="6" fill="#1a1a1a"/><rect x="14" y="11" width="4" height="4" fill="#fff"/>
+        <rect x="0" y="18" width="32" height="14" fill="#1a1a1a"/><rect x="1" y="19" width="30" height="12" fill="#3f8f37"/>
+        <rect x="2" y="16" width="2" height="6" fill="#6cc35a"/><rect x="6" y="14" width="2" height="8" fill="#6cc35a"/><rect x="11" y="16" width="2" height="6" fill="#6cc35a"/>
+        <rect x="19" y="15" width="2" height="7" fill="#6cc35a"/><rect x="24" y="13" width="2" height="9" fill="#6cc35a"/><rect x="28" y="16" width="2" height="6" fill="#6cc35a"/>
+        <rect x="1" y="24" width="30" height="1" fill="#2c6b2a"/><rect x="1" y="28" width="30" height="1" fill="#2c6b2a"/>
+      </svg></span><span class="lbl">Captura<small>30 Poké Bolas na grama alta</small></span></button>
+    <button class="mitem hb-mode" data-go="mapa" type="button"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" fill="#1a1a1a"/><rect x="2" y="2" width="28" height="28" fill="#84c669"/>
+        <rect x="2" y="20" width="28" height="4" fill="#c0cbdc"/><rect x="14" y="2" width="4" height="28" fill="#c0cbdc"/>
+        <rect x="4" y="4" width="8" height="5" fill="#97695a"/><rect x="4" y="9" width="8" height="5" fill="#c34b35"/><rect x="7" y="11" width="2" height="3" fill="#1a1a1a"/>
+        <rect x="20" y="4" width="9" height="5" fill="#52607c"/><rect x="20" y="9" width="9" height="5" fill="#97695a"/><rect x="23" y="11" width="3" height="3" fill="#1a1a1a"/>
+        <rect x="4" y="25" width="2" height="3" fill="#479f4a"/><rect x="7" y="26" width="2" height="2" fill="#479f4a"/><rect x="22" y="25" width="2" height="3" fill="#479f4a"/><rect x="25" y="26" width="2" height="2" fill="#479f4a"/>
+        <rect x="14" y="15" width="4" height="4" fill="#1a1a1a"/><rect x="15" y="15" width="2" height="2" fill="#f0a65a"/><rect x="14" y="19" width="4" height="4" fill="#1a1a1a"/><rect x="15" y="19" width="2" height="2" fill="#3f9a45"/>
+      </svg></span><span class="lbl">Mapa<small>Ande pela Vila Aurora</small></span></button>
+    <button class="mitem hb-mode" data-go="dex" type="button"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="3" y="2" width="26" height="28" fill="#1a1a1a"/><rect x="4" y="3" width="24" height="26" fill="#d6312b"/><rect x="4" y="3" width="24" height="7" fill="#ef4a3f"/>
+        <rect x="6" y="4" width="6" height="6" fill="#fff"/><rect x="7" y="5" width="4" height="4" fill="#2a8de0"/><rect x="7" y="5" width="2" height="2" fill="#bfe6ff"/>
+        <rect x="14" y="5" width="2" height="2" fill="#e23b1b"/><rect x="17" y="5" width="2" height="2" fill="#ffd34d"/><rect x="20" y="5" width="2" height="2" fill="#5cc44a"/>
+        <rect x="4" y="10" width="24" height="1" fill="#1a1a1a"/>
+        <rect x="7" y="13" width="18" height="11" fill="#1a1a1a"/><rect x="8" y="14" width="16" height="9" fill="#9ff0cc"/>
+        <rect x="10" y="16" width="5" height="1" fill="#2d6b52"/><rect x="10" y="18" width="9" height="1" fill="#2d6b52"/><rect x="10" y="20" width="7" height="1" fill="#2d6b52"/>
+        <rect x="7" y="26" width="3" height="2" fill="#1a1a1a"/><rect x="21" y="26" width="4" height="1" fill="#1a1a1a"/><rect x="21" y="28" width="4" height="1" fill="#1a1a1a"/>
+      </svg></span><span class="lbl">Pokédex<small>1.025 Pokémon</small></span></button>
+    <button class="mitem hb-mode" data-go="jogo" type="button"><span class="ico"><span class="silwrap"><img id="hubsil" alt=""><b>?</b></span></span><span class="lbl">Quem é esse Pokémon?<small>Adivinhe pela silhueta</small></span></button>
+    <button class="mitem hb-mode" data-go="fuga" type="button"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" fill="#1a1a1a"/><rect x="2" y="2" width="28" height="28" fill="#5fae4a"/>
+        <rect x="12" y="2" width="8" height="28" fill="#c8a86a"/><rect x="4" y="22" width="2" height="5" fill="#2c6b2a"/><rect x="26" y="8" width="2" height="5" fill="#2c6b2a"/>
+        <rect x="5" y="4" width="8" height="8" fill="#1a1a1a"/><rect x="6" y="5" width="6" height="3" fill="#6f9a3c"/><rect x="7" y="5" width="1" height="1" fill="#c9dc62"/><rect x="6" y="9" width="6" height="2" fill="#f3f3f3"/><rect x="8" y="7" width="2" height="2" fill="#fff"/>
+        <rect x="19" y="9" width="8" height="8" fill="#1a1a1a"/><rect x="20" y="10" width="6" height="3" fill="#e8402f"/><rect x="20" y="14" width="6" height="2" fill="#f3f3f3"/><rect x="22" y="12" width="2" height="2" fill="#fff"/>
+        <rect x="3" y="13" width="3" height="1" fill="#fff"/><rect x="2" y="15" width="4" height="1" fill="#fff"/><rect x="27" y="18" width="3" height="1" fill="#fff"/>
+        <rect x="11" y="18" width="10" height="10" fill="#1a1a1a"/><rect x="12" y="19" width="8" height="8" fill="#e0a85a"/><rect x="11" y="16" width="3" height="3" fill="#1a1a1a"/><rect x="18" y="16" width="3" height="3" fill="#1a1a1a"/>
+        <rect x="12" y="17" width="1" height="2" fill="#e0a85a"/><rect x="19" y="17" width="1" height="2" fill="#e0a85a"/><rect x="13" y="21" width="2" height="2" fill="#1a1a1a"/><rect x="17" y="21" width="2" height="2" fill="#1a1a1a"/><rect x="15" y="24" width="2" height="1" fill="#9a5f22"/>
+        <rect x="14" y="28" width="1" height="2" fill="#fff"/><rect x="17" y="28" width="1" height="2" fill="#fff"/>
+      </svg></span><span class="lbl">Safari fujão<small>Fuja das Poké Bolas</small></span></button>
+    </nav>
+  </div>
+</section>
+<header class="top">
+  <div class="progress" id="prog"><i></i></div>
+  <div class="wrap">
+    <div class="brand">
+      <div class="lens" aria-hidden="true"></div>
+      <div>
+        <h1 id="modeTitle">POKEDEX</h1>
+        <div class="src">POKE HUB · DADOS POKEAPI V2</div>
+      </div>
+      <div class="sp"></div>
+      <div class="tabsel" role="group" aria-label="Modo">
+        <button id="m-back" class="home backmap" hidden title="Voltar para onde você estava no mapa">◀ Voltar ao mapa</button>
+        <button id="m-home" class="home" aria-pressed="false">◀ Menu</button>
+      </div>
+    </div>
+    <div class="controls" id="ctl">
+      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg>
+        <input id="q" type="search" placeholder="Buscar por nome, número ou habilidade…" autocomplete="off" aria-label="Buscar"></label>
+      <select id="gen" aria-label="Geração"><option value="">Todas as gerações</option></select>
+      <select id="cat" aria-label="Categoria">
+        <option value="">Todas as categorias</option>
+        <option value="L">Lendários</option><option value="M">Míticos</option><option value="B">Bebês</option>
+        <option value="X">Mega Evoluções</option><option value="R">Formas regionais</option><option value="G">Gigantamax</option>
+        <option value="C">Capturados por mim</option><option value="N">Ainda não capturados</option>
+      </select>
+      <select id="sort" aria-label="Ordenar">
+        <option value="id">Nº da Pokédex</option><option value="name">Nome (A–Z)</option><option value="tot">Total de status</option>
+        <option value="s0">PS</option><option value="s1">Ataque</option><option value="s2">Defesa</option>
+        <option value="s3">At. Especial</option><option value="s4">Def. Especial</option><option value="s5">Velocidade</option>
+      </select>
+      <label class="chip" style="cursor:pointer"><input id="forms" type="checkbox" style="margin:0"> Mostrar formas alternativas</label>
+    </div>
+    <div class="chips" id="typechips" aria-label="Filtrar por tipo"></div>
+  </div>
+</header>
+
+<main class="wrap" id="dexview">
+  <div class="meta" data-tip-anchor><span id="count">Carregando a Pokédex…</span><span id="hint">Clique num Pokémon para ver a ficha completa. Use ← → no painel para navegar.</span></div>
+  <div class="grid" id="grid"></div>
+  <div class="more"><button class="btn" id="morebtn" hidden>Mostrar mais</button></div>
+</main>
+
+<main class="wrap" id="gameview" hidden>
+  <div class="game">
+    <div class="score"><span id="gscore">Acertos: 0 · Sequência: 0</span><span id="gbest">Recorde: 0</span></div>
+    <div class="screen"><span class="scn">???</span><img id="gimg" class="sil" alt="Silhueta do Pokémon misterioso"></div>
+    <div class="opts" id="gopts"></div>
+    <div class="gamebar">
+      <select id="ggen" aria-label="Gerações do jogo"><option value="">Todas as gerações</option></select>
+      <button class="btn primary" id="gnext">Próximo</button>
+      <button class="btn" id="gopen" hidden>Ver ficha</button>
+    </div>
+  </div>
+</main>
+
+
+<main class="wrap" id="battleview" hidden>
+  <div class="bmodes" role="tablist" aria-label="Modo da batalha">
+    <button role="tab" id="bmfree" aria-selected="true">PARTIDA LIVRE</button>
+    <button role="tab" id="bmgym" aria-selected="false">GINASIOS <b id="bmgymn">0/8</b></button>
+    <button role="tab" id="bmduel" aria-selected="false">AMIGOS</button>
+  </div>
+  <section class="gym" id="gymmap" hidden aria-label="Mapa dos ginásios">
+    <div class="gym-head"><h2>JORNADA DOS GINASIOS</h2><p>Vença os 8 ginásios em ordem. Cada líder usa um time de um tipo só e dá uma insígnia.</p></div>
+    <div class="gym-map" id="gymmapbox"></div>
+    <div class="gym-info" id="gyminfo" aria-live="polite"></div>
+    <div class="gym-case"><h3>ESTOJO DE INSIGNIAS <span id="gymcount">0 / 8</span></h3><div class="gym-badges" id="gymbadges"></div></div>
+    <p class="note">Depois das 8 insígnias, toque na <b>LIGA</b> no fim da estrada: Elite 4 e Campeã em sequência, sem curar entre as lutas. Quem vence entra no Hall da Fama.</p>
+    <p class="note">Na partida de ginásio você recebe 5 cartas aleatórias, e pelo menos 2 delas têm vantagem de tipo contra o líder. Os Pokémon do líder ficam mais fortes a cada ginásio (nível 46 no primeiro até 53 no último; os seus são nível 50). Um ginásio só abre depois que você vence o anterior. A primeira vitória em cada um dá a insígnia e PokéMoedas (150 no 1º, +50 a cada ginásio, até 500 no 8º). Revanche é livre, mas não paga moedas. As insígnias ficam guardadas na sua conta e aparecem no seu perfil.</p>
+  </section>
+  <section class="duel" id="duelview" hidden aria-label="Batalha contra amigos">
+    <div class="gym-head"><h2>BATALHA CONTRA AMIGOS</h2><p>Registre um time com 5 Pokémon do seu PC. Outros treinadores lutam contra ele, e você luta contra o time deles, controlado pela CPU. Todos no nível 50.</p></div>
+    <div class="du-my" id="dumy"></div>
+    <div class="du-build" id="dubuild" hidden></div>
+    <div class="du-sec"><h3>DESAFIAR UM TREINADOR</h3>
+      <input class="du-search" id="dusearch" type="search" placeholder="Buscar pelo apelido" maxlength="16" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Buscar treinador pelo apelido">
+      <div class="du-list" id="dulist" aria-live="polite"></div></div>
+    <div class="du-sec"><h3>ULTIMOS DUELOS</h3><div class="du-log" id="dulog"></div></div>
+    <p class="note">O duelo é aberto no servidor, que entrega os dois times: o seu e o do adversário, exatamente como foram registrados. Vencer dá 50 PokéMoedas (até 5 vitórias pagas por dia, 1 por adversário por dia). Uma vitória em menos de 20 s não vale, e sair no meio de um duelo conta como derrota. O seu time ganha pontos de defesa quando alguém perde para ele. Soltar um Pokémon do time no PC deixa o time incompleto até você montar de novo.</p>
+  </section>
+  <div class="bt">
+    <div class="gtop bt-top" data-tip-anchor>
+      <button class="gback" id="btback" aria-label="Sair da batalha"><span aria-hidden="true">←</span> Sair</button>
+      <span class="gsp"></span>
+      <button class="gopt" id="btmore" aria-expanded="false" aria-controls="btopts" aria-label="Opções da batalha"><span aria-hidden="true">⋯</span></button>
+      <div class="bt-opts" id="btopts">
+        <div class="bt-slot" id="btslot"></div>
+        <select id="bspeed" aria-label="Velocidade da batalha"><option value="1">Velocidade normal</option><option value="2">Rápida</option><option value="4">Muito rápida</option></select>
+        <button class="btn" id="bnew">Nova partida</button>
+        <button class="btn" id="blogbtn" aria-pressed="false">Registro</button>
+      </div>
+    </div>
+    <div class="bt-score">
+      <strong id="bround">Nocauteie os 5 Pokémon da CPU para vencer</strong>
+      <div class="pts"><span>Você</span><span class="cpuhand" id="bteamy"></span></div>
+      <div class="pts"><span class="cpuhand" id="bteamc"></span><span id="bfoe">CPU</span></div>
+    </div>
+    <div class="field" id="bfield">
+      <div class="pad cpu"></div><div class="pad you"></div>
+      <img class="mon cpu" id="bmc" alt="" hidden><img class="mon you" id="bmy" alt="" hidden>
+      <div class="hud cpu" id="bhc" hidden><div class="row"><span id="bnc"></span><span class="num" id="blvc">Nv. 50</span></div><div class="hp"><i id="bhpc"></i></div></div>
+      <div class="hud you" id="bhy" hidden><div class="row"><span id="bny"></span><span class="num" id="blvy">Nv. 50</span></div><div class="hp"><i id="bhpy"></i></div><div class="hpn num" id="bhpny"></div></div>
+      <canvas class="fxcanvas" id="bfx" aria-hidden="true"></canvas>
+      <div class="fieldmsg" id="bmsg" aria-live="polite">Preparando as cartas…</div>
+    </div>
+    <div class="bt-dock">
+      <nav class="bt-menu" aria-label="Ações da batalha">
+        <button data-act="fight"><i class="ai" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 2l3.2 8.4 8.8-2.6-5 7.6 7 5.2-8.9.6.4 8.8L16 25l-5.5 7 .4-8.8L2 22.6l7-5.2-5-7.6 8.8 2.6z" fill="#ef4a3f" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></i><span>LUTAR</span></button>
+        <button data-act="mon"><i class="ai" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#3fbf5a" stroke="#fff" stroke-width="2"/><path d="M3 16h26" stroke="#fff" stroke-width="2"/><circle cx="16" cy="16" r="4.5" fill="#3fbf5a" stroke="#fff" stroke-width="2"/></svg></i><span>POKEMON</span></button>
+        <button data-act="bag"><i class="ai" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M11 9V7a5 5 0 0 1 10 0v2" fill="none" stroke="#fff" stroke-width="2"/><rect x="5" y="9" width="22" height="20" rx="5" fill="#e0a13a" stroke="#fff" stroke-width="2"/><rect x="10" y="17" width="12" height="7" rx="2" fill="#c47f22" stroke="#fff" stroke-width="1.5"/></svg></i><span>BOLSA <b class="bagn"></b></span></button>
+        <button data-act="run"><i class="ai" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 22c4 0 6-2 8-6l2-4c1-2 4-2 5 0l3 6c1 2 3 3 5 3v5H8c-2 0-3-1-3-4z" fill="#a46be0" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></i><span>FUGIR</span></button>
+      </nav>
+      <div class="bt-sheet" role="group" aria-labelledby="bsheett">
+        <div class="bt-sheethd"><b id="bsheett"></b><button class="bt-back" id="bsheetback">Voltar</button></div>
+        <div class="prompt" id="bprompt"></div>
+        <div class="moves" id="bmoves"></div>
+        <div class="bitems" id="bitems"></div>
+        <div class="hand" id="bhand" aria-label="Seus Pokémon"></div>
+      </div>
+    </div>
+    <div id="bfinal" hidden></div>
+    <div class="log" id="blog" aria-label="Registro da batalha"></div>
+    <p class="note">Cada lado tem 5 Pokémon aleatórios no nível 50, com até 4 golpes de ataque aprendidos por nível. A vida continua entre as trocas: você pode recolher um Pokémon e mandá-lo de volta depois, mas trocar gasta o seu turno. Um Pokémon que desmaia sai do jogo, a não ser que você use um Revive. Na sua vez, toque em BOLSA para usar Berries, Potions e Revives: escolha o item e depois a carta. Usar um item também gasta o turno. O dano segue a fórmula dos jogos, com status, bônus do mesmo tipo (1,5×), vantagem de tipo (até 4×), crítico e precisão.</p>
+  </div>
+</main>
+
+<main class="wrap" id="rankview" hidden>
+  <div class="rank">
+    <div class="rk-head"><h2>RANKING DE BATALHA</h2><p class="note">Só a Batalha de cartas contra outros treinadores conta. Todo treinador com time começa com 1.000 pontos de batalha. Vencer quem tem mais pontos rende mais, perder para quem tem menos custa mais, e quem defende ganha ou perde os mesmos pontos. Desistir conta como derrota. Só o primeiro duelo do dia contra o mesmo adversário mexe nos pontos.</p></div>
+    <div id="rankbody"></div>
+  </div>
+</main>
+
+<main class="wrap" id="townview" hidden>
+  <div class="tw">
+    <div class="tw-top gtop" data-tip-anchor>
+      <button class="gback" aria-label="Sair"><span aria-hidden="true">←</span> Sair</button>
+      <span class="tw-place" id="twplace">VILA AURORA</span>
+      <span class="tw-stat" id="twstat"></span>
+      <button class="gopt gm-btn" aria-label="Mais opções" aria-expanded="false"><span aria-hidden="true">⋯</span></button><div class="gm-box">
+      <button class="btn" id="twskin" title="Trocar o visual do treinador">Trocar visual</button>
+      <button class="btn" id="twhelp">Como jogar</button>
+      </div>
+    </div>
+    <div class="tw-stage" id="twstage">
+      <canvas id="twcv" role="img" aria-label="Mapa da Vila Aurora visto de cima. Setas para andar, Enter para falar."></canvas>
+      <div class="tw-flash" id="twflash" hidden></div>
+      <div class="fieldmsg tw-msg" id="twmsg" aria-live="polite" hidden></div>
+    </div>
+    <div class="tw-pad" id="twpad">
+      <div class="tw-dpad" id="twdpad" aria-label="Direcional"><b></b><i data-d="1">▲</i><i data-d="2">◀</i><i data-d="3">▶</i><i data-d="0">▼</i></div>
+      <div class="tw-ab"><button id="twb" aria-label="B: segure para correr">B</button><button id="twa" aria-label="A: falar ou ler">A</button></div>
+    </div>
+    <p class="note tw-keys"><b>Setas</b> ou <b>WASD</b> andam · <b>Shift</b> corre · <b>Enter</b>, <b>Espaço</b> ou <b>Z</b> falam com as pessoas e leem placas · ande até uma porta para entrar no prédio.</p>
+    <p class="note">Na grama alta aparecem Pokémon selvagens e você vai direto para a Captura. Entre nos prédios e fale com quem está lá dentro: PC, Market, Laboratório (Pokédex), Arena (Batalha e Amigos), Escola (Quem é?), sua casa (Ovo), os 8 Ginásios e, com as 8 insígnias, a Liga. Nos modos abertos pelo mapa, o botão verde "Voltar ao mapa" leva de volta para o mesmo lugar; para sair do prédio, passe pelo capacho da porta. A cada 25 passos no mapa o ovo ganha 1 passo (até 10 por dia). A sua posição fica salva na conta. Ao sul da vila, a trilha leva ao Bosque Aurora, com cachoeira e lago. O mundo segue a hora do seu relógio (manhã, tarde e noite com vagalumes) e às vezes chove. Arte: Tiny City, Tiny Town, RPG Urban Pack, Roguelike RPG e Roguelike Indoors, de Kenney (CC0); árvores, plantas, água e luz desenhadas no código; Pokémon animados do Pokémon Showdown (via PokeAPI/sprites).</p>
+  </div>
+</main>
+
+<main class="wrap" id="safariview" hidden>
+  <div class="sf">
+    <div class="sf-top gtop" data-tip-anchor>
+      <button class="gback" aria-label="Sair"><span aria-hidden="true">←</span> Sair</button>
+      <div class="sf-balls" id="sfballs" role="img" aria-label="Poké Bolas"></div>
+      <div class="sf-info"><span id="sfleft">30 / 30 BOLAS</span><span id="sftimer">RECARGA: 12H APOS ACABAREM</span></div>
+      <div class="sf-pick" id="sfpick" role="group" aria-label="Escolher a bola (teclas 1, 2 e 3)">
+        <button data-b="poke" aria-pressed="true" title="Poké Bola (tecla 1)"><span class="ball" data-spr="poke"></span>POKE <b>0</b></button>
+        <button data-b="great" aria-pressed="false" title="Great Ball: chance de captura x1,5 (tecla 2)"><span class="ball great" data-spr="great"></span>GREAT <b>0</b></button>
+        <button data-b="ultra" aria-pressed="false" title="Ultra Ball: chance de captura x2 (tecla 3)"><span class="ball ultra" data-spr="ultra"></span>ULTRA <b>0</b></button>
+        <span class="sf-candy" id="sfcandy" title="Doces: dê na tela de captura para o Pokémon ficar feliz"><span class="cico" aria-hidden="true"></span>DOCES <b>10</b></span>
+      </div>
+      <button class="gopt gm-btn" aria-label="Mais opções" aria-expanded="false"><span aria-hidden="true">⋯</span></button><div class="gm-box">
+      <button class="btn sf-coins" id="sfmarket" title="Comprar bolas no Market"><i class="coin" aria-hidden="true"></i><span class="coinval">...</span> · Market</button>
+      <button class="btn sf-bagbtn" id="sfbag" title="Abrir a Bag"><span class="iico" aria-hidden="true"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="11" y="2" width="10" height="2" fill="#1a1a1a"/><rect x="9" y="4" width="3" height="5" fill="#1a1a1a"/><rect x="20" y="4" width="3" height="5" fill="#1a1a1a"/>
+        <rect x="4" y="8" width="24" height="22" fill="#1a1a1a"/><rect x="5" y="9" width="22" height="20" fill="#e0862f"/>
+        <rect x="5" y="9" width="22" height="8" fill="#c96a1c"/><rect x="7" y="10" width="4" height="2" fill="#f0a65a"/><rect x="5" y="17" width="22" height="1" fill="#1a1a1a"/>
+        <rect x="14" y="14" width="4" height="6" fill="#1a1a1a"/><rect x="15" y="15" width="2" height="4" fill="#ffd34d"/>
+        <rect x="8" y="21" width="16" height="7" fill="#1a1a1a"/><rect x="9" y="22" width="14" height="5" fill="#c96a1c"/><rect x="9" y="22" width="14" height="1" fill="#f0a65a"/>
+        <rect x="2" y="13" width="2" height="12" fill="#1a1a1a"/><rect x="28" y="13" width="2" height="12" fill="#1a1a1a"/>
+      </svg></span>Bag</button>
+      <button class="btn" id="sfpc">Abrir PC</button>
+      <button class="btn sf-lastbtn" id="sflastbtn" aria-pressed="false">Últimas</button></div>
+    </div>
+    <div class="sf-field" id="sffield">
+      <i class="sf-cloud c1"></i><i class="sf-cloud c2"></i><div class="sf-trees"></div>
+      <div id="sftufts"></div>
+      <div class="fieldmsg" id="sfmsg" aria-live="polite">Fique de olho na grama...</div>
+    </div>
+    <div class="ce" id="sfenc" hidden>
+      <div class="ce-stage" id="cestage" aria-label="Captura: toque no círculo para lançar a bola">
+        <i class="ce-hills" aria-hidden="true"></i><i class="ce-plat" aria-hidden="true"></i>
+        <div class="ce-info"><b id="cename">???</b><span class="ce-joy" id="cejoy" aria-label="Felicidade"></span><span class="ce-odds" id="ceodds"></span></div>
+        <img class="ce-mon" id="cemon" alt="">
+        <button class="ce-target" id="cetarget" aria-label="Lançar a bola no círculo (Espaço)" hidden><i class="ce-ring"></i><i class="ce-pulse"></i></button>
+        <div class="fieldmsg ce-msg" id="cemsg" aria-live="polite"></div>
+      </div>
+      <div class="ce-bar">
+        <div class="sf-pick ce-balls" id="ceballs" role="group" aria-label="Escolher a bola (teclas 1, 2 e 3)"></div>
+        <button class="btn ce-candy" id="cecandy" title="Dar um doce (tecla D)"><span class="cico" aria-hidden="true"></span>DOCE <b>x0</b></button>
+        <button class="btn ce-run" id="cerun" title="Fugir (tecla F ou Esc)">FUGIR</button>
+      </div>
+    </div>
+    <div class="sf-last"><h3>ULTIMAS CAPTURAS</h3><div class="sf-strip" id="sflast"></div></div>
+    <p class="note">Quando uma moita balançar, clique nela (ou aperte Espaço) para lançar uma Poké Bola. Se tiver um Pokémon escondido, abre a tela de captura e só lá você descobre quem é (essa primeira bola não é gasta). Na tela de captura aparece um círculo pulsante: toque nele (ou aperte Espaço) e a bola vai até lá. Acertar o círculo é fácil; o difícil é o Pokémon ficar na bola. Lançar quando o anel de dentro está pequeno dá um arremesso Ótimo (x1,1) ou Excelente (x1,2). A cor do círculo mostra a chance: verde é fácil, amarelo médio, laranja difícil e vermelho muito difícil. Dê até 3 <b>Doces</b> (tecla D) para o Pokémon ficar feliz: a chance de captura vai a x1,3, x1,6 e x2 e ele foge menos. Cada bola que ele escapa pode fazer ele fugir (de 5% nos comuns a 15% nos lendários). Se não quiser, aperte FUGIR. Os comuns aparecem mais e são mais fáceis de pegar; os lendários são raros e difíceis. Há 1 chance em 256 de aparecer um Pokémon brilhante. Você tem 30 Poké Bolas. Quando elas acabam, as 30 voltam 12 horas depois. Tudo que você pega vai para o PC.</p>
+    <p class="note">Itens na grama: se você tiver menos de 30 bolas, às vezes a moita esconde uma Poké Bola (16,8% das moitas), uma Great Ball (5,3%) ou uma Ultra Ball (1,9%) em vez de um Pokémon. Acertou a moita, o item é seu na hora e a bola lançada volta para a bolsa. A bolsa nunca passa de 30 bolas; com ela cheia, só aparecem Pokémon. Escolha a bola no topo (ou aperte 1, 2 e 3): a Great Ball aumenta a chance de captura em 1,5 vez e a Ultra Ball dobra.</p>
+    <p class="note">Itens de batalha: algumas moitas escondem uma Oran Berry, Sitrus Berry, Potion, Super Potion ou Revive. Eles vão para a Bag (até 10 de cada) e servem na Batalha de cartas. A bola lançada também volta para a bolsa. Às vezes a moita tem 3 Doces. Você começa com 10 doces e guarda até 50; o Market vende por 10 PokéMoedas cada.</p>
+  </div>
+</main>
+
+<main class="wrap" id="marketview" hidden>
+  <div class="mk">
+    <div class="mk-top">
+      <div class="mk-wallet"><i class="coin big" aria-hidden="true"></i><div><small>SUAS POKEMOEDAS</small><b class="num coinval">...</b></div></div>
+      <div class="mk-bag"><small>SUA BOLSA</small><div class="sf-balls" id="mkballs" role="img"></div>
+        <div class="mk-baginfo"><span id="mkbagtxt">30 / 30 BOLAS</span><span id="mktimer"></span></div></div>
+    </div>
+    <div class="mk-msg" id="mkmsg" aria-live="polite">Bem-vindo ao Market! Escolha o item e a quantidade.</div>
+    <div class="mk-store"><div class="mk-awning"></div><div class="mk-sign">POKE MARKET</div><div class="mk-shelf" id="mkshelf"></div></div>
+    <div class="mk-store"><div class="mk-awning green"></div><div class="mk-sign">ITENS DE BATALHA</div><div class="mk-shelf items" id="mkitems"></div></div>
+    <a class="lx-banner" href="#luxo"><b>POKELUXO</b><span>Roupas para Pikachu e Furfrou: troque um do PC + PokéMoedas.</span><i aria-hidden="true">→</i></a>
+    <div class="mk-how"><h3>COMO GANHAR POKEMOEDAS</h3>
+      <ul>
+        <li><b>QUEM E ESSE POKEMON?</b><span class="g">+5 por acerto</span><span>Até 300 moedas por dia.</span></li>
+        <li><b>BATALHA DE CARTAS</b><span class="g">+100 por vitória</span><span>Até 1.000 moedas por dia (10 vitórias).</span></li>
+        <li><b>SAFARI FUJAO</b><span class="g">+1 a cada 50 pontos</span><span>Até 60 por fuga e 300 por dia.</span></li>
+        <li><b>CAPTURA</b><span class="g">+10 por captura</span><span>+15 se for uma espécie nova no PC e +50 se for brilhante.</span></li>
+      </ul>
+      <div class="mk-today" id="mktoday"></div>
+    </div>
+    <p class="note">Os itens de batalha vão para a Bag (no máximo 10 de cada) e são usados na Batalha de cartas. A bolsa guarda no máximo 30 bolas no total. Comprar quando as bolas acabaram cancela a espera da recarga; se elas acabarem de novo, a recarga grátis de 12 horas recomeça. Todo treinador começa com 100 PokéMoedas. O saldo e as compras ficam no servidor.</p>
+  </div>
+</main>
+
+<main class="wrap" id="luxoview" hidden>
+  <div class="lx">
+    <div class="lx-top">
+      <div class="mk-wallet"><i class="coin big" aria-hidden="true"></i><div><small>SUAS POKEMOEDAS</small><b class="num coinval">...</b></div></div>
+      <div class="lx-intro"><b>POKELUXO</b><span>Boutique de roupas. Troque um Pokémon do seu PC + PokéMoedas pela versão com roupa da mesma espécie.</span></div>
+    </div>
+    <div class="mk-msg" id="lxmsg" aria-live="polite">Bem-vindo à PokéLuxo!</div>
+    <div class="lx-trade" id="lxtrade" hidden></div>
+    <div class="lx-store"><div class="lx-awning"></div><div class="mk-sign lx-sign">POKELUXO</div><div id="lxshop"></div></div>
+    <p class="note">Como funciona: escolha uma roupa, depois o Pokémon do PC que vai vestir (precisa ser da mesma espécie e não pode ser brilhante). Você paga em PokéMoedas e o Pokémon continua seu, com o mesmo apelido, amizade e lugar no time, agora com a roupa. Os preços e a troca são conferidos no servidor. Sprites: PokeAPI.</p>
+  </div>
+</main>
+
+<main class="wrap" id="fugaview" hidden>
+  <div class="fg">
+    <div class="fg-top gtop" data-tip-anchor>
+      <button class="gback" aria-label="Sair"><span aria-hidden="true">←</span> Sair</button>
+      <span class="fg-who" id="fgwho">CARREGANDO...</span>
+      <span class="fg-best" id="fgbest">RECORDE 0</span>
+      <button class="btn" id="fgpause" disabled>Pausar</button>
+      <button class="gopt gm-btn" aria-label="Mais opções" aria-expanded="false"><span aria-hidden="true">⋯</span></button><div class="gm-box"><button class="btn" id="fgswap" title="Sortear outro Pokémon">Trocar</button></div>
+    </div>
+    <div class="fg-stage" id="fgstage"><canvas id="fgcv" width="240" height="360" role="img" aria-label="Safari fujão: o seu Pokémon embaixo foge das bolas que o treinador lança de cima."></canvas></div>
+    <div class="fg-msg" id="fgmsg" aria-live="polite"></div>
+    <p class="note fg-keys"><b>Celular:</b> arraste o dedo em qualquer lugar da tela (o Pokémon anda junto, sem ficar embaixo do dedo). <b>Computador:</b> o Pokémon segue o mouse, ou use <b>setas</b>/<b>WASD</b> (<b>Shift</b> anda devagar). <b>P</b> ou <b>Esc</b> pausa.</p>
+    <p class="note">Você é um Pokémon selvagem no Safari e um treinador quer te capturar. Você começa no 1º estágio e evolui com o tempo (aos 35 e aos 85 segundos), ganhando um golpe mais forte do seu tipo: raios de fogo, água e gelo, choques, ondas psíquicas, bolas sombrias, folhas, rochas, lâminas de ar, estrelas e mais. O PP Up que cai do céu aumenta o poder do golpe (até o nível 5); ser pego tira 1 nível. Raramente cai um <b>Cogumelo Max</b>: por 8 segundos o Pokémon vira Mega, Gigantamax ou Dinamax (se não tiver Mega nem Gigantamax), fica gigante e invencível, destrói as bolas encostando nelas, solta ondas de choque e ataca com força máxima. Ele lança Safari Balls e Poké Balls, depois Great Balls (rápidas e mais resistentes), Ultra Balls (perseguem você) e bolas que quicam nas paredes; depois de 30 segundos todas aguentam um golpe a mais. De tempos em tempos vem uma chuva de bolas blindadas (contorno vermelho, não quebram): ache o buraco para passar. O seu Pokémon ataca sozinho: destrua as bolas (+5 a +15) e acerte o treinador para encher a barra de tontura (+50 e ele para de lançar por 2 segundos; depois fica alguns segundos imune). Só o pontinho branco no meio do Pokémon conta para ser pego. Pegue a Oran Berry (+1 vida) e a Smoke Ball (5 s de fumaça que destrói as bolas). São 3 vidas: cada bola que te pega balança e você escapa, mas a terceira é GOTCHA. Pontos: 10 por segundo de fuga mais os bônus. Cada 50 pontos vale 1 PokéMoeda (até 60 por fuga e 300 por dia; fugas com menos de 15 segundos não pagam). O recorde entra no Ranking.</p>
+  </div>
+</main>
+
+<main class="wrap" id="eggview" hidden>
+  <div class="eg">
+    <div class="eg-stage" id="egstage">
+      <div class="eg-glow" aria-hidden="true"></div>
+      <div class="eg-nest" aria-hidden="true"></div>
+      <button class="eg-egg" id="egegg" aria-label="Seu ovo"></button>
+      <img class="eg-mon" id="egmon" alt="" hidden>
+      <div class="fieldmsg" id="egmsg" aria-live="polite">Carregando o ovo...</div>
+    </div>
+    <aside class="eg-side">
+      <h3>OVO DE HOJE</h3>
+      <div class="eg-steps" id="egsteps" role="img"></div>
+      <div class="eg-count" id="egcount">0 / 20 PASSOS</div>
+      <button class="btn primary eg-hatch" id="eghatch" hidden>Chocar o ovo!</button>
+      <div class="eg-next" id="egnext"></div>
+      <div class="eg-how">
+        <b>COMO DAR PASSOS</b>
+        <button data-go="captura"><span>CAPTURA</span><i>+1 por bola lançada</i></button>
+        <button data-go="batalha"><span>BATALHA</span><i>+5 por partida terminada</i></button>
+        <button data-go="jogo"><span>QUEM E?</span><i>+1 por acerto</i></button>
+        <button data-go="mapa"><span>MAPA</span><i>+1 a cada 25 passos</i></button>
+      </div>
+      <div class="eg-last" id="eglast"></div>
+    </aside>
+  </div>
+  <p class="note">Todo dia chega um ovo novo (à meia-noite de Brasília). Com 20 passos ele está pronto para chocar: nasce um Pokémon aleatório que vai direto para o seu PC, com 1 chance em 128 de ser brilhante (o dobro da Captura). Lendários e míticos não saem de ovo. Um ovo por dia: depois de chocar, o próximo chega à meia-noite. Se você não completar os passos hoje, eles continuam valendo amanhã. O ovo e os passos ficam guardados na sua conta.</p>
+</main>
+
+<main class="wrap" id="bagview" hidden>
+  <div class="bg">
+    <aside class="bg-side">
+      <div class="bg-art"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="11" y="2" width="10" height="2" fill="#1a1a1a"/><rect x="9" y="4" width="3" height="5" fill="#1a1a1a"/><rect x="20" y="4" width="3" height="5" fill="#1a1a1a"/>
+        <rect x="4" y="8" width="24" height="22" fill="#1a1a1a"/><rect x="5" y="9" width="22" height="20" fill="#e0862f"/>
+        <rect x="5" y="9" width="22" height="8" fill="#c96a1c"/><rect x="7" y="10" width="4" height="2" fill="#f0a65a"/><rect x="5" y="17" width="22" height="1" fill="#1a1a1a"/>
+        <rect x="14" y="14" width="4" height="6" fill="#1a1a1a"/><rect x="15" y="15" width="2" height="4" fill="#ffd34d"/>
+        <rect x="8" y="21" width="16" height="7" fill="#1a1a1a"/><rect x="9" y="22" width="14" height="5" fill="#c96a1c"/><rect x="9" y="22" width="14" height="1" fill="#f0a65a"/>
+        <rect x="2" y="13" width="2" height="12" fill="#1a1a1a"/><rect x="28" y="13" width="2" height="12" fill="#1a1a1a"/>
+      </svg></div>
+      <div class="bg-who"><small>POKEMOEDAS</small><span><i class="coin" aria-hidden="true"></i><b class="coinval">...</b></span></div>
+      <div class="bg-who"><small>ITENS NA BAG</small><b id="bgtotal">0</b></div>
+      <button class="btn primary" id="bgmarket">Comprar no Market</button>
+      <button class="btn" id="bgbattle">Ir para a Batalha</button>
+    </aside>
+    <div class="bg-main">
+      <div class="bg-pocket">
+        <h3>ITENS DE BATALHA <small>ATE 10 DE CADA</small></h3>
+        <div class="bg-list" id="bgitems" role="list"></div>
+      </div>
+      <div class="bg-pocket">
+        <h3>POKE BOLAS <small id="bgballtxt">0 / 30</small></h3>
+        <div class="bg-list" id="bgballs" role="list"></div>
+      </div>
+      <div class="mk-msg" id="bgmsg" aria-live="polite">Toque num item para ver o que ele faz.</div>
+    </div>
+  </div>
+  <p class="note bg-note">Use os itens na Batalha de cartas: na sua vez, toque em BOLSA, escolha o item e depois a carta. Usar um item gasta o turno, como trocar de Pokémon. Você acha itens nas moitas da Captura e compra no Market com PokéMoedas.</p>
+</main>
+
+<main class="wrap" id="pcview" hidden>
+  <div class="pc">
+    <div class="pc-main">
+      <div class="pc-head"><button class="icon" id="pcprev" aria-label="Caixa anterior">◀</button><div class="pc-box" id="pcbox">CAIXA 1</div><button class="icon" id="pcnext" aria-label="Próxima caixa">▶</button></div>
+      <div class="pc-grid" id="pcgrid" role="listbox" aria-label="Pokémon da caixa"></div>
+      <div class="pc-tools"><span id="pccount">0 POKEMON</span>
+        <select id="pcsort" aria-label="Ordenar o PC"><option value="new">Mais recentes</option><option value="dex">Nº da Pokédex</option><option value="name">Nome</option><option value="fr">Amizade</option></select></div>
+    </div>
+    <aside class="pc-side" id="pcside" aria-live="polite"></aside>
+  </div>
+</main>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Ficha do Pokémon" role="dialog">
+  <div class="dhead">
+    <button class="icon" id="dprev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg></button>
+    <button class="icon" id="dnext" aria-label="Próximo"><svg viewBox="0 0 24 24"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg></button>
+    <div class="t" id="dtitle"></div>
+    <button class="icon" id="dclose" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
+  </div>
+  <div id="dbody"></div>
+</aside>
+
+
+<script src="config.js"></script>
+<script src="js/treinadores.js"></script>
+<script src="js/core.js"></script>
+<script src="js/pokedex.js"></script>
+<script src="js/navegacao.js"></script>
+<script src="js/hub.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/batalha.js"></script>
+<script src="js/efeitos.js"></script>
+<script src="js/musica.js"></script>
+<script src="js/perfil-ranking.js"></script>
+<script src="js/captura-fx.js"></script>
+<script src="js/captura.js"></script>
+<script src="js/pc.js"></script>
+<script src="js/itens-bolsa.js"></script>
+<script src="js/market.js"></script>
+<script src="js/luxo.js"></script>
+<script src="js/ginasios.js"></script>
+<script src="js/liga.js"></script>
+<script src="js/amigos.js"></script>
+<script src="js/ovo.js"></script>
+<script src="js/mundo.js"></script>
+<script src="js/pixel.js"></script>
+<script src="js/pokeanim.js"></script>
+<script src="js/pixellab.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/fuga.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

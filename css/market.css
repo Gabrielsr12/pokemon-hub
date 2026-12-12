@@ -1,0 +1,62 @@
+/* ===== PokéMoedas + Market ===== */
+.coin{display:inline-block;width:16px;height:16px;flex:none;border-radius:50%;vertical-align:-3px;position:relative;
+  background:radial-gradient(circle at 34% 32%,#fff6c4 0 16%,transparent 18%),radial-gradient(circle,#ffd34d 0 56%,#e0a91f 58% 100%);border:2px solid #1a1a1a;box-shadow:inset -2px -2px 0 rgba(0,0,0,.18)}
+.coin::after{content:"P";position:absolute;inset:0;display:grid;place-items:center;font-family:"Press Start 2P",monospace;font-size:7px;line-height:1;color:#7a5200;padding-top:1px}
+.coin.big{width:34px;height:34px;border-width:3px}.coin.big::after{font-size:14px}
+.cointoast{position:fixed;left:50%;top:86px;z-index:76;display:flex;align-items:center;gap:8px;padding:9px 14px;background:#0b1530;border:3px solid #ffd34d;border-radius:10px;
+  box-shadow:4px 4px 0 #000;font-family:"Press Start 2P",monospace;font-size:10px;line-height:1.4;color:#ffd34d;pointer-events:none;white-space:nowrap}
+.sf-coins{display:flex;align-items:center;gap:6px}.sf-coins .coinval{color:var(--accent)}
+.mk{max-width:980px;margin:18px auto 70px;display:flex;flex-direction:column;gap:14px}
+.mk-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px}
+.mk-wallet,.mk-bag{background:var(--panel);border:3px solid var(--line);box-shadow:4px 4px 0 #000;padding:12px 14px;border-radius:10px;min-width:0}
+.mk-wallet{display:flex;align-items:center;gap:12px}
+.mk-wallet small,.mk-bag small{display:block;font-family:var(--f-pix);font-size:8px;line-height:1.6;color:var(--muted)}
+.mk-wallet b{font-size:34px;line-height:1;color:var(--accent)}
+.mk-bag{display:flex;flex-direction:column;gap:6px}
+.mk-bag .sf-balls{flex:none}
+.mk-bag .sf-balls .ball{width:14px;height:14px}
+.mk-baginfo{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--f-pix);font-size:8px;line-height:1.7;color:var(--accent)}
+.mk-baginfo #mktimer{color:var(--muted)}
+.mk-store{position:relative;background:var(--panel);border:4px solid #000;box-shadow:0 0 0 4px var(--line),8px 8px 0 4px #000;border-radius:14px;overflow:hidden}
+.mk-awning{height:34px;background:repeating-linear-gradient(90deg,#ef4a3f 0 34px,#f3f3f3 34px 68px);border-bottom:4px solid #000;position:relative}
+.mk-awning::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:10px;background:radial-gradient(circle at 17px 0,#ef4a3f 0 10px,transparent 11px) 0 0/68px 10px repeat-x,radial-gradient(circle at 51px 0,#f3f3f3 0 10px,transparent 11px) 0 0/68px 10px repeat-x}
+.mk-sign{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:2;background:#13224d;color:#ffd34d;border:3px solid #000;border-radius:8px;box-shadow:3px 3px 0 #000;
+  padding:6px 12px;font-family:"Press Start 2P",monospace;font-size:11px;letter-spacing:.06em;white-space:nowrap}
+.mk-shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:30px 16px 16px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 2px,transparent 2px 24px)}
+.mk-item{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--bg);border:3px solid var(--line);border-radius:10px;box-shadow:4px 4px 0 #000;padding:14px 10px 12px;min-width:0}
+.mk-item .ball{width:54px;height:54px;border-width:3px;--accent:#ef4a3f;animation:hfloat 3s ease-in-out infinite}
+.mk-item .ball::after{width:16px;height:16px;border-width:3px}
+.mk-item:nth-child(2) .ball{animation-delay:-1s}.mk-item:nth-child(3) .ball{animation-delay:-2s}
+.mk-item h3{font-family:var(--f-pix);font-size:10px;line-height:1.5;color:var(--fg);margin:4px 0 0}
+.mk-item p{margin:0;color:var(--muted);font-size:14px;line-height:1.35;min-height:2.7em}
+.mk-price{display:flex;align-items:center;gap:6px;font-family:var(--f-pix);font-size:10px;color:var(--accent)}
+.mk-price small{font-size:7px;color:var(--muted)}
+.mk-own{font-family:var(--f-pix);font-size:7px;line-height:1.6;color:var(--muted)}
+.mk-qty{display:flex;align-items:center;gap:6px}
+.mk-qty button{width:34px;height:34px;padding:0;font-family:var(--f-pix);font-size:12px;background:var(--panel);color:var(--fg);border:3px solid var(--line);border-radius:8px;box-shadow:2px 2px 0 #000;cursor:pointer}
+.mk-qty button:disabled{opacity:.35;cursor:not-allowed}
+.mk-qty .n{min-width:40px;font-size:24px;color:var(--fg)}
+.mk-qty .max{width:auto;padding:0 8px;font-size:8px}
+.mk-buy{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.mk-buy:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.mk-item.bump{animation:bump .5s steps(4)}
+.mk-msg{background:#f4f1e4;color:#1a1a1a;border:3px solid #1a1a1a;border-radius:10px;padding:10px 14px;min-height:46px;font-family:"Pixelify Sans",sans-serif;font-size:16px;font-weight:600;line-height:1.3;box-shadow:4px 4px 0 #000}
+.mk-how{background:var(--panel);border:3px solid var(--line);border-radius:10px;box-shadow:4px 4px 0 #000;padding:12px 16px}
+.mk-how h3{font-family:var(--f-pix);font-size:10px;color:var(--accent);margin:0 0 8px;line-height:1.5}
+.mk-how ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mk-how li{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted);line-height:1.35}
+.mk-how li b{font-family:var(--f-pix);font-size:8px;line-height:1.6;color:var(--fg);font-weight:400}
+.mk-how li span.g{font-family:var(--f-pix);font-size:9px;color:var(--accent)}
+.mk-today{margin-top:10px;font-family:var(--f-pix);font-size:7px;line-height:1.7;color:var(--muted)}
+@media (max-width:760px){
+  .mk-top{grid-template-columns:1fr}
+  .mk-shelf{grid-template-columns:1fr;padding-top:28px}
+  .mk-item{display:grid;grid-template-columns:64px minmax(0,1fr);text-align:left;align-items:center;column-gap:12px}
+  .mk-item .ball{grid-row:span 3;justify-self:center}
+  .mk-item h3,.mk-item p,.mk-item .mk-price,.mk-item .mk-own{grid-column:2}
+  .mk-item p{min-height:0}
+  .mk-item .mk-qty,.mk-item .mk-buy{grid-column:1 / -1;justify-self:center}
+  .mk-how ul{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.mk-item .ball{animation:none!important}}
+
