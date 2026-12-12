@@ -1,0 +1,174 @@
+// ---------- Batalha contra amigos (assíncrona): times registrados com Pokémon do PC
+const Duel = (() => {
+  const D = { team: null, list: [], log: [], build: null, q: '', startAt: 0, loading: false };
+  const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
+  const ids = () => ({ p_profile: Rank.me.id, p_secret: Rank.me.secret });
+  const one = x => Array.isArray(x) ? x[0] : x;
+  const nm = sid => (S.byId.get(sid) || [0, '#' + sid])[1];
+  const tot = sid => (S.byId.get(sid) || [0, 0, 0, 0, [0]])[4].reduce((a, b) => a + b, 0);
+  const sprite = (sid, sh) => `<img src="${S.front[sid] || ''}" alt="${esc(nm(sid))}" title="${esc(nm(sid))}${sh ? ' (brilhante)' : ''}">`;
+  const rec = (w, l) => `${w}V ${l}D`;
+  const full = t => t && (t.catches || t.species || []).length === 5;
+
+  // sem a migração 0017 as colunas de pontos não existem: tenta de novo sem elas
+  const api2 = url => Rank.api(url).catch(() => Rank.api(url.replace(/,rating(_delta)?|,rated/g, '')));
+  const pts = r => `${Number(r ?? 1000).toLocaleString('pt-BR')} pontos`;
+  async function loadMine(){
+    D.team = null;
+    if (!online()) return;
+    try { D.team = one(await api2(`pokehub_teams?select=catches,species,shiny,atk_wins,atk_losses,def_wins,def_losses,rating&profile_id=eq.${Rank.me.id}`)) || null; }
+    catch (e) { console.warn('amigos', e.message); }
+  }
+  async function loadList(){
+    if (!online()) return;
+    const q = D.q.trim().replace(/[^\p{L}\p{N}_ .-]/gu, '');
+    const f = q ? `&nickname=ilike.*${encodeURIComponent(q)}*` : '';
+    try { D.list = (await api2(`pokehub_team_board?select=profile_id,nickname,avatar,species,shiny,def_wins,def_losses,atk_wins,rating&profile_id=neq.${Rank.me.id}${f}&order=updated_at.desc&limit=40`)) || []; }
+    catch (e) { console.warn('amigos', e.message); D.list = null; }
+  }
+  async function loadLog(){
+    if (!online()) return;
+    const me = Rank.me.id;
+    try { D.log = (await api2(`pokehub_duel_log?select=id,challenger,challenger_nick,defender,defender_nick,won,result,coins,ended_at,rated,rating_delta&or=(challenger.eq.${me},defender.eq.${me})&order=ended_at.desc&limit=12`)) || []; }
+    catch (e) { console.warn('amigos', e.message); D.log = []; }
+  }
+  async function show(){
+    Gym.mode = 'duel'; Gym.tabs();
+    if (location.hash !== '#amigos') history.replaceState(null, '', '#amigos');
+    $('#battleview .bt').hidden = true; $('#gymmap').hidden = true; $('#duelview').hidden = false;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (!online()) {
+      $('#dumy').innerHTML = '<div class="rnote">A batalha contra amigos precisa do servidor online (Supabase). Publique o site com o banco configurado para registrar times e desafiar outros treinadores.</div>';
+      $('#dulist').innerHTML = $('#dulog').innerHTML = ''; return;
+    }
+    $('#dumy').innerHTML = '<div class="rnote">Carregando o seu time...</div>'; $('#dulist').innerHTML = '<div class="rnote">Carregando treinadores...</div>';
+    await Promise.all([loadMine(), loadList(), loadLog()]);
+    drawMine(); drawList(); drawLog();
+  }
+  function drawMine(){
+    const t = D.team, box = $('#dumy');
+    const slots = full(t) ? t.species.map((s, i) => `<span class="du-slot${t.shiny[i] ? ' sh' : ''}">${sprite(s, t.shiny[i])}</span>`).join('')
+      : Array.from({ length: 5 }, (_, i) => t && t.species[i] ? `<span class="du-slot">${sprite(t.species[i], t.shiny[i])}</span>` : '<span class="du-slot empty">?</span>').join('');
+    box.innerHTML = `<div class="du-card"><div class="du-who">${Rank.me ? avatarImg(Rank.me.avatar) : ''}<span><b>SEU TIME</b><small>${!t ? 'Nenhum time registrado ainda.' : full(t) ? `${pts(t.rating)} · Ataque ${rec(t.atk_wins, t.atk_losses)} · Defesa ${rec(t.def_wins, t.def_losses)}` : 'Time incompleto: um Pokémon foi solto do PC.'}</small></span></div>
+      <div class="du-slots">${slots}</div>
+      <button class="btn${full(t) ? '' : ' primary'}" id="dubuildbtn">${t ? 'Trocar o time' : 'Montar time'}</button></div>`;
+    $('#dubuildbtn').addEventListener('click', openBuild);
+  }
+  function drawList(){
+    const box = $('#dulist');
+    if (D.list === null) { box.innerHTML = '<div class="rnote">Não foi possível carregar os treinadores agora.</div>'; return; }
+    if (!D.list.length) { box.innerHTML = `<div class="rnote">${D.q ? 'Nenhum treinador com time registrado tem esse apelido.' : 'Nenhum outro treinador registrou um time ainda. Chame os amigos!'}</div>`; return; }
+    const can = full(D.team);
+    box.innerHTML = D.list.map(r => `<div class="du-row"><div class="du-who">${avatarImg(r.avatar) || ''}<span><b>${esc(r.nickname)}</b><small>${pts(r.rating)} · Defesa ${rec(r.def_wins, r.def_losses)}</small></span></div>
+      <span class="du-mini">${r.species.map((s, i) => sprite(s, r.shiny[i])).join('')}</span>
+      <button class="btn primary" data-duel="${r.profile_id}" ${can ? '' : 'disabled title="Registre o seu time primeiro"'}>Desafiar</button></div>`).join('')
+      + (can ? '' : '<div class="rnote">Registre o seu time para poder desafiar.</div>');
+  }
+  function drawLog(){
+    const box = $('#dulog'), me = Rank.me && Rank.me.id;
+    if (!D.log.length) { box.innerHTML = '<div class="rnote">Nenhum duelo ainda.</div>'; return; }
+    box.innerHTML = D.log.map(d => {
+      const mine = d.challenger === me, won = mine ? d.won : !d.won;
+      const txt = mine ? `Você ${d.won ? 'venceu' : d.result === 'desistencia' ? 'desistiu contra' : 'perdeu para'} o time de <b>${esc(d.defender_nick)}</b>${d.coins ? ` · +${d.coins} moedas` : ''}`
+                       : `<b>${esc(d.challenger_nick)}</b> desafiou o seu time e ${d.won ? 'venceu' : d.result === 'desistencia' ? 'desistiu' : 'perdeu'}`;
+      const dl = d.rated ? (mine ? d.rating_delta : -d.rating_delta) : 0;
+      return `<div class="du-ev ${won ? 'w' : 'l'}"><i>${won ? 'V' : 'D'}</i><span>${txt}${dl ? ` · <b class="du-pts ${dl > 0 ? 'up' : 'dn'}">${dl > 0 ? '+' : ''}${dl} pontos</b>` : ''}</span><small>${new Date(d.ended_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></div>`;
+    }).join('');
+  }
+
+  // ----- montar o time com Pokémon do PC
+  async function openBuild(){
+    const box = $('#dubuild'); box.hidden = false;
+    if (!Safari.loaded) { box.innerHTML = '<div class="rnote">Abrindo o PC...</div>'; await Safari.load(); }
+    const have = new Set(Safari.catches.map(c => c.id));
+    D.build = { sel: full(D.team) ? D.team.catches.filter(id => have.has(id)) : [], q: '' };
+    drawBuild();
+    box.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  }
+  function drawBuild(){
+    const box = $('#dubuild'), b = D.build, all = Safari.catches;
+    if (!all.length) { box.innerHTML = '<div class="rnote">Seu PC está vazio. Capture Pokémon na Captura ou choque o Ovo diário para montar um time.</div><div class="fbtns"><button class="btn" data-db="close">Fechar</button></div>'; return; }
+    const q = b.q.trim().toLowerCase();
+    const list = all.filter(c => !q || nm(c.species).toLowerCase().includes(q) || (c.nickname || '').toLowerCase().includes(q)).slice(0, 300);
+    const byId = new Map(all.map(c => [c.id, c]));
+    box.innerHTML = `<div class="du-bhead"><b>MONTE SEU TIME (${b.sel.length}/5)</b>
+        <div class="du-slots">${Array.from({ length: 5 }, (_, i) => { const c = byId.get(b.sel[i]); return c ? `<button class="du-slot" data-rm="${c.id}" aria-label="Tirar ${esc(Safari.label(c))}">${sprite(c.species, c.shiny)}</button>` : '<span class="du-slot empty">?</span>'; }).join('')}</div>
+        <div class="du-bact"><input type="search" id="dubq" placeholder="Filtrar o PC" value="${esc(b.q)}" aria-label="Filtrar Pokémon do PC"><button class="btn" data-db="auto">Sugerir os 5 mais fortes</button></div></div>
+      <div class="du-pc">${list.map(c => `<button class="du-mon${b.sel.includes(c.id) ? ' on' : ''}" data-c="${c.id}" aria-pressed="${b.sel.includes(c.id)}">${sprite(c.species, c.shiny)}<span>${esc(Safari.label(c))}</span>${c.shiny ? '<i class="du-sh">★</i>' : ''}</button>`).join('')}</div>
+      ${all.length > list.length && !q ? `<div class="rnote">Mostrando 300 de ${all.length}. Use o filtro para achar os outros.</div>` : ''}
+      <div class="perr" id="duerr" role="alert"></div>
+      <div class="fbtns"><button class="btn" data-db="close">Cancelar</button><button class="btn primary" data-db="save" ${b.sel.length === 5 ? '' : 'disabled'}>Registrar time</button></div>`;
+    const qi = $('#dubq'); qi.addEventListener('input', () => { b.q = qi.value; const pos = qi.selectionStart; drawBuild(); const n = $('#dubq'); n.focus(); n.setSelectionRange(pos, pos); });
+  }
+  $('#dubuild').addEventListener('click', async e => {
+    const b = D.build; if (!b) return;
+    const m = e.target.closest('[data-c]'), rm = e.target.closest('[data-rm]'), a = e.target.closest('[data-db]');
+    if (m) { const id = +m.dataset.c, i = b.sel.indexOf(id); if (i >= 0) b.sel.splice(i, 1); else if (b.sel.length < 5) b.sel.push(id); else { Music.fx('nope'); return; } Music.blip(i >= 0 ? 440 : 880, .04); drawBuild(); return; }
+    if (rm) { b.sel = b.sel.filter(x => x !== +rm.dataset.rm); Music.blip(440, .04); drawBuild(); return; }
+    if (!a) return;
+    if (a.dataset.db === 'close') { $('#dubuild').hidden = true; D.build = null; return; }
+    if (a.dataset.db === 'auto') {
+      const best = new Map();
+      for (const c of Safari.catches) { const cur = best.get(c.species); if (!cur || (c.shiny && !cur.shiny)) best.set(c.species, c); }
+      b.sel = [...best.values()].sort((x, y) => tot(y.species) - tot(x.species)).slice(0, 5).map(c => c.id);
+      if (b.sel.length < 5) for (const c of Safari.catches) { if (b.sel.length >= 5) break; if (!b.sel.includes(c.id)) b.sel.push(c.id); }
+      Music.blip(990, .05); drawBuild(); return;
+    }
+    if (a.dataset.db === 'save') {
+      a.disabled = true; $('#duerr').textContent = '';
+      try {
+        const r = one(await Rank.rpc('pokehub_team_set', { ...ids(), p_catches: b.sel }));
+        D.team = { ...(D.team || { atk_wins: 0, atk_losses: 0, def_wins: 0, def_losses: 0 }), catches: [...b.sel], species: r.species, shiny: r.shiny };
+        $('#dubuild').hidden = true; D.build = null; Music.fx('item'); drawMine(); drawList();
+      } catch (err) { a.disabled = false; $('#duerr').textContent = /nao encontrado/.test(err.message || '') ? 'Um desses Pokémon não está mais no seu PC.' : 'Não foi possível registrar o time agora. Tente de novo.'; }
+    }
+  });
+  let qt = 0;
+  $('#dusearch').addEventListener('input', e => { D.q = e.target.value; clearTimeout(qt); qt = setTimeout(async () => { await loadList(); drawList(); }, 300); });
+  $('#dulist').addEventListener('click', e => { const b = e.target.closest('[data-duel]'); if (b && !b.disabled) challenge(b.dataset.duel, b); });
+
+  async function challenge(opp, btn){
+    if (!online() || D.loading) return;
+    D.loading = true; if (btn) { btn.disabled = true; btn.textContent = 'Abrindo...'; }
+    await whenIdle();
+    let r;
+    try { r = one(await Rank.rpc('pokehub_duel_start', { ...ids(), p_opponent: opp })); }
+    catch (e) {
+      D.loading = false; Music.fx('nope'); if (btn) { btn.disabled = false; btn.textContent = 'Desafiar'; }
+      const msg = /primeiro/.test(e.message || '') ? 'Registre o seu time primeiro.' : /sem time/.test(e.message || '') ? 'Esse treinador não tem mais um time completo.' : 'Sem conexão com o servidor. Tente de novo.';
+      $('#dulist').insertAdjacentHTML('afterbegin', `<div class="rnote">${msg}</div>`); return;
+    }
+    D.loading = false;
+    B.gym = null; B.league = null;
+    B.duel = { id: r.duel_id, opp, nickname: r.nickname, avatar: r.avatar, my: r.my_team, their: r.their_team };
+    Gym.mode = 'duel'; Gym.tabs(); Gym.showBt(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
+    newMatch();
+  }
+  function stageStart(){ D.startAt = Date.now(); }
+  async function finish(won){
+    if (won) { const left = 21000 - (Date.now() - D.startAt); if (left > 0) await new Promise(z => setTimeout(z, left)); }
+    try { return one(await Rank.rpc('pokehub_duel_end', { ...ids(), p_duel: B.duel.id, p_won: !!won })); } catch (e) { console.warn('amigos', e.message); return null; }
+  }
+  function end(won, box){
+    const d = B.duel, opp = d.opp;
+    const title = won ? `Você venceu o time de ${d.nickname}!` : `O time de ${d.nickname} venceu`;
+    box.innerHTML = `<div class="final"><h2 style="color:${won ? 'var(--good)' : 'var(--bad)'}">${esc(title)}</h2>
+      <span>${won ? `Você nocauteou os ${B.cpu.length} Pokémon do time com ${alive(B.you).length} dos seus ainda de pé.` : `Todos os seus Pokémon desmaiaram. O time de ${esc(d.nickname)} ainda tinha ${alive(B.cpu).length} de pé.`}</span>
+      <span id="dures" class="mk-price" style="justify-content:center">${won ? '<i class="coin"></i>' : ''}Registrando o duelo...</span><span class="eggline" id="begg"></span>
+      <div class="fbtns"><button class="btn${won ? '' : ' primary'}" id="duagain">Revanche</button><button class="btn${won ? ' primary' : ''}" id="duback">Voltar aos amigos</button></div></div>`;
+    finish(won).then(r => {
+      const el = $('#dures'); if (!el) return;
+      if (!r) { el.textContent = 'Sem conexão com o servidor: o duelo não foi registrado.'; return; }
+      if (r.reason) { el.textContent = { rapido: 'Vitória rápida demais: este duelo não valeu.', sem_partida: 'Este duelo não está mais aberto no servidor.' }[r.reason] || 'O duelo não valeu.'; return; }
+      if (r.gained) Market.credit(r.gained, r.coins);
+      if (D.team) { D.team.atk_wins = r.atk_wins; D.team.atk_losses = r.atk_losses; if (r.rating != null) D.team.rating = r.rating; }
+      el.innerHTML = (won ? '<i class="coin"></i>' : '') + (won ? (r.gained ? `+${r.gained} PokéMoedas! ` : 'Vitória registrada (sem PokéMoedas: limite do dia ou já pago contra este treinador hoje). ') : 'Derrota registrada. ') + (r.rating == null ? '' : r.rated ? `Ranking: ${r.delta > 0 ? '+' : ''}${r.delta} pontos (agora ${r.rating}). ` : `Ranking: sem pontos (já valeu um duelo contra este treinador hoje). Você tem ${r.rating}. `) + `Seu placar de ataque: ${rec(r.atk_wins, r.atk_losses)}.`;
+    });
+    $('#duagain').addEventListener('click', () => { if (!B.busy) challenge(opp); });
+    $('#duback').addEventListener('click', () => { if (!B.busy) { B.duel = null; show(); } });
+    Egg.step('battle').then(r => { const el = $('#begg'); if (el && r) el.innerHTML = Egg.line(r, 'Duelo terminado'); });
+    say(title);
+  }
+  return { show, end, stageStart, challenge };
+})();
+

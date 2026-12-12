@@ -1,0 +1,293 @@
+// ---------- perfil do treinador + ranking (Supabase)
+const Rank = (() => {
+  const CFG = window.POKEHUB_CONFIG || {};
+  const online = !!(CFG.supabaseUrl && CFG.supabaseKey);
+  const AVATARS = [25, 1, 4, 7, 133, 152, 155, 158, 252, 255, 258, 393];
+  let me = null;
+  try { me = JSON.parse(store.get('pokehub-profile') || 'null'); } catch (e) {}
+  // recordes e Pokédex guardados por conta: cada perfil tem as suas chaves neste navegador
+  let localBest = {}, seen = new Set();
+  const pkey = n => n + ':' + (me && me.id || 'local');
+  function loadLocal(){
+    // versão antiga guardava tudo junto no navegador: passa uma vez para o perfil que está aqui agora
+    if (me && store.get('pokehub-best') != null && store.get(pkey('pokehub-best')) == null) {
+      store.set(pkey('pokehub-best'), store.get('pokehub-best')); store.set(pkey('pokehub-seen'), store.get('pokehub-seen') || '[]');
+      try { localStorage.removeItem('pokehub-best'); localStorage.removeItem('pokehub-seen'); localStorage.removeItem('dex-best'); } catch (e) {}
+    }
+    try { localBest = JSON.parse(store.get(pkey('pokehub-best')) || '{}') || {}; } catch (e) { localBest = {}; }
+    try { seen = new Set(JSON.parse(store.get(pkey('pokehub-seen')) || '[]')); } catch (e) { seen = new Set(); }
+  }
+  loadLocal();
+
+  async function api(path, opts = {}){
+    const headers = { apikey: CFG.supabaseKey, 'Content-Type': 'application/json' };
+    if (/^eyJ/.test(CFG.supabaseKey)) headers.Authorization = 'Bearer ' + CFG.supabaseKey;
+    const res = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + path, { ...opts, headers: { ...headers, ...(opts.headers || {}) } });
+    const txt = await res.text(); let body = null; try { body = txt ? JSON.parse(txt) : null; } catch (e) {}
+    if (!res.ok) { const err = new Error((body && body.message) || res.statusText); err.code = body && body.code; throw err; }
+    return body;
+  }
+  const rpc = (fn, args) => api('rpc/' + fn, { method: 'POST', body: JSON.stringify(args) });
+
+  // ----- modal de perfil (criar, editar, entrar com apelido + chave)
+  const modal = document.createElement('div'); modal.className = 'pmodal'; modal.hidden = true;
+  modal.innerHTML = `<div class="pbox" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+    <h2 id="ptitle">NOVO TREINADOR</h2>
+    <p class="pintro" id="pintro">Crie seu perfil para entrar no ranking.</p>
+    <label for="pnick" class="plabel">Apelido</label>
+    <input id="pnick" maxlength="16" autocomplete="username" placeholder="Ex.: Gabriel" spellcheck="false" autocapitalize="off">
+    <div id="pkeywrap" class="pkeywrap">
+      <label for="pkey" class="plabel" id="pkeylbl">Chave de segurança</label>
+      <div class="pkeyrow"><input id="pkey" type="password" maxlength="64" autocomplete="new-password" spellcheck="false" autocapitalize="off"><button type="button" class="btn" id="pshow" aria-pressed="false">Ver</button></div>
+      <p class="phint" id="pkeyhint"></p>
+    </div>
+    <div id="pavwrap"><div class="plabel">Escolha seu parceiro</div><div class="pav" id="pav"></div></div>
+    <div class="perr" id="perr" role="alert"></div>
+    <div class="pact"><button class="btn" id="pcancel">Voltar</button><button class="btn primary" id="pok">Começar</button></div>
+    <button type="button" class="plink" id="pswitch"></button>
+    <button type="button" class="plink pout" id="pout">Sair desta conta neste navegador</button>
+  </div>`;
+  document.body.appendChild(modal);
+  let pick = AVATARS[0], after = null, editing = false, mode = 'new', outArmed = false;
+  const saveMe = () => store.set('pokehub-profile', JSON.stringify(me));
+  function drawAv(){
+    const btn = (a, label) => `<button class="${a === pick ? 'on' : ''}${isTrainerAv(a) ? ' tr' : ''}" type="button" data-av="${a}" aria-label="${esc(label)}" aria-pressed="${a === pick}">${avatarImg(a) || a}</button>`;
+    $('#pav').innerHTML = `<span class="pavh">POKEMON</span>` + AVATARS.map(a => btn(a, S.byId.get(a)?.[1] || '')).join('')
+      + `<span class="pavh">TREINADORES</span>` + TRAINER_AVATARS.map((t, i) => btn(2001 + i, 'Treinador ' + t)).join('');
+  }
+  $('#pav').addEventListener('click', e => { const b = e.target.closest('[data-av]'); if (b) { pick = +b.dataset.av; drawAv(); beep(990, .04); } });
+  $('#pshow').addEventListener('click', () => { const k = $('#pkey'), show = k.type === 'password'; k.type = show ? 'text' : 'password'; $('#pshow').textContent = show ? 'Ocultar' : 'Ver'; $('#pshow').setAttribute('aria-pressed', show); });
+  // mode: 'new' (criar perfil), 'edit' (editar o perfil deste navegador), 'login' (entrar com apelido + chave)
+  function modeTo(m){
+    mode = m; editing = m === 'edit'; outArmed = false;
+    const T = { new: 'NOVO TREINADOR', edit: 'EDITAR PERFIL', login: 'ENTRAR NA CONTA' };
+    $('#ptitle').textContent = T[m];
+    $('#pintro').textContent = !online ? 'Crie seu perfil. Nesta versão os recordes ficam só neste navegador; o ranking online funciona na versão publicada na Vercel.'
+      : m === 'login' ? 'Digite o apelido e a chave de segurança da sua conta. Seus Pokémon, moedas e recordes vêm junto.'
+      : m === 'new' ? 'Crie seu perfil para entrar no ranking. Com a chave de segurança você entra nesta conta em qualquer navegador.'
+      : 'Mude o apelido, o parceiro ou a chave de segurança.';
+    $('#pkeywrap').hidden = !online;
+    $('#pavwrap').hidden = m === 'login';
+    $('#pswitch').hidden = !online || m === 'edit';
+    $('#pswitch').textContent = m === 'login' ? 'Ainda não tenho conta: criar perfil' : 'Já tenho conta: entrar com apelido e chave';
+    $('#pout').hidden = !online || m !== 'edit';
+    $('#pout').textContent = 'Sair desta conta neste navegador';
+    $('#pok').textContent = m === 'login' ? 'Entrar' : m === 'edit' ? 'Salvar' : 'Começar';
+    const k = $('#pkey'); k.value = ''; k.type = 'password'; $('#pshow').textContent = 'Ver';
+    k.autocomplete = m === 'login' ? 'current-password' : 'new-password';
+    $('#pkeylbl').textContent = m === 'edit' ? (me && me.hasKey ? 'Nova chave de segurança' : 'Crie sua chave de segurança') : 'Chave de segurança';
+    k.placeholder = m === 'edit' && me && me.hasKey ? 'Deixe em branco para manter' : m === 'login' ? '' : '6 ou mais caracteres';
+    $('#pkeyhint').textContent = m === 'login' ? 'Esqueceu a chave? Abra o jogo no navegador onde você já joga e crie uma nova em Editar.'
+      : m === 'edit' && !(me && me.hasKey) ? 'Sua conta ainda não tem chave. Crie uma para poder entrar nela em outro celular ou computador.'
+      : 'Guarde a chave: é com ela e o apelido que você entra em outro navegador.';
+    $('#perr').textContent = '';
+  }
+  function ask(next, edit = false, login = false){
+    after = next;
+    modeTo(edit ? 'edit' : login ? 'login' : 'new');
+    $('#pnick').value = me && edit ? me.nickname : ''; pick = me ? me.avatar : AVATARS[0];
+    drawAv(); modal.hidden = false; setTimeout(() => $('#pnick').focus(), 30);
+  }
+  function close(){ modal.hidden = true; after = null; }
+  $('#pswitch').addEventListener('click', () => { modeTo(mode === 'login' ? 'new' : 'login'); beep(660); $('#pnick').focus(); });
+  $('#pcancel').addEventListener('click', () => { const wasEdit = editing; close(); if (!wasEdit && location.hash !== '#menu' && location.hash !== '') location.hash = 'menu'; });
+  modal.addEventListener('keydown', e => { if (e.key === 'Escape') $('#pcancel').click(); if (e.key === 'Enter' && (e.target.id === 'pnick' || e.target.id === 'pkey')) $('#pok').click(); e.stopPropagation(); });
+  $('#pout').addEventListener('click', async () => {
+    if (!me) return;
+    if (!outArmed) {
+      outArmed = true;
+      $('#pout').textContent = me.hasKey ? 'Toque de novo para sair' : 'Sem chave você não volta a esta conta! Toque de novo para sair mesmo assim';
+      return;
+    }
+    try { if (me.secret) await rpc('pokehub_logout', { p_profile: me.id, p_secret: me.secret }); } catch (e) {}
+    try { localStorage.removeItem('pokehub-profile'); } catch (e) {}
+    location.hash = 'menu'; location.reload();
+  });
+  function finish(){
+    saveMe(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
+    const next = after, wasNew = !editing; close(); drawChip(); if (wasNew) { loadLocal(); pullScores(); pushSeen(); hooks.forEach(f => f()); } if (next) next();
+  }
+  const keyOk = k => k.length >= 6 && k.length <= 64;
+  $('#pok').addEventListener('click', async () => {
+    const nick = $('#pnick').value.trim(), key = $('#pkey').value;
+    if (nick.length < 3) { $('#perr').textContent = 'O apelido precisa ter pelo menos 3 letras.'; return; }
+    if (!/^[\p{L}\p{N}_ .-]+$/u.test(nick)) { $('#perr').textContent = 'Use só letras, números, espaço, ponto, hífen ou _.'; return; }
+    if (online && mode === 'login' && !key) { $('#perr').textContent = 'Digite a sua chave de segurança.'; return; }
+    if (online && mode === 'new' && !keyOk(key)) { $('#perr').textContent = 'A chave precisa ter de 6 a 64 caracteres.'; return; }
+    if (online && mode === 'edit' && key && !keyOk(key)) { $('#perr').textContent = 'A chave precisa ter de 6 a 64 caracteres.'; return; }
+    $('#pok').disabled = true; $('#perr').textContent = '';
+    try {
+      if (online && mode === 'login') {
+        const r = await rpc('pokehub_login', { p_nickname: nick, p_key: key }); const row = Array.isArray(r) ? r[0] : r;
+        if (!row || row.status !== 'ok') {
+          $('#perr').textContent = !row ? 'Não foi possível entrar agora.'
+            : row.status === 'locked' ? `Muitas tentativas erradas. Espere ${Math.max(1, Math.ceil(row.wait_s / 60))} min e tente de novo.`
+            : row.status === 'nokey' ? 'Essa conta ainda não tem chave. Crie a chave em Editar, no navegador onde você já joga.'
+            : 'Apelido ou chave errados.';
+          beep(220, .12); return;
+        }
+        me = { id: row.id, secret: row.secret, nickname: row.nickname, avatar: row.avatar, hasKey: true };
+        editing = false; finish(); return;
+      }
+      if (online) {
+        if (mode === 'edit' && me && me.secret) await rpc('pokehub_update_profile', { p_profile: me.id, p_secret: me.secret, p_nickname: nick, p_avatar: pick });
+        else { const r = await rpc('pokehub_create_profile', { p_nickname: nick, p_avatar: pick }); const row = Array.isArray(r) ? r[0] : r; me = { id: row.id, secret: row.secret, hasKey: false }; }
+        me.nickname = nick; me.avatar = pick; saveMe();
+        if (key) {
+          try { await rpc('pokehub_set_key', { p_profile: me.id, p_secret: me.secret, p_key: key }); me.hasKey = true; }
+          catch (err) {
+            console.warn('chave', err && err.message);
+            if (mode === 'edit') { $('#perr').textContent = 'O perfil foi salvo, mas a chave não. Tente de novo em instantes.'; drawChip(); return; }
+          }
+        }
+      } else if (!me) me = { id: 'local' };
+      if (!online) { me.nickname = nick; me.avatar = pick; }
+      finish();
+    } catch (err) {
+      console.warn('perfil', err && err.message);
+      $('#perr').textContent = err.code === '23505' ? 'Esse apelido já está em uso. Se a conta é sua, toque em "Já tenho conta" abaixo.' : err.code === '23514' && isTrainerAv(pick) ? 'O servidor ainda não aceita avatares de treinador (falta rodar a migração 0012). Escolha um Pokémon por enquanto.' : 'Não foi possível salvar o perfil agora. Verifique a conexão e tente de novo.';
+    } finally { $('#pok').disabled = false; }
+  });
+  // perfis antigos: descobre se já têm chave (para o botão "Criar chave" aparecer)
+  async function checkKey(){
+    if (!online || !me || !me.secret || me.hasKey) return;
+    try { const has = await rpc('pokehub_key_status', { p_profile: me.id, p_secret: me.secret }); me.hasKey = !!has; saveMe(); drawChip(); } catch (e) {}
+  }
+  setTimeout(checkKey, 800);
+
+  // ----- foto do treinador no canto do menu: abre o painel do perfil
+  function drawChip(){
+    const c = $('#pchip'); if (!c) return;
+    const needKey = online && me && me.hasKey === false;
+    c.innerHTML = me ? (avatarImg(me.avatar) || '<b>?</b>') + (needKey ? '<i class="hb-dot" title="Crie sua chave de segurança"></i>' : '') : '<b>?</b>';
+    c.classList.toggle('nome', !me);
+    c.setAttribute('aria-label', me ? `Perfil de ${me.nickname}` : 'Criar perfil ou entrar');
+    if (!panel.hidden && panelView === 'me') drawProfile();
+    try { Market.paint(); } catch (e) {}
+  }
+
+  // ----- painel (perfil do treinador e Hall da Fama)
+  const panel = document.createElement('div'); panel.className = 'ppanel'; panel.hidden = true;
+  panel.innerHTML = '<div class="ppbox" role="dialog" aria-modal="true" aria-label="Perfil do treinador"><button class="ppx" type="button" aria-label="Fechar">✕</button><div class="ppbody" id="ppbody"></div></div>';
+  document.body.appendChild(panel);
+  let panelView = 'me', panelBack = null;
+  const closePanel = () => { panel.hidden = true; if (panelBack) { const f = panelBack; panelBack = null; try { f.focus(); } catch (e) {} } };
+  panel.addEventListener('click', e => { if (e.target === panel || e.target.closest('.ppx')) closePanel(); });
+  panel.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closePanel(); } });
+  function openPanel(view){
+    panelView = view; panelBack = document.activeElement; panel.hidden = false; beep(990, .05);
+    if (view === 'hall') drawHall(); else drawProfile();
+    setTimeout(() => panel.querySelector('.ppx').focus(), 20);
+  }
+  async function drawHall(){
+    const b = $('#ppbody'); b.innerHTML = '<div class="rnote">Carregando o Hall da Fama...</div>';
+    const h = await League.hallHtml(); if (panelView !== 'hall' || panel.hidden) return;
+    b.innerHTML = (Rank.me ? '<button class="btn pp-back" type="button" id="ppback">‹ Perfil</button>' : '') + h;
+    const bk = $('#ppback'); if (bk) bk.addEventListener('click', () => openPanel('me'));
+  }
+  const sec = (t, html) => `<section class="pp-sec"><h3>${t}</h3>${html}</section>`;
+  const stat = (v, l, cls = '') => `<div class="pp-stat${cls}"><b class="num">${v}</b><small>${l}</small></div>`;
+  async function drawProfile(){
+    const b = $('#ppbody');
+    if (!me) {
+      b.innerHTML = `<div class="pp-hero"><span class="pp-av nome"><b>?</b></span><div><h2>SEM PERFIL</h2><p>Crie um treinador para guardar Pokémon, moedas e entrar no ranking.</p></div></div>
+        <div class="pp-act"><button class="btn primary" id="pnew">Criar perfil</button>${online ? '<button class="btn" id="plogin">Entrar com apelido e chave</button>' : ''}</div>`;
+      $('#pnew').addEventListener('click', () => { closePanel(); ask(null); });
+      const lg = $('#plogin'); if (lg) lg.addEventListener('click', () => { closePanel(); ask(null, false, true); });
+      return;
+    }
+    const needKey = online && me.hasKey === false;
+    const safe = f => { try { return f(); } catch (e) { return 0; } };
+    const badges = GYMS.map((g, i) => { const on = safe(() => Gym.has(i + 1)); return `<span class="pp-badge${on ? ' on' : ''}" title="Insígnia ${esc(g.badge)} (${esc(g.leader)})">${badgeArt(i + 1, on)}<small>${esc(g.badge)}</small></span>`; }).join('');
+    const titles = safe(() => League.titles);
+    const pc = safe(() => Safari.catches.length), species = safe(() => Safari.count);
+    b.innerHTML = `<div class="pp-hero"><span class="pp-av">${avatarImg(me.avatar) || ''}</span><div><small>TREINADOR</small><h2>${esc(me.nickname)}</h2>
+        <button class="btn${needKey ? ' primary' : ''}" id="pedit">${needKey ? 'Criar chave de segurança' : 'Editar perfil'}</button></div></div>
+      <div class="pp-stats pp-top">${stat('<i class="coin" aria-hidden="true"></i><span class="coinval">...</span>', 'PokéMoedas')}<span id="pppvp">${stat('...', 'Pontos de batalha')}${stat('-', 'Posição')}${stat('-', 'Vitórias / derrotas')}</span></div>
+      ${sec(`INSÍGNIAS <span>${safe(() => Gym.count)}/8</span>`, `<div class="pp-badges">${badges}</div>`)}
+      ${sec('LIGA POKÉMON', `<div class="pp-row"><span class="pp-cup">${CUP_ICO}</span><span>${titles ? `Campeão ${titles} ${titles > 1 ? 'vezes' : 'vez'}` : 'Ainda sem título. Vença os 8 ginásios para entrar na Liga.'}</span><button class="btn" id="pphall">Hall da Fama</button></div>`)}
+      ${sec('COLEÇÃO', `<div class="pp-stats">${stat(pc, 'Pokémon no PC')}${stat(species, 'espécies')}${stat(Math.max(seen.size, server && server.dex || 0), 'vistos na Pokédex')}</div>`)}
+      ${sec('RECORDES', `<div class="pp-stats">${stat(best('battle'), 'Batalha contra a CPU')}${stat(best('quiz'), 'Quem é? (sequência)')}${stat(best('fuga'), 'Safari fujão')}</div>`)}`;
+    $('#pedit').addEventListener('click', () => { closePanel(); ask(null, true); });
+    $('#pphall').addEventListener('click', () => openPanel('hall'));
+    try { Market.paint(); } catch (e) {}
+    const r = await myPvp(); const box = $('#pppvp'); if (!box || panel.hidden) return;
+    box.innerHTML = stat(r ? r.rating : '-', 'Pontos de batalha') + stat(r && r.position ? r.position + 'º' : '-', 'Posição') + stat(r ? `${r.wins} / ${r.losses}` : '0 / 0', 'Vitórias / derrotas');
+  }
+  // pontos de batalha do treinador (duelos contra jogadores)
+  async function myPvp(){
+    if (!online || !me || !me.id) return null;
+    try {
+      const one = x => Array.isArray(x) ? x[0] : x;
+      const r = one(await api(`pokehub_pvp_board?select=rating,wins,losses,position&profile_id=eq.${me.id}`));
+      if (r) return r;
+      const t = one(await api(`pokehub_teams?select=rating&profile_id=eq.${me.id}`));
+      return { rating: t && t.rating != null ? t.rating : 1000, wins: 0, losses: 0, position: null };
+    } catch (e) { return null; }
+  }
+  $('#pchip').addEventListener('click', () => openPanel('me'));
+
+  // ----- pontuação
+  async function submit(game, score, finished = true){
+    score = Math.max(0, Math.round(score));
+    if (score > (localBest[game] || 0)) { localBest[game] = score; store.set(pkey('pokehub-best'), JSON.stringify(localBest)); }
+    if (!online || !me || !me.secret || game === 'dex' || game === 'safari' || game === 'fuga') return;   // Pokédex, Captura e Safari fujão são contados no banco
+    try { await rpc('pokehub_submit_score', { p_profile: me.id, p_secret: me.secret, p_game: game, p_score: score, p_finished: finished }); } catch (e) { console.warn('ranking', e.message); }
+  }
+  // recordes da conta que estão no servidor (valem em qualquer navegador)
+  let server = null;
+  async function pullScores(){
+    server = null;
+    if (!online || !me || !me.id) return null;
+    try {
+      const rows = await api(`pokehub_scores?select=game,best&profile_id=eq.${me.id}`);
+      server = {}; for (const r of rows || []) server[r.game] = r.best;
+      for (const g of ['quiz', 'battle', 'fuga']) if ((server[g] || 0) > (localBest[g] || 0)) localBest[g] = server[g];
+      store.set(pkey('pokehub-best'), JSON.stringify(localBest));
+      try { drawScore(); } catch (e) {}
+    } catch (e) { console.warn('ranking', e.message); }
+    return server;
+  }
+  const best = g => localBest[g] || 0;
+  const hooks = [];
+  async function setAvatar(av){
+    if (!me) return;
+    if (online && me.secret) await rpc('pokehub_update_profile', { p_profile: me.id, p_secret: me.secret, p_nickname: me.nickname, p_avatar: av });
+    me.avatar = av; store.set('pokehub-profile', JSON.stringify(me)); drawChip();
+  }
+  let seenTimer = 0;
+  async function pushSeen(){
+    if (!online || !me || !me.secret || !seen.size) return;
+    try { const n = await rpc('pokehub_dex_seen', { p_profile: me.id, p_secret: me.secret, p_species: [...seen] }); if (server) server.dex = n; }
+    catch (e) { console.warn('pokedex', e.message); }
+  }
+  function sawPokemon(sid){
+    if (!me || seen.has(sid)) return; seen.add(sid); store.set(pkey('pokehub-seen'), JSON.stringify([...seen]));
+    submit('dex', seen.size, false);
+    clearTimeout(seenTimer); seenTimer = setTimeout(pushSeen, 1500);
+  }
+  if (me) setTimeout(() => { pullScores(); pushSeen(); }, 900);
+
+  // ----- tela de ranking: só a Batalha de cartas contra jogadores (pontos de batalha, migração 0017)
+  async function drawRanking(){
+    const box = $('#rankbody'); if (!box) return;
+    if (!online) { box.innerHTML = '<div class="rnote">O ranking online aparece quando o site está publicado com o Supabase configurado (veja o README do projeto).</div>'; return; }
+    box.innerHTML = '<div class="rnote">Carregando ranking...</div>';
+    try {
+      const [rows, mine] = await Promise.all([
+        api('pokehub_pvp_board?select=profile_id,nickname,avatar,rating,wins,losses,species,shiny,position&order=rating.desc,wins.desc&limit=100'),
+        myPvp()]);
+      const team = r => (r.species || []).map((id, i) => S.front[id] ? `<img src="${(r.shiny || [])[i] && S.shiny[id] ? S.shiny[id] : S.front[id]}" alt="${esc((S.byId.get(id) || [0, ''])[1])}" loading="lazy">` : '').join('');
+      const you = !me ? '' : `<div class="rk-you">${avatarImg(me.avatar) || ''}<span><b>${esc(me.nickname)}</b><small>${mine && mine.position ? `${mine.position}º lugar · ${mine.wins} V / ${mine.losses} D` : 'Você ainda não duelou. Registre um time e desafie outro treinador.'}</small></span>
+        <span class="rk-pts num">${mine ? mine.rating : '-'}<small>pontos</small></span><button class="btn primary" id="rkduel">Duelar</button></div>`;
+      box.innerHTML = you + (rows.length ? `<ol class="rlist">${rows.map(r => `<li class="${me && r.profile_id === me.id ? 'me' : ''}${r.position <= 3 ? ' top' + r.position : ''}">
+          <span class="rpos num">${r.position}</span>${avatarImg(r.avatar) || '<span></span>'}
+          <span class="rnick">${esc(r.nickname)}<small>${r.wins} V · ${r.losses} D</small></span><span class="rteam">${team(r)}</span><span class="rscore num">${r.rating}</span></li>`).join('')}</ol>`
+        : '<div class="rnote">Ninguém duelou ainda. Registre seu time em Batalha › Amigos e seja o primeiro do ranking!</div>');
+      const d = $('#rkduel'); if (d) d.addEventListener('click', () => { location.hash = 'amigos'; });
+    } catch (e) { box.innerHTML = '<div class="rnote">Não foi possível carregar o ranking agora. Tente de novo em instantes. Se você administra o site, confira se a migração 0017 foi rodada no Supabase.</div>'; }
+  }
+
+  return { get me(){ return me; }, ask, drawChip, submit, sawPokemon, drawRanking, online, api, rpc, setAvatar, best, myPvp, openPanel, onProfile: f => hooks.push(f) };
+})();
+

@@ -1,0 +1,70 @@
+/* batalha no celular: mão em grade (sem leque), tudo tocável e cabendo na tela */
+.pcard .tmini{display:none}
+@media (hover:none){
+  .pcard:hover:not(:disabled):not(:focus-visible){transform:translateX(var(--x)) translateY(var(--y)) rotate(var(--r));box-shadow:4px 4px 0 #000;border-color:var(--line);z-index:var(--z)}
+  .pcard.onfield:hover{border-color:var(--good);transform:translateX(var(--x)) translateY(calc(var(--y) + 26px)) rotate(var(--r))}
+}
+@media (max-width:760px),(max-height:500px){
+  #battleview .bt{margin:8px auto calc(84px + env(safe-area-inset-bottom,0px));gap:10px}
+  #battleview .bt-score{flex-wrap:nowrap;gap:6px}
+  #battleview .bt-score .pts{font-size:9px;gap:6px}
+  #battleview .cpuhand{gap:3px;flex-wrap:nowrap}
+  #battleview .cpuhand .ball{width:13px;height:13px;border-width:2px}
+  #battleview .cpuhand .ball::after{width:3px;height:3px;border-width:1px}
+  #battleview .fieldmsg{font-size:9px;line-height:1.7;padding:7px 10px;min-height:0}
+  #battleview .hud{padding:3px 6px;box-shadow:2px 2px 0 rgba(0,0,0,.5)}
+  #battleview .hud .row{font-size:8px}
+  #battleview .hud .hpn{font-size:10px;margin-top:0}
+  #battleview .prompt{font-size:8px;line-height:1.8}
+  #battleview .prompt:empty{display:none}
+  #battleview .moves{gap:8px}
+  #battleview .moves:empty{display:none}
+  #battleview .bitems .ilist{gap:6px}
+  #battleview .bitems .ibtn{font-size:7px;padding:6px 6px;gap:5px;box-shadow:2px 2px 0 #000}
+  #battleview .bitems .ibtn .iico{width:18px;height:18px}
+  #battleview .bitems .ilist .ibtn{flex-wrap:wrap;row-gap:4px}
+  #battleview .bitems .ilist .ibtn .inm{order:3;flex:1 1 100%;white-space:normal;font-size:6px;line-height:1.3}
+  #battleview .bitems .bagbtn{font-size:9px;padding:8px}
+  #battleview .bitems .ipick{font-size:7px;padding:5px 6px 5px 8px;gap:6px}
+  #battleview .mbtn{padding:7px 8px 7px 14px;gap:3px;box-shadow:3px 3px 0 #000;min-height:52px;justify-content:center}
+  #battleview .mbtn strong{font-size:15px}
+  #battleview .mbtn .mi{font-size:11px;gap:5px}
+  #battleview .mbtn .mi .type{font-size:6px;padding:3px 4px 2px}
+  #battleview .mbtn .mi .num + .num,#battleview .mbtn .mi .hint.n{display:none}
+  #battleview .mbtn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+  #battleview .hand{height:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0;overflow:visible;max-width:620px;width:100%;margin-inline:auto}
+  #battleview .pcard{position:relative;left:auto;bottom:auto;width:auto;min-width:0;margin:0;padding:4px 4px 5px;gap:3px;transform:none!important;z-index:auto!important;
+    box-shadow:3px 3px 0 #000;border-width:2px;transition:border-color .15s,opacity .2s}
+  #battleview .pcard:not(:disabled){border-color:var(--accent)}
+  #battleview .pcard:active:not(:disabled){transform:translate(2px,2px)!important;box-shadow:1px 1px 0 #000}
+  #battleview .pcard.onfield{border-color:var(--good);box-shadow:0 0 0 2px var(--good),3px 3px 0 #000}
+  #battleview .pcard .art{height:44px;border-radius:4px}
+  #battleview .pcard .art img{max-height:40px}
+  #battleview .pcard .nm{font-size:10px;text-align:center}
+  #battleview .pcard .types{display:none}
+  #battleview .pcard .tmini{display:flex;gap:2px;justify-content:center}
+  #battleview .pcard .tmini i{font-style:normal;font-family:var(--f-pix);font-size:6px;line-height:1;color:#fff;padding:3px 2px 2px;text-shadow:1px 1px 0 rgba(0,0,0,.6);border-radius:2px}
+  #battleview .pcard .hp{height:5px;margin-top:1px}
+  #battleview .pcard .st{display:block;font-size:9px;text-align:center;line-height:1.1}
+  #battleview .pcard .st span:not(:first-child){display:none}
+  #battleview .pcard .res{left:2px;right:2px;top:2px;text-align:center;font-size:5px;padding:3px 1px;z-index:1}
+  #battleview #bround{font-size:8px;flex:1 1 100%}
+  #battleview .log{max-height:120px;font-size:13px}
+  #battleview .note{font-size:12px}
+  #battleview .final h2{font-size:14px}
+  #battleview .final .btn{width:100%}
+}
+@media (max-width:380px){
+  #battleview .pcard .nm{font-size:9px}
+  #battleview .mbtn strong{font-size:13px}
+  #battleview .mbtn .mi .hint{font-size:10px}
+}
+@media (max-width:760px) and (orientation:portrait){
+  #battleview .field{aspect-ratio:16/11}
+  body:has(#battleview:not([hidden])) .sndbtn{width:38px;height:38px;opacity:.9}
+  body:has(#battleview:not([hidden])) .sndbtn svg{width:20px;height:20px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  #battleview .field{aspect-ratio:auto;height:min(62vh,300px);max-height:none}
+}
+

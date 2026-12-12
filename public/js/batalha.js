@@ -1,0 +1,282 @@
+// ---------- battle
+const B = { started:false, busy:false, phase:'idle', you:[], cpu:[], ay:null, ac:null, back:{}, item:null, bagOpen:false, gym:null, league:null, duel:null };
+// oponentes da batalha livre: classe de treinador (sprite do Showdown) e cenário sorteados a cada partida
+const FOES = [
+  { spr: 'youngster', name: 'Jovem Léo' }, { spr: 'lass', name: 'Moça Bia' }, { spr: 'hiker', name: 'Montanhista Beto' },
+  { spr: 'fisherman', name: 'Pescador Zé' }, { spr: 'swimmerf', name: 'Nadadora Lia' }, { spr: 'camper', name: 'Campista Davi' },
+  { spr: 'picnicker', name: 'Campista Ana' }, { spr: 'acetrainer', name: 'Ás Rafa' }, { spr: 'acetrainerf', name: 'Ás Carla' },
+  { spr: 'blackbelt', name: 'Faixa-preta Kenji' }, { spr: 'beauty', name: 'Beldade Luna' }, { spr: 'psychic', name: 'Médium Caio' },
+  { spr: 'scientist', name: 'Cientista Otto' }, { spr: 'sailor', name: 'Marinheiro Gil' }, { spr: 'gentleman', name: 'Cavalheiro Hugo' },
+  { spr: 'pokemaniac', name: 'Pokémaníaco Nico' }, { spr: 'psychicf', name: 'Médium Sol' }, { spr: 'scientistf', name: 'Cientista Vera' }];
+const foe = () => B.gym ? `Líder ${GYMS[B.gym - 1].leader}` : B.league ? League.who(B.league.stage) : B.duel ? B.duel.nickname : B.foeT ? B.foeT.name : 'A CPU';
+const foeShort = () => B.gym ? GYMS[B.gym - 1].leader : B.league ? LEAGUE[B.league.stage - 1].name : B.duel ? B.duel.nickname : B.foeT ? B.foeT.name.split(' ').pop() : 'CPU';
+const foeSpr = () => B.gym ? GYMS[B.gym - 1].spr : B.league ? LEAGUE[B.league.stage - 1].spr : B.foeT ? B.foeT.spr : 'unknown';
+// imagem do oponente: sprite de treinador, ou o avatar do amigo no duelo
+const foeImg = cls => B.duel ? (avatarImg(B.duel.avatar, cls) || SPR.trainerImg('unknown', { cls })) : SPR.trainerImg(foeSpr(), { cls });
+const whenIdle = async () => { while (B.busy) await new Promise(r => setTimeout(r, 120)); };
+let backP = null;
+const getBack = () => backP || (backP = lazy('data/back.json').catch(() => ({})));
+const sleep = ms => new Promise(r => setTimeout(r, ms / (+$('#bspeed').value || 1)));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function randomHand(n, exclude){
+  const pool = S.index.filter(r => !r[6].includes('F') && S.front[r[0]] && !exclude.has(r[0]));
+  const out = new Set(); while (out.size < n) out.add(pool[Math.floor(Math.random()*pool.length)][0]); return [...out];
+}
+const lvStat = (b, i, L = 50) => i === 0 ? Math.floor((2*b+31)*L/100) + L + 10 : Math.floor((2*b+31)*L/100) + 5;
+async function fighter(id, lv = 50){
+  const r = S.byId.get(id); const d = await getDetail(id);
+  const set = (d.mvs.find(([, l]) => l.some(x => x[1] === 1)) || d.mvs[0] || ['', []])[1];
+  const learned = set.filter(x => x[1] === 1 && x[2] <= 50).sort((a, b) => b[2] - a[2]).map(x => x[0]);
+  const ids = []; for (const m of learned) { const mv = S.dict.moves[m]; if (mv && mv.p && mv.c !== 'status' && !ids.includes(m)) ids.push(m); if (ids.length >= 4) break; }
+  if (!ids.length) ids.push(33);
+  const st = r[4].map((b, i) => lvStat(b, i, lv));
+  return { id, lv, name: r[1], types: r[3], st, raw: r[4], hp: st[0], max: st[0], moves: ids.map(m => ({ id: m, ...S.dict.moves[m] })) };
+}
+const eff = (mt, types) => types.reduce((m, t) => m * (S.dict.chart[mt]?.[t] ?? 1), 1);
+function damage(a, d, mv, roll = true){
+  const phys = mv.c === 'physical';
+  const A = phys ? a.st[1] : a.st[3], D = phys ? d.st[2] : d.st[4];
+  const base = Math.floor(Math.floor(Math.floor(2*(a.lv || 50)/5 + 2) * mv.p * A / D) / 50) + 2;
+  const stab = a.types.includes(mv.t) ? 1.5 : 1, e = eff(mv.t, d.types);
+  const crit = roll && Math.random() < 1/16 ? 1.5 : 1;
+  const rnd = roll ? 0.85 + Math.random() * 0.15 : 0.925;
+  return { dmg: e === 0 ? 0 : Math.max(1, Math.floor(base * stab * e * crit * rnd)), e, crit: crit > 1 };
+}
+function pickMove(a, d){
+  const scored = a.moves.map(m => ({ m, v: damage(a, d, m, false).dmg * ((m.a ?? 100) / 100) })).sort((x, y) => y.v - x.v);
+  return Math.random() < 0.75 ? scored[0].m : scored[Math.floor(Math.random() * scored.length)].m;
+}
+function log(html){ const l = $('#blog'); l.insertAdjacentHTML('beforeend', `<div>${html}</div>`); l.scrollTop = l.scrollHeight; }
+function say(t){ $('#bmsg').textContent = t; }
+const hpCol = p => p > 50 ? 'var(--good)' : p > 20 ? 'var(--warn)' : 'var(--bad)';
+function setHP(side, f){
+  const pct = Math.max(0, f.hp / f.max * 100); const bar = $(side === 'you' ? '#bhpy' : '#bhpc');
+  bar.style.width = pct + '%'; bar.style.background = hpCol(pct);
+  if (side === 'you') $('#bhpny').textContent = `${Math.max(0, f.hp)} / ${f.max}`;
+}
+const alive = team => team.filter(f => f.hp > 0);
+
+// fan of cards
+function drawHand(){
+  const n = B.you.length, mid = (n - 1) / 2, narrow = innerWidth < 620;
+  const spread = narrow ? 44 : 118, rot = narrow ? 6 : 8;
+  const pickable = f => B.item ? !B.busy && canUse(B.item, f) : f.hp > 0 && f !== B.ay && !B.busy && (B.phase === 'pick' || B.phase === 'move');
+  $('#bhand').classList.toggle('locked', B.busy || B.phase === 'over');
+  $('#bhand').innerHTML = B.you.map((f, i) => {
+    const o = i - mid, pct = f.hp / f.max * 100;
+    const label = f.hp <= 0 ? '<span class="res" style="background:var(--bad)">FORA</span>' : f === B.ay ? '<span class="res" style="background:var(--good)">EM CAMPO</span>' : '';
+    return `<button class="pcard${f.hp <= 0 ? ' ko' : ''}${f === B.ay ? ' onfield' : ''}${B.item && pickable(f) ? ' target' : ''}" data-b="${i}" ${pickable(f) ? '' : 'disabled'}
+      style="--x:${o * spread}px;--y:${Math.abs(o) ** 1.6 * 9}px;--r:${o * rot}deg;--z:${i + 1}" aria-label="${esc(f.name)}, ${f.hp} de ${f.max} PS">
+      ${label}<div class="art"><img src="${S.front[f.id]}" alt=""></div>
+      <span class="nm">${esc(f.name)}</span><span class="types">${f.types.map(typeTag).join('')}</span><span class="tmini">${f.types.map(t => `<i style="background:${tcol(t)}">${esc((TYPE_PT[t]||t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').slice(0,3).toUpperCase())}</i>`).join('')}</span>
+      <div class="hp"><i style="width:${Math.max(0, pct)}%;background:${hpCol(pct)}"></i></div>
+      <div class="st"><span>PS <b>${Math.max(0, f.hp)}/${f.max}</b></span><span>Vel <b>${f.st[5]}</b></span><span>Atq <b>${f.st[1]}</b></span><span>At.E <b>${f.st[3]}</b></span></div></button>`;
+  }).join('');
+}
+function drawTeams(){
+  const balls = team => team.map(f => `<span class="ball${f.hp <= 0 ? ' gone' : ''}" title="${esc(f.name)}"></span>`).join('');
+  $('#bteamy').innerHTML = balls(B.you);
+  $('#bteamc').innerHTML = B.cpu.map(f => `<span class="ball${f.hp <= 0 ? ' gone' : ''}"></span>`).join('');
+}
+function drawMoves(){
+  const box = $('#bmoves');
+  if (B.phase !== 'move' || !B.ay || !B.ac) { box.innerHTML = ''; return; }
+  box.innerHTML = B.ay.moves.map((m, i) => {
+    const e = eff(m.t, B.ac.types); const stab = B.ay.types.includes(m.t);
+    const hint = e === 0 ? ['Sem efeito', 'var(--muted)'] : e > 1 ? ['Super efetivo', 'var(--good)'] : e < 1 ? ['Pouco efetivo', 'var(--warn)'] : ['Normal', 'var(--muted)'];
+    return `<button class="mbtn" data-m="${i}" style="--mt:${tcol(m.t)}" ${B.busy ? 'disabled' : ''}><strong>${esc(m.n)}</strong>
+      <span class="mi">${typeTag(m.t)}<span class="num">Poder ${m.p}${stab ? ' ×1,5' : ''}</span><span class="num">Prec. ${m.a != null ? m.a + '%' : '—'}</span><span class="hint${e === 1 ? ' n' : ''}" style="color:${hint[1]}">${hint[0]}</span></span></button>`;
+  }).join('');
+}
+// itens da Bag na batalha: escolher o item, depois a carta; gasta o turno
+const canUse = (k, f) => { const it = ITEMS[k]; return !!it && (it.revive ? f.hp <= 0 : f.hp > 0 && f.hp < f.max); };
+function drawItems(){
+  const box = $('#bitems');
+  if (B.phase !== 'move' || !B.ay || !B.ac || (B.busy && !B.item)) { box.innerHTML = ''; return; }
+  if (B.item) {
+    const it = ITEMS[B.item];
+    box.innerHTML = `<div class="ipick"><span class="iico" aria-hidden="true">${it.icon}</span><span>${esc(it.pix)}: ESCOLHA A CARTA</span><button class="btn" data-icancel>Cancelar</button></div>`;
+    return;
+  }
+  if (!B.bagOpen) {
+    box.innerHTML = `<button class="ibtn bagbtn" data-bag ${B.busy ? 'disabled' : ''}><span class="iico" aria-hidden="true">${BAG_ICON}</span>BOLSA <b>${Bag.total()}</b></button>`;
+    return;
+  }
+  box.innerHTML = `<div class="ilist">${ITEM_KEYS.map(k => { const it = ITEMS[k], n = Bag.count(k);
+    return `<button class="ibtn" data-it="${k}" ${n ? '' : 'disabled'} title="${esc(it.desc)}"><span class="iico" aria-hidden="true">${it.icon}</span><span class="inm">${esc(it.pix)}</span><b>x${n}</b></button>`; }).join('')}
+    <button class="ibtn iclose" data-bag>FECHAR</button></div>`;
+}
+$('#bitems').addEventListener('click', e => {
+  if (B.busy) return;
+  if (e.target.closest('[data-icancel]')) { B.item = null; Music.blip(330, .05); drawAll(); return; }
+  if (e.target.closest('[data-bag]')) { B.bagOpen = !B.bagOpen; Music.blip(B.bagOpen ? 880 : 440, .05); drawAll(); return; }
+  const b = e.target.closest('[data-it]'); if (!b || b.disabled) return;
+  const k = b.dataset.it;
+  if (!B.you.some(f => canUse(k, f))) { Music.fx('nope'); say(ITEMS[k].revive ? 'Nenhum Pokémon seu desmaiou.' : 'Seus Pokémon estão com os PS cheios.'); return; }
+  B.item = k; Music.blip(880, .05); say(`Em qual Pokémon você vai usar ${ITEMS[k].name}?`); drawAll();
+});
+async function useItem(f){
+  const k = B.item, it = ITEMS[k]; if (!it || !canUse(k, f)) return;
+  B.busy = true; B.item = null; B.bagOpen = false; drawAll();
+  try { await Bag.use(k); }
+  catch (e) { Music.fx('nope'); say(/sem item/.test(e.message || '') ? `Você não tem mais ${it.name}.` : 'Sem conexão com o servidor. O item não foi gasto.'); B.busy = false; drawAll(); return; }
+  const before = Math.max(0, f.hp);
+  f.hp = it.revive ? Math.max(1, Math.floor(f.max * it.revive)) : Math.min(f.max, f.hp + (it.heal || Math.max(1, Math.floor(f.max * it.pct))));
+  Music.fx('item');
+  if (f === B.ay) { setHP('you', f); if (!reduced) $('#bmy').animate([{ filter: 'brightness(1)' }, { filter: 'brightness(2.2) drop-shadow(0 0 8px #9ff0cc)' }, { filter: 'brightness(1)' }], { duration: 800 }); }
+  say(it.revive ? `${f.name} voltou para a luta com ${f.hp} PS!` : `${f.name} recuperou ${f.hp - before} PS!`);
+  log(`Você usou ${esc(it.name)} em ${esc(f.name)}: ${it.revive ? `voltou para a luta com ${f.hp} PS.` : `+${f.hp - before} PS.`}`);
+  drawAll(); await sleep(1000);
+  await attack(B.ac, B.ay, pickMove(B.ac, B.ay), 'cpu');
+  await afterTurn();
+}
+function drawAll(){
+  drawHand(); drawTeams(); drawMoves(); drawItems();
+  const p = $('#bprompt');
+  p.textContent = B.item ? `Toque na carta que vai receber ${ITEMS[B.item].name}.`
+    : B.phase === 'pick' ? (B.ay ? 'Seu Pokémon desmaiou. Escolha a próxima carta da sua mão.' : 'Escolha uma carta da sua mão para mandar ao campo.')
+    : B.phase === 'move' && !B.busy ? `O que ${B.ay.name} vai fazer? Ataque, use um item da BOLSA ou troque de carta (gasta o turno).` : '';
+  $('#bround').textContent = `${B.league ? `Liga ${B.league.stage}/5 · ` : ''}Seus Pokémon: ${alive(B.you).length} de ${B.you.length} · ${B.gym || B.league ? foe() : B.duel ? B.duel.nickname : B.foeT ? B.foeT.name : 'CPU'}: ${alive(B.cpu).length} de ${B.cpu.length}`;
+  btUi();
+}
+function showMon(side, f){
+  const img = side === 'you' ? $('#bmy') : $('#bmc');
+  img.getAnimations().forEach(a => a.cancel()); img.style.opacity = '';
+  img.classList.remove('faint', 'hit');
+  if (side === 'you') { const bk = B.back[f.id]; img.src = bk || S.front[f.id]; img.dataset.flip = bk ? '' : '1'; img.style.transform = bk ? '' : 'scaleX(-1)'; $('#bny').textContent = f.name; $('#blvy').textContent = `Nv. ${f.lv || 50}`; }
+  else { img.src = S.front[f.id]; img.dataset.flip = ''; img.style.transform = ''; $('#bnc').textContent = f.name; $('#blvc').textContent = `Nv. ${f.lv || 50}`; }
+  img.hidden = false; $(side === 'you' ? '#bhy' : '#bhc').hidden = false; setHP(side, f);
+  PokeAnim.attach(img, f.id, { back: side === 'you' && !!B.back[f.id], dir: side === 'you' ? -1 : 1 });
+}
+async function sendOut(side, f){ showMon(side, f); if (!reduced) await FX.throwBall(side, side === 'you' ? $('#bmy') : $('#bmc')); }
+async function newMatch(){
+  if (!S.dict) return;
+  B.started = true; B.busy = true; B.phase = 'idle'; B.ay = B.ac = null; B.item = null; B.bagOpen = false;
+  ['#bmc', '#bmy', '#bhc', '#bhy'].forEach(s => $(s).hidden = true);
+  $('#bfinal').hidden = true; $('#blog').innerHTML = ''; $('#bmoves').innerHTML = ''; say('Embaralhando as cartas…');
+  const g = B.gym ? GYMS[B.gym - 1] : null, L = B.league ? LEAGUE[B.league.stage - 1] : null, D = B.duel;
+  B.foeT = g || L || D ? null : FOES[Math.floor(Math.random() * FOES.length)];
+  $('#bfoe').innerHTML = foeImg('foespr') + `<span>${esc(pixTxt(foeShort()))}</span>`;
+  SPR.setBg($('#bfield'), g ? 'assets/cenarios/ginasio.jpg' : L ? 'assets/cenarios/liga.jpg' : D ? 'assets/cenarios/arena-lago.jpg' : 'assets/cenarios/arena-cpu.jpg');
+  $('#bnew').textContent = g ? 'Mapa dos ginásios' : L ? 'Desistir da Liga' : D ? 'Voltar aos amigos' : 'Nova partida'; delete $('#bnew').dataset.armed;
+  let you, cpu, back;
+  if (L) {
+    // Liga: as mesmas 5 cartas nas 5 lutas, sem curar (a vida e os desmaios continuam)
+    if (!B.league.you) B.league.you = await Promise.all(B.league.hand.map(id => fighter(id, League.YOU_LV)));
+    const ci = League.team(B.league.stage, new Set(B.league.hand));
+    [cpu, back] = await Promise.all([Promise.all(ci.map(id => fighter(id, L.lv))), getBack()]); you = B.league.you;
+  } else if (D) {
+    [you, cpu, back] = await Promise.all([Promise.all(D.my.map(id => fighter(id))), Promise.all(D.their.map(id => fighter(id))), getBack()]);
+  } else {
+    const yi = g ? Gym.hand(g) : randomHand(5, new Set()), ci = g ? Gym.team(B.gym, new Set(yi)) : randomHand(5, new Set(yi)), cpuLv = g ? Gym.level(B.gym) : 50;
+    [you, cpu, back] = await Promise.all([Promise.all(yi.map(id => fighter(id))), Promise.all(ci.map(id => fighter(id, cpuLv))), getBack()]);
+  }
+  B.you = you; B.cpu = cpu; B.back = back;
+  if (g) Gym.serverStart(B.gym); else if (L) League.stageStart(); else if (D) Duel.stageStart(); else Market.battleStart();
+  say(g ? `Ginásio ${B.gym}: o ${foe()} quer batalhar!` : L ? `${foe()} quer batalhar!` : D ? `Duelo: ${D.nickname} quer batalhar!` : 'Uma batalha vai começar!');
+  if (!reduced) await FX.intro({ cpu: foeImg('itr'), cpuName: g ? g.leader : L ? `${L.title} ${L.name}` : D ? D.nickname : B.foeT.name, you: Rank.me ? avatarImg(Rank.me.avatar, 'itr') : '', youName: Rank.me ? Rank.me.nickname : 'Você' });
+  B.ac = B.cpu[Math.floor(Math.random() * B.cpu.length)]; say(`${foe()} mandou ${B.ac.name}!`); await sendOut('cpu', B.ac);
+  log(`<strong>${g ? `Ginásio ${B.gym} · ${esc(g.city)}!` : L ? `Liga Pokémon · luta ${B.league.stage} de 5!` : D ? `Duelo contra o time de ${esc(D.nickname)}!` : 'Nova partida!'}</strong> ${esc(foe())} mandou ${esc(B.ac.name)} para o campo.`);
+  if (L && B.league.stage > 1) log(`Seus Pokémon continuam com a vida da luta anterior: ${B.you.map(f => `${esc(f.name)} ${Math.max(0, f.hp)}/${f.max}`).join(' · ')}.`);
+  say(`${foe()} mandou ${B.ac.name}! Escolha o seu Pokémon.`);
+  B.busy = false; B.phase = 'pick'; drawAll();
+}
+$('#bnew').addEventListener('click', () => {
+  if (B.busy) return;
+  if (B.gym) Gym.showMap();
+  else if (B.league) {
+    const b = $('#bnew');
+    if (B.phase !== 'over' && !b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Toque de novo para desistir'; setTimeout(() => { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = 'Desistir da Liga'; } }, 3500); return; }
+    if (B.phase !== 'over') League.lost(); B.league = null; Gym.showMap();
+  }
+  else if (B.duel) Duel.show();
+  else newMatch();
+});
+addEventListener('resize', () => { if (B.started && !$('#battleview').hidden) drawHand(); });
+$('#bhand').addEventListener('click', e => { const c = e.target.closest('[data-b]'); if (c && !c.disabled && !B.busy) { if (B.item) useItem(B.you[+c.dataset.b]); else chooseCard(B.you[+c.dataset.b]); } });
+$('#bmoves').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b && !b.disabled && !B.busy) { B.item = null; B.bagOpen = false; playTurn(B.ay.moves[+b.dataset.m]); } });
+
+async function chooseCard(f){
+  B.bagOpen = false;
+  if (B.phase === 'pick') {
+    B.busy = true; B.ay = f; drawAll();
+    say(`Vai, ${f.name}!`); log(`Você mandou ${esc(f.name)} para o campo.`); await sendOut('you', f);
+    await sleep(300); B.busy = false; B.phase = 'move'; drawAll();
+  } else if (B.phase === 'move') {
+    B.busy = true; const old = B.ay;
+    say(`Volte, ${old.name}! Vai, ${f.name}!`); log(`Você recolheu ${esc(old.name)} e mandou ${esc(f.name)}.`);
+    if (!reduced) await FX.recall($('#bmy'));
+    B.ay = f; drawAll(); await sendOut('you', f); await sleep(300);
+    await attack(B.ac, B.ay, pickMove(B.ac, B.ay), 'cpu');
+    await afterTurn();
+  }
+}
+async function playTurn(myMove){
+  B.busy = true; drawAll();
+  const Y = B.ay, C = B.ac, cm = pickMove(C, Y);
+  const yp = myMove.pr || 0, cp = cm.pr || 0;
+  const yFirst = yp !== cp ? yp > cp : Y.st[5] !== C.st[5] ? Y.st[5] > C.st[5] : Math.random() < .5;
+  const order = yFirst ? [[Y, C, myMove, 'you'], [C, Y, cm, 'cpu']] : [[C, Y, cm, 'cpu'], [Y, C, myMove, 'you']];
+  for (const [a, d, m, side] of order) { if (a.hp <= 0 || d.hp <= 0) break; await attack(a, d, m, side); }
+  await afterTurn();
+}
+async function afterTurn(){
+  if (B.ac.hp <= 0) {
+    const next = alive(B.cpu);
+    if (!next.length) return endMatch(true);
+    await sleep(400);
+    B.ac = next[Math.floor(Math.random() * next.length)];
+    say(`${foe()} mandou ${B.ac.name}!`); log(`${foe()} mandou ${esc(B.ac.name)} para o campo.`); await sendOut('cpu', B.ac); await sleep(300);
+  }
+  if (B.ay.hp <= 0) {
+    if (!alive(B.you).length) return endMatch(false);
+    B.phase = 'pick'; B.busy = false; say(`${B.ay.name} desmaiou. Escolha a próxima carta.`); drawAll(); return;
+  }
+  B.phase = 'move'; B.busy = false; say(`O que ${B.ay.name} vai fazer?`); drawAll();
+}
+async function attack(a, d, m, side){
+  const me = side === 'you' ? $('#bmy') : $('#bmc'); const them = side === 'you' ? $('#bmc') : $('#bmy');
+  const flip = me.dataset.flip ? ' scaleX(-1)' : '';
+  say(`${side === 'cpu' ? `${a.name} da CPU` : a.name} usou ${m.n}!`);
+  if (!reduced) { PokeAnim.act(me, 'prep'); await sleep(260); me.style.transform = (side === 'you' ? 'translate(14%,-10%)' : 'translate(-14%,10%)') + flip; await sleep(260); me.style.transform = flip.trim(); }
+  const missed = m.a != null && Math.random() * 100 >= m.a;
+  if (!reduced) await FX.move(m, me, them).catch(() => {}); else await sleep(250);
+  if (missed) { log(`${esc(a.name)} usou ${esc(m.n)}, mas errou!`); say(`${a.name} errou o ataque!`); await sleep(900); return; }
+  const r = damage(a, d, m);
+  d.hp = Math.max(0, d.hp - r.dmg);
+  if (r.e > 0 && !reduced) { them.classList.remove('hit'); void them.offsetWidth; them.classList.add('hit'); PokeAnim.act(them, 'hit'); if (r.e > 1) FX.shake(r.e >= 4 ? 14 : 9); if (r.crit) FX.flash('#fff', .85); }
+  setHP(side === 'you' ? 'cpu' : 'you', d); if (side === 'cpu') drawHand();
+  let note = '';
+  if (r.e === 0) note = ' <span class="nve">Não teve efeito…</span>';
+  else if (r.e > 1) note = ` <span class="se">É super efetivo${r.e >= 4 ? ' (4×)' : ''}!</span>`;
+  else if (r.e < 1) note = ' <span class="nve">Não é muito efetivo…</span>';
+  log(`${side === 'cpu' ? 'CPU: ' : ''}${esc(a.name)} usou ${typeTag(m.t)} ${esc(m.n)} e causou ${r.dmg} de dano.${r.crit ? ' <strong>Golpe crítico!</strong>' : ''}${note}`);
+  if (r.e === 0) say('Não teve efeito…'); else if (r.e > 1) say('É super efetivo!'); else if (r.e < 1) say('Não é muito efetivo…'); else if (r.crit) say('Golpe crítico!');
+  await sleep(1000);
+  if (d.hp <= 0) { them.style.transform = ''; them.classList.add('faint'); log(`<span class="ko">${esc(d.name)} desmaiou!</span>`); say(`${d.name} desmaiou!`); drawTeams(); await sleep(1100); }
+}
+function endMatch(won){
+  if (won && !reduced) PokeAnim.act($('#bmy'), 'win');
+  B.phase = 'over'; B.busy = false; drawAll();
+  const f = $('#bfinal'); f.hidden = false;
+  if (B.league) return League.end(won, f);
+  if (B.duel) return Duel.end(won, f);
+  const g = B.gym ? GYMS[B.gym - 1] : null, gi = B.gym;
+  const msg = won ? [g ? `Você venceu o Líder ${g.leader}!` : 'Você venceu a partida!', 'var(--good)', `Você nocauteou os 5 Pokémon ${g ? 'do líder' : 'da CPU'} com ${alive(B.you).length} dos seus ainda de pé.`]
+                  : [g ? `O Líder ${g.leader} venceu` : `${foe()} venceu a partida`, 'var(--bad)', `Todos os seus Pokémon desmaiaram. ${g ? 'O líder' : foe()} ainda tinha ${alive(B.cpu).length} de pé.`];
+  const kos = B.cpu.filter(x => x.hp <= 0).length, hpLeft = B.you.reduce((a, x) => a + Math.max(0, x.hp), 0) / B.you.reduce((a, x) => a + x.max, 0);
+  const pts = kos * 100 + (won ? 500 + alive(B.you).length * 150 + Math.round(hpLeft * 200) : 0);
+  Rank.submit('battle', pts, true);
+  const reward = !won ? '' : g ? '<div id="bgym" class="gymrew">Conferindo a insígnia...</div>' : '<span id="bcoins" class="mk-price" style="justify-content:center"><i class="coin"></i>Contando PokéMoedas...</span>';
+  const btns = g ? `<div class="fbtns"><button class="btn${won ? '' : ' primary'}" id="bagain">${won ? 'Revanche' : 'Tentar de novo'}</button><button class="btn${won ? ' primary' : ''}" id="bmap">Voltar ao mapa</button></div>`
+                 : '<button class="btn primary" id="bagain">Jogar de novo com 5 cartas novas</button>';
+  f.innerHTML = `<div class="final"><h2 style="color:${msg[1]}">${msg[0]}</h2><span>${msg[2]}</span><span class="num" style="font-size:28px;color:var(--accent)">${pts} pontos</span>${reward}<span class="eggline" id="begg"></span>${btns}</div>`;
+  $('#bagain').addEventListener('click', () => { if (!B.busy) newMatch(); });
+  const bm = $('#bmap'); if (bm) bm.addEventListener('click', () => Gym.showMap());
+  if (won && !g) Market.win('battle').then(r => { const el = $('#bcoins'); if (!el) return;
+    el.innerHTML = '<i class="coin"></i>' + (!r ? 'Não foi possível pagar as PokéMoedas agora.' : r.gained ? `+${r.gained} PokéMoedas!` : Market.why(r.reason)); });
+  if (won && g) Gym.won(gi).then(html => { const el = $('#bgym'); if (el) el.innerHTML = html; });
+  Egg.step('battle').then(r => { const el = $('#begg'); if (el && r) el.innerHTML = Egg.line(r, 'Partida terminada'); });
+  say(msg[0]);
+}
+

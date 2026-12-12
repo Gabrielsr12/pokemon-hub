@@ -1,0 +1,269 @@
+const Market = (() => {
+  const MAX = 30, LKEY = 'pokehub-wallet';
+  const PRICE = { poke: 20, great: 50, ultra: 100 }, CANDY_PRICE = 10;
+  const RULE = { quiz: { gain: 5, cap: 300, cool: 1500 }, battle: { gain: 100, cap: 1000, min: 15000, ttl: 3 * 3600e3 } };
+  const BALLS = [
+    { b: 'poke', name: 'POKE BOLA', plural: 'Poké Bolas', one: 'Poké Bola', desc: 'A bola de sempre. Chance de captura normal.' },
+    { b: 'great', name: 'GREAT BALL', plural: 'Great Balls', one: 'Great Ball', desc: 'Chance de captura 1,5 vez maior.' },
+    { b: 'ultra', name: 'ULTRA BALL', plural: 'Ultra Balls', one: 'Ultra Ball', desc: 'Dobra a chance de captura. Boa para os raros.' }];
+  const KEY = { poke: 'balls', great: 'great', ultra: 'ultra' };
+  const M = { coins: null, quiz: 0, battle: 0, qty: { poke: 1, great: 1, ultra: 1, oran: 1, sitrus: 1, potion: 1, superpotion: 1, revive: 1, candy: 1 }, busy: false, clock: 0, active: false };
+  const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
+  const ids = () => ({ p_profile: Rank.me.id, p_secret: Rank.me.secret });
+  const one = x => Array.isArray(x) ? x[0] : x;
+  const fmtN = n => Number(n).toLocaleString('pt-BR');
+
+  // ----- carteira local (prévia sem servidor): mesmas regras do banco
+  const today = () => { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }); } catch (e) { return new Date().toISOString().slice(0, 10); } };
+  function lload(){
+    let d = null; try { d = JSON.parse(store.get(LKEY) || 'null'); } catch (e) {}
+    if (!d || typeof d.coins !== 'number') d = { coins: 100, day: today(), quiz: 0, battle: 0, lastQuiz: 0, battleAt: 0 };
+    if (d.day !== today()) { d.day = today(); d.quiz = 0; d.battle = 0; }
+    return d;
+  }
+  const lsave = d => store.set(LKEY, JSON.stringify(d));
+
+  function paint(){
+    const t = M.coins == null ? '...' : fmtN(M.coins);
+    document.querySelectorAll('.coinval').forEach(e => { e.textContent = t; });
+    if (M.active) draw();
+  }
+  function toast(n, text){
+    const t = document.createElement('div'); t.className = 'cointoast'; t.setAttribute('role', 'status');
+    t.innerHTML = `<i class="coin" aria-hidden="true"></i>${text || `+${n} POKEMOEDAS`}`; document.body.appendChild(t);
+    t.animate([{ opacity: 0, transform: 'translate(-50%,12px)' }, { opacity: 1, transform: 'translate(-50%,0)', offset: .15 }, { opacity: 1, transform: 'translate(-50%,0)', offset: .8 }, { opacity: 0, transform: 'translate(-50%,-14px)' }],
+      { duration: 1800, easing: 'ease-out', fill: 'forwards' }).finished.then(() => t.remove());
+    Music.blip(1320, .05); setTimeout(() => Music.blip(1760, .07), 70);
+  }
+
+  async function load(){
+    if (!Rank.me) { M.coins = null; paint(); return; }
+    if (online()) {
+      try { const r = one(await Rank.rpc('pokehub_wallet_state', ids())); M.coins = r.coins; M.quiz = r.quiz_today; M.battle = r.battle_today; }
+      catch (e) { console.warn('moedas', e.message); }
+    } else { const d = lload(); lsave(d); M.coins = d.coins; M.quiz = d.quiz; M.battle = d.battle; }
+    paint();
+  }
+
+  // vitória num minijogo: o servidor decide se paga
+  async function win(game){
+    if (!Rank.me) return null;
+    let r;
+    if (online()) {
+      try { r = one(await Rank.rpc('pokehub_coins_win', { ...ids(), p_game: game })); }
+      catch (e) { console.warn('moedas', e.message); return null; }
+      if (!r) return null;
+      if (game === 'quiz' && r.gained) M.quiz += r.gained;
+      if (game === 'battle' && r.gained) M.battle += r.gained;
+    } else {
+      const d = lload(), R = RULE[game], t = Date.now(); let gained = 0, reason = null;
+      if (game === 'quiz') {
+        if (d.lastQuiz && t - d.lastQuiz < R.cool) reason = 'cooldown';
+        else if (d.quiz + R.gain > R.cap) reason = 'limite';
+        else { gained = R.gain; d.quiz += gained; d.lastQuiz = t; }
+      } else {
+        if (!d.battleAt || t - d.battleAt > R.ttl) reason = 'sem_partida';
+        else if (t - d.battleAt < R.min) reason = 'rapido';
+        else if (d.battle + R.gain > R.cap) reason = 'limite';
+        else { gained = R.gain; d.battle += gained; }
+        if (reason !== 'sem_partida') d.battleAt = 0;
+      }
+      d.coins += gained; lsave(d); M.quiz = d.quiz; M.battle = d.battle;
+      r = { coins: d.coins, gained, reason };
+    }
+    M.coins = r.coins; paint();
+    if (r.gained) toast(r.gained);
+    else if (r.reason === 'limite' && game === 'quiz' && !M.capWarned) { M.capWarned = true; toast(0, 'LIMITE DE HOJE NO QUIZ'); }
+    return r;
+  }
+  function battleStart(){
+    if (!Rank.me) return;
+    if (online()) Rank.rpc('pokehub_battle_start', ids()).catch(e => console.warn('moedas', e.message));
+    else { const d = lload(); d.battleAt = Date.now(); lsave(d); }
+  }
+  const catchGain = x => 10 + (x.is_new ? 15 : 0) + (x.shiny ? 50 : 0);
+  // captura: no servidor o gatilho já pagou; aqui só atualiza a tela
+  function caught(x, server){
+    const g = catchGain(x);
+    if (!server) { const d = lload(); d.coins += g; lsave(d); M.coins = d.coins; }
+    else if (M.coins != null) M.coins += g;
+    paint(); setTimeout(() => toast(g), 2600);
+  }
+  function why(reason){
+    return { limite: 'Você já ganhou o máximo de PokéMoedas da Batalha hoje. Volte amanhã!', rapido: 'Vitória rápida demais: esta partida não paga PokéMoedas.',
+             sem_partida: 'Esta partida não valeu PokéMoedas. Comece uma nova!', cooldown: 'Calma! Espere um pouco entre as respostas.' }[reason] || 'Sem PokéMoedas desta vez.';
+  }
+
+  // ----- loja
+  const msg = t => { $('#mkmsg').textContent = t; };
+  function draw(){
+    const bag = Safari.bag(), tot = bag.balls + bag.great + bag.ultra, space = Math.max(0, MAX - tot);
+    const g1 = bag.balls, g2 = g1 + bag.great, g3 = g2 + bag.ultra;
+    $('#mkballs').innerHTML = Array.from({ length: MAX }, (_, i) => `<span class="ball${i < g1 ? '' : i < g2 ? ' great' : i < g3 ? ' ultra' : ' used'}"></span>`).join('');
+    $('#mkballs').setAttribute('aria-label', `${tot} de ${MAX} bolas: ${bag.balls} Poké Bolas, ${bag.great} Great Balls e ${bag.ultra} Ultra Balls`);
+    $('#mkbagtxt').textContent = `${tot} / ${MAX} BOLAS · ${space ? `CABEM MAIS ${space}` : 'BOLSA CHEIA'}`;
+    drawTimer();
+    const coins = M.coins ?? 0;
+    $('#mkshelf').innerHTML = BALLS.map(it => {
+      const p = PRICE[it.b], q = M.qty[it.b] = Math.max(1, Math.min(M.qty[it.b], Math.max(1, space))), cost = p * q;
+      const canBuy = space > 0 && coins >= cost && M.coins != null && !M.busy;
+      const maxAfford = Math.min(space, Math.floor(coins / p));
+      return `<div class="mk-item" data-i="${it.b}">
+        <span class="ball${it.b === 'poke' ? '' : ' ' + it.b}" aria-hidden="true">${SPR.ballImg(it.b)}</span>
+        <h3>${it.name}</h3><p>${it.desc}</p>
+        <div class="mk-price"><i class="coin" aria-hidden="true"></i>${p} <small>CADA</small></div>
+        <div class="mk-own">NA BOLSA: ${bag[KEY[it.b]]}</div>
+        <div class="mk-qty" role="group" aria-label="Quantidade de ${it.plural}">
+          <button data-q="-1" aria-label="Menos uma" ${q <= 1 ? 'disabled' : ''}>-</button><span class="n num" aria-live="polite">${q}</span>
+          <button data-q="1" aria-label="Mais uma" ${q >= space ? 'disabled' : ''}>+</button>
+          <button class="max" data-q="max" ${maxAfford > 1 && maxAfford !== q ? '' : 'disabled'}>MAX</button></div>
+        <button class="btn primary mk-buy" data-buy="${it.b}" ${canBuy ? '' : 'disabled'}>Comprar por <i class="coin" aria-hidden="true"></i>${fmtN(cost)}</button>
+      </div>`; }).join('') + (() => {
+      const p = CANDY_PRICE, room = Math.max(0, Safari.CANDY_MAX - (bag.candy || 0));
+      const q = M.qty.candy = Math.max(1, Math.min(M.qty.candy || 1, Math.max(1, room))), cost = p * q;
+      const canBuy = room > 0 && coins >= cost && M.coins != null && !M.busy, maxAfford = Math.min(room, Math.floor(coins / p));
+      return `<div class="mk-item" data-i="candy">
+        <span class="mk-ico mk-candy" aria-hidden="true">${Safari.CANDY_SVG}</span>
+        <h3>DOCE</h3><p>Dê na tela de captura: o Pokémon fica feliz e fica mais fácil de pegar (até 3 por Pokémon).</p>
+        <div class="mk-price"><i class="coin" aria-hidden="true"></i>${p} <small>CADA</small></div>
+        <div class="mk-own">NA BOLSA: ${bag.candy || 0} / ${Safari.CANDY_MAX}</div>
+        <div class="mk-qty" role="group" aria-label="Quantidade de doces">
+          <button data-q="-1" aria-label="Menos um" ${q <= 1 ? 'disabled' : ''}>-</button><span class="n num" aria-live="polite">${q}</span>
+          <button data-q="1" aria-label="Mais um" ${q >= room ? 'disabled' : ''}>+</button>
+          <button class="max" data-q="max" ${maxAfford > 1 && maxAfford !== q ? '' : 'disabled'}>MAX</button></div>
+        <button class="btn primary mk-buy" data-buy="candy" ${canBuy ? '' : 'disabled'}>${room ? `Comprar por <i class="coin" aria-hidden="true"></i>${fmtN(cost)}` : `Bolsa cheia (${Safari.CANDY_MAX})`}</button>
+      </div>`; })();
+    $('#mkitems').innerHTML = ITEM_KEYS.map(k => {
+      const it = ITEMS[k], p = it.price, room = Math.max(0, Bag.MAXI - Bag.count(k));
+      const q = M.qty[k] = Math.max(1, Math.min(M.qty[k], Math.max(1, room))), cost = p * q;
+      const canBuy = room > 0 && coins >= cost && M.coins != null && !M.busy;
+      const maxAfford = Math.min(room, Math.floor(coins / p));
+      return `<div class="mk-item" data-k="${k}">
+        <span class="mk-ico" aria-hidden="true">${it.icon}</span>
+        <h3>${esc(it.pix)}</h3><p>${esc(it.desc)}</p>
+        <div class="mk-price"><i class="coin" aria-hidden="true"></i>${p} <small>CADA</small></div>
+        <div class="mk-own">NA BAG: ${Bag.count(k)} / ${Bag.MAXI}</div>
+        <div class="mk-qty" role="group" aria-label="Quantidade de ${esc(it.name)}">
+          <button data-q="-1" aria-label="Menos um" ${q <= 1 ? 'disabled' : ''}>-</button><span class="n num" aria-live="polite">${q}</span>
+          <button data-q="1" aria-label="Mais um" ${q >= room ? 'disabled' : ''}>+</button>
+          <button class="max" data-q="max" ${maxAfford > 1 && maxAfford !== q ? '' : 'disabled'}>MAX</button></div>
+        <button class="btn primary mk-buy" data-buy="${k}" ${canBuy ? '' : 'disabled'}>${room ? `Comprar por <i class="coin" aria-hidden="true"></i>${fmtN(cost)}` : 'Bag cheia (10)'}</button>
+      </div>`; }).join('');
+    $('#mktoday').textContent = `HOJE: ${M.quiz}/${RULE.quiz.cap} MOEDAS NO QUIZ · ${M.battle}/${RULE.battle.cap} NA BATALHA`;
+  }
+  function drawTimer(){
+    const bag = Safari.bag(), tot = bag.balls + bag.great + bag.ultra;
+    $('#mktimer').textContent = !tot && bag.refill ? `RECARGA GRATIS EM ${Safari.fmt(bag.refill - bag.now)}` : '';
+  }
+  $('#mkshelf').addEventListener('click', async e => {
+    const it = e.target.closest('[data-i]'); if (!it || M.busy) return;
+    const b = it.dataset.i, bag = Safari.bag(), space = b === 'candy' ? Safari.CANDY_MAX - (bag.candy || 0) : MAX - (bag.balls + bag.great + bag.ultra);
+    if (b === 'candy') {
+      const q = e.target.closest('[data-q]');
+      if (q && !q.disabled) { M.qty.candy = q.dataset.q === 'max' ? Math.max(1, Math.min(space, Math.floor((M.coins || 0) / CANDY_PRICE))) : M.qty.candy + +q.dataset.q; Music.blip(660, .04); draw(); $(`#mkshelf [data-i="candy"] [data-q="${q.dataset.q}"]`)?.focus(); return; }
+      const bt = e.target.closest('[data-buy]'); if (bt && !bt.disabled) buyCandy(M.qty.candy);
+      return;
+    }
+    const q = e.target.closest('[data-q]');
+    if (q && !q.disabled) {
+      M.qty[b] = q.dataset.q === 'max' ? Math.max(1, Math.min(space, Math.floor((M.coins || 0) / PRICE[b]))) : M.qty[b] + +q.dataset.q;
+      Music.blip(660, .04); draw(); $(`#mkshelf [data-i="${b}"] [data-q="${q.dataset.q}"]`)?.focus(); return;
+    }
+    const bt = e.target.closest('[data-buy]'); if (!bt || bt.disabled) return;
+    buy(b, M.qty[b]);
+  });
+  $('#mkitems').addEventListener('click', async e => {
+    const it = e.target.closest('[data-k]'); if (!it || M.busy) return;
+    const k = it.dataset.k, room = Bag.MAXI - Bag.count(k);
+    const q = e.target.closest('[data-q]');
+    if (q && !q.disabled) {
+      M.qty[k] = q.dataset.q === 'max' ? Math.max(1, Math.min(room, Math.floor((M.coins || 0) / ITEMS[k].price))) : M.qty[k] + +q.dataset.q;
+      Music.blip(660, .04); draw(); $(`#mkitems [data-k="${k}"] [data-q="${q.dataset.q}"]`)?.focus(); return;
+    }
+    const bt = e.target.closest('[data-buy]'); if (!bt || bt.disabled) return;
+    buyItem(k, M.qty[k]);
+  });
+  async function buyItem(k, qty){
+    const it = ITEMS[k], cost = it.price * qty;
+    M.busy = true; draw(); msg('Registrando a compra...');
+    try {
+      if (online()) M.coins = await Bag.buy(k, qty);
+      else {
+        const d = lload(); if (d.coins < cost) throw new Error('moedas insuficientes');
+        await Bag.buy(k, qty); d.coins -= cost; lsave(d); M.coins = d.coins;
+      }
+      M.busy = false; M.qty[k] = 1; paint();
+      Music.fx('item');
+      const card = $(`#mkitems [data-k="${k}"]`); if (card) { card.classList.remove('bump'); void card.offsetWidth; card.classList.add('bump'); }
+      msg(`Obrigado! Você comprou ${qty} ${it.name} por ${fmtN(cost)} PokéMoedas. ${qty === 1 ? 'O item já está' : 'Os itens já estão'} na Bag.`);
+    } catch (e) {
+      M.busy = false; Music.fx('nope');
+      const m = String(e.message || '');
+      if (/bolsa cheia/.test(m)) { msg('A Bag guarda no máximo 10 de cada item.'); Bag.load(); }
+      else if (/moedas insuficientes/.test(m)) { msg('PokéMoedas insuficientes. Vença no Quem é esse Pokémon?, na Batalha ou capture Pokémon para ganhar mais.'); load(); }
+      else msg('Sem conexão com o servidor. Nada foi cobrado. Tente de novo.');
+      draw();
+    }
+  }
+  async function buyCandy(qty){
+    const cost = CANDY_PRICE * qty;
+    M.busy = true; draw(); msg('Registrando a compra...');
+    try {
+      if (online()) { const r = one(await Rank.rpc('pokehub_market_candy', { ...ids(), p_qty: qty })); M.coins = r.coins; Safari.setCandy(r.candy); }
+      else { const d = lload(); if (d.coins < cost) throw new Error('moedas insuficientes'); Safari.localCandy(qty); d.coins -= cost; lsave(d); M.coins = d.coins; }
+      M.busy = false; M.qty.candy = 1; paint(); Music.fx('item');
+      const card = $('#mkshelf [data-i="candy"]'); if (card) { card.classList.remove('bump'); void card.offsetWidth; card.classList.add('bump'); }
+      msg(`Obrigado! Você comprou ${qty} ${qty === 1 ? 'Doce' : 'Doces'} por ${fmtN(cost)} PokéMoedas. Use na tela de captura.`);
+    } catch (e) {
+      M.busy = false; Music.fx('nope');
+      const m = String(e.message || '');
+      if (/bolsa cheia/.test(m)) { msg(`Não cabe tudo isso: o máximo é ${Safari.CANDY_MAX} doces.`); Safari.load(); }
+      else if (/moedas insuficientes/.test(m)) { msg('PokéMoedas insuficientes. Vença no Quem é esse Pokémon?, na Batalha ou capture Pokémon para ganhar mais.'); load(); }
+      else msg('Sem conexão com o servidor. Nada foi cobrado. Tente de novo.');
+      draw();
+    }
+  }
+  async function buy(b, qty){
+    const it = BALLS.find(x => x.b === b), cost = PRICE[b] * qty;
+    M.busy = true; draw(); msg('Registrando a compra...');
+    try {
+      if (online()) {
+        const r = one(await Rank.rpc('pokehub_market_buy', { ...ids(), p_ball: b, p_qty: qty }));
+        M.coins = r.coins; Safari.applyBag(r.balls, r.great, r.ultra, r.refill_at, r.server_now);
+      } else {
+        const d = lload(); if (d.coins < cost) { const er = new Error('moedas insuficientes'); throw er; }
+        Safari.localBuy(b, qty); d.coins -= cost; lsave(d); M.coins = d.coins;
+      }
+      M.busy = false; M.qty[b] = 1; paint();
+      Music.fx('item');
+      const card = $(`#mkshelf [data-i="${b}"]`); if (card) { card.classList.remove('bump'); void card.offsetWidth; card.classList.add('bump'); }
+      msg(`Obrigado! Você comprou ${qty} ${qty === 1 ? it.one : it.plural} por ${fmtN(cost)} PokéMoedas. ${qty === 1 ? 'Ela já está' : 'Elas já estão'} na bolsa.`);
+    } catch (e) {
+      M.busy = false; Music.fx('nope');
+      const m = String(e.message || '');
+      if (/bolsa cheia/.test(m)) { msg('Não cabe tudo isso na bolsa: o máximo é 30 bolas no total.'); Safari.load(); }
+      else if (/moedas insuficientes/.test(m)) { msg('PokéMoedas insuficientes. Vença no Quem é esse Pokémon?, na Batalha ou capture Pokémon para ganhar mais.'); load(); }
+      else msg('Sem conexão com o servidor. Nada foi cobrado. Tente de novo.');
+      draw();
+    }
+  }
+
+  async function enter(){
+    M.active = true; draw();
+    msg('Bem-vindo ao Market! Escolha o item e a quantidade.');
+    if (Rank.me) await Promise.all([Safari.load(), Bag.load()]);   // bolsa sempre atualizada ao abrir a loja
+    await load();
+    clearInterval(M.clock); M.clock = setInterval(() => { if (M.active) { const b = Safari.bag(); if (!(b.balls + b.great + b.ultra) && b.refill && b.refill <= b.now && !M.reloading) { M.reloading = true; Safari.load().finally(() => { M.reloading = false; draw(); }); } drawTimer(); } }, 1000);
+  }
+  function leave(){ M.active = false; clearInterval(M.clock); }
+  Rank.onProfile(() => { load(); });
+  if (Rank.me) load();
+
+  // prêmio de ginásio: online o banco já pagou (coins = saldo novo); sem servidor paga aqui
+  function credit(gained, coins){
+    if (coins == null) { const d = lload(); d.coins += gained; lsave(d); M.coins = d.coins; } else M.coins = coins;
+    paint(); if (gained) setTimeout(() => toast(gained), 1200);
+  }
+  return { load, win, battleStart, caught, catchGain, why, paint, enter, leave, credit, toast, get coins(){ return M.coins; } };
+})();
+

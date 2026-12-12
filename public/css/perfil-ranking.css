@@ -1,0 +1,62 @@
+/* ===== painel do perfil (abre pela foto do treinador no menu) e Hall da Fama ===== */
+.ppanel{position:fixed;inset:0;z-index:75;background:rgba(2,6,18,.72);backdrop-filter:blur(3px);display:flex;justify-content:flex-start;padding:0}
+.ppbox{position:relative;width:min(440px,100%);height:100%;overflow-y:auto;box-sizing:border-box;background:#0c1733;border-right:1px solid rgba(143,176,255,.18);
+  box-shadow:12px 0 40px rgba(0,0,0,.45);padding:max(18px,env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));animation:ppin .22s ease-out}
+@keyframes ppin{from{transform:translateX(-24px);opacity:0}}
+.ppx{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(143,176,255,.25);background:rgba(255,255,255,.05);color:#e9f1ff;font-size:16px;cursor:pointer}
+.ppx:hover,.ppx:focus-visible{border-color:#ffd34d;outline:none}
+.ppbody{display:flex;flex-direction:column;gap:18px}
+.pp-hero{display:flex;align-items:center;gap:16px;padding-right:40px}
+.pp-av{width:84px;height:84px;flex:none;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#16275a;border:2px solid #ffd34d}
+.pp-av img.avtr,.pp-av svg.trspr{width:70px;height:70px;image-rendering:pixelated;object-fit:contain}
+.pp-av.nome{border-style:dashed}.pp-av.nome b{font-family:var(--f-pix);color:#ffd34d;font-size:22px}
+.pp-hero small{font-family:var(--f-pix);font-size:8px;color:#8fa6d8;letter-spacing:.08em}
+.pp-hero h2{margin:4px 0 8px;font-family:var(--f-body);font-size:26px;font-weight:700;color:#fff;line-height:1.1;word-break:break-word}
+.pp-hero p{margin:4px 0 0;color:#9fb3df;font-size:15px}
+.pp-hero .btn{font-size:8px;padding:8px 10px}
+.pp-act{display:flex;flex-direction:column;gap:8px}
+.pp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pp-stats>span{display:contents}
+.pp-stat{display:flex;flex-direction:column;gap:4px;min-width:0;padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(143,176,255,.14)}
+.pp-stat b{display:flex;align-items:center;gap:6px;font-family:var(--f-body);font-size:22px;font-weight:700;color:#ffd34d;line-height:1}
+.pp-stat small{font-size:12px;color:#9fb3df;line-height:1.2}
+.pp-sec{display:flex;flex-direction:column;gap:10px}
+.pp-sec h3{margin:0;display:flex;justify-content:space-between;font-family:var(--f-pix);font-weight:400;font-size:9px;letter-spacing:.1em;color:#8fa6d8}
+.pp-sec h3 span{color:#ffd34d}
+.pp-badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pp-badge{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(143,176,255,.12);opacity:.45}
+.pp-badge.on{opacity:1;border-color:rgba(255,211,77,.4)}
+.pp-badge .bdg,.pp-badge svg{width:34px;height:34px;display:block;image-rendering:pixelated}
+.pp-badge small{font-size:12px;color:#cfdcff}
+.pp-row{display:flex;align-items:center;gap:10px;color:#cfdcff;font-size:15px}
+.pp-row>span:nth-child(2){flex:1}
+.pp-cup svg{width:30px;height:30px;display:block}
+.pp-row .btn{font-size:8px;padding:8px 10px;flex:none}
+.ppbody .hall-h{margin:0;padding-right:40px}
+@media (max-width:420px){.pp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pp-stat b{font-size:19px}}
+
+/* ===== ranking único: Batalha de cartas contra jogadores ===== */
+.rk-head{display:flex;flex-direction:column;gap:6px}
+.rk-head h2{margin:0;font-family:var(--f-pix);font-weight:400;font-size:14px;color:#ffd34d;text-shadow:3px 3px 0 #a82a22}
+.rk-you{display:grid;grid-template-columns:48px minmax(0,1fr) auto auto;align-items:center;gap:12px;margin-bottom:12px;padding:12px 14px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(214,49,43,.2),rgba(47,68,134,.3));border:1px solid rgba(255,211,77,.35)}
+.rk-you img.avtr,.rk-you svg.trspr{width:48px;height:48px;image-rendering:pixelated}
+.rk-you b{display:block;font-size:18px;color:#fff}.rk-you small{display:block;color:#b9c9ee;font-size:14px}
+.rk-pts{display:flex;flex-direction:column;align-items:flex-end;font-size:30px;color:#ffd34d;line-height:1}
+.rk-pts small{font-size:12px;color:#9fb3df}
+.rk-you .btn{font-size:8px}
+.rlist li{grid-template-columns:44px 44px minmax(0,1fr) auto auto}
+.rnick small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.rteam{display:flex;gap:0}
+.rteam img{height:34px;width:34px;image-rendering:pixelated;object-fit:contain}
+.rlist li.top1{border-color:#ffd34d}.rlist li.top2{border-color:#c9d3e8}.rlist li.top3{border-color:#d98c52}
+.du-pts.up{color:var(--good)}.du-pts.dn{color:var(--bad)}
+@media (max-width:620px){
+  .rk-you{grid-template-columns:40px minmax(0,1fr) auto;gap:10px}
+  .rk-you .btn{grid-column:1 / -1}
+  .rk-pts{font-size:24px}
+  .rlist li{grid-template-columns:30px 36px minmax(0,1fr) auto}
+  .rteam{display:none}
+}
+.pp-stats.pp-top{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pp-back{align-self:flex-start;font-size:8px;padding:7px 10px}

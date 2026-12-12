@@ -1,0 +1,16 @@
+/* ===== scanlines só dentro das telas + cantos levemente arredondados ===== */
+body::after{display:none}
+.screen::after,.field::after,.sf-field::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 2px,transparent 2px 4px)}
+.screen::after{z-index:3}.field::after{z-index:20}.sf-field::after{z-index:35}
+.silwrap{overflow:hidden}
+.silwrap::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px)}
+.screen,.field,.sf-field,.pc-main,.pc-side,.final,.pbox{border-radius:14px}
+.card,.box,.fact,.tablewrap,.evonode,.mbtn,.pcard,.log,.sf-top,.rlist li,.rnote,.sndpanel,
+.hud,.pc-msg,.pc-grid,.silwrap,.opts button{border-radius:10px}
+.btn,.tabsel button,.icon,.chip,.search input,select,.mvbar input,.pbox input,.pc-rename input,.sndbtn,
+.sf-strip button,.pav button,.pc-box,.pc-slot,.card .pic,.pcard .art,.eff div{border-radius:8px}
+.type,.pcard .res,.cls,.formtags span,.ability .hid,.capt,.card .mark.q,.stat .bar,.stat .bar i,.hp,.hp i,.gbar{border-radius:4px}
+.fieldmsg{border-radius:0 0 10px 10px}
+.field .fieldmsg,.field .hud{z-index:21}
+

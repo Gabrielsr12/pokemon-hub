@@ -1,0 +1,117 @@
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => '#' + String(n).padStart(4, '0');
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+
+const TYPE_PT = {normal:'Normal',fighting:'Lutador',flying:'Voador',poison:'Venenoso',ground:'Terrestre',rock:'Pedra',bug:'Inseto',ghost:'Fantasma',steel:'Aço',fire:'Fogo',water:'Água',grass:'Planta',electric:'Elétrico',psychic:'Psíquico',ice:'Gelo',dragon:'Dragão',dark:'Sombrio',fairy:'Fada',stellar:'Estelar',unknown:'???',shadow:'Sombra'};
+const MAIN_TYPES = ['normal','fire','water','grass','electric','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy'];
+const STAT_PT = ['PS','Ataque','Defesa','At. Esp.','Def. Esp.','Velocidade'];
+const STAT_COL = ['#e0574a','#ef8d3a','#e8c23a','#5f8de8','#6bbf6a','#e46d9e'];
+const GEN_REG = ['','Kanto','Johto','Hoenn','Sinnoh','Unova','Kalos','Alola','Galar','Paldea'];
+const ROMAN = ['','I','II','III','IV','V','VI','VII','VIII','IX'];
+const METHOD = {1:'Nível',2:'Ovo',3:'Tutor',4:'MT/DT',5:'Especial',6:'Ovo (Light Ball)',7:'Purificação',8:'XD Sombrio',9:'XD Purificação',10:'Mudança de forma',11:'Zygarde Cube',12:'Treino',13:'Relembrar'};
+const CLS = {physical:'Físico',special:'Especial',status:'Status'};
+const GROWTH = {'slow':'Lenta','medium':'Média','fast':'Rápida','medium-slow':'Média-lenta','slow-then-very-fast':'Errática','fast-then-very-slow':'Flutuante'};
+const COLOR = {black:'Preto',blue:'Azul',brown:'Marrom',gray:'Cinza',green:'Verde',pink:'Rosa',purple:'Roxo',red:'Vermelho',white:'Branco',yellow:'Amarelo'};
+const HAB = {cave:'Caverna',forest:'Floresta',grassland:'Campo','mountain':'Montanha',rare:'Raro','rough-terrain':'Terreno acidentado',sea:'Mar',urban:'Urbano','waters-edge':'Beira d’água'};
+const SHAPE = {ball:'Bola',squiggle:'Serpentino',fish:'Peixe',arms:'Com braços',blob:'Amorfo',upright:'Ereto',legs:'Com pernas',quadruped:'Quadrúpede',wings:'Com asas',tentacles:'Tentáculos',heads:'Várias cabeças',humanoid:'Humanoide','bug-wings':'Inseto alado',armor:'Blindado'};
+const EGG = {'Amorphous':'Amorfo','Bug':'Inseto','Ditto':'Ditto','Dragon':'Dragão','Fairy':'Fada','Field':'Campo','Flying':'Voador','Grass':'Planta','Human-Like':'Humanoide','Mineral':'Mineral','Monster':'Monstro','Undiscovered':'Desconhecido','Water 1':'Água 1','Water 2':'Água 2','Water 3':'Água 3'};
+const LANG = {ja:'Japonês','ja-roma':'Japonês (romaji)',ko:'Coreano',zh:'Chinês',fr:'Francês',de:'Alemão',es:'Espanhol',it:'Italiano'};
+const tcol = t => `var(--t-${MAIN_TYPES.includes(t)||t==='stellar'?t:'unknown'})`;
+const typeTag = t => `<span class="type" style="background:${tcol(t)}">${SPR.typeIco(t) ? `<img class="tico" src="${SPR.typeIco(t)}" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.remove()">` : ''}${esc(TYPE_PT[t]||t)}</span>`;
+
+// ---------- Sprites externos: PokeAPI/sprites (itens, insígnias, tipos) e Pokémon Showdown (treinadores, cenários).
+// Toda imagem externa tem plano B: outra URL (data-alt) ou o desenho antigo em SVG/CSS (data-fb). Nada quebra se um site cair.
+const SPR = (() => {
+  const PK = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/';
+  const PS = 'https://play.pokemonshowdown.com/';
+  const MY = 'https://www.pokemythology.net/conteudo/imgs/sprites/';
+  const TYPE_ID = { normal: 1, fighting: 2, flying: 3, poison: 4, ground: 5, rock: 6, bug: 7, ghost: 8, steel: 9, fire: 10, water: 11, grass: 12, electric: 13, psychic: 14, ice: 15, dragon: 16, dark: 17, fairy: 18 };
+  // sprites que o pokemythology hospeda no próprio site (https); viram segunda opção se o Showdown falhar
+  const MYALT = { lucas: 'Lucasplatinum.png', dawn: 'Dawnplatinum.png', hilbert: 'sprite_hilbert.png', hilda: 'sprite_hilda.png', cheren: 'sprite_cheren1.png', bianca: 'sprite_bianca1.png', n: 'sprite_n1.png' };
+  const FB = new Map(); let fbn = 0;
+  const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  // guarda um HTML de reserva e devolve a chave (o mesmo HTML reaproveita a mesma chave)
+  const fbKey = new Map();
+  function fb(html){ if (!html) return ''; let k = fbKey.get(html); if (!k) { k = 'f' + (++fbn); fbKey.set(html, k); FB.set(k, html); } return k; }
+  function img(src, o = {}){
+    const k = fb(o.fb || '');
+    return `<img class="spr${o.cls ? ' ' + o.cls : ''}" src="${attr(src)}" alt="${attr(o.alt || '')}"${o.alt ? '' : ' aria-hidden="true"'} decoding="async"${o.lazy ? ' loading="lazy"' : ''} draggable="false"${o.alt2 ? ` data-alt="${attr(o.alt2)}"` : ''}${k ? ` data-fb="${k}"` : ''}${o.style ? ` style="${attr(o.style)}"` : ''} onerror="SPR.fail(this)">`;
+  }
+  function fail(el){
+    if (!el || el.dataset.dead) return;
+    const alt = el.dataset.alt;
+    if (alt) { delete el.dataset.alt; el.src = alt; return; }
+    el.dataset.dead = '1';
+    const html = FB.get(el.dataset.fb);
+    if (html) { const t = document.createElement('template'); t.innerHTML = html.trim(); const n = t.content.firstElementChild; if (n) { n.classList.add('sprfb', ...[...el.classList].filter(c => c !== 'spr')); el.replaceWith(n); return; } }
+    el.remove();
+  }
+  const item = slug => PK + 'items/' + slug + '.png';
+  const badge = n => PK + 'badges/' + n + '.png';
+  const typeIco = t => TYPE_ID[t] ? PK + 'types/generation-viii/sword-shield/small/' + TYPE_ID[t] + '.png' : '';
+  const trainer = name => PS + 'sprites/trainers/' + name + '.png';
+  const trainerAlt = name => MYALT[name] ? MY + MYALT[name] : '';
+  const bg = file => file.includes('/') ? file : PS + 'fx/' + file;   // 'assets/...' = cenário do próprio site
+  // retrato de treinador; sem imagem, vira uma silhueta pixelada
+  const TR_FB = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="6" height="2" fill="#d6312b"/><rect x="4" y="3" width="8" height="1" fill="#1a1a1a"/><rect x="5" y="4" width="6" height="4" fill="#f2c79a"/><rect x="6" y="5" width="1" height="1" fill="#1a1a1a"/><rect x="9" y="5" width="1" height="1" fill="#1a1a1a"/><rect x="4" y="8" width="8" height="5" fill="#2f74e8"/><rect x="3" y="9" width="1" height="3" fill="#f2c79a"/><rect x="12" y="9" width="1" height="3" fill="#f2c79a"/><rect x="5" y="13" width="2" height="3" fill="#1a1a1a"/><rect x="9" y="13" width="2" height="3" fill="#1a1a1a"/></svg>`;
+  const trainerImg = (name, o = {}) => img(trainer(name), { fb: TR_FB, alt2: trainerAlt(name), ...o, cls: 'trspr' + (o.cls ? ' ' + o.cls : '') });
+  // bola: o desenho em CSS fica por baixo e some só quando o sprite carregar
+  const ballImg = kind => `<img class="bspr" src="${item(kind + '-ball')}" alt="" aria-hidden="true" decoding="async" draggable="false" onload="this.parentNode&&this.parentNode.classList.add('has-spr')" onerror="this.remove()">`;
+  // pré-carrega um cenário e só aplica se a imagem existir
+  function setBg(el, file){
+    if (!el) return; const url = bg(file); el.dataset.bg = file;
+    const im = new Image(); im.onload = () => { if (el.dataset.bg === file) { el.style.setProperty('--scene', `url("${new URL(url, location.href).href}")`); el.classList.add('has-scene'); el.classList.toggle('own-scene', file.startsWith('assets/')); } };
+    im.onerror = () => { if (el.dataset.bg === file) clearBg(el); }; im.src = url;
+  }
+  function clearBg(el){ if (!el) return; delete el.dataset.bg; el.style.removeProperty('--scene'); el.classList.remove('has-scene', 'own-scene'); }
+  return { img, fail, fb, item, badge, typeIco, trainer, trainerImg, ballImg, bg, setBg, clearBg, TR_FB };
+})();
+window.SPR = SPR; // os onerror inline dos <img> procuram SPR no escopo global
+// avatares de treinador: perfil guarda 2001 + posição nesta lista (NÃO mudar a ordem; só acrescentar no fim)
+const TRAINER_AVATARS = ['red', 'blue', 'ethan', 'lyra', 'lucas', 'dawn', 'hilbert', 'hilda', 'nate', 'rosa', 'cheren', 'bianca',
+  'silver', 'n', 'steven', 'cynthia', 'wallace', 'lance', 'youngster', 'lass', 'hiker', 'acetrainer', 'acetrainerf', 'fisherman',
+  'swimmer', 'psychic', 'blackbelt', 'beauty', 'camper', 'picnicker', 'gentleman', 'scientist', 'sailor', 'nurse', 'rocketgrunt', 'rocketgruntf'];
+document.querySelectorAll('[data-spr]').forEach(e => { e.innerHTML = SPR.ballImg(e.dataset.spr); });
+const isTrainerAv = a => a >= 2001 && a < 2001 + TRAINER_AVATARS.length;
+// HTML do avatar (Pokémon do pacote local ou treinador do Showdown)
+function avatarImg(a, cls = '', alt = ''){
+  if (isTrainerAv(a)) return SPR.trainerImg(TRAINER_AVATARS[a - 2001], { cls: 'avtr' + (cls ? ' ' + cls : ''), alt });
+  return S.front[a] ? `<img${cls ? ` class="${cls}"` : ''} src="${S.front[a]}" alt="${alt}">` : '';
+}
+
+const S = { index:[], byId:new Map(), front:{}, shiny:{}, species:null, dict:null, chunks:null, details:{}, art:{},
+  q:'', gen:'', cat:'', sort:'id', forms:false, types:new Set(), limit:120, list:[], cur:null, tab:'sobre', shinyView:false, artMode:'art' };
+
+// ---------- loading with real progress
+const prog = $('#prog i');
+let loaded = 0, total = 1;
+async function fetchJSON(url, track){
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(url + ' ' + res.status);
+  if (!track || !res.body) return res.json();
+  const reader = res.body.getReader(); const parts = [];
+  for(;;){ const {done, value} = await reader.read(); if (done) break; parts.push(value); loaded += value.length; prog.style.width = Math.min(98, loaded/total*100) + '%'; }
+  const blob = new Blob(parts); return JSON.parse(await blob.text());
+}
+const cache = {};
+const lazy = url => cache[url] || (cache[url] = fetchJSON(url));
+
+async function boot(){
+  if (!location.hash || location.hash === '#menu') setMode('hub');
+  total = 5.6e6;
+  const idxP = fetchJSON('data/index.json', true);
+  const frontP = fetchJSON('data/front.json', true);
+  const dictP = fetchJSON('data/dict.json', true);
+  const specP = fetchJSON('data/species.json', true);
+  const chP = fetchJSON('data/chunks.json', true);
+  S.index = await idxP;
+  for (const r of S.index) S.byId.set(r[0], r);
+  buildFilters(); applyFilters();
+  S.front = await frontP; render(); if (!$('#hubview').hidden) hubEnter();
+  [S.dict, S.species, S.chunks] = await Promise.all([dictP, specP, chP]);
+  prog.style.width = '100%'; setTimeout(() => $('#prog').hidden = true, 400);
+  applyFilters(); route();
+  Safari.load();
+}
+

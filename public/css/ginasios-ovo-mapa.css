@@ -1,0 +1,125 @@
+/* ===== Ovo diário + Ginásios ===== */
+.eggtag{position:absolute;top:-8px;right:-6px;min-width:20px;padding:3px 4px 2px;font-family:var(--f-pix);font-size:7px;font-weight:400;line-height:1.3;color:#141a33;background:#9ff0cc;border:2px solid #1a1a1a;box-shadow:2px 2px 0 #000;text-align:center}
+.eggtag.ready{background:var(--red);color:#fff;animation:tagpulse .8s steps(2) infinite}
+@keyframes tagpulse{50%{transform:scale(1.2)}}
+.eggmini{width:14px;height:17px;vertical-align:-3px;image-rendering:pixelated}
+.eggline{font-size:15px;color:var(--fg)}
+.eggline:empty{display:none}
+.eggline a{color:var(--accent)}
+.fbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+/* insígnias no perfil */
+.pbadges{display:flex;gap:2px;margin-top:3px}
+.pbadges i{display:block;width:13px;height:13px;opacity:.55}
+.pbadges i.on{opacity:1}
+.pbadges svg{width:100%;height:100%;display:block}
+/* abas da batalha */
+.bmodes{display:flex;gap:8px;margin:0 0 12px}
+.bmodes button{flex:1;font-family:var(--f-pix);font-size:9px;line-height:1.4;padding:11px 8px;color:var(--muted);background:var(--panel);border:3px solid var(--line);box-shadow:3px 3px 0 #000;cursor:pointer}
+.bmodes button b{font-weight:400;color:var(--accent)}
+.bmodes button[aria-selected="true"]{color:#141a33;background:var(--accent);border-color:#1a1a1a;box-shadow:3px 3px 0 var(--red)}
+.bmodes button[aria-selected="true"] b{color:var(--red)}
+/* mapa */
+.gym{display:flex;flex-direction:column;gap:14px}
+.gym-head h2{font-family:var(--f-pix);font-size:clamp(12px,2.4vw,16px);line-height:1.5;color:var(--accent);text-shadow:3px 3px 0 #000}
+.gym-head p{color:var(--muted);margin-top:4px}
+.gym-map{position:relative;width:100%;min-height:300px;border:4px solid #1a1a1a;border-radius:10px;box-shadow:5px 5px 0 #000;overflow:hidden;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 2px,transparent 2px 8px),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,transparent 2px 10px),#4f9a45}
+.gym-map::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 2px,transparent 2px 4px);pointer-events:none;z-index:9}
+.gym-road{position:absolute;inset:0;display:block}
+.gym-walked{animation:walk 1.2s linear infinite}
+@keyframes walk{to{stroke-dashoffset:-36}}
+.gnode{position:absolute;z-index:3;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;background:none;border:0;color:#fff;cursor:pointer}
+.gnode .gico{display:grid;place-items:center;width:54px;height:54px;padding:7px;background:#f4f1e4;border:4px solid #1a1a1a;border-radius:50%;box-shadow:3px 3px 0 rgba(0,0,0,.6)}
+.gnode .gico svg{width:100%;height:100%;image-rendering:pixelated}
+.gnode .gl{font-family:var(--f-pix);font-size:7px;line-height:1.3;padding:3px 5px 2px;background:#1a1a1a;color:#fff;white-space:nowrap;box-shadow:2px 2px 0 rgba(0,0,0,.5)}
+.gnode.done .gico{background:var(--c);border-color:#1a1a1a;padding:5px}
+.gnode.done .gl{background:var(--c);color:#141a33;text-shadow:none}
+.gnode.next .gico{border-color:var(--accent);animation:gpulse 1s steps(2) infinite}
+.gnode.next .gl{background:var(--accent);color:#141a33}
+@keyframes gpulse{50%{box-shadow:0 0 0 5px rgba(255,211,77,.55),3px 3px 0 rgba(0,0,0,.6)}}
+.gnode.lock .gico{background:#2a335c;filter:grayscale(.6)}
+.gnode.lock .gl{color:#93a9da}
+.gnode .glock{position:absolute;top:-6px;right:-6px;font-size:14px;line-height:1;filter:drop-shadow(1px 1px 0 #000)}
+.gnode.sel .gico{outline:3px dashed #fff;outline-offset:3px}
+.gnode:focus-visible .gico{outline:3px dashed var(--accent);outline-offset:3px}
+.gnode.home{cursor:default}
+.gnode.cup.lock .gico{filter:grayscale(1) brightness(.7)}
+.gnode.cup.done .gico{background:#fff3b0;animation:gpulse 1s steps(2) infinite}
+.gme{position:absolute;z-index:5;width:56px;height:56px;image-rendering:pixelated;transform:translate(-50%,-112%);pointer-events:none;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.6));animation:gbob 1s steps(2) infinite}
+@keyframes gbob{50%{transform:translate(-50%,-120%)}}
+.gym-info{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;background:#f4f1e4;color:#1a1a1a;border:4px solid #1a1a1a;box-shadow:5px 5px 0 #000}
+.gi-badge{width:64px;height:64px;display:grid;place-items:center;background:#fff;border:3px solid #1a1a1a;border-radius:50%;padding:8px}
+.gi-badge svg{width:100%;height:100%;image-rendering:pixelated}
+.gi-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.gi-txt b{font-family:var(--f-pix);font-size:9px;line-height:1.6;font-weight:400}
+.gi-txt span{font-size:15px;line-height:1.35}
+.gi-txt .type{font-size:7px;vertical-align:1px}
+.gym-info .btn:disabled{opacity:.5}
+.gym-case h3{font-family:var(--f-pix);font-size:10px;line-height:1.6;color:var(--accent);margin-bottom:8px}
+.gym-case h3 span{color:#fff}
+.gym-badges{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;padding:12px;background:linear-gradient(180deg,#3a1d14,#2a140d);border:4px solid #1a1a1a;box-shadow:inset 0 0 0 3px #6a3a22,5px 5px 0 #000}
+.gbadge{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px;background:#1b0d08;border:2px solid #6a3a22;cursor:pointer;color:#93a9da;min-width:0}
+.gbadge svg{width:min(46px,100%);aspect-ratio:1;height:auto}
+.gbadge span{font-family:var(--f-pix);font-size:6px;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.gbadge.on{color:#ffd34d}
+.gbadge.on svg{filter:drop-shadow(0 0 4px rgba(255,255,255,.35));animation:shine 2.4s steps(3) infinite}
+@keyframes shine{0%,80%{filter:drop-shadow(0 0 2px rgba(255,255,255,.2))}90%{filter:drop-shadow(0 0 8px #fff) brightness(1.3)}}
+.gymrew{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:16px;line-height:1.4;max-width:460px}
+.gymrew b{font-family:var(--f-pix);font-size:12px;color:var(--accent);font-weight:400;line-height:1.5}
+.gymrew-badge{width:84px;height:84px;display:block;animation:bwin 1.2s ease-out}
+.gymrew-badge svg{width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(255,211,77,.8))}
+@keyframes bwin{0%{transform:scale(.1) rotate(-200deg);opacity:0}70%{transform:scale(1.2) rotate(10deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@media (max-width:760px){
+  .gym-info{grid-template-columns:52px minmax(0,1fr)}
+  .gi-badge{width:52px;height:52px;padding:6px}
+  .gym-info .btn{grid-column:1 / -1}
+  .gym-badges{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px}
+  .gnode .gico{width:48px;height:48px;padding:6px}
+  .gme{width:48px;height:48px}
+  .pbadges i{width:12px;height:12px}
+}
+/* tela do ovo */
+.eg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.eg-stage{position:relative;aspect-ratio:4/3;border:4px solid #1a1a1a;border-radius:10px;box-shadow:5px 5px 0 #000;overflow:hidden;
+  background:radial-gradient(60% 50% at 50% 58%,#3b4f9c,transparent 70%),linear-gradient(180deg,#1b2a66,#0d1638 70%)}
+.eg-stage::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 2px,transparent 2px 4px);pointer-events:none;z-index:9}
+.eg-glow{position:absolute;left:50%;top:50%;width:60%;aspect-ratio:1;transform:translate(-50%,-56%);background:radial-gradient(circle,rgba(159,240,204,.25),transparent 65%);opacity:.5}
+.eg-stage.ready .eg-glow{opacity:1;animation:glow 1s steps(2) infinite}
+@keyframes glow{50%{transform:translate(-50%,-56%) scale(1.12)}}
+.eg-nest{position:absolute;left:50%;top:69%;width:46%;height:14%;transform:translateX(-50%);background:#6b4423;border:4px solid #1a1a1a;border-radius:50%;box-shadow:inset 0 -6px 0 #4a2d14,inset 0 6px 0 #8f5e30}
+.eg-egg{position:absolute;left:50%;top:22%;width:26%;aspect-ratio:16/20;margin-left:-13%;padding:0;background:none;border:0;cursor:pointer;transform-origin:50% 90%}
+.eg-egg svg{width:100%;height:100%;image-rendering:pixelated;filter:drop-shadow(4px 4px 0 rgba(0,0,0,.45))}
+.eg-stage.ready .eg-egg{animation:eggwob 1.1s steps(4) infinite}
+@keyframes eggwob{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-10deg)}80%{transform:rotate(10deg)}90%{transform:rotate(-6deg)}}
+.eg-mon{position:absolute;left:50%;top:46%;width:42%;aspect-ratio:1;transform:translate(-50%,-50%);image-rendering:pixelated;filter:drop-shadow(4px 4px 0 rgba(0,0,0,.45))}
+.eg-flash{position:absolute;inset:0;background:#fff;z-index:8;pointer-events:none}
+.eg-stage .fieldmsg{position:absolute;left:0;right:0;bottom:0;z-index:7;min-height:58px}
+.eg-side{display:flex;flex-direction:column;gap:12px;background:var(--panel);border:4px solid var(--line);box-shadow:5px 5px 0 #000;padding:14px}
+.eg-side h3{font-family:var(--f-pix);font-size:11px;color:var(--accent);line-height:1.5}
+.eg-steps{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.eg-steps i{aspect-ratio:1;background:#0a1330;border:2px solid #2f4486}
+.eg-steps i.on{background:#9ff0cc;border-color:#1a1a1a;box-shadow:inset -3px -3px 0 #4fb38a}
+.eg-count{font-family:var(--f-pix);font-size:10px;line-height:1.6;color:#fff}
+.eg-hatch{font-size:12px;padding:14px;animation:tagpulse 1s steps(2) infinite}
+.eg-hatch:disabled{animation:none;opacity:.6}
+.eg-next{font-family:var(--f-pix);font-size:9px;line-height:1.6;color:#9ff0cc}
+.eg-next:empty{display:none}
+.eg-how{display:flex;flex-direction:column;gap:6px}
+.eg-how b{font-family:var(--f-pix);font-size:8px;color:var(--muted);font-weight:400;line-height:1.6}
+.eg-how button{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 10px;background:var(--bg);border:3px solid var(--line);box-shadow:3px 3px 0 #000;color:var(--fg);cursor:pointer;text-align:left}
+.eg-how button span{font-family:var(--f-pix);font-size:8px;line-height:1.4}
+.eg-how button i{font-style:normal;color:#9ff0cc;font-size:15px}
+.eg-how button:hover{border-color:var(--accent)}
+.eg-last{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--muted)}
+.eg-last:empty{display:none}
+.eg-last b{font-family:var(--f-pix);font-size:8px;color:var(--fg);font-weight:400;line-height:1.6}
+.eg-last .btn{align-self:flex-start}
+@media (max-width:760px){
+  .eg{grid-template-columns:1fr}
+  .eg-stage{aspect-ratio:1/1}
+  .eg-egg{width:34%;margin-left:-17%;top:18%}
+  .eg-mon{width:56%}
+  .eg-nest{width:60%}
+}
+@media (prefers-reduced-motion:reduce){.gym-walked,.gnode.next .gico,.gme,.eg-stage.ready .eg-egg,.eggtag.ready,.eg-hatch,.gbadge.on svg{animation:none}}
+

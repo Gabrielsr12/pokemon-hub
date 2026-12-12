@@ -11,16 +11,22 @@ Hub de jogos Pokémon em estilo console retrô:
 - **Bag**: bolsa com os itens de batalha (Oran Berry, Sitrus Berry, Potion, Super Potion e Revive) e as Poké Bolas.
 - **Ovo diário**: um ovo por dia que choca com 20 passos (Captura, Batalha e Quem é?) e dá um Pokémon aleatório para o PC.
 - **PC**: caixas com os Pokémon capturados, para afagar, dar apelido, escolher como parceiro ou soltar. A Pokédex marca os capturados e mostra "?" nos que faltam.
-- **Ranking**: perfil de treinador e placar online de cada jogo, salvos no Supabase.
+- **Ranking**: um ranking só, o da Batalha de cartas contra outros jogadores (pontos de batalha, migração 0017). Os outros modos e minijogos guardam só recordes pessoais, que aparecem no perfil.
+- **Perfil**: a foto do treinador no canto do menu abre um painel com moedas, pontos de batalha, insígnias, Liga, coleção e recordes.
 
 Os dados vêm da base oficial da [PokéAPI v2](https://github.com/PokeAPI/pokeapi) e estão em `public/data/`. O site é estático e não precisa de framework.
 
 ## Estrutura
 
 ```
-public/            site publicado (index.html + data/ + assets/kenney/ com a arte do mapa)
+public/            site publicado
+  index.html       só a estrutura das telas; carrega os arquivos abaixo
+  css/             estilos separados por tela (base, tema, menu, perfil-ranking, batalha, mapa...)
+  js/              scripts separados por módulo, carregados em ordem pelo index.html
+                   (core → pokedex → navegacao → hub → ... → fuga → main, que chama boot())
+  data/            dados da PokéAPI   assets/  cenários e arte do mapa (Kenney)
 scripts/           build-config.mjs gera public/config.js com a URL e a chave do Supabase
-supabase/          migrations/0001 a 0016, o banco inteiro (rode em ordem no SQL Editor)
+supabase/          migrations/0001 a 0017, o banco inteiro (rode em ordem no SQL Editor)
 vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 ```
 
@@ -28,7 +34,7 @@ vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 
 Projeto: **pokehub** (`wandbntqhewnuotujfet`, região São Paulo).
 
-Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql`, `0012_avatar_treinador.sql`, `0013_liga_amigos.sql`, `0014_mapa_cidade.sql`, `0015_safari_fujao.sql` e `0016_captura_batalha.sql` (cole e clique em **Run**).
+Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql`, `0012_avatar_treinador.sql`, `0013_liga_amigos.sql`, `0014_mapa_cidade.sql`, `0015_safari_fujao.sql`, `0016_captura_batalha.sql` e `0017_ranking_batalha.sql` (cole e clique em **Run**).
 
 O 0002, o 0003 e o 0004 devem ser rodados uma vez só: o 0004 dá 15 bolas extras a quem já jogava, o 0002 dá erro se for rodado depois do 0005, e o 0003 recria uma versão antiga da Captura (o 0010 apaga essa versão se ela existir). Do 0005 em diante, todos podem ser rodados de novo sem problema.
 
@@ -196,7 +202,7 @@ Se alguma imagem não carregar, o site volta sozinho para o desenho antigo (SVG/
 
 Sobre o pokemythology.net: cerca de 60% das imagens da página de treinadores são do Serebii por `http://` (o navegador bloqueia em site `https`) e o resto não tem nomes, então ele entra só como segunda opção para Lucas, Dawn, Hilbert, Hilda, Cheren, Bianca e N.
 
-Avatares de treinador são guardados como 2001 + posição na lista `TRAINER_AVATARS` do `index.html` (`0012_avatar_treinador.sql` libera esses números no banco). Não mude a ordem dessa lista, só acrescente no fim.
+Avatares de treinador são guardados como 2001 + posição na lista `TRAINER_AVATARS` do `js/core.js` (`0012_avatar_treinador.sql` libera esses números no banco). Não mude a ordem dessa lista, só acrescente no fim.
 
 ## Liga Pokémon (depois das 8 insígnias)
 
@@ -259,3 +265,10 @@ Na Liga e nos duelos, o banco controla tudo o que dá para controlar sem rodar a
 - **Pontos**: 10 por segundo + 5/10/15 por bola destruída + 50 por tontura + 100 por evolução + 100 por item extra. Recorde na aba **Safari fujão** do Ranking.
 - **PokéMoedas**: 1 a cada 50 pontos, até 60 por fuga e 300 por dia (meia-noite de Brasília). Fugas com menos de 15 s contam para o recorde, mas não pagam.
 - **No banco** (`0015_safari_fujao.sql`): `pokehub_fuga_start` abre a fuga e `pokehub_fuga_end(p_score)` fecha, recusa pontuação acima de 60 por segundo desde o começo (+100), grava o recorde (`pokehub_scores`, jogo `fuga`) e paga as moedas. Como no Quiz e na Batalha, o jogo roda no navegador, então quem sabe usar o console pode inventar uma pontuação, mas nunca acima desses tetos.
+
+## Organização em arquivos e ranking único (2026-12-12, migração 0017)
+
+- O antigo `index.html` de 630 KB foi separado: o HTML ficou só com a estrutura (≈50 KB), o CSS foi para `public/css/` e o JavaScript para `public/js/`, um arquivo por módulo. Os scripts são normais (não são módulos ES) e dividem o mesmo escopo global, então a **ordem das tags `<script>` no `index.html` importa**: cada arquivo pode usar o que os anteriores declararam, e `js/main.js` (por último) chama `boot()`.
+- **Ranking**: só a Batalha de cartas contra jogadores conta. Cada treinador com time tem pontos de batalha (começa em 1.000, estilo Elo com K = 32): vencer quem tem mais pontos rende mais, o defensor ganha ou perde os mesmos pontos, desistir conta como derrota, e só o primeiro duelo do dia contra o mesmo adversário mexe nos pontos. A 0017 recalcula os pontos com o histórico de duelos e remove a view `pokehub_leaderboard` (ranking por jogo). As abas antigas de Ranking citadas nas seções acima não existem mais; o Hall da Fama abre no painel do perfil e no fim da Liga.
+- **Menu**: minimalista. Foto do treinador no canto (abre o perfil), PC, Ovo, Bolsa, Mercado e Ranking só como ícones, e a lista de jogos com a Batalha em destaque.
+- Rode a `0017_ranking_batalha.sql` **antes** de publicar os arquivos novos (sem ela a tela de Ranking mostra um aviso; a Batalha contra amigos continua funcionando sem os pontos).
