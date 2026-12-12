@@ -59,3 +59,4 @@ svg.trspr,svg.sprfb.trspr{display:block}
 @media (max-width:360px){.gym-info.lg{grid-template-columns:44px minmax(0,1fr)}}
 @media (max-width:360px){.gym-info{grid-template-columns:44px 48px minmax(0,1fr)}.gi-badge{width:44px;height:44px;padding:4px}.gi-leader{width:48px;height:48px}}
 
+#bfield.has-scene,#bfield.has-scene::before,#bfield.own-scene{image-rendering:pixelated}

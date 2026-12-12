@@ -157,7 +157,7 @@ async function newMatch(){
   const g = B.gym ? GYMS[B.gym - 1] : null, L = B.league ? LEAGUE[B.league.stage - 1] : null, D = B.duel;
   B.foeT = g || L || D ? null : FOES[Math.floor(Math.random() * FOES.length)];
   $('#bfoe').innerHTML = foeImg('foespr') + `<span>${esc(pixTxt(foeShort()))}</span>`;
-  SPR.setBg($('#bfield'), g ? 'assets/cenarios/ginasio.jpg' : L ? 'assets/cenarios/liga.jpg' : D ? 'assets/cenarios/arena-lago.jpg' : 'assets/cenarios/arena-cpu.jpg');
+  SPR.setBg($('#bfield'), g ? 'assets/pixellab/fundo-ginasio.png' : L ? 'assets/pixellab/fundo-liga.png' : D ? 'assets/pixellab/fundo-captura.png' : 'assets/pixellab/fundo-batalha.png');
   $('#bnew').textContent = g ? 'Mapa dos ginásios' : L ? 'Desistir da Liga' : D ? 'Voltar aos amigos' : 'Nova partida'; delete $('#bnew').dataset.armed;
   let you, cpu, back;
   if (L) {

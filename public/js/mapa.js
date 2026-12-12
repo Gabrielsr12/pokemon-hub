@@ -27,7 +27,7 @@ const Town = (() => {
     if (T.imgP) return T.imgP;
     const get = (k, src) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { IMG[k] = im; ok(); }; im.onerror = () => no(new Error(src)); im.src = src; });
     T.imgP = Promise.all([get('city', 'assets/kenney/tiny-city.png'), get('town', 'assets/kenney/tiny-town.png'), get('chars', 'assets/kenney/urban-chars.png'),
-      get('base', 'assets/kenney/roguelike-base.png'), get('indoor', 'assets/kenney/roguelike-indoor.png')]);
+      get('base', 'assets/kenney/roguelike-base.png'), get('indoor', 'assets/kenney/roguelike-indoor.png'), PL.load()]);
     T.imgP.catch(() => { T.imgP = null; });
     return T.imgP;
   }
@@ -235,7 +235,10 @@ const Town = (() => {
     decorate(Z);
     return Z;
   }
-  function renderOutdoor(Z){ Z.waterB = World.buildWater(Z); Z.cv = World.buildGround(Z, IMG, blit); for (const p of Z.plates) plate(Z.cv.getContext('2d'), p); }
+  function renderOutdoor(Z){
+    Z.waterB = World.buildWater(Z); Z.cv = World.buildGround(Z, IMG, blit);
+    if (PL.ok) { Z.cv = PL.ground(Z, Z.cv, IMG, blit); Z.waterB = { bodies: [], falls: Z.waterB.falls }; }   // arte do PixelLab
+    for (const p of Z.plates) plate(Z.cv.getContext('2d'), p); }
   async function goForest(){
     T.busy = true; T.keys = []; Music.blip(392, .06); setTimeout(() => Music.blip(523, .08), 90);
     await dark(true);
@@ -572,7 +575,8 @@ const Town = (() => {
     l.fillStyle = Z.outdoor ? '#244a33' : '#1b1420'; l.fillRect(0, 0, LW, LH);
     l.drawImage(Z.cv, -ix, -iy);
     const rx = v => Math.round(v - ix), ry = v => Math.round(v - iy);
-    if (Z.outdoor) { World.drawWater(l, Z, ix, iy, wt); World.drawPlants(l, Z, ix, iy, wt, V); World.drawTall(l, Z, ix, iy, wt, V); }
+    if (Z.outdoor && PL.ok) { World.drawWater(l, Z, ix, iy, wt); PL.drawWater(l, Z, ix, iy, wt); }
+    else if (Z.outdoor) { World.drawWater(l, Z, ix, iy, wt); World.drawPlants(l, Z, ix, iy, wt, V); World.drawTall(l, Z, ix, iy, wt, V); }
     // sombra macia embaixo de quem anda
     const shadow = (x, y) => { l.fillStyle = 'rgba(30,20,40,.26)'; l.fillRect(rx(x + 3), ry(y + 13), 10, 2); l.fillRect(rx(x + 4), ry(y + 15), 8, 1); };
     // objetos com profundidade: árvores, arbustos, pedras e pessoas, ordenados pela base
@@ -589,14 +593,17 @@ const Town = (() => {
     const fr = T.mv && T.mv.p < .55 ? 1 + T.stepN : 0;
     const gx = T.mv ? (T.mv.p < .5 ? T.mv.fx : T.mv.tx) : T.x, gy = T.mv ? (T.mv.p < .5 ? T.mv.fy : T.mv.ty) : T.y;
     for (const [, k, o] of E) {
-      if (k === 0) { const TT = World.makeTree(o.k, o.v), behind = py + 14 < o.py && Math.abs(px + 8 - o.px) < TT.cw + 4 && py + 16 > o.py - TT.ay + 4; World.drawTree(l, o, ix, iy, wt, behind); }
+      if (k === 0 && PL.ok) { const B = PL.treeBox(o), behind = py + 14 < o.py && Math.abs(px + 8 - o.px) < B.cw + 4 && py + 16 > o.py - B.top + 4; PL.drawTree(l, o, ix, iy, wt, behind); }
+      else if (k === 1 && PL.ok) PL.drawBush(l, o, ix, iy, wt);
+      else if (k === 2 && PL.ok) PL.drawRock(l, o, ix, iy, Z);
+      else if (k === 0) { const TT = World.makeTree(o.k, o.v), behind = py + 14 < o.py && Math.abs(px + 8 - o.px) < TT.cw + 4 && py + 16 > o.py - TT.ay + 4; World.drawTree(l, o, ix, iy, wt, behind); }
       else if (k === 1) { const B = World.bush(o.v); l.drawImage(B.img, rx(o.px - B.ax), ry(o.py - B.ay)); }
       else if (k === 2) { const R = World.rock(o.v, o.big); l.drawImage(R.img, rx(o.px - R.ax), ry(o.py - R.ay)); }
       else if (k === 3) { shadow(o.x * TS, o.y * TS); if (o.skin != null) drawChar(l, o.skin, o.dir, 0, rx(o.x * TS), ry(o.y * TS - 2), 1); else blit(l, o.spr[0], o.spr[1], o.spr[2], rx(o.x * TS), ry(o.y * TS), 1); }
       else if (k === 4) l.drawImage(IMG.city, 1 * TS, 10 * TS, TS, TS, rx(o[0] * TS), ry(o[1] * TS), TS, TS);
       else {
         shadow(px, py); drawChar(l, T.skin, T.dir, fr, rx(px), ry(py - 2), 1);
-        if (Z.outdoor && Z.kind[idx(gx, gy)] === 1) World.drawTallFront(l, Z, idx(gx, gy), ix, iy, wt);   // pernas escondidas na grama alta
+        if (Z.outdoor && Z.kind[idx(gx, gy)] === 1) { if (PL.ok) PL.tallFront(l, Z, idx(gx, gy), ix, iy); else World.drawTallFront(l, Z, idx(gx, gy), ix, iy, wt); }   // pernas escondidas na grama alta
       }
     }
     if (T.door) { const k = Math.min(1, (t - T.door.t) / 160); l.fillStyle = '#1b1420'; l.fillRect(rx(T.door.x * TS + 3), ry(T.door.y * TS + 3 + 11 * (1 - k)), 10, Math.round(11 * k)); }

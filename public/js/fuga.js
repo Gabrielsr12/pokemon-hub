@@ -74,6 +74,7 @@ const Fuga = (() => {
   // chão do Safari: grama com moitas, flores e trilhas, repetido na vertical
   let ground = null;
   function makeGround(){
+    if (typeof PL !== 'undefined' && PL.ok) return PL.loopGround(W / 16, 23);   // arte do PixelLab (240x368, repete na vertical)
     const o = document.createElement('canvas'); o.width = W; o.height = H; const g = o.getContext('2d');
     g.fillStyle = '#5fae4a'; g.fillRect(0, 0, W, H);
     const h = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -239,7 +240,7 @@ const Fuga = (() => {
 
   // ----- passo do jogo
   function step(dt){
-    F.scroll = (F.scroll + dt * (F.state === 'play' ? 40 : 14)) % H;
+    F.scroll = (F.scroll + dt * (F.state === 'play' ? 40 : 14)) % (ground ? ground.height : H);
     for (const p of F.fx) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 60 * dt; p.life -= dt; }
     F.fx = F.fx.filter(p => p.life > 0);
     for (const s of F.txt) { s.y -= 18 * dt; s.life -= dt; }
@@ -459,7 +460,7 @@ const Fuga = (() => {
     const sx = F.shake > 0 ? Math.round(rnd(-2, 2)) : 0, sy = F.shake > 0 ? Math.round(rnd(-2, 2)) : 0;
     c.save(); c.translate(sx, sy);
     if (!ground) ground = makeGround();
-    const off = Math.floor(F.scroll); c.drawImage(ground, 0, off - H); c.drawImage(ground, 0, off);
+    const off = Math.floor(F.scroll); c.drawImage(ground, 0, off - ground.height); c.drawImage(ground, 0, off);
     const T = F.tr, Y = F.you;
     // itens
     for (const it of F.items) { const bob = Math.sin(it.w * 5) * 2, im = IMG[it.k];
@@ -620,6 +621,7 @@ const Fuga = (() => {
   }
   async function enter(){
     F.active = true; F.best = Math.max(F.best, Rank.best('fuga'));
+    if (typeof PL !== 'undefined' && !PL.ok) PL.load().then(o => { if (o) ground = null; });
     fit(); requestAnimationFrame(fit);
     if (!F.you) await pickYou(+store.get(lkey('mon')) || 0);
     if (!F.tr) await pickTrainer();

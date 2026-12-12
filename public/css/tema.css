@@ -198,7 +198,7 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
 .sf-candy b{font-weight:400;color:#ff8ac8}.sf-candy.bump{animation:bump .5s steps(4)}
 .ce{display:flex;flex-direction:column;border:3px solid var(--line);box-shadow:4px 4px 0 #000;background:var(--panel)}
 .ce-stage{position:relative;height:clamp(360px,64vh,560px);overflow:hidden;cursor:crosshair;user-select:none;-webkit-user-select:none;touch-action:manipulation;image-rendering:pixelated;
-  background:url(../assets/cenarios/campo-lago.jpg) center 62%/cover no-repeat,linear-gradient(180deg,#7cc8f5 0,#a9dcf7 30%,#d6f0f7 41%,#6aab4f 41%,#7cc160 55%,#8fcf6a 100%)}
+  background:url(../assets/pixellab/fundo-captura.png) center 62%/cover no-repeat,linear-gradient(180deg,#7cc8f5 0,#a9dcf7 30%,#d6f0f7 41%,#6aab4f 41%,#7cc160 55%,#8fcf6a 100%)}
 .ce-stage::before{content:none;position:absolute;inset:41% 0 0 0;background:repeating-linear-gradient(0deg,transparent 0 10px,rgba(0,0,0,.05) 10px 12px),repeating-linear-gradient(90deg,transparent 0 16px,rgba(255,255,255,.05) 16px 18px);pointer-events:none}
 .ce-hills{display:none;position:absolute;left:0;right:0;top:31.5%;height:10%;background:radial-gradient(circle at 10% 100%,#3f8f37 0 40%,transparent 41%) 0 0/84px 100% repeat-x,radial-gradient(circle at 50% 110%,#2c6b2a 0 45%,transparent 46%) 21px 0/63px 100% repeat-x;opacity:.9}
 .ce-plat{position:absolute;left:50%;top:71%;width:min(30%,200px);aspect-ratio:4/1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(40,70,20,.42) 0 45%,rgba(40,70,20,.18) 62%,transparent 72%)}

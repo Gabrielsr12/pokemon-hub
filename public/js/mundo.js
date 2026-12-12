@@ -584,7 +584,7 @@ const World = (() => {
   }
   function shake(Z, x, y){ S.rust = { i: y * Z.w + x, t: S.t }; }
 
-  return { TS, hash, rnd, makeTree, plant, bush, rock, TREES, buildGround, buildWater, update, drawParticles, drawWater, drawPlants, drawTall, drawTallFront, drawTree, drawLight, layer, step, shake,
+  return { TS, hash, rnd, stamp, makeTree, plant, bush, rock, TREES, buildGround, buildWater, update, drawParticles, drawWater, drawPlants, drawTall, drawTallFront, drawTree, drawLight, layer, step, shake,
     get t(){ return S.t; }, get env(){ return S.env; }, refreshEnv(){ S.env = env(); S.envT = 30; } };
 })();
 

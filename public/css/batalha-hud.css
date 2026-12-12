@@ -36,7 +36,7 @@ html body.gfull #battleview #bfield .mon.you{left:9%;bottom:13%;height:42%}
 html body.gfull #battleview #bfield .pad.you{left:4%;bottom:10%;width:36%;height:8%}
 html body.gfull #battleview #bfield.own-scene .mon.cpu{right:20%;bottom:38%}
 html body.gfull #battleview #bfield.own-scene .mon.you{left:10%;bottom:12%}
-html body.gfull #battleview #bfield[data-bg$="liga.jpg"].own-scene .mon.cpu{bottom:32%}
+html body.gfull #battleview #bfield[data-bg$="liga.png"].own-scene .mon.cpu{bottom:32%}
 /* camada das ações */
 html body.gfull #battleview .bt-dock{position:absolute;inset:0;z-index:30;display:block;padding:0;background:none;border:0;box-shadow:none;pointer-events:none}
 html body.gfull #battleview .bt-dock > *{pointer-events:auto}
@@ -87,7 +87,7 @@ html body.gfull #battleview .bt-sheet .mbtn{min-height:64px}
   html body.gfull #battleview #bfield.own-scene .mon.cpu{right:10%;bottom:44%}
   html body.gfull #battleview #bfield.own-scene .mon.you{left:2%;bottom:112px}
   html body.gfull #battleview #bfield[data-bg$="arena-cpu.jpg"].own-scene .mon.cpu{bottom:39%}
-  html body.gfull #battleview #bfield[data-bg$="liga.jpg"].own-scene .mon.cpu{bottom:33%}
+  html body.gfull #battleview #bfield[data-bg$="liga.png"].own-scene .mon.cpu{bottom:33%}
 }
 /* celular deitado */
 @media (max-height:520px) and (orientation:landscape){
