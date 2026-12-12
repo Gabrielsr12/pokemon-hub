@@ -11,7 +11,7 @@ const Safari = (() => {
   const field = $('#sffield'), tuftsBox = $('#sftufts');
   const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
   const nameOf = sid => (S.byId.get(sid) || [0, '#' + sid])[1];
-  const label = c => c.nickname || nameOf(c.species);
+  const label = c => c.nickname || (typeof luxoName === 'function' && luxoName(c)) || nameOf(c.species);
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
   // ----- modo sem servidor (prévia): mesmo sorteio do banco, guardado no navegador
@@ -34,7 +34,12 @@ const Safari = (() => {
   async function allCatches(pid){
     const out = [], PAGE = 1000;
     for (let off = 0; off < 100000; off += PAGE) {
-      const rows = await Rank.api(`pokehub_catches?select=id,species,shiny,nickname,friendship,caught_at&profile_id=eq.${pid}&order=caught_at.desc,id.desc&limit=${PAGE}&offset=${off}`) || [];
+      const q = cols => Rank.api(`pokehub_catches?select=${cols}&profile_id=eq.${pid}&order=caught_at.desc,id.desc&limit=${PAGE}&offset=${off}`);
+      let rows;
+      // a coluna form (roupa da PokéLuxo) só existe depois da migração 0018
+      if (C.noForm) rows = await q('id,species,shiny,nickname,friendship,caught_at') || [];
+      else try { rows = await q('id,species,shiny,nickname,friendship,caught_at,form') || []; }
+      catch (e) { if (!/form/.test(String(e.message || ''))) throw e; C.noForm = true; rows = await q('id,species,shiny,nickname,friendship,caught_at') || []; }
       out.push(...rows); if (rows.length < PAGE) break;
     }
     return out;
@@ -105,8 +110,9 @@ const Safari = (() => {
   async function catchReq(ball, q){
     if (online()){
       const x = one(await Rank.rpc('pokehub_safari_catch', { p_profile: Rank.me.id, p_secret: Rank.me.secret, p_ball: ball, p_quality: q }));
-      setState(x.balls, x.great, x.ultra, x.refill_at, x.server_now);
-      if (x.caught) { Market.caught(x, true); C.catches.unshift({ id: x.catch_id, species: x.species, shiny: x.shiny, nickname: null, friendship: 0, caught_at: x.server_now }); C.species.add(x.species); }
+      setState(x.balls, x.great, x.ultra, x.refill_at, x.server_now); if (x.candy != null) C.candy = x.candy;
+      if (x.drop && ITEMS[x.drop]) Bag.found(x.drop, true);
+      if (x.caught) { Market.caught(x, true); C.catches.unshift({ id: x.catch_id, species: x.species, shiny: x.shiny, nickname: null, friendship: 0, caught_at: x.server_now, form: null }); C.species.add(x.species); }
       if (x.caught || x.fled) C.enc = null;
       return x;
     }
@@ -115,18 +121,28 @@ const Safari = (() => {
     if (ltotal(d) <= 0) throw new Error('sem bolas');
     let used = ball; if (!d[KEY[used]]) used = d.balls ? 'poke' : d.great ? 'great' : 'ultra';
     const sp = d.enc.species, shiny = d.enc.shiny, cr = (S.species[sp] && S.species[sp].cr) || 45;
-    const caught = Math.random() < Math.min(.95, 1.35 * (.04 + .21 * cr / 255) * BONUS[used] * HAPPY[d.enc.candy] * QUAL[q]);
+    const caught = shiny || Math.random() < Math.min(.95, 1.35 * (.04 + .21 * cr / 255) * BONUS[used] * HAPPY[d.enc.candy] * QUAL[q]);
     const shakes = caught ? 3 : Math.floor(Math.random() * 3);
     const fled = !caught && Math.random() < (.05 + .10 * (1 - cr / 255)) * (1 - .2 * d.enc.candy);
     d[KEY[used]]--; if (!ltotal(d)) d.refill = Date.now() + REFILL_MS;
+    // drop: mesmo sorteio do banco (0018): 30% das capturas, brilhante sempre; se não couber, nada
+    let drop = null;
+    if (caught && (shiny || Math.random() < .3)){
+      const v = Math.random();
+      drop = v < .25 ? 'oran' : v < .45 ? 'potion' : v < .6 ? 'sitrus' : v < .75 ? 'candy' : v < .85 ? 'superpotion' : v < .92 ? 'great' : v < .97 ? 'revive' : 'ultra';
+      if (drop === 'candy') { if (d.candy + 2 <= CANDY_MAX) d.candy += 2; else drop = null; }
+      else if (drop === 'great' || drop === 'ultra') { if (ltotal(d) < MAX) { d[KEY[drop]]++; d.refill = null; } else drop = null; }
+      else if (!Bag.found(drop, false)) drop = null;
+    }
+    C.candy = d.candy;
     const is_new = caught && !d.catches.some(c => c.species === sp);
     let id = null;
-    if (caught){ id = d.seq++; d.catches.unshift({ id, species: sp, shiny, nickname: null, friendship: 0, caught_at: new Date().toISOString() }); }
+    if (caught){ id = d.seq++; d.catches.unshift({ id, species: sp, shiny, nickname: null, friendship: 0, caught_at: new Date().toISOString(), form: null }); }
     if (caught || fled) d.enc = null;
     lsave(d); setState(d.balls, d.great, d.ultra, d.refill); C.catches = d.catches; syncSpecies();
     if (caught || fled) C.enc = null;
     if (caught) { Rank.submit('safari', C.species.size, true); Market.caught({ shiny, is_new }, false); }
-    return { species: sp, shiny, caught, shakes, fled, balls: d.balls, great: d.great, ultra: d.ultra, catch_id: id, is_new, used };
+    return { species: sp, shiny, caught, shakes, fled, balls: d.balls, great: d.great, ultra: d.ultra, catch_id: id, is_new, used, drop, candy: d.candy };
   }
   // 4) fugir
   async function fleeReq(){
@@ -185,7 +201,7 @@ const Safari = (() => {
   function drawLast(){
     const box = $('#sflast'); if (!box) return;
     const last = C.catches.slice(0, 12);
-    box.innerHTML = last.length ? last.map(c => `<button data-c="${c.id}"><img src="${(c.shiny && S.shiny[c.species]) || S.front[c.species] || ''}" alt="">${c.shiny ? '<span class="shiny"><i class="star">★</i> brilhante</span>' : ''}<span>${esc(label(c))}</span></button>`).join('')
+    box.innerHTML = last.length ? last.map(c => `<button data-c="${c.id}"><img src="${catchSprite(c)}" alt=""${c.form ? ' class="lximg"' : ''}>${c.shiny ? '<span class="shiny"><i class="star">★</i> brilhante</span>' : ''}<span>${esc(label(c))}</span></button>`).join('')
       : '<p class="note keep" style="margin:0">Nenhuma captura ainda. Sua primeira está a uma moita de distância.</p>';
   }
   $('#sflast').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { PC.select(+b.dataset.c); location.hash = 'pc'; } });
@@ -260,8 +276,8 @@ const Safari = (() => {
     <rect x="5" y="4" width="10" height="12" fill="#1a1a1a"/><rect x="4" y="5" width="12" height="10" fill="#1a1a1a"/><rect x="5" y="5" width="10" height="10" fill="#ff5c93"/><rect x="6" y="5" width="2" height="10" fill="#fff"/><rect x="10" y="5" width="2" height="10" fill="#fff"/><rect x="14" y="6" width="1" height="8" fill="#fff"/><rect x="6" y="6" width="3" height="1" fill="#ffe0ee"/></svg>`;
   document.querySelectorAll('.cico').forEach(x => { x.innerHTML = CANDY_SVG; });
   const crOf = sp => (S.species[sp] && S.species[sp].cr) || 45;
-  const chance = () => Math.min(.95, 1.35 * (.04 + .21 * crOf(E.sp) / 255) * BONUS[usable()] * HAPPY[E.given]);
-  const odds = p => p >= .5 ? ['#5cd65c', 'FACIL'] : p >= .25 ? ['#ffd34d', 'MEDIA'] : p >= .14 ? ['#ff9a3c', 'DIFICIL'] : ['#ef4a3f', 'MUITO DIFICIL'];
+  const chance = () => E.shiny ? 1 : Math.min(.95, 1.35 * (.04 + .21 * crOf(E.sp) / 255) * BONUS[usable()] * HAPPY[E.given]);
+  const odds = p => p >= 1 ? ['#ffd34d', 'GARANTIDA (BRILHANTE)'] : p >= .5 ? ['#5cd65c', 'FACIL'] : p >= .25 ? ['#ffd34d', 'MEDIA'] : p >= .14 ? ['#ff9a3c', 'DIFICIL'] : ['#ef4a3f', 'MUITO DIFICIL'];
   const emsg = t => { $('#cemsg').textContent = t; };
   // sprite pronto antes de aparecer: GIF animado se der, senão o sprite parado (nunca troca um pelo outro na tela)
   async function prepMon(sp, shiny){
@@ -331,7 +347,7 @@ const Safari = (() => {
     PokeAnim.act(cmon, 'surprise');
     $('#cename').innerHTML = `${esc(pixTxt(E.name))}${E.shiny ? ' <span class="st">★</span>' : ''}`;
     if (E.shiny) { const b = monBox(); for (let k = 0; k < 3; k++) setTimeout(() => sparks(b.x, b.y - b.h * .2, ['#fff', '#ffd34d', '#9ff0cc'], 10, 70), k * 220); Music.fx('shiny'); }
-    emsg(resumed ? `${E.name} ainda está aqui! Toque no círculo para lançar a bola.` : E.shiny ? `Um ${E.name} BRILHANTE apareceu! Toque no círculo para lançar a bola.` : `Um ${E.name} selvagem apareceu! Toque no círculo para lançar a bola.`);
+    emsg(resumed ? `${E.name} ainda está aqui! Toque no círculo para lançar a bola.` : E.shiny ? `Um ${E.name} BRILHANTE apareceu! Brilhantes sempre ficam na primeira bola. Toque no círculo!` : `Um ${E.name} selvagem apareceu! Toque no círculo para lançar a bola.`);
     drawEncBar(); placeTarget(); if (!E.raf) E.raf = requestAnimationFrame(pulse);
     E.busy = false;
   }
@@ -386,11 +402,12 @@ const Safari = (() => {
       Music.fx('click'); sparks(tx, gy, ['#ffd34d', '#fff', '#ffd34d', '#ef4a3f'], 16, 70);
       ball.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(.55)' }], { duration: 300, fill: 'forwards' });
       await wait(250); Music.fx('catch');
-      drawLast(); render(); PC.refresh();
-      emsg(`Peguei! ${E.name} foi capturado!`);
+      drawLast(); render(); PC.refresh(); drawHud();
+      emsg(r.drop ? `Peguei! ${E.name} foi capturado e estava segurando ${dropName(r.drop)}!` : `Peguei! ${E.name} foi capturado!`);
+      if (r.drop) { Music.fx('item'); popText(tx, gy - 40, 'ITEM!', 'gr'); }
       await wait(900);
       const res = document.createElement('div'); res.className = 'ce-result';
-      res.innerHTML = `<div><h3>PEGUEI!</h3><img src="${cmon.getAttribute('src')}" alt=""><span>${esc(E.name)}${E.shiny ? ' ★ BRILHANTE' : ''} foi para o PC${r.is_new ? ' e entrou na Pokédex' : ''}.</span><span>+${Market.catchGain(r)} POKEMOEDAS</span>
+      res.innerHTML = `<div><h3>PEGUEI!</h3><img src="${cmon.getAttribute('src')}" alt=""><span>${esc(E.name)}${E.shiny ? ' ★ BRILHANTE' : ''} foi para o PC${r.is_new ? ' e entrou na Pokédex' : ''}.</span><span>+${Market.catchGain(r)} POKEMOEDAS</span>${dropHtml(r.drop)}
         <div class="row"><button class="btn primary" data-ce="back">Voltar para a grama</button><button class="btn" data-ce="pc" data-c="${r.catch_id}">Ver no PC</button></div></div>`;
       stage.appendChild(res); ball.remove(); res.querySelector('[data-ce="back"]').focus();
       return;   // E.busy fica true até fechar
@@ -413,6 +430,15 @@ const Safari = (() => {
     drawEncBar(); placeTarget(); E.busy = false;
   }
 
+  // item que o Pokémon capturado estava segurando (sorteado no servidor)
+  const DROP_BALL = { great: 'Great Ball', ultra: 'Ultra Ball' };
+  const dropName = k => k === 'candy' ? '2 Doces' : DROP_BALL[k] || (ITEMS[k] && ITEMS[k].name) || k;
+  function dropHtml(k){
+    if (!k) return '';
+    const ic = k === 'candy' ? CANDY_SVG : DROP_BALL[k] ? `<span class="ball ${k}">${SPR.ballImg(k)}</span>` : ITEMS[k] ? ITEMS[k].icon : '';
+    const where = k === 'candy' ? 'Foi para os doces.' : DROP_BALL[k] ? 'Foi para a bolsa.' : 'Foi para a Bag.';
+    return `<span class="ce-drop"><i>${ic}</i>Ele estava segurando ${esc(dropName(k))}! ${where}</span>`;
+  }
   async function giveCandy(){
     if (!E.open || E.busy) return;
     if (E.given >= 3) { Music.fx('nope'); emsg(`${E.name} já está muito feliz! Agora é com a bola.`); return; }
@@ -544,6 +570,12 @@ const Safari = (() => {
     C.catches = d.catches; syncSpecies(); Rank.submit('safari', C.species.size, true); render(); drawLast(); PC.refresh();
     return { id, is_new };
   }
-  return { load, enter, leave, act, label, nameOf, applyBag, localBuy, bag, fmt, addCatch, localAdd, drawHud, setCandy, localCandy, CANDY_MAX, CANDY_SVG, has: sid => C.species.has(sid), get count(){ return C.species.size; }, get catches(){ return C.catches; }, get loaded(){ return C.loaded; } };
+  // PokéLuxo: o Pokémon do PC ganhou roupa (online o banco já gravou)
+  function setForm(id, form, server){
+    if (!server) { const d = lload(), x = d.catches.find(k => k.id === id); if (x) { x.form = form; lsave(d); } }
+    const c = C.catches.find(k => k.id === id); if (c) c.form = form;
+    render(); drawLast(); PC.refresh();
+  }
+  return { load, enter, leave, act, setForm, label, nameOf, applyBag, localBuy, bag, fmt, addCatch, localAdd, drawHud, setCandy, localCandy, CANDY_MAX, CANDY_SVG, has: sid => C.species.has(sid), get count(){ return C.species.size; }, get catches(){ return C.catches; }, get loaded(){ return C.loaded; } };
 })();
 

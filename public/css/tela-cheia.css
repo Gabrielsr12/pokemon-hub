@@ -195,6 +195,7 @@ body.gfull #safariview .ce-balls{flex:0 1 auto}
 body.gfull #safariview .ce-run{margin-left:0;background:rgba(214,49,43,.25);border-color:rgba(239,74,63,.8)}
 body.gfull #safariview .ce-info{border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(8,14,34,.8);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 body.gfull #safariview .ce-joy i{color:rgba(255,255,255,.3)}
+body.gfull #safariview .ce-joy i.on{color:#ff5c93;text-shadow:0 0 6px rgba(255,92,147,.7)}
 body.gfull #safariview .ce-odds::before{border-color:#fff}
 body.gfull #safariview .ce-result>div{border:1px solid rgba(255,255,255,.16);border-radius:18px;background:rgba(13,22,52,.98);color:#fff;box-shadow:0 24px 60px rgba(0,0,0,.5)}
 body.gfull #safariview .ce-result h3{color:#ffd34d}

@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/tema.css">
 <link rel="stylesheet" href="css/telas.css">
 <link rel="stylesheet" href="css/market.css">
+<link rel="stylesheet" href="css/luxo.css">
 <link rel="stylesheet" href="css/bolsa.css">
 <link rel="stylesheet" href="css/batalha-celular.css">
 <link rel="stylesheet" href="css/ginasios-ovo-mapa.css">
@@ -59,6 +60,13 @@
         <rect x="9" y="14" width="6" height="2" fill="#1a1a1a"/><rect x="8" y="16" width="8" height="5" fill="#1a1a1a"/><rect x="9" y="16" width="6" height="2" fill="#ef4a3f"/><rect x="9" y="19" width="6" height="1" fill="#f3f3f3"/><rect x="11" y="17" width="2" height="2" fill="#fff"/>
         <rect x="18" y="14" width="7" height="7" fill="#1a1a1a"/><rect x="19" y="15" width="5" height="5" fill="#ffd34d"/><rect x="20" y="16" width="1" height="3" fill="#c99a1a"/><rect x="21" y="16" width="2" height="1" fill="#c99a1a"/><rect x="21" y="18" width="1" height="1" fill="#c99a1a"/><rect x="22" y="17" width="1" height="1" fill="#c99a1a"/>
         <rect x="2" y="21" width="28" height="9" fill="#1a1a1a"/><rect x="3" y="22" width="26" height="7" fill="#c98a3a"/><rect x="3" y="22" width="26" height="2" fill="#e8b062"/><rect x="3" y="26" width="26" height="1" fill="#9a5f22"/>
+      </svg></span></button>
+    <button class="mitem hb-ico" data-go="luxo" type="button" aria-label="PokéLuxo: roupas para seus Pokémon" title="PokéLuxo"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="3" y="8" width="4" height="4" fill="#1a1a1a"/><rect x="14" y="4" width="4" height="4" fill="#1a1a1a"/><rect x="25" y="8" width="4" height="4" fill="#1a1a1a"/>
+        <rect x="4" y="9" width="2" height="2" fill="#ff8ac8"/><rect x="15" y="5" width="2" height="2" fill="#9ff0cc"/><rect x="26" y="9" width="2" height="2" fill="#ff8ac8"/>
+        <polygon points="4,12 10,18 16,8 22,18 28,12 26,26 6,26" fill="#1a1a1a"/><polygon points="6,15 10,20 16,11 22,20 26,15 24.5,24 7.5,24" fill="#ffd34d"/>
+        <rect x="8" y="21" width="16" height="3" fill="#e0a91f"/><rect x="14" y="18" width="4" height="4" fill="#ef4a3f"/><rect x="15" y="19" width="1" height="1" fill="#fff"/>
+        <rect x="5" y="26" width="22" height="4" fill="#1a1a1a"/><rect x="6" y="27" width="20" height="2" fill="#c99a1a"/>
       </svg></span></button>
     <button class="mitem hb-ico" data-go="ranking" type="button" aria-label="Ranking" title="Ranking"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="8" y="4" width="16" height="2" fill="#1a1a1a"/><rect x="7" y="6" width="18" height="10" fill="#1a1a1a"/><rect x="8" y="6" width="16" height="9" fill="#ffd34d"/><rect x="10" y="7" width="3" height="6" fill="#fff3b0"/>
@@ -336,6 +344,7 @@
     <div class="mk-msg" id="mkmsg" aria-live="polite">Bem-vindo ao Market! Escolha o item e a quantidade.</div>
     <div class="mk-store"><div class="mk-awning"></div><div class="mk-sign">POKE MARKET</div><div class="mk-shelf" id="mkshelf"></div></div>
     <div class="mk-store"><div class="mk-awning green"></div><div class="mk-sign">ITENS DE BATALHA</div><div class="mk-shelf items" id="mkitems"></div></div>
+    <a class="lx-banner" href="#luxo"><b>POKELUXO</b><span>Roupas para Pikachu e Furfrou: troque um do PC + PokéMoedas.</span><i aria-hidden="true">→</i></a>
     <div class="mk-how"><h3>COMO GANHAR POKEMOEDAS</h3>
       <ul>
         <li><b>QUEM E ESSE POKEMON?</b><span class="g">+5 por acerto</span><span>Até 300 moedas por dia.</span></li>
@@ -346,6 +355,19 @@
       <div class="mk-today" id="mktoday"></div>
     </div>
     <p class="note">Os itens de batalha vão para a Bag (no máximo 10 de cada) e são usados na Batalha de cartas. A bolsa guarda no máximo 30 bolas no total. Comprar quando as bolas acabaram cancela a espera da recarga; se elas acabarem de novo, a recarga grátis de 12 horas recomeça. Todo treinador começa com 100 PokéMoedas. O saldo e as compras ficam no servidor.</p>
+  </div>
+</main>
+
+<main class="wrap" id="luxoview" hidden>
+  <div class="lx">
+    <div class="lx-top">
+      <div class="mk-wallet"><i class="coin big" aria-hidden="true"></i><div><small>SUAS POKEMOEDAS</small><b class="num coinval">...</b></div></div>
+      <div class="lx-intro"><b>POKELUXO</b><span>Boutique de roupas. Troque um Pokémon do seu PC + PokéMoedas pela versão com roupa da mesma espécie.</span></div>
+    </div>
+    <div class="mk-msg" id="lxmsg" aria-live="polite">Bem-vindo à PokéLuxo!</div>
+    <div class="lx-trade" id="lxtrade" hidden></div>
+    <div class="lx-store"><div class="lx-awning"></div><div class="mk-sign lx-sign">POKELUXO</div><div id="lxshop"></div></div>
+    <p class="note">Como funciona: escolha uma roupa, depois o Pokémon do PC que vai vestir (precisa ser da mesma espécie e não pode ser brilhante). Você paga em PokéMoedas e o Pokémon continua seu, com o mesmo apelido, amizade e lugar no time, agora com a roupa. Os preços e a troca são conferidos no servidor. Sprites: PokeAPI.</p>
   </div>
 </main>
 
@@ -461,6 +483,7 @@
 <script src="js/pc.js"></script>
 <script src="js/itens-bolsa.js"></script>
 <script src="js/market.js"></script>
+<script src="js/luxo.js"></script>
 <script src="js/ginasios.js"></script>
 <script src="js/liga.js"></script>
 <script src="js/amigos.js"></script>

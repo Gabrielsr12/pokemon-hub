@@ -26,7 +26,7 @@ public/            site publicado
                    (core → pokedex → navegacao → hub → ... → fuga → main, que chama boot())
   data/            dados da PokéAPI   assets/  cenários e arte do mapa (Kenney)
 scripts/           build-config.mjs gera public/config.js com a URL e a chave do Supabase
-supabase/          migrations/0001 a 0017, o banco inteiro (rode em ordem no SQL Editor)
+supabase/          migrations/0001 a 0018, o banco inteiro (rode em ordem no SQL Editor)
 vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 ```
 
@@ -34,7 +34,7 @@ vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 
 Projeto: **pokehub** (`wandbntqhewnuotujfet`, região São Paulo).
 
-Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql`, `0012_avatar_treinador.sql`, `0013_liga_amigos.sql`, `0014_mapa_cidade.sql`, `0015_safari_fujao.sql`, `0016_captura_batalha.sql` e `0017_ranking_batalha.sql` (cole e clique em **Run**).
+Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql`, `0012_avatar_treinador.sql`, `0013_liga_amigos.sql`, `0014_mapa_cidade.sql`, `0015_safari_fujao.sql`, `0016_captura_batalha.sql`, `0017_ranking_batalha.sql` e `0018_drop_brilhante_luxo.sql` (cole e clique em **Run**).
 
 O 0002, o 0003 e o 0004 devem ser rodados uma vez só: o 0004 dá 15 bolas extras a quem já jogava, o 0002 dá erro se for rodado depois do 0005, e o 0003 recria uma versão antiga da Captura (o 0010 apaga essa versão se ela existir). Do 0005 em diante, todos podem ser rodados de novo sem problema.
 
@@ -272,3 +272,16 @@ Na Liga e nos duelos, o banco controla tudo o que dá para controlar sem rodar a
 - **Ranking**: só a Batalha de cartas contra jogadores conta. Cada treinador com time tem pontos de batalha (começa em 1.000, estilo Elo com K = 32): vencer quem tem mais pontos rende mais, o defensor ganha ou perde os mesmos pontos, desistir conta como derrota, e só o primeiro duelo do dia contra o mesmo adversário mexe nos pontos. A 0017 recalcula os pontos com o histórico de duelos e remove a view `pokehub_leaderboard` (ranking por jogo). As abas antigas de Ranking citadas nas seções acima não existem mais; o Hall da Fama abre no painel do perfil e no fim da Liga.
 - **Menu**: minimalista. Foto do treinador no canto (abre o perfil), PC, Ovo, Bolsa, Mercado e Ranking só como ícones, e a lista de jogos com a Batalha em destaque.
 - Rode a `0017_ranking_batalha.sql` **antes** de publicar os arquivos novos (sem ela a tela de Ranking mostra um aviso; a Batalha contra amigos continua funcionando sem os pontos).
+
+## Drop, brilhante garantido e PokéLuxo (2026-12-12, migração 0018)
+
+- **Corações do doce**: na tela cheia da Captura os corações da felicidade não ficavam pintados (uma regra de CSS da tela cheia apagava a cor). Corrigido em `css/tela-cheia.css`.
+- **Brilhante**: na tela de captura, um Pokémon brilhante sempre fica na bola, já na primeira (qualquer bola, sem doce). A chance aparece como GARANTIDA. Decidido no banco (`pokehub_safari_catch`).
+- **Drop**: 30% dos Pokémon capturados (brilhante: sempre) estavam segurando um item. Sorteio no banco: Oran 25%, Potion 20%, Sitrus 15%, 2 Doces 15%, Super Potion 10%, Great Ball 7%, Revive 5%, Ultra Ball 3%. Se não couber (Bag 10 de cada, 50 doces, 30 bolas), não vem nada. Aparece no cartão "PEGUEI!".
+- **PokéLuxo** (`#luxo`, ícone de coroa no menu e faixa no Market): troque um Pokémon do PC + PokéMoedas pela versão com roupa da mesma espécie. O Pokémon continua no PC (mesmo apelido, amizade e lugar no time), agora com a roupa (coluna `form` em `pokehub_catches`). Brilhantes não entram na troca. Catálogo (sprites da PokeAPI/sprites):
+  - Pikachu Cosplay (Roqueira, Bela, Pop Star, Ph.D., Libre, Cosplay): 6.000 cada.
+  - Pikachu de Boné (Original, Hoenn, Sinnoh, Unova, Kalos, Alola, Parceiro): 10.000 cada; Boné Mundial: 15.000.
+  - Furfrou no Salão (Coração, Estrela, Diamante, Debutante, Madame, Dândi, La Reine, Kabuki, Faraó): 4.000 cada.
+  - Preço e troca são conferidos no banco (`pokehub_luxo_item`, `pokehub_luxo_trade`). Mudar preços = nova migração + lista `LUXO` em `js/luxo.js`.
+  - Na Batalha de cartas o Pokémon com roupa aparece com o sprite normal da espécie.
+- Rode a `0018_drop_brilhante_luxo.sql` **antes** de publicar os arquivos novos. Sem ela o PC continua abrindo (sem roupas), mas a captura pelo site novo usa a função antiga e a troca na PokéLuxo avisa que falta a migração.

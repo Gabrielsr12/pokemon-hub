@@ -92,6 +92,7 @@ function route(){
   if (h === 'captura') { setMode('safari'); return; }
   if (h === 'pc') { setMode('pc'); return; }
   if (h === 'market') { setMode('market'); return; }
+  if (h === 'luxo') { setMode('luxo'); return; }
   if (h === 'bolsa') { setMode('bag'); return; }
   if (h === 'fuga') { setMode('fuga'); return; }
   const m = /^p(\d+)$/.exec(h);

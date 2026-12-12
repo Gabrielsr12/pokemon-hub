@@ -1,8 +1,8 @@
 // ---------- game
 const G = { score:0, streak:0, answer:null, done:false };
-const VIEWS = { town:'#townview', dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview', egg:'#eggview', fuga:'#fugaview' };
-const TITLES = { town:'MAPA DA CIDADE', dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKE MARKET', bag:'BAG', egg:'OVO DIARIO', fuga:'SAFARI FUJAO' };
-const TRACK = { town:'town', hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc', egg:'pc', fuga:'fuga' };
+const VIEWS = { town:'#townview', dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview', egg:'#eggview', fuga:'#fugaview', luxo:'#luxoview' };
+const TITLES = { town:'MAPA DA CIDADE', dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKE MARKET', bag:'BAG', egg:'OVO DIARIO', fuga:'SAFARI FUJAO', luxo:'POKELUXO' };
+const TRACK = { town:'town', hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc', egg:'pc', fuga:'fuga', luxo:'pc' };
 function setMode(m){
   if (m !== 'hub' && m !== 'ranking' && !Rank.me) { setMode('hub'); Rank.ask(() => setMode(m)); return; }
   const hub = m === 'hub';
@@ -14,7 +14,7 @@ function setMode(m){
   if (m !== 'town') Town.leave();
   if (m === 'hub') Town.from = false;
   $('#m-back').hidden = !(Town.from && m !== 'town' && m !== 'hub');
-  if (hub) { Market.leave(); Bag.leave(); Egg.leave(); Fuga.leave(); closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
+  if (hub) { Market.leave(); Luxo.leave(); Bag.leave(); Egg.leave(); Fuga.leave(); closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
   $('#modeTitle').textContent = TITLES[m];
   $('#ctl').hidden = $('#typechips').hidden = m !== 'dex';
   if (m !== 'dex') closeDetail(true);
@@ -24,6 +24,7 @@ function setMode(m){
   if (m === 'safari') Safari.enter();
   if (m === 'pc') PC.enter();
   if (m === 'market') Market.enter(); else Market.leave();
+  if (m === 'luxo') Luxo.enter(); else Luxo.leave();
   if (m === 'bag') Bag.enter(); else Bag.leave();
   if (m === 'egg') Egg.enter(); else Egg.leave();
   if (m === 'town') Town.enter();

@@ -9,7 +9,7 @@ const PC = (() => {
     else if (P.sort === 'fr') l.sort((a, b) => b.friendship - a.friendship || b.id - a.id);
     return l;
   }
-  const sprite = c => (c.shiny && S.shiny[c.species]) || S.front[c.species] || '';
+  const sprite = c => catchSprite(c);
   function drawGrid(){
     const l = sorted(), boxes = Math.max(1, Math.ceil(l.length / PER));
     P.box = Math.min(P.box, boxes - 1);
@@ -17,7 +17,7 @@ const PC = (() => {
     $('#pccount').textContent = `${l.length} POKEMON · ${Safari.count} ESPECIES`;
     const page = l.slice(P.box * PER, P.box * PER + PER);
     $('#pcgrid').innerHTML = Array.from({ length: PER }, (_, k) => { const c = page[k];
-      return c ? `<button class="pc-slot" role="option" data-c="${c.id}" aria-selected="${c.id === P.sel}" aria-label="${esc(Safari.label(c))}" title="${esc(Safari.label(c))}"><img src="${sprite(c)}" alt="">${c.shiny ? '<span class="shiny"><i class="star">★</i></span>' : ''}</button>`
+      return c ? `<button class="pc-slot" role="option" data-c="${c.id}" aria-selected="${c.id === P.sel}" aria-label="${esc(Safari.label(c))}" title="${esc(Safari.label(c))}"><img src="${sprite(c)}" alt=""${c.form ? ' class="lximg"' : ''}>${c.shiny ? '<span class="shiny"><i class="star">★</i></span>' : ''}${c.form ? '<span class="lxtag" aria-hidden="true">♛</span>' : ''}</button>`
                : '<div class="pc-slot empty" aria-hidden="true"></div>'; }).join('');
   }
   function hearts(f){ const n = Math.round(f / 51); return `<div class="hearts" aria-label="Amizade ${f} de 255">${Array.from({ length: 5 }, (_, k) => `<span class="${k < n ? '' : 'off'}">♥</span>`).join('')}<small>${f}/255</small></div>`; }
@@ -34,7 +34,7 @@ const PC = (() => {
     side.innerHTML = `
       <div class="screen"><span class="scn">${pad(c.species)}${c.shiny ? ' <i class="star">★</i>' : ''}</span><img id="pcimg" src="${sprite(c)}" alt="${esc(r[1])}"></div>
       <h2>${esc(Safari.label(c))}</h2>
-      <div class="pc-sub">${c.nickname ? `<span>${esc(r[1])}</span>` : ''}${r[3].map(typeTag).join('')}${c.shiny ? '<span class="flag">Brilhante</span>' : ''}</div>
+      <div class="pc-sub">${c.nickname ? `<span>${esc(luxoName(c) || r[1])}</span>` : ''}${r[3].map(typeTag).join('')}${c.shiny ? '<span class="flag">Brilhante</span>' : ''}${c.form ? '<span class="flag luxo">PokéLuxo</span>' : ''}</div>
       <div class="pc-sub">Capturado em ${when}</div>
       ${hearts(c.friendship)}
       <div class="pc-act" id="pcact">

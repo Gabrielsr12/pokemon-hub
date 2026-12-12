@@ -27,6 +27,7 @@ const Market = (() => {
     const t = M.coins == null ? '...' : fmtN(M.coins);
     document.querySelectorAll('.coinval').forEach(e => { e.textContent = t; });
     if (M.active) draw();
+    if (typeof Luxo !== 'undefined') Luxo.paint();
   }
   function toast(n, text){
     const t = document.createElement('div'); t.className = 'cointoast'; t.setAttribute('role', 'status');
@@ -264,6 +265,9 @@ const Market = (() => {
     if (coins == null) { const d = lload(); d.coins += gained; lsave(d); M.coins = d.coins; } else M.coins = coins;
     paint(); if (gained) setTimeout(() => toast(gained), 1200);
   }
-  return { load, win, battleStart, caught, catchGain, why, paint, enter, leave, credit, toast, get coins(){ return M.coins; } };
+  // PokéLuxo: online o banco devolve o saldo; sem servidor cobra aqui
+  function setCoins(n){ M.coins = n; paint(); }
+  function spend(cost){ const d = lload(); if (d.coins < cost) throw new Error('moedas insuficientes'); d.coins -= cost; lsave(d); M.coins = d.coins; paint(); }
+  return { load, win, battleStart, caught, catchGain, why, paint, enter, leave, credit, toast, setCoins, spend, get coins(){ return M.coins; } };
 })();
 
