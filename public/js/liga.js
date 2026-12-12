@@ -1,8 +1,8 @@
 // ---------- Liga Pokémon (Elite 4 + Campeã, depois das 8 insígnias) e Hall da Fama
 const LEAGUE = [
-  { t: 'ice',      title: 'Elite',  name: 'Neve',    col: '#7fd3e8', spr: 'lorelei', n: 3, lv: 50 },
+  { t: 'ice',      title: 'Elite',  name: 'Neve',    col: '#7fd3e8', spr: 'lorelei-lgpe', n: 3, lv: 50 },
   { t: 'fighting', title: 'Elite',  name: 'Tora',    col: '#c8553d', spr: 'bruno',   n: 3, lv: 51 },
-  { t: 'ghost',    title: 'Elite',  name: 'Morgana', col: '#7a5cc4', spr: 'agatha',  n: 3, lv: 52 },
+  { t: 'ghost',    title: 'Elite',  name: 'Morgana', col: '#7a5cc4', spr: 'agatha-gen3', n: 3, lv: 52 },
   { t: 'dragon',   title: 'Elite',  name: 'Draco',   col: '#5b3fd1', spr: 'lance',   n: 3, lv: 53 },
   { t: null,       title: 'Campeã', name: 'Aurora',  col: '#ffd34d', spr: 'cynthia', n: 4, lv: 55 }];
 const League = (() => {

@@ -50,8 +50,12 @@ const SPR = (() => {
   const item = slug => PK + 'items/' + slug + '.png';
   const badge = n => PK + 'badges/' + n + '.png';
   const typeIco = t => TYPE_ID[t] ? PK + 'types/generation-viii/sword-shield/small/' + TYPE_ID[t] + '.png' : '';
-  const trainer = name => PS + 'sprites/trainers/' + name + '.png';
-  const trainerAlt = name => MYALT[name] ? MY + MYALT[name] : '';
+  // treinadores: primeiro a cópia guardada no próprio site (js/treinadores.js), que funciona em qualquer computador/rede;
+  // se o nome não estiver lá (ou o arquivo não foi enviado), busca no Showdown e depois no pokemythology
+  const SDTR = name => PS + 'sprites/trainers/' + name + '.png';
+  const LOCAL = name => (window.TRAINER_PNG && TRAINER_PNG[name]) || '';
+  const trainer = name => LOCAL(name) || SDTR(name);
+  const trainerAlt = name => LOCAL(name) ? SDTR(name) : (MYALT[name] ? MY + MYALT[name] : '');
   const bg = file => file.includes('/') ? file : PS + 'fx/' + file;   // 'assets/...' = cenário do próprio site
   // retrato de treinador; sem imagem, vira uma silhueta pixelada
   const TR_FB = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="6" height="2" fill="#d6312b"/><rect x="4" y="3" width="8" height="1" fill="#1a1a1a"/><rect x="5" y="4" width="6" height="4" fill="#f2c79a"/><rect x="6" y="5" width="1" height="1" fill="#1a1a1a"/><rect x="9" y="5" width="1" height="1" fill="#1a1a1a"/><rect x="4" y="8" width="8" height="5" fill="#2f74e8"/><rect x="3" y="9" width="1" height="3" fill="#f2c79a"/><rect x="12" y="9" width="1" height="3" fill="#f2c79a"/><rect x="5" y="13" width="2" height="3" fill="#1a1a1a"/><rect x="9" y="13" width="2" height="3" fill="#1a1a1a"/></svg>`;
@@ -71,7 +75,11 @@ window.SPR = SPR; // os onerror inline dos <img> procuram SPR no escopo global
 // avatares de treinador: perfil guarda 2001 + posição nesta lista (NÃO mudar a ordem; só acrescentar no fim)
 const TRAINER_AVATARS = ['red', 'blue', 'ethan', 'lyra', 'lucas', 'dawn', 'hilbert', 'hilda', 'nate', 'rosa', 'cheren', 'bianca',
   'silver', 'n', 'steven', 'cynthia', 'wallace', 'lance', 'youngster', 'lass', 'hiker', 'acetrainer', 'acetrainerf', 'fisherman',
-  'swimmer', 'psychic', 'blackbelt', 'beauty', 'camper', 'picnicker', 'gentleman', 'scientist', 'sailor', 'nurse', 'rocketgrunt', 'rocketgruntf'];
+  'swimmer', 'psychic', 'blackbelt', 'beauty', 'camper', 'picnicker', 'gentleman', 'scientist', 'sailor', 'nurse', 'rocketgrunt', 'rocketgruntf',
+  // v8 (2026-12-12): mais personagens dos jogos (o banco aceita até 2099, então cabem 99 no total)
+  'brendan', 'may', 'kris', 'green', 'calem', 'serena', 'elio', 'selene', 'victor', 'gloria', 'florian-s', 'juliana-s', 'barry', 'hau',
+  'hop', 'marnie', 'nemona-v', 'iono', 'leon', 'diantha', 'iris', 'alder', 'misty', 'brock', 'erika', 'sabrina', 'whitney', 'jasmine',
+  'elesa', 'skyla', 'raihan', 'wally', 'lillie', 'gladion', 'kieran', 'yellow', 'archie-usum', 'giovanni'];
 document.querySelectorAll('[data-spr]').forEach(e => { e.innerHTML = SPR.ballImg(e.dataset.spr); });
 const isTrainerAv = a => a >= 2001 && a < 2001 + TRAINER_AVATARS.length;
 // HTML do avatar (Pokémon do pacote local ou treinador do Showdown)

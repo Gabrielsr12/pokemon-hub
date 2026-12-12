@@ -48,7 +48,7 @@ const Town = (() => {
     const lamp = (x, y) => { put('city', 2, 7, x, y); put('city', 2, 8, x, y + 1); lights.push([x * TS + 8, y * TS + 5, 30, '#ffa848', 1]); };
     const fence = (x0, x1, y) => { for (let x = x0; x <= x1; x++) { put('town', x === x0 ? 8 : x === x1 ? 10 : 9, 6, x, y); if (H(x, y) < .22) vines.push([x * TS + 2 + (H(y, x) * 12 | 0), y * TS + 13, 8 + (H(x, x) * 5 | 0)]); } };
     const sign = (x, y, lines) => { put('town', 11, 6, x, y); talk(x, y, lines); };
-    const npc = (c, r, x, y, lines) => { put('city', c, r, x, y); talk(x, y, lines); };
+    const npc = (c, r, x, y, lines, face) => { put('city', c, r, x, y); at.set(idx(x, y), { t: 'talk', lines, face }); };
     const bush = (x, y) => { solid[idx(x, y)] = 1; bushes.push({ px: x * TS + 8, py: y * TS + 14, v: (x * 5 + y) % 6 }); };
     const rock = (x, y, big) => { solid[idx(x, y)] = 1; rocks.push({ px: x * TS + 8, py: y * TS + 14, v: (x + y * 3) % 7, big }); };
     // prédio Tiny City: telhado (rh linhas) + fachada de 2 linhas, porta embaixo
@@ -129,10 +129,10 @@ const Town = (() => {
     sign(23, 17, ['VILA AURORA', 'Casa, PC, Market e Laboratório na avenida. Ginásios nas ruas dos lados. A Liga fica ao norte.']);
     sign(24, 30, ['CUIDADO: GRAMA ALTA', 'Pokémon selvagens aparecem quando você anda pela grama.']);
     sign(27, 39, ['BOSQUE AURORA', 'Siga a trilha para o sul: árvores antigas, uma cachoeira e muita grama alta. À noite aparecem vagalumes.']);
-    npc(0, 9, 19, 27, ['Na ARENA dá para jogar a Batalha de cartas livre ou desafiar os times dos seus amigos!']);
-    npc(0, 10, 27, 31, ['Ande pela grama alta! Quando um Pokémon aparecer, você vai direto para a Captura.', 'Cada 25 passos no mapa contam 1 passo para o seu ovo (até 10 por dia).']);
-    put('city', 1, 10, 27, 36); at.set(idx(27, 36), { t: 'act', a: { lines: ['Sou o guarda do Safari. Aqui os treinadores caçam Pokémon com Safari Balls...', 'Quer ver como é do outro lado? No SAFARI FUJÃO você é o Pokémon e tem que escapar das bolas!'], ask: 'Jogar o Safari fujão?', yes: 'FUGIR', go: 'fuga' } });
-    npcs.push({ skin: 2, x: 35, y: 17, dir: 0, lines: ['Os ginásios abrem em ordem: vença o 1 para liberar o 2, e assim por diante.', 'Com as 8 insígnias, o guarda abre o portão da Liga lá no norte.'] });
+    npc(0, 9, 19, 27, ['Na ARENA dá para jogar a Batalha de cartas livre ou desafiar os times dos seus amigos!'], 'youngster');
+    npc(0, 10, 27, 31, ['Ande pela grama alta! Quando um Pokémon aparecer, você vai direto para a Captura.', 'Cada 25 passos no mapa contam 1 passo para o seu ovo (até 10 por dia).'], 'picnicker');
+    put('city', 1, 10, 27, 36); at.set(idx(27, 36), { t: 'act', face: 'backpacker', a: { lines: ['Sou o guarda do Safari. Aqui os treinadores caçam Pokémon com Safari Balls...', 'Quer ver como é do outro lado? No SAFARI FUJÃO você é o Pokémon e tem que escapar das bolas!'], ask: 'Jogar o Safari fujão?', yes: 'FUGIR', go: 'fuga' } });
+    npcs.push({ skin: 2, x: 35, y: 17, dir: 0, face: 'acetrainer', lines: ['Os ginásios abrem em ordem: vença o 1 para liberar o 2, e assim por diante.', 'Com as 8 insígnias, o guarda abre o portão da Liga lá no norte.'] });
     for (const n of npcs) solid[idx(n.x, n.y)] = 1;
     const V = { id: 'vila', outdoor: true, leaves: true, w: MW, h: MH, g, obj, solid, kind, at, plates, blds, npcs, trees, bushes, rocks, forest, water, dirt, pave, lights, shadeRects, vines, stamps, flyN: 3, fireN: 9 };
     forestTrees(V, ['oak', 'deep', 'round', 'pine', 'oak', 'autumn', 'deep', 'pineB']);
@@ -229,7 +229,7 @@ const Town = (() => {
     }
     Z.trees.push({ k: 'round', v: 4, px: 22 * TS, py: 22 * TS + 12 });                  // árvore da ilha
     Z.rocks.push({ px: 19 * TS + 4, py: 18 * TS + 12, v: 5 }, { px: 26 * TS + 12, py: 18 * TS + 12, v: 6 });   // pedras no pé da cachoeira
-    Z.npcs.push({ skin: 3, x: 31, y: 7, dir: 0, lines: ['Bem-vindo ao BOSQUE AURORA! Eu cuido das trilhas.', 'A nascente desce pela cachoeira até o lago. Na grama alta aparecem Pokémon selvagens, como na vila.', 'À noite os vagalumes acendem e os cogumelos azuis brilham. Quando chove, o lago fica cheio de ondinhas.'] });
+    Z.npcs.push({ skin: 3, x: 31, y: 7, dir: 0, face: 'pokemonrangerf', lines: ['Bem-vindo ao BOSQUE AURORA! Eu cuido das trilhas.', 'A nascente desce pela cachoeira até o lago. Na grama alta aparecem Pokémon selvagens, como na vila.', 'À noite os vagalumes acendem e os cogumelos azuis brilham. Quando chove, o lago fica cheio de ondinhas.'] });
     for (const n of Z.npcs) Z.solid[I(n.x, n.y)] = 1;
     forestTrees(Z, ['deep', 'oak', 'pine', 'deep', 'pineB', 'oak', 'lime', 'deep']);
     decorate(Z);
@@ -329,6 +329,7 @@ const Town = (() => {
   // conversa com quem atende: a última fala pergunta se quer abrir o modo
   function run(a){
     const L = typeof a.lines === 'function' ? a.lines() : a.lines;
+    if (a.face && !T.face) T.face = a.face;
     if (!a.go) { say(L); return; }
     say(L, null, { q: typeof a.ask === 'function' ? a.ask() : a.ask, yes: a.yes, go: () => open(a) });
   }
@@ -352,7 +353,7 @@ const Town = (() => {
       put: (sh, c, r, x, y, block = true) => { R.obj.push([sh, c, r, x, y]); if (block) R.solid[I(x, y)] = 1; },
       act: (x, y, a) => R.at.set(I(x, y), { t: 'act', a }),
       block: (x, y) => { R.solid[I(x, y)] = 1; },
-      npc: n => { R.npcs.push(n); R.solid[I(n.x, n.y)] = 1; },
+      npc: n => { if (n.act && n.face && !n.act.face) n.act.face = n.face; R.npcs.push(n); R.solid[I(n.x, n.y)] = 1; },
       carpet: (x0, y0, x1, y1, k) => R.carpets.push([x0, y0, x1, y1, CARPET[k]]),
       draw: f => R.deco.push(f),
     }, R);
@@ -393,7 +394,7 @@ const Town = (() => {
     pc: () => ({ name: 'PC DA VILA', floor: ['base', 7, 2], build(A){
       const act = { lines: ['Olá! Este é o PC da Vila Aurora.', 'Os Pokémon que você captura ficam guardados nas caixas daqui.'], ask: 'Abrir as caixas do PC?', go: 'pc' };
       [0, 1, 2, 3, 2, 1, 0].forEach((k, i) => { A.put('indoor', k, 14, 3 + i, 4); A.act(3 + i, 4, act); });
-      A.npc({ x: 6, y: 3, spr: ['city', 0, 9], act });
+      A.npc({ x: 6, y: 3, spr: ['city', 0, 9], face: 'nurse', act });
       const pcA = { lines: ['É o computador do PC. Na tela aparecem as suas caixas de Pokémon.'], ask: 'Ligar o computador?', go: 'pc' };
       for (const x of [10, 11]) { A.put('indoor', x + 15, 8, x, 2); A.put('indoor', x + 15, 9, x, 3); A.act(x, 3, pcA); }
       A.carpet(4, 6, 8, 7, 'teal');
@@ -405,7 +406,7 @@ const Town = (() => {
       const SH = [['base', 16, 6], ['indoor', 19, 17], ['base', 17, 6], ['indoor', 20, 17], ['base', 18, 6], ['indoor', 21, 17]];
       for (let x = 1; x <= 11; x++) { const t = SH[(x - 1) % SH.length]; A.put(t[0], t[1], t[2], x, 2); A.act(x, 2, { lines: ['Prateleiras cheias de frutas, Berries e Poké Bolas.'] }); }
       [5, 6, 4, 0].forEach((k, i) => { A.put('indoor', k, 14, 1 + i, 5); A.act(1 + i, 5, act); });
-      A.npc({ x: 2, y: 4, spr: ['city', 0, 10], act });
+      A.npc({ x: 2, y: 4, spr: ['city', 0, 10], face: 'clerk', act });
       for (const [y, r] of [[5, 4], [7, 5]]) for (let i = 0; i < 3; i++) { A.put('base', 11 + i, r, 7 + i, y); A.act(7 + i, y, { lines: ['Produtos em promoção. O caixa fica no balcão da esquerda.'] }); }
       A.put('base', 23, 0, 11, 4); A.put('base', 24, 0, 11, 5); A.put('base', 26, 0, 11, 7);
       plant(A, [1, 8]);
@@ -418,7 +419,7 @@ const Town = (() => {
           ask: () => Gym.has(n) ? 'Quer a revanche?' : 'Começar a batalha?', yes: 'BATALHAR',
           go: () => { location.hash = 'ginasios'; setTimeout(() => Gym.challenge(n), 80); } };
         A.carpet(5, 3, 7, 8, CK[g.t] || 'teal');
-        A.npc({ x: 6, y: 3, skin: n % 6, dir: 0, act });
+        A.npc({ x: 6, y: 3, skin: n % 6, dir: 0, face: g.spr, act });
         for (const [x, y] of [[3, 3], [9, 3], [3, 6], [9, 6]]) { A.put('base', 15, 5, x, y); A.act(x, y, { lines: [`Uma estátua do Ginásio de ${g.city}. Embaixo está escrito: Líder ${g.leader}.`] }); }
         for (const x of [2, 4, 8, 10]) A.put('base', 51, [0, 3, 6][n % 3], x, 1);
         A.draw(c => plate(c, { x: 6 * TS + 8 - Math.round((String(n).length * 4 + 3) / 2), y: TS + 3, txt: String(n), col: g.col }));
@@ -428,7 +429,7 @@ const Town = (() => {
       const act = { lines: ['Bem-vindo à LIGA POKÉMON!', 'Escolha 5 cartas e vença Neve, Tora, Morgana, Draco e a Campeã Aurora, uma luta depois da outra.'], ask: 'Entrar na Liga?', yes: 'ENTRAR',
         go: () => { Gym.select(9); location.hash = 'ginasios'; } };
       A.carpet(6, 3, 8, 10, 'oframe');
-      A.npc({ x: 7, y: 3, skin: 4, dir: 0, act });
+      A.npc({ x: 7, y: 3, skin: 4, dir: 0, face: 'leaguestafff', act });
       for (const y of [4, 6, 8]) for (const x of [4, 10]) { A.put('base', 15, 5, x, y); A.act(x, y, { lines: ['A estátua de um campeão do Hall da Fama.'] }); }
       for (const x of [2, 5, 9, 12]) A.put('base', 51, 0, x, 1);
       plant(A, [1, 2], [13, 2], [1, 10], [13, 10]);
@@ -444,28 +445,28 @@ const Town = (() => {
       A.act(1, 3, { lines: ['Um piano. Você toca umas notas da música da vila.'] }); A.act(2, 3, { lines: ['Um piano. Você toca umas notas da música da vila.'] });
       A.put('base', 19, 6, 3, 6); A.put('base', 20, 6, 4, 6);
       A.carpet(5, 5, 7, 6, 'green');
-      A.npc({ x: 9, y: 6, skin: 1, dir: 0, lines: ['Bom dia! O seu ovo está no ninho, perto da lareira.', 'Para sair, é só passar pelo capacho da porta.'] });
+      A.npc({ x: 9, y: 6, skin: 1, dir: 0, face: 'mom-johto', lines: ['Bom dia! O seu ovo está no ninho, perto da lareira.', 'Para sair, é só passar pelo capacho da porta.'] });
       plant(A, [1, 8], [11, 8]);
     } }),
     lab: () => ({ name: 'LABORATORIO', floor: ['base', 7, 2], build(A){
       const act = { lines: ['Olá! Eu estudo todos os Pokémon.', 'A Pokédex tem os 1.025, com tipos, evoluções e golpes. Cada ficha que você abre conta no Ranking.'], ask: 'Abrir a Pokédex?', go: 'dex' };
       const BK = [46, 47, 48, 49, 43, 44, 45];
       for (let x = 1; x <= 11; x++) { A.put('base', BK[x % BK.length], 14, x, 2); A.act(x, 2, { lines: ['Livros sobre os Pokémon de todas as regiões.'] }); }
-      A.npc({ x: 6, y: 4, skin: 2, dir: 0, act });
+      A.npc({ x: 6, y: 4, skin: 2, dir: 0, face: 'oak', act });
       for (const [x, k] of [[2, 7], [3, 8], [9, 4], [10, 7]]) { A.put('indoor', k, 14, x, 6); A.act(x, 6, { lines: ['Equipamentos do laboratório. Melhor não mexer.'] }); }
       plant(A, [1, 8], [11, 8]);
     } }),
     arena: () => ({ name: 'ARENA', floor: ['base', 6, 2], build(A){
       A.carpet(3, 3, 9, 7, 'gframe');
-      A.npc({ x: 2, y: 5, skin: 3, dir: 3, act: { lines: ['Eu sou o juiz da Arena.', 'Aqui se joga a Batalha de cartas livre: 5 cartas contra a CPU.'], ask: 'Jogar uma partida livre?', yes: 'JOGAR', go: 'batalha' } });
-      A.npc({ x: 10, y: 5, skin: 5, dir: 2, act: { lines: ['Aqui a gente desafia os times dos amigos!', 'Registre 5 Pokémon do seu PC e lute contra os times dos outros treinadores.'], ask: 'Ir para a Batalha contra amigos?', go: 'amigos' } });
+      A.npc({ x: 2, y: 5, skin: 3, dir: 3, face: 'leaguestaff', act: { lines: ['Eu sou o juiz da Arena.', 'Aqui se joga a Batalha de cartas livre: 5 cartas contra a CPU.'], ask: 'Jogar uma partida livre?', yes: 'JOGAR', go: 'batalha' } });
+      A.npc({ x: 10, y: 5, skin: 5, dir: 2, face: 'acetrainerf', act: { lines: ['Aqui a gente desafia os times dos amigos!', 'Registre 5 Pokémon do seu PC e lute contra os times dos outros treinadores.'], ask: 'Ir para a Batalha contra amigos?', go: 'amigos' } });
       for (const x of [2, 4, 8, 10]) A.put('base', 51, 3, x, 1);
       plant(A, [1, 2], [11, 2], [1, 8], [11, 8]);
     } }),
     escola: () => ({ name: 'ESCOLA', floor: ['base', 8, 2], build(A){
       const act = { lines: ['Bem-vindo à aula!', 'Eu mostro a silhueta e você diz qual Pokémon é. Cada acerto seguido aumenta a sua sequência.'], ask: 'Começar o "Quem é esse Pokémon?"', yes: 'COMECAR', go: 'jogo' };
       for (let i = 0; i < 3; i++) { A.put('indoor', 16 + i, 14, 5 + i, 1); A.act(5 + i, 1, act); }
-      A.npc({ x: 8, y: 3, skin: 1, dir: 0, act });
+      A.npc({ x: 8, y: 3, skin: 1, dir: 0, face: 'teacher', act });
       for (const y of [5, 7]) for (const x of [2, 4, 8, 10]) { A.put('base', 25, 4, x, y); A.act(x, y, { lines: ['Uma carteira com um caderno cheio de desenhos de Pokémon.'] }); }
       plant(A, [1, 2], [11, 2]);
     } }),
@@ -498,15 +499,17 @@ const Town = (() => {
   }
 
   // ----- conversa (a última fala pode ter uma pergunta SIM / NÃO)
-  function say(lines, done, ask){ T.dlg = { lines: lines.slice(), i: 0, done, ask, sel: 0 }; if (ask) T.dlg.lines.push(ask.q); paintDlg(); Music.blip(990, .03); }
+  function say(lines, done, ask){ T.dlg = { lines: lines.slice(), i: 0, done, ask, sel: 0, face: T.face || null }; T.face = null; if (ask) T.dlg.lines.push(ask.q); paintDlg(); Music.blip(990, .03); }
   function paintDlg(){
     const d = T.dlg; if (!d) { showMsg(null); return; }
     const last = d.i === d.lines.length - 1;
-    if (last && d.ask) { const m = $('#twmsg'); m.hidden = false;
-      m.innerHTML = `${esc(d.lines[d.i])}<span class="tw-ask"><button data-yes="1" class="${d.sel === 0 ? 'on' : ''}">▶ ${esc(d.ask.yes || 'SIM')}</button><button data-yes="0" class="${d.sel === 1 ? 'on' : ''}">▶ ${esc(d.ask.no || 'NAO')}</button></span>`; return; }
-    showMsg(d.lines[d.i], !last);
+    if (last && d.ask) { const m = $('#twmsg'); m.hidden = false; m.classList.toggle('has-face', !!d.face);
+      m.innerHTML = `${faceImg(d.face)}${esc(d.lines[d.i])}<span class="tw-ask"><button data-yes="1" class="${d.sel === 0 ? 'on' : ''}">▶ ${esc(d.ask.yes || 'SIM')}</button><button data-yes="0" class="${d.sel === 1 ? 'on' : ''}">▶ ${esc(d.ask.no || 'NAO')}</button></span>`; return; }
+    showMsg(d.lines[d.i], !last, d.face);
   }
-  function showMsg(txt, more){ const m = $('#twmsg'); m.hidden = !txt; if (txt) m.innerHTML = `${esc(txt)}${more ? ' <b class="tw-more">▼</b>' : ''}`; }
+  // retrato de quem está falando (personagem dos jogos, sprite do Showdown guardado no site)
+  const faceImg = f => f ? `<span class="tw-face">${SPR.trainerImg(f)}</span>` : '';
+  function showMsg(txt, more, face){ const m = $('#twmsg'); m.hidden = !txt; m.classList.toggle('has-face', !!(txt && face)); if (txt) m.innerHTML = `${txt && face ? faceImg(face) : ''}${esc(txt)}${more ? ' <b class="tw-more">▼</b>' : ''}`; }
   function next(yes){
     const d = T.dlg; if (!d || d.auto) return;
     const last = d.i === d.lines.length - 1;
@@ -522,12 +525,12 @@ const Town = (() => {
     const fx = T.x + DX[T.dir], fy = T.y + DY[T.dir]; if (!inb(fx, fy)) return;
     const g = Z === M ? guardAt() : [-1, -1];
     if (fx === g[0] && fy === g[1]) {
-      say(ligaOpen() ? ['Você tem as 8 insígnias! O portão da Liga está aberto. Boa sorte!'] : [`Alto lá! Só passa quem tem as 8 insígnias. Você tem ${Gym.count}.`]); return; }
+      T.face = 'policeman'; say(ligaOpen() ? ['Você tem as 8 insígnias! O portão da Liga está aberto. Boa sorte!'] : [`Alto lá! Só passa quem tem as 8 insígnias. Você tem ${Gym.count}.`]); return; }
     const n = Z.npcs.find(p => p.x === fx && p.y === fy);
-    if (n) { if (n.skin != null) n.dir = [1, 0, 3, 2][T.dir]; if (n.act) run(n.act); else say(n.lines); return; }
+    if (n) { if (n.skin != null) n.dir = [1, 0, 3, 2][T.dir]; T.face = n.face; if (n.act) run(n.act); else say(n.lines); return; }
     const a = Z.at.get(idx(fx, fy)); if (!a) return;
-    if (a.t === 'talk') { say(a.lines); return; }
-    if (a.t === 'act') { run(a.a); return; }
+    if (a.t === 'talk') { T.face = a.face; say(a.lines); return; }
+    if (a.t === 'act') { T.face = a.face; run(a.a); return; }
     const b = a.b;
     if (b.gym) { const gy = GYMS[b.gym - 1], has = Gym.has(b.gym);
       say([`${b.name} · ${gy.city}`, `Líder ${gy.leader} · tipo ${TYPE_PT[gy.t]} · Insígnia ${gy.badge}${has ? ' (já é sua)' : ''}.`, Gym.isOpen(b.gym) ? 'A porta fica embaixo: entre para desafiar o líder.' : `Trancado: vença o Ginásio ${b.gym - 1} primeiro.`]); return; }
