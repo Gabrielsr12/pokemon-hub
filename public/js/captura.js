@@ -181,6 +181,7 @@ const Safari = (() => {
     SPOTS.push({ x: .1 + .8 * (k + off) / 4.5 + Math.sin(i * 7.3) * .02, y: y + Math.cos(i * 3.1) * .02, sc, z: Math.round(y * 10), i }); } });
   tuftsBox.innerHTML = SPOTS.map(s => `<button class="tuft" data-t="${s.i}" aria-label="Moita ${s.i + 1}" style="left:${(s.x * 100).toFixed(1)}%;top:${(s.y * 100).toFixed(1)}%;z-index:${s.z};scale:${s.sc}">${TUFT}</button>`).join('');
   const tuft = i => tuftsBox.children[i];
+  Grass.mount(tuftsBox, field, SPOTS);
 
   function msg(t){ $('#sfmsg').textContent = t; }
   function fmt(ms){ ms = Math.max(0, ms); const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3), s = Math.floor(ms % 60e3 / 1e3); return [h, m, s].map(v => String(v).padStart(2, '0')).join(':'); }
@@ -215,13 +216,13 @@ const Safari = (() => {
     C.rtimer = setTimeout(() => {
       if (!C.active || C.busy) return;
       let i; do { i = Math.floor(Math.random() * SPOTS.length); } while (i === C.rustle && SPOTS.length > 1);
-      C.rustle = i; const t = tuft(i); t.classList.add('rustle'); Music.fx('rustle'); leaves(i);
-      const lt = setInterval(() => { if (C.rustle === i) leaves(i); }, 380);
-      C.rtimer = setTimeout(() => { clearInterval(lt); if (C.rustle === i) { t.classList.remove('rustle'); C.rustle = -1; } schedule(); }, 1500 + Math.random() * 700);
+      C.rustle = i; const t = tuft(i); t.classList.add('rustle'); Music.fx('rustle'); Grass.rustle(i);
+      const lt = setInterval(() => { if (C.rustle === i) Grass.burst(i, 3); }, 380);
+      C.rtimer = setTimeout(() => { clearInterval(lt); if (C.rustle === i) { t.classList.remove('rustle'); Grass.stop(); C.rustle = -1; } schedule(); }, 1500 + Math.random() * 700);
       C.lt = lt;
     }, 600 + Math.random() * 1700);
   }
-  function stopRustle(){ clearTimeout(C.rtimer); clearInterval(C.lt); if (C.rustle >= 0) tuft(C.rustle).classList.remove('rustle'); C.rustle = -1; }
+  function stopRustle(){ clearTimeout(C.rtimer); clearInterval(C.lt); if (C.rustle >= 0) tuft(C.rustle).classList.remove('rustle'); Grass.stop(); C.rustle = -1; }
 
   function pos(i){ const f = field.getBoundingClientRect(), r = tuft(i).getBoundingClientRect(); return { x: r.left - f.left + r.width / 2, y: r.top - f.top + r.height * .55, w: r.width, top: r.top - f.top, bot: r.bottom - f.top }; }
   function particle(x, y, { col = '#6cc35a', dx = 0, dy = -40, life = 600, size = 6, html = null, cls = 'sf-p' } = {}){
@@ -229,7 +230,6 @@ const Safari = (() => {
     field.appendChild(p);
     p.animate([{ transform: `translate(${x}px,${y}px)`, opacity: 1 }, { transform: `translate(${x + dx}px,${y + dy}px)`, opacity: 0 }], { duration: life, easing: 'cubic-bezier(.2,.8,.4,1)', fill: 'forwards' }).finished.then(() => p.remove());
   }
-  function leaves(i){ const p = pos(i); for (let k = 0; k < 4; k++) particle(p.x + (Math.random() - .5) * p.w * .6, p.top + p.w * .2, { col: Math.random() < .5 ? '#8fe07a' : '#3f8f37', dx: (Math.random() - .5) * 50, dy: -20 - Math.random() * 30, life: 500 + Math.random() * 300, size: 4 + Math.random() * 3 }); }
   function burst(x, y, cols, n = 14, spread = 70){ for (let k = 0; k < n; k++){ const a = Math.PI * 2 * k / n + Math.random() * .3, d = spread * (.5 + Math.random() * .6); particle(x, y, { col: cols[k % cols.length], dx: Math.cos(a) * d, dy: Math.sin(a) * d, life: 500 + Math.random() * 300, size: 5 + Math.random() * 4 }); } }
   function flash(){ const f = document.createElement('div'); f.style.cssText = 'position:absolute;inset:0;background:#fff;z-index:35;pointer-events:none'; field.appendChild(f); f.animate([{ opacity: .85 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).finished.then(() => f.remove()); }
 
@@ -243,14 +243,15 @@ const Safari = (() => {
     const req = encounterReq().catch(e => ({ error: e }));
     // arremesso
     Music.fx('throw'); msg(`Vai, ${BALL[kind]}!`);
-    const ball = document.createElement('div'); ball.className = `ball sfball ${kind === 'poke' ? '' : kind}`; ball.innerHTML = SPR.ballImg(kind); field.appendChild(ball);
+    const bu = Math.max(2, Grass.unit() - 1), bo = PokeBall.off(bu), ball = PokeBall.make(kind, bu, field);
     const sx = f.width / 2, sy = f.height + 10, tx = p.x, ty = p.top + p.w * .15;
-    const kf = []; for (let k = 0; k <= 12; k++){ const t = k / 12; kf.push({ transform: `translate(${sx + (tx - sx) * t - 11}px,${sy + (ty - sy) * t - Math.sin(t * Math.PI) * f.height * .3 - 11}px) rotate(${t * 900}deg)` }); }
+    const kf = []; for (let k = 0; k <= 12; k++){ const t = k / 12; kf.push({ transform: `translate(${sx + (tx - sx) * t - bo.x}px,${sy + (ty - sy) * t - Math.sin(t * Math.PI) * f.height * .3 - bo.y}px)` }); }
+    ball.firstElementChild.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(900deg)' }], { duration: 620, easing: 'steps(20)', fill: 'forwards' });
     await ball.animate(kf, { duration: 620, easing: 'linear', fill: 'forwards' }).finished;
     const r = await req;
-    tuft(i).classList.remove('rustle'); C.rustle = -1;
+    tuft(i).classList.remove('rustle'); C.rustle = -1; Grass.stop(); Grass.burst(i, 10, true);
     if (!r || r.error){
-      ball.animate([{ transform: `translate(${tx - 11}px,${ty - 11}px)` }, { transform: `translate(${tx - 11}px,${p.bot - 11}px)`, opacity: 0 }], { duration: 400, fill: 'forwards' }).finished.then(() => ball.remove());
+      ball.animate([{ transform: `translate(${tx - bo.x}px,${ty - bo.y}px)` }, { transform: `translate(${tx - bo.x}px,${p.bot - bo.y}px)`, opacity: 0 }], { duration: 400, fill: 'forwards' }).finished.then(() => ball.remove());
       const m = r && r.error ? String(r.error.message || '') : '';
       msg(/calma/.test(m) ? 'Calma! Espere um pouquinho entre uma moita e outra.' : /limite/.test(m) ? 'Você já mexeu em muitas moitas hoje. Volte amanhã!'
         : r && r.error ? 'Sem conexão com o servidor. A Poké Bola não foi gasta. Tente de novo.' : `Suas Poké Bolas acabaram. Novas em ${fmt(C.refill - now())}.`);
@@ -259,19 +260,20 @@ const Safari = (() => {
     if (r.item){ await foundItem(r.item, ball, p, f, tx, ty, sx, sy); C.busy = false; schedule(); return; }
     // tem um Pokémon! A moita treme, a bola volta e abre a tela de captura (ele só aparece lá)
     drawHud();
-    const t = tuft(i); t.classList.add('rustle');
+    const t = tuft(i); t.classList.add('rustle'); Grass.rustle(i);
     flash(); Music.fx('pop'); burst(tx, ty, ['#fff', '#ffd34d'], 10, 50);
     particle(tx, p.top - 6, { html: '!', cls: 'sf-heart', dx: 0, dy: -22, life: 900 });
     msg('Tem alguma coisa na grama!');
-    ball.animate([{ transform: `translate(${tx - 11}px,${ty - 11}px)` }, { transform: `translate(${tx - 11}px,${ty - 60}px)`, offset: .4 }, { transform: `translate(${sx - 11}px,${sy - 11}px)`, opacity: .3 }], { duration: 700, easing: 'ease-in', fill: 'forwards' }).finished.then(() => ball.remove());
+    ball.animate([{ transform: `translate(${tx - bo.x}px,${ty - bo.y}px)` }, { transform: `translate(${tx - bo.x}px,${ty - 60}px)`, offset: .4 }, { transform: `translate(${sx - bo.x}px,${sy - bo.y}px)`, opacity: .3 }], { duration: 700, easing: 'ease-in', fill: 'forwards' }).finished.then(() => ball.remove());
     const pre = prepMon(r.species, r.shiny);
-    await wait(750); t.classList.remove('rustle');
+    await wait(750); t.classList.remove('rustle'); Grass.stop();
     await openEnc({ species: r.species, shiny: !!r.shiny, candy: 0 }, false, pre);
   }
 
   // ----- tela de captura ("batalha"): revela o Pokémon, círculo pulsante, doces e fugir
   const E = { open: false, busy: false, sp: 0, shiny: false, given: 0, name: '', tx: .5, ty: .5, s: 1, t0: 0, raf: 0, pull: null };
   const stage = $('#cestage'), cmon = $('#cemon'), target = $('#cetarget');
+  Grass.mountStage(stage);
   const CANDY_SVG = `<svg viewBox="0 0 20 20" shape-rendering="crispEdges" aria-hidden="true"><polygon points="0,6 5,8 5,12 0,14" fill="#1a1a1a"/><polygon points="20,6 15,8 15,12 20,14" fill="#1a1a1a"/><polygon points="1,8 5,9 5,11 1,12" fill="#ff8ac8"/><polygon points="19,8 15,9 15,11 19,12" fill="#ff8ac8"/>
     <rect x="5" y="4" width="10" height="12" fill="#1a1a1a"/><rect x="4" y="5" width="12" height="10" fill="#1a1a1a"/><rect x="5" y="5" width="10" height="10" fill="#ff5c93"/><rect x="6" y="5" width="2" height="10" fill="#fff"/><rect x="10" y="5" width="2" height="10" fill="#fff"/><rect x="14" y="6" width="1" height="8" fill="#fff"/><rect x="6" y="6" width="3" height="1" fill="#ffe0ee"/></svg>`;
   document.querySelectorAll('.cico').forEach(x => { x.innerHTML = CANDY_SVG; });
@@ -330,7 +332,7 @@ const Safari = (() => {
     $('#sfenc').querySelector('.ce-result')?.remove();
     cmon.classList.remove('on'); cmon.getAnimations().forEach(a => a.cancel()); PokeAnim.reset(cmon); cmon.removeAttribute('src');
     target.hidden = true; $('#cename').textContent = '???'; emsg(resumed ? 'Um Pokémon ainda está esperando por você...' : 'Um Pokémon selvagem apareceu!');
-    field.hidden = true; $('.sf-last').hidden = true; $('#sfenc').hidden = false; drawHud();
+    field.hidden = true; $('.sf-last').hidden = true; $('#sfenc').hidden = false; drawHud(); Grass.start();
     if (!resumed) { await stageFlash('#fff', 420); }
     if (window.innerWidth < 900) $('#sfenc').scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
     const m = await (pre || prepMon(E.sp, E.shiny));
@@ -355,10 +357,13 @@ const Safari = (() => {
     E.open = false; E.busy = false; cancelAnimationFrame(E.raf); E.raf = 0;
     cmon.getAnimations().forEach(a => a.cancel()); PokeAnim.reset(cmon); cmon.classList.remove('on');
     target.hidden = true; $('#sfenc').hidden = true; $('#sfenc').querySelector('.ce-result')?.remove();
-    field.hidden = false; $('.sf-last').hidden = false;
+    field.hidden = false; $('.sf-last').hidden = false; Grass.start();
     C.busy = false; drawHud(); drawLast(); schedule();
   }
 
+  // unidade da bola na tela de captura (pixels da tela por pixel da arte)
+  const SU = () => Math.min(stage.clientWidth, stage.clientHeight) < 420 ? 2 : 3;
+  const D = ms => reduced ? 1 : ms;
   async function throwBall(q){
     if (!E.open || E.busy) return;
     if (total() <= 0) { Music.fx('nope'); emsg(C.refill ? `Suas bolas acabaram. Novas em ${fmt(C.refill - now())}, ou compre no Market. Ele vai esperar um pouco.` : 'Suas bolas acabaram. Compre mais no Market.'); return; }
@@ -368,53 +373,92 @@ const Safari = (() => {
     target.hidden = true;
     popText(tx, ty - 34, ['BOM!', 'OTIMO!', 'EXCELENTE!'][q], ['', 'gr', 'ex'][q]);
     Music.fx('throw');
-    const ball = document.createElement('div'); ball.className = `ball sfball ${kind === 'poke' ? '' : kind}`; ball.innerHTML = SPR.ballImg(kind); stage.appendChild(ball);
-    const sx = W / 2, sy = H + 12, kf = [];
-    for (let k = 0; k <= 14; k++){ const t = k / 14; kf.push({ transform: `translate(${sx + (tx - sx) * t - 15}px,${sy + (ty - sy) * t - Math.sin(t * Math.PI) * H * .22 - 15}px) rotate(${t * 1080}deg) scale(${1.4 - .4 * t})` }); }
-    await ball.animate(kf, { duration: reduced ? 200 : 600, easing: 'linear', fill: 'forwards' }).finished;
+    const u = SU(), bo = PokeBall.off(u), ball = PokeBall.make(kind, u, stage), svg = ball.firstElementChild, lid = svg.querySelector('.pb-t');
+    const at = (x, y) => `translate(${Math.round(x - bo.x)}px,${Math.round(y - bo.y)}px)`;
+    const spin = (from, to, ms, n) => svg.animate([{ transform: `rotate(${from}deg)` }, { transform: `rotate(${to}deg)` }], { duration: D(ms), easing: `steps(${n})`, fill: 'forwards' });
+    const gy = Math.min(H - 8 * u - 10, Math.max(ty + 26 * u, H * .78));          // chão embaixo do círculo
+    const sh = document.createElement('div'); sh.className = 'pshadow'; sh.style.setProperty('--u', u); stage.appendChild(sh);
+    const shAt = (x, o) => ({ transform: `translate(${Math.round(x)}px,${Math.round(gy + 7 * u)}px)`, opacity: o });
+    // 1) arremesso em arco, girando em passos de 45°, com rastro de brilho
+    const sx = W / 2, sy = H + 12, path = t => [sx + (tx - sx) * t, sy + (ty - sy) * t - Math.sin(t * Math.PI) * H * .24], kf = [];
+    for (let k = 0; k <= 16; k++){ const [x, y] = path(k / 16); kf.push({ transform: at(x, y) }); }
+    spin(0, 1080, 560, 24);
+    sh.animate([shAt(sx, .15), shAt(tx, .9)], { duration: D(560), fill: 'forwards' });
+    if (!reduced) for (let k = 1; k <= 6; k++) setTimeout(() => { const [x, y] = path(k / 7); PixFx.twinkle(stage, x, y, Math.max(1, u - 1), k % 2 ? '#ffffff' : '#fff3b0', 320); }, 560 * k / 7);
+    await ball.animate(kf, { duration: D(560), easing: 'linear', fill: 'forwards' }).finished;
     const r = await req;
     if (r.error){
       const m = String(r.error.message || '');
-      ball.animate([{ transform: `translate(${tx - 15}px,${ty - 15}px)` }, { transform: `translate(${tx - 15}px,${H}px)`, opacity: 0 }], { duration: 400, fill: 'forwards' }).finished.then(() => ball.remove());
+      sh.remove(); ball.animate([{ transform: at(tx, ty) }, { transform: at(tx, H), opacity: 0 }], { duration: 400, fill: 'forwards' }).finished.then(() => ball.remove());
       if (/sem encontro/.test(m)) { emsg(`${E.name} não está mais aqui.`); await wait(1400); closeEnc(); return; }
       emsg(/sem bolas/.test(m) ? 'Suas bolas acabaram.' : 'Sem conexão com o servidor. A bola não foi gasta. Tente de novo.');
       drawHud(); placeTarget(); E.busy = false; return;
     }
     drawHud();
-    // o Pokémon vira luz e é puxado para dentro da bola
-    stageFlash('#fff', 200); Music.fx('pop'); sparks(tx, ty, ['#fff', '#ffd34d'], 10, 40);
-    const b = monBox(), dx = tx - b.x, dy = ty - b.y;
-    E.pull = cmon.animate([{ transform: 'translate(0,0) scale(1)', filter: 'brightness(1)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(.05)`, filter: 'brightness(6) sepia(1) hue-rotate(-40deg) saturate(6)', opacity: 0 }], { duration: reduced ? 1 : 420, easing: 'ease-in', fill: 'forwards' });
-    ball.animate([{ transform: `translate(${tx - 15}px,${ty - 15}px)` }, { transform: `translate(${tx - 15}px,${ty - 30}px) rotate(-20deg)` }], { duration: 300, fill: 'forwards' });
+    // 2) bate, quica para trás e abre: feixe de luz puxa o Pokémon (vira luz vermelha e encolhe para dentro)
+    const hx = tx - 6 * u, hy = ty - 16 * u;
+    spin(1080, 1080 - 20, 200, 2);
+    await ball.animate([{ transform: at(tx, ty) }, { transform: at(hx, hy) }], { duration: D(240), easing: 'cubic-bezier(.2,.9,.4,1)', fill: 'forwards' }).finished;
+    ball.classList.add('open'); Music.fx('pop');
+    lid.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-75deg)' }], { duration: D(150), easing: 'steps(3)', fill: 'forwards' });
+    stageFlash('#fff', 220); PixFx.ring(stage, hx, hy - 2 * u, u, '#ffffff', 16 * u, 12);
+    const b = monBox(), dx = hx - b.x, dy = hy - b.y, len = Math.hypot(dx, dy), ang = Math.atan2(b.y - hy, b.x - hx) * 180 / Math.PI;
+    const beam = document.createElement('div'); beam.className = 'pbeam'; beam.style.setProperty('--u', u); beam.style.width = len + 'px';
+    beam.style.transform = `translate(${hx}px,${hy - u}px) rotate(${ang}deg)`; stage.appendChild(beam);
+    beam.animate([{ clipPath: 'inset(0 100% 0 0)', opacity: 1 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: .35 }, { clipPath: 'inset(0 0 0 100%)', opacity: .8 }], { duration: D(560), easing: 'steps(8)', fill: 'forwards' }).finished.then(() => beam.remove());
+    E.pull = cmon.animate([
+      { transform: 'translate(0,0) scale(1)', filter: 'brightness(1)', opacity: 1 },
+      { transform: 'translate(0,0) scale(1)', filter: 'brightness(0) invert(35%) sepia(1) saturate(30) hue-rotate(-40deg)', opacity: 1, offset: .35 },
+      { transform: `translate(${dx}px,${dy}px) scale(.04)`, filter: 'brightness(0) invert(35%) sepia(1) saturate(30) hue-rotate(-40deg)', opacity: .2 }], { duration: D(560), easing: 'ease-in', fill: 'forwards' });
     await E.pull.finished;
-    // cai, balança
-    const gy = Math.min(H - 70, ty + 46);
-    Music.fx('drop');
-    await ball.animate([{ transform: `translate(${tx - 15}px,${ty - 30}px)` }, { transform: `translate(${tx - 15}px,${gy - 15}px)`, offset: .6 }, { transform: `translate(${tx - 15}px,${gy - 27}px)`, offset: .8 }, { transform: `translate(${tx - 15}px,${gy - 15}px)` }], { duration: 520, easing: 'ease-in', fill: 'forwards' }).finished;
+    PixFx.ring(stage, hx, hy, u, '#ff8a7a', 8 * u, 8);
+    // 3) fecha e cai no chão, quicando duas vezes (poeirinha em cada quique)
+    lid.animate([{ transform: 'rotate(-75deg)' }, { transform: 'rotate(0)' }], { duration: D(120), easing: 'steps(3)', fill: 'forwards' });
+    await wait(D(130)); ball.classList.remove('open'); Music.fx('click');
+    spin(1060, 1080, 120, 1);
+    const drop = (y0, y1, ms, ease) => ball.animate([{ transform: at(tx, y0) }, { transform: at(tx, y1) }], { duration: D(ms), easing: ease, fill: 'forwards' }).finished;
+    ball.animate([{ transform: at(hx, hy) }, { transform: at(tx, hy - 4 * u) }], { duration: D(140), easing: 'ease-out', fill: 'forwards' });
+    await wait(D(140));
+    await drop(hy - 4 * u, gy, 360, 'cubic-bezier(.5,0,1,1)'); Music.fx('drop'); PixFx.dust(stage, tx, gy + 6 * u, u, 4);
+    await drop(gy, gy - 9 * u, 170, 'cubic-bezier(0,0,.4,1)'); await drop(gy - 9 * u, gy, 170, 'cubic-bezier(.6,0,1,1)'); Music.blip(330, .03); PixFx.dust(stage, tx, gy + 6 * u, u, 2);
+    await drop(gy, gy - 3 * u, 100, 'ease-out'); await drop(gy - 3 * u, gy, 100, 'ease-in');
     emsg('...');
+    // 4) balança: inclina em passos, o botão acende a cada balanço
     for (let k = 0; k < r.shakes; k++){
-      await wait(450); Music.fx('wobble');
-      await ball.animate([{ transform: `translate(${tx - 15}px,${gy - 15}px) rotate(0)` }, { transform: `translate(${tx - 19}px,${gy - 15}px) rotate(-30deg)` }, { transform: `translate(${tx - 11}px,${gy - 15}px) rotate(30deg)` }, { transform: `translate(${tx - 15}px,${gy - 15}px) rotate(0)` }], { duration: 440, easing: 'ease-in-out', fill: 'forwards' }).finished;
+      await wait(D(420)); Music.fx('wobble'); ball.classList.add('lit');
+      await svg.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-28deg)', offset: .25 }, { transform: 'rotate(0)', offset: .5 }, { transform: 'rotate(22deg)', offset: .72 }, { transform: 'rotate(0)' }], { duration: D(560), easing: 'steps(12)', fill: 'forwards' }).finished;
+      ball.classList.remove('lit'); PixFx.dust(stage, tx, gy + 6 * u, u, 2);
       emsg('.'.repeat(3 + (k + 1) * 2));
     }
-    await wait(450);
+    await wait(D(450));
     if (r.caught){
-      Music.fx('click'); sparks(tx, gy, ['#ffd34d', '#fff', '#ffd34d', '#ef4a3f'], 16, 70);
-      ball.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(.55)' }], { duration: 300, fill: 'forwards' });
-      await wait(250); Music.fx('catch');
+      // 5) clique! estrelas saltam da bola, anel dourado e brilhos
+      Music.fx('click'); ball.classList.add('lit'); await wait(D(140)); ball.classList.remove('lit'); ball.classList.add('done');
+      PixFx.stars(stage, tx, gy - 4 * u, u); PixFx.ring(stage, tx, gy, u, '#ffd34d', 22 * u, 16);
+      for (let k = 0; k < 6; k++) PixFx.twinkle(stage, tx + (Math.random() - .5) * 40 * u, gy - Math.random() * 26 * u, u, k % 2 ? '#ffd34d' : '#ffffff', 520, 200 + k * 110);
+      await wait(D(250)); Music.fx('catch');
       drawLast(); render(); PC.refresh(); drawHud();
       emsg(r.drop ? `Peguei! ${E.name} foi capturado e estava segurando ${dropName(r.drop)}!` : `Peguei! ${E.name} foi capturado!`);
       if (r.drop) { Music.fx('item'); popText(tx, gy - 40, 'ITEM!', 'gr'); }
-      await wait(900);
+      await wait(1100);
       const res = document.createElement('div'); res.className = 'ce-result';
       res.innerHTML = `<div><h3>PEGUEI!</h3><img src="${cmon.getAttribute('src')}" alt=""><span>${esc(E.name)}${E.shiny ? ' ★ BRILHANTE' : ''} foi para o PC${r.is_new ? ' e entrou na Pokédex' : ''}.</span><span>+${Market.catchGain(r)} POKEMOEDAS</span>${dropHtml(r.drop)}
         <div class="row"><button class="btn primary" data-ce="back">Voltar para a grama</button><button class="btn" data-ce="pc" data-c="${r.catch_id}">Ver no PC</button></div></div>`;
-      stage.appendChild(res); ball.remove(); res.querySelector('[data-ce="back"]').focus();
+      stage.appendChild(res); ball.remove(); sh.remove(); res.querySelector('[data-ce="back"]').focus();
       return;   // E.busy fica true até fechar
     }
-    // escapou
-    stageFlash('#fff', 260); Music.fx('escape'); ball.remove(); sparks(tx, gy, ['#fff', '#ef4a3f'], 10, 40);
-    E.pull.reverse(); await E.pull.finished; E.pull.cancel(); E.pull = null;
+    // 6) escapou: a bola estoura aberta e ele sai da luz vermelha
+    Music.fx('escape'); ball.classList.add('open');
+    lid.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-110deg)' }], { duration: D(120), easing: 'steps(3)', fill: 'forwards' });
+    stageFlash('#fff', 260); PixFx.ring(stage, tx, gy, u, '#ffffff', 20 * u, 12); PixFx.ring(stage, tx, gy, u, '#ff7a6a', 12 * u, 8);
+    E.pull.cancel(); E.pull = null;
+    const b2 = monBox(), ex = tx - b2.x, ey = gy - b2.y;
+    const back = cmon.animate([
+      { transform: `translate(${ex}px,${ey}px) scale(.04)`, filter: 'brightness(0) invert(35%) sepia(1) saturate(30) hue-rotate(-40deg)', opacity: .3 },
+      { transform: 'translate(0,0) scale(1)', filter: 'brightness(0) invert(35%) sepia(1) saturate(30) hue-rotate(-40deg)', opacity: 1, offset: .6 },
+      { transform: 'translate(0,0) scale(1)', filter: 'brightness(1)', opacity: 1 }], { duration: D(520), easing: 'ease-out' });
+    ball.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D(420), delay: D(200), easing: 'steps(4)', fill: 'forwards' }).finished.then(() => { ball.remove(); sh.remove(); });
+    await back.finished;
     PokeAnim.act(cmon, 'shake');
     if (r.fled){
       emsg(`Ah, não! ${E.name} escapou e fugiu!`);
@@ -491,10 +535,10 @@ const Safari = (() => {
 
   // a moita tinha um item: ele sai da grama, vai para a bolsa e a bola lançada volta
   async function foundItem(item, ball, p, f, tx, ty, sx, sy){
-    const bi = ITEMS[item], candy = item === 'candy';
+    const bi = ITEMS[item], candy = item === 'candy', bo = PokeBall.off(+ball.style.getPropertyValue('--u') || 2);
     const it = document.createElement('div'); it.className = bi || candy ? 'sf-item sf-bitem' : `ball sf-item ${item === 'poke' ? '' : item}`; it.innerHTML = candy ? CANDY_SVG : bi ? bi.icon : SPR.ballImg(item); field.appendChild(it);
     flash(); Music.fx('pop'); burst(tx, ty, ['#ffd34d', '#fff', '#9ff0cc'], 14, 60);
-    ball.animate([{ transform: `translate(${tx - 11}px,${ty - 11}px)` }, { transform: `translate(${tx - 11}px,${p.bot - 11}px)`, opacity: .9 }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
+    ball.animate([{ transform: `translate(${tx - bo.x}px,${ty - bo.y}px)` }, { transform: `translate(${tx - bo.x}px,${p.bot - bo.y}px)`, opacity: .9 }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
     await it.animate([{ transform: `translate(${tx - 17}px,${p.top + p.w * .3 - 17}px) scale(.2)`, opacity: 0 }, { transform: `translate(${tx - 17}px,${p.top - 34}px) scale(1.3)`, opacity: 1, offset: .6 }, { transform: `translate(${tx - 17}px,${p.top - 26}px) scale(1)`, opacity: 1 }], { duration: 520, easing: 'ease-out', fill: 'forwards' }).finished;
     Music.fx('item');
     const a = bi ? `uma ${bi.name}` : item === 'ultra' ? 'uma Ultra Ball' : item === 'great' ? 'uma Great Ball' : 'uma Poké Bola';
@@ -503,7 +547,7 @@ const Safari = (() => {
     await wait(900);
     const dest = candy ? $('#sfcandy') : bi ? $('#sfbag') : $('#sfpick [data-b="' + item + '"]'), box = dest.getBoundingClientRect();
     const hx = box.left - f.left + box.width / 2, hy = box.top - f.top + box.height / 2;
-    ball.animate([{ transform: `translate(${tx - 11}px,${p.bot - 11}px)`, opacity: .9 }, { transform: `translate(${sx - 11}px,${sy - 11}px)`, opacity: 0 }], { duration: 600, easing: 'ease-in', fill: 'forwards' }).finished.then(() => ball.remove());
+    ball.animate([{ transform: `translate(${tx - bo.x}px,${p.bot - bo.y}px)`, opacity: .9 }, { transform: `translate(${sx - bo.x}px,${sy - bo.y}px)`, opacity: 0 }], { duration: 600, easing: 'ease-in', fill: 'forwards' }).finished.then(() => ball.remove());
     await it.animate([{ transform: `translate(${tx - 17}px,${p.top - 26}px) scale(1)`, opacity: 1 }, { transform: `translate(${hx - 17}px,${hy - 17}px) scale(.5)`, opacity: .2 }], { duration: 650, easing: 'ease-in', fill: 'forwards' }).finished;
     it.remove(); drawHud(); Music.fx('click');
     const btn = dest; btn.classList.remove('bump'); void btn.offsetWidth; btn.classList.add('bump');
@@ -538,7 +582,7 @@ const Safari = (() => {
     drawHud();
   }
   function enter(){
-    C.active = true; drawHud(); drawLast();
+    C.active = true; drawHud(); drawLast(); Grass.start();
     if (!C.loaded) load();
     else if (C.enc && !E.open) { openEnc(C.enc, true); }
     msg(total() > 0 ? 'Fique de olho na grama. Quando uma moita balançar, clique nela!' : `Suas Poké Bolas acabaram. Novas em ${fmt(C.refill - now())}, ou compre mais no Market.`);

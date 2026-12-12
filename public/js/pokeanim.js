@@ -3,8 +3,9 @@
 // respiração, flutuar, nadar, serpentear, troca de peso, pequenos gestos de personalidade e partículas do tipo.
 // Combate: preparação, recuo ao levar dano, vitória, felicidade e surpresa. Tudo com delta time num único rAF.
 const PokeAnim = (() => {
-  // Fontes, em ordem: Pokémon Showdown animado (modelos 3D "ani"), Showdown gen5ani (pixel art), PokeAPI Black/White
-  // animado (até #649), espelho do Showdown na PokeAPI e, por último, o sprite parado do site.
+  // Só 2D (pixel art). Fontes, em ordem: PokeAPI Black/White animado (até #649, com CORS), Showdown gen5ani (pixel art
+  // animada no estilo B/W), Showdown gen5 parado (pixel art B/W de todas as gerações, animada aqui em passos de pixel) e,
+  // por último, o sprite parado do site. Os modelos 3D (Showdown "ani" e PokeAPI other/showdown) não são mais usados.
   const SD = 'https://play.pokemonshowdown.com/sprites/', PA = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
   const live = new Map(), fxC = new Map(), found = new Map();
   let raf = 0, last = 0;
@@ -39,9 +40,8 @@ const PokeAnim = (() => {
   }
   function urls(id, o){
     const sd = sdName(id), dir = (o.back ? '-back' : '') + (o.shiny ? '-shiny' : ''), pa = (o.back ? 'back/' : '') + (o.shiny ? 'shiny/' : ''), out = [];
-    if (sd) out.push(SD + 'ani' + dir + '/' + sd + '.gif', SD + 'gen5ani' + dir + '/' + sd + '.gif');
     if (id <= 649) out.push(PA + 'versions/generation-v/black-white/animated/' + pa + id + '.gif');
-    out.push(PA + 'other/showdown/' + pa + id + '.gif');
+    if (sd) out.push(SD + 'gen5ani' + dir + '/' + sd + '.gif', SD + 'gen5' + dir + '/' + sd + '.png');
     return out;
   }
   // linhas transparentes embaixo do 1º quadro (para alinhar os pés de GIFs de tamanhos diferentes)
@@ -70,8 +70,8 @@ const PokeAnim = (() => {
         if (miss.has(u)) continue;
         const L = await loadUrl(u);
         if (!L) { miss.add(u); keep(); continue; }
-        // os GIFs 3D (Showdown "ani" e o espelho dele na PokeAPI) já vêm ~1,5x maiores que a pixel art de 96 px
-        return { url: u, w: L.im.naturalWidth, h: L.im.naturalHeight, tb: L.cors ? measure(L.im) : 0, cors: L.cors, div: /\/ani[\/-]|other\/showdown/.test(u) ? 1.5 : 1 };
+        // still: pixel art parada (gen5 .png) — ganha a animação procedural completa, em passos de 1 pixel
+        return { url: u, w: L.im.naturalWidth, h: L.im.naturalHeight, tb: L.cors ? measure(L.im) : 0, cors: L.cors, div: 1, still: /\.png$/.test(u) };
       }
       return null;
     })();
@@ -79,7 +79,7 @@ const PokeAnim = (() => {
   }
   // ----- encaixe em escala inteira: 1 pixel do sprite = n pixels da tela (nunca 1,3 ou 2,7), pés na mesma linha
   function fit(img){
-    const E = live.get(img), nat = E && E.gw ? [E.gw, E.gh, E.tb, E.div] : img.naturalWidth ? [img.naturalWidth, img.naturalHeight, 0, 1] : null;
+    const E = live.get(img), nat = E && E.sized ? [E.gw, E.gh, E.tb, E.div] : img.naturalWidth ? [img.naturalWidth, img.naturalHeight, 0, 1] : null;
     if (!nat) return;
     const r = pixBox(img, nat[0], nat[1], nat[2], 1.45, nat[3]); if (!r) return; img.style.translate = `${r.ox}px ${r.oy}px`; if (E){ E.ox = r.ox; E.oy = r.oy; E.px = r.s; E.box = r.H; }
   }
@@ -96,14 +96,14 @@ const PokeAnim = (() => {
     E.ready = new Promise(r => { E.done = r; });
     live.set(img, E);
     // sprite parado também fica em escala inteira (e é o que aparece com movimento reduzido)
-    const still = () => { if (live.get(img) === E && !E.gif) fit(img); };
+    const still = () => { if (live.get(img) === E && !E.sized) fit(img); };
     if (img.complete && img.naturalWidth) still(); else img.addEventListener('load', still, { once: true });
     if (reduced || o.noGif) { E.done(false); return; }
     const k0 = img.getAttribute('src');
     resolve(id, { back: !!o.back, shiny: !!o.shiny }).then(g => {
       if (live.get(img) !== E || !g) return E.done(false);
       if (img.getAttribute('src') !== k0 && img.getAttribute('src') !== g.url) return E.done(false);
-      E.gw = g.w; E.gh = g.h; E.tb = g.tb; E.div = g.div; E.gif = true;
+      E.gw = g.w; E.gh = g.h; E.tb = g.tb; E.div = g.div; E.gif = !g.still; E.sized = true;
       const apply = () => { if (live.get(img) !== E) return E.done(false); fit(img); E.done(true); };
       if (img.getAttribute('src') === g.url && img.complete) return apply();
       img.addEventListener('load', apply, { once: true });

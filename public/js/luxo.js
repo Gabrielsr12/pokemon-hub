@@ -1,5 +1,5 @@
 // ---------- PokéLuxo: troca um Pokémon do PC + PokéMoedas pela versão com roupa (migração 0018)
-// Sprites das roupas: PokeAPI/sprites (pokemon/<spr>.png parado, other/showdown/<spr>.gif animado).
+// Sprites das roupas, só 2D: Showdown gen5ani (pixel art animada) → Showdown gen5 (pixel art parada) → PokeAPI pokemon/<spr>.png.
 // Os preços valem no servidor (pokehub_luxo_item); aqui só mostram e servem para o modo sem servidor.
 const LUXO_GROUPS = [
   { g: 'cos', name: 'PIKACHU COSPLAY', desc: 'As fantasias de concurso do Pikachu.' },
@@ -31,7 +31,10 @@ const LUXO = [
   { f: 'pharaoh', sp: 676, spr: '676-pharaoh', g: 'fur', price: 4000, name: 'Furfrou Faraó', desc: 'Figurino de faraó.' }];
 const LUXO_BY = new Map(LUXO.map(x => [x.f, x]));
 const LUXO_PNG = x => 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/' + x.spr + '.png';
-const LUXO_GIF = x => 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/' + x.spr + '.gif';
+// nome no Showdown: pikachu-rockstar, pikachu-original (boné), furfrou-lareine...
+const LUXO_SD = x => (x.sp === 25 ? 'pikachu-' : 'furfrou-') + x.f.replace(/-cap$/, '').replace(/-/g, '');
+const LUXO_GIF = x => 'https://play.pokemonshowdown.com/sprites/gen5ani/' + LUXO_SD(x) + '.gif';
+const LUXO_PIX = x => 'https://play.pokemonshowdown.com/sprites/gen5/' + LUXO_SD(x) + '.png';
 // sprite de um Pokémon do PC (com roupa, brilhante ou normal)
 function catchSprite(c){
   const L = c && c.form && LUXO_BY.get(c.form);
@@ -48,7 +51,7 @@ const Luxo = (() => {
   const msg = t => { $('#lxmsg').textContent = t; };
   // Pokémon do PC que podem vestir a roupa: mesma espécie, sem roupa e não brilhante
   const fits = L => Safari.catches.filter(c => c.species === L.sp && !c.form && !c.shiny);
-  const spImg = (L, cls) => SPR.img(LUXO_GIF(L), { alt2: LUXO_PNG(L), cls: 'lx-spr' + (cls ? ' ' + cls : ''), alt: L.name, lazy: true });
+  const spImg = (L, cls) => SPR.img(LUXO_GIF(L), { alt2: LUXO_PIX(L), fb: `<img class="spr" src="${LUXO_PNG(L)}" alt="">`, cls: 'lx-spr' + (cls ? ' ' + cls : ''), alt: L.name, lazy: true });
 
   function draw(){
     const coins = Market.coins;

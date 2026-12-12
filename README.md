@@ -195,7 +195,7 @@ O site usa imagens direto dos repositórios públicos, sem copiar milhares de ar
 | Ícones de tipo | etiquetas de tipo na Pokédex e nas cartas | `.../sprites/types/generation-viii/sword-shield/small/` |
 | Treinadores | líderes de ginásio, oponentes da partida livre (18 classes), tela VS, 36 avatares de perfil | `play.pokemonshowdown.com/sprites/trainers/` (alguns com segunda opção no pokemythology.net) |
 | Cenários da batalha | um por tipo de ginásio e 10 sorteados na partida livre | `play.pokemonshowdown.com/fx/bg-*.png/jpg` |
-| Pokémon animados (batalha, captura, ovo) | GIF em ordem: Showdown `sprites/ani*` (3D), Showdown `gen5ani*`, PokeAPI Black/White animado (até #649), PokeAPI `other/showdown`, sprite parado. Sempre em escala inteira (pixelated), pés alinhados pela base | `play.pokemonshowdown.com/sprites/` e `raw.githubusercontent.com/PokeAPI/sprites` |
+| Pokémon animados (batalha, captura, ovo, PokéLuxo) | Só 2D (pixel art), nada de modelos 3D: PokeAPI Black/White animado (até #649), Showdown `gen5ani*`, Showdown `gen5*` parado (animado no código em passos de pixel), sprite parado. Sempre em escala inteira (pixelated), pés alinhados pela base. Moitas, chão, Poké Bola e estrelas da captura são desenhados no código (`js/captura-fx.js`) | `play.pokemonshowdown.com/sprites/` e `raw.githubusercontent.com/PokeAPI/sprites` |
 | Cenários próprios | batalha contra amigos: `assets/cenarios/arena-lago.jpg`; captura: `assets/cenarios/campo-lago.jpg` (imagens enviadas pelo dono do site) | `public/assets/cenarios/` |
 
 Se alguma imagem não carregar, o site volta sozinho para o desenho antigo (SVG/CSS) daquele item, insígnia ou cenário, e para uma silhueta pixelada no lugar do treinador. Nada trava.
