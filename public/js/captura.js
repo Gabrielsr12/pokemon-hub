@@ -359,6 +359,27 @@ const Safari = (() => {
     target.hidden = true; $('#sfenc').hidden = true; $('#sfenc').querySelector('.ce-result')?.remove();
     field.hidden = false; $('.sf-last').hidden = false; Grass.start();
     C.busy = false; drawHud(); drawLast(); schedule();
+    // veio da grama do mapa: terminou (pegou, fugiu ou você correu), volta direto para o mapa
+    if (C.fromMap) { C.fromMap = false; setTimeout(() => { if (/^#?captura$/.test(location.hash)) location.hash = 'mapa'; }, 250); }
+  }
+  // ----- grama alta do mapa: sem a tela das moitas. Item vira aviso no mapa; Pokémon abre direto a tela de captura.
+  const itemText = item => item === 'candy' ? 'Você achou 3 Doces na grama!'
+    : ITEMS[item] ? `Você achou ${item === 'revive' ? 'um' : 'uma'} ${ITEMS[item].name} na grama! Foi para a Bag.`
+    : `Você achou uma ${item === 'ultra' ? 'Ultra Ball' : item === 'great' ? 'Great Ball' : 'Poké Bola'} na grama!`;
+  async function mapEncounter(){
+    if (!Rank.me) return { none: 'Crie seu perfil para capturar Pokémon.' };
+    if (!C.loaded) { try { await load(); } catch (e) {} }
+    if (C.enc) { C.fromMap = true; C.fresh = null; return { species: C.enc.species, resumed: true }; }
+    if (total() <= 0) return { none: C.refill ? `Suas Poké Bolas acabaram. Novas em ${fmt(C.refill - now())}.` : 'Suas Poké Bolas acabaram. Compre mais no Market.' };
+    let r;
+    try { r = await encounterReq(); }
+    catch (e) { const m = String(e.message || ''); return { none: /calma/.test(m) ? '' : /limite/.test(m) ? 'Você já mexeu em muita grama hoje. Volte amanhã!' : 'Sem conexão com o servidor. Tente de novo.' }; }
+    drawHud();
+    if (!r) return { none: 'Suas Poké Bolas acabaram.' };
+    if (r.item) return { item: r.item, text: itemText(r.item) };
+    C.fromMap = true; C.fresh = { species: r.species, shiny: !!r.shiny };
+    prepMon(r.species, !!r.shiny);
+    return { species: r.species, shiny: !!r.shiny };
   }
 
   // unidade da bola na tela de captura (pixels da tela por pixel da arte)
@@ -443,7 +464,7 @@ const Safari = (() => {
       await wait(1100);
       const res = document.createElement('div'); res.className = 'ce-result';
       res.innerHTML = `<div><h3>PEGUEI!</h3><img src="${cmon.getAttribute('src')}" alt=""><span>${esc(E.name)}${E.shiny ? ' ★ BRILHANTE' : ''} foi para o PC${r.is_new ? ' e entrou na Pokédex' : ''}.</span><span>+${Market.catchGain(r)} POKEMOEDAS</span>${dropHtml(r.drop)}
-        <div class="row"><button class="btn primary" data-ce="back">Voltar para a grama</button><button class="btn" data-ce="pc" data-c="${r.catch_id}">Ver no PC</button></div></div>`;
+        <div class="row"><button class="btn primary" data-ce="back">${C.fromMap ? 'Voltar para o mapa' : 'Voltar para a grama'}</button><button class="btn" data-ce="pc" data-c="${r.catch_id}">Ver no PC</button></div></div>`;
       stage.appendChild(res); ball.remove(); sh.remove(); res.querySelector('[data-ce="back"]').focus();
       return;   // E.busy fica true até fechar
     }
@@ -526,6 +547,7 @@ const Safari = (() => {
   target.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!E.busy) throwBall(quality()); } });
   stage.addEventListener('click', e => {
     const b = e.target.closest('[data-ce]'); if (!b) return;
+    if (b.dataset.ce === 'pc') C.fromMap = false;
     closeEnc(); msg('Fique de olho na grama...');
     if (b.dataset.ce === 'pc') { PC.select(+b.dataset.c); location.hash = 'pc'; }
   });
@@ -584,7 +606,8 @@ const Safari = (() => {
   function enter(){
     C.active = true; drawHud(); drawLast(); Grass.start();
     if (!C.loaded) load();
-    else if (C.enc && !E.open) { openEnc(C.enc, true); }
+    else if (C.enc && !E.open) { openEnc(C.enc, !C.fresh); }
+    C.fresh = null;
     msg(total() > 0 ? 'Fique de olho na grama. Quando uma moita balançar, clique nela!' : `Suas Poké Bolas acabaram. Novas em ${fmt(C.refill - now())}, ou compre mais no Market.`);
     clearInterval(C.clock); C.clock = setInterval(tick, 1000);
     if (!C.busy) schedule();
@@ -620,6 +643,6 @@ const Safari = (() => {
     const c = C.catches.find(k => k.id === id); if (c) c.form = form;
     render(); drawLast(); PC.refresh();
   }
-  return { load, enter, leave, act, setForm, label, nameOf, applyBag, localBuy, bag, fmt, addCatch, localAdd, drawHud, setCandy, localCandy, CANDY_MAX, CANDY_SVG, has: sid => C.species.has(sid), get count(){ return C.species.size; }, get catches(){ return C.catches; }, get loaded(){ return C.loaded; } };
+  return { mapEncounter, load, enter, leave, act, setForm, label, nameOf, applyBag, localBuy, bag, fmt, addCatch, localAdd, drawHud, setCandy, localCandy, CANDY_MAX, CANDY_SVG, has: sid => C.species.has(sid), get count(){ return C.species.size; }, get catches(){ return C.catches; }, get loaded(){ return C.loaded; } };
 })();
 

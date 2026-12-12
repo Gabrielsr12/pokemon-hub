@@ -48,7 +48,7 @@ const Town = (() => {
     const lamp = (x, y) => { put('city', 2, 7, x, y); put('city', 2, 8, x, y + 1); lights.push([x * TS + 8, y * TS + 5, 30, '#ffa848', 1]); };
     const fence = (x0, x1, y) => { for (let x = x0; x <= x1; x++) { put('town', x === x0 ? 8 : x === x1 ? 10 : 9, 6, x, y); if (H(x, y) < .22) vines.push([x * TS + 2 + (H(y, x) * 12 | 0), y * TS + 13, 8 + (H(x, x) * 5 | 0)]); } };
     const sign = (x, y, lines) => { put('town', 11, 6, x, y); talk(x, y, lines); };
-    const npc = (c, r, x, y, lines, face) => { put('city', c, r, x, y); at.set(idx(x, y), { t: 'talk', lines, face }); };
+    const npc = (c, r, x, y, lines, face) => npcs.push({ x, y, dir: 0, face, spr: ['city', c, r], lines, ph: x * 97 });
     const bush = (x, y) => { solid[idx(x, y)] = 1; bushes.push({ px: x * TS + 8, py: y * TS + 14, v: (x * 5 + y) % 6 }); };
     const rock = (x, y, big) => { solid[idx(x, y)] = 1; rocks.push({ px: x * TS + 8, py: y * TS + 14, v: (x + y * 3) % 7, big }); };
     // prédio Tiny City: telhado (rh linhas) + fachada de 2 linhas, porta embaixo
@@ -131,7 +131,7 @@ const Town = (() => {
     sign(27, 39, ['BOSQUE AURORA', 'Siga a trilha para o sul: árvores antigas, uma cachoeira e muita grama alta. À noite aparecem vagalumes.']);
     npc(0, 9, 19, 27, ['Na ARENA dá para jogar a Batalha de cartas livre ou desafiar os times dos seus amigos!'], 'youngster');
     npc(0, 10, 27, 31, ['Ande pela grama alta! Quando um Pokémon aparecer, você vai direto para a Captura.', 'Cada 25 passos no mapa contam 1 passo para o seu ovo (até 10 por dia).'], 'picnicker');
-    put('city', 1, 10, 27, 36); at.set(idx(27, 36), { t: 'act', face: 'backpacker', a: { lines: ['Sou o guarda do Safari. Aqui os treinadores caçam Pokémon com Safari Balls...', 'Quer ver como é do outro lado? No SAFARI FUJÃO você é o Pokémon e tem que escapar das bolas!'], ask: 'Jogar o Safari fujão?', yes: 'FUGIR', go: 'fuga' } });
+    npcs.push({ x: 27, y: 36, dir: 0, face: 'backpacker', spr: ['city', 1, 10], ph: 500, act: { lines: ['Sou o guarda do Safari. Aqui os treinadores caçam Pokémon com Safari Balls...', 'Quer ver como é do outro lado? No SAFARI FUJÃO você é o Pokémon e tem que escapar das bolas!'], ask: 'Jogar o Safari fujão?', yes: 'FUGIR', go: 'fuga' } });
     npcs.push({ skin: 2, x: 35, y: 17, dir: 0, face: 'acetrainer', lines: ['Os ginásios abrem em ordem: vença o 1 para liberar o 2, e assim por diante.', 'Com as 8 insígnias, o guarda abre o portão da Liga lá no norte.'] });
     for (const n of npcs) solid[idx(n.x, n.y)] = 1;
     const V = { id: 'vila', outdoor: true, leaves: true, w: MW, h: MH, g, obj, solid, kind, at, plates, blds, npcs, trees, bushes, rocks, forest, water, dirt, pave, lights, shadeRects, vines, stamps, flyN: 3, fireN: 9 };
@@ -294,7 +294,7 @@ const Town = (() => {
     if (k === 2) { enterDoor(Z.at.get(idx(T.x, T.y)).b); return; }
     if (k === 4) { exitRoom(); return; }
     if (k === 7) { goForest(); return; }
-    if (Z.outdoor) World.step(Z, T.x, T.y, T.dir, T.run);
+    if (Z.outdoor) { World.step(Z, T.x, T.y, T.dir, T.run); if (k === 1) GRASS.step(idx(T.x, T.y), World.t); }
     if (k === 1) { Music.blip(220 + Math.random() * 60, .03); if (T.cool <= 0 && Math.random() < .1) { encounter(); return; } }
     hud(); scheduleSave();
   }
@@ -353,7 +353,7 @@ const Town = (() => {
       put: (sh, c, r, x, y, block = true) => { R.obj.push([sh, c, r, x, y]); if (block) R.solid[I(x, y)] = 1; },
       act: (x, y, a) => R.at.set(I(x, y), { t: 'act', a }),
       block: (x, y) => { R.solid[I(x, y)] = 1; },
-      npc: n => { if (n.act && n.face && !n.act.face) n.act.face = n.face; R.npcs.push(n); R.solid[I(n.x, n.y)] = 1; },
+      npc: n => { if (n.ph == null) n.ph = n.x * 131 + n.y * 71; if (n.act && n.face && !n.act.face) n.act.face = n.face; R.npcs.push(n); R.solid[I(n.x, n.y)] = 1; },
       carpet: (x0, y0, x1, y1, k) => R.carpets.push([x0, y0, x1, y1, CARPET[k]]),
       draw: f => R.deco.push(f),
     }, R);
@@ -471,15 +471,31 @@ const Town = (() => {
       plant(A, [1, 2], [11, 2]);
     } }),
   };
+  // grama alta: o servidor sorteia na hora. Item = aviso no topo e você segue andando; Pokémon = direto para a tela de captura
   async function encounter(){
-    T.busy = true; T.keys = []; T.bang = performance.now(); if (Z.outdoor) World.shake(Z, T.x, T.y);
-    Music.blip(880, .06); setTimeout(() => Music.blip(1175, .12), 100);
-    await wait(750);
+    T.busy = true; T.keys = []; if (Z.outdoor) { World.shake(Z, T.x, T.y); GRASS.shake(idx(T.x, T.y), World.t); }
+    const req = Safari.mapEncounter().catch(() => ({ none: 'Sem conexão com o servidor. Tente de novo.' }));
+    Music.fx('rustle');
+    const r = await req;
     if (!T.active) { T.busy = false; return; }
-    say(['Um Pokémon selvagem está se mexendo na grama!']); T.dlg.auto = true;
+    if (!r.species) {
+      T.cool = r.item ? 6 : 3; T.busy = false; hud();
+      if (r.item) { note(r.text, 'item'); Music.fx('item'); }
+      else if (r.none) note(r.none, 'warn');
+      return;
+    }
+    T.bang = performance.now(); Music.blip(880, .06); setTimeout(() => Music.blip(1175, .12), 100);
+    await wait(650);
+    if (!T.active) { T.busy = false; return; }
     await fade(3);
-    T.dlg = null; showMsg(null); T.cool = 4; save(); T.busy = false; T.from = true;
+    T.cool = 4; save(); T.busy = false; T.from = true;
     location.hash = 'captura';
+  }
+  // aviso no topo do mapa (itens achados na grama e recados), some sozinho
+  function note(txt, kind){
+    let n = $('#twnote'); if (!n) { n = document.createElement('div'); n.id = 'twnote'; n.className = 'tw-note'; n.setAttribute('role', 'status'); n.setAttribute('aria-live', 'polite'); $('.tw-stage').appendChild(n); }
+    n.className = 'tw-note ' + (kind || ''); n.textContent = txt; n.classList.remove('show'); void n.offsetWidth; n.classList.add('show');
+    clearTimeout(note.t); note.t = setTimeout(() => n.classList.remove('show'), 2600);
   }
   async function fade(n = 1){
     const f = $('#twflash'); f.style.background = '#fff'; if (reduced) { await wait(250); return; }
@@ -527,7 +543,7 @@ const Town = (() => {
     if (fx === g[0] && fy === g[1]) {
       T.face = 'policeman'; say(ligaOpen() ? ['Você tem as 8 insígnias! O portão da Liga está aberto. Boa sorte!'] : [`Alto lá! Só passa quem tem as 8 insígnias. Você tem ${Gym.count}.`]); return; }
     const n = Z.npcs.find(p => p.x === fx && p.y === fy);
-    if (n) { if (n.skin != null) n.dir = [1, 0, 3, 2][T.dir]; T.face = n.face; if (n.act) run(n.act); else say(n.lines); return; }
+    if (n) { n.dir = [1, 0, 3, 2][T.dir]; T.face = n.face; if (n.act) run(n.act); else say(n.lines); return; }
     const a = Z.at.get(idx(fx, fy)); if (!a) return;
     if (a.t === 'talk') { T.face = a.face; say(a.lines); return; }
     if (a.t === 'act') { T.face = a.face; run(a.a); return; }
@@ -557,6 +573,115 @@ const Town = (() => {
     T.loaded = true;
   }
 
+  // ----- grama alta do mapa (v9): moitas em pixel art desenhadas no código, 2 fileiras de tufos por tile
+  // (a de trás fica atrás do personagem, a da frente esconde as pernas), balançam com o vento, abrem quando você pisa
+  // e tremem sozinhas de vez em quando. Arte: 16 x 22 px (6 px passam do tile para cima).
+  const GRASS = (() => {
+    const PAL = { back: ['#1d4a2c', '#2b6b37', '#3f8a3e', '#5aa848'], front: ['#1b4529', '#33803b', '#4fa346', '#7cc85a', '#b5e57c'] };
+    const C = new Map(), hit = new Map(); let rust = null, nextR = 2;
+    // um tufo: 3 a 4 folhas pontudas saindo da mesma base
+    function blades(v, row){
+      const R = World.rnd(v * 131 + row * 17 + 5), out = [], base = row ? 21 : 13, n = row ? 3 : 3, x0 = row ? 0 : 2.5;
+      for (let c = 0; c < n; c++) {
+        const cx = x0 + 2.7 + c * (16 / n) + (R() - .5) * 1.2;
+        for (const [dx, lean, hg] of [[-1.6, -2.2, 6 + R() * 2], [0, (R() - .5) * 1.2, 9 + R() * 2], [1.6, 2.2, 6 + R() * 2], [R() < .5 ? -.6 : .6, (R() - .5) * 3, 7 + R() * 2]])
+          out.push({ x: cx + dx * .6, lean, hg: Math.round(row ? hg : hg - 1), base, side: Math.sign(cx - 8) || 1 });
+      }
+      return out;
+    }
+    // mode: 0 normal, 1 pisada (abre para os lados e abaixa), 2 tremendo; amp = vento em pixels no topo
+    function frame(v, row, amp, mode){
+      const key = v + '|' + row + '|' + amp + '|' + mode; let cv = C.get(key); if (cv) return cv;
+      const W = 18, H = 22, on = new Int8Array(W * H).fill(-1), P = row ? PAL.front : PAL.back;
+      for (const b of blades(v, row)) {
+        const hg = mode === 1 ? Math.max(3, b.hg - 3) : b.hg, push = mode === 1 ? b.side * 2.5 : 0;
+        for (let y = 0; y < hg; y++) {
+          const f = y / hg, x = Math.round(1 + b.x + (b.lean + amp + push) * f * f), yy = b.base - y;
+          const tone = y >= hg - 1 ? P.length - 1 : f > .6 ? P.length - 2 : f > .25 ? P.length - 3 : 1;
+          const wide = y < hg * .45 ? 1 : 0;
+          for (let k = 0; k <= wide; k++) { const xx = x + k; if (xx >= 0 && xx < W && yy >= 0) on[yy * W + xx] = Math.max(on[yy * W + xx], k ? Math.max(1, tone - 1) : tone); }
+        }
+      }
+      cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const q = on[y * W + x];
+        if (q >= 0) { c.fillStyle = P[q]; c.fillRect(x, y, 1, 1); }
+        else if ((x > 0 && on[y * W + x - 1] >= 0) || (x < W - 1 && on[y * W + x + 1] >= 0) || (y < H - 1 && on[(y + 1) * W + x] >= 0)) { c.fillStyle = P[0]; c.fillRect(x, y, 1, 1); }
+      }
+      C.set(key, cv); return cv;
+    }
+    const vOf = i => (i * 7 + (i >> 3)) % 5;
+    function state(i, t, X, Y){
+      const h = hit.get(i); if (h != null && t - h < .45) return [0, 1];
+      if (rust && rust.i === i && t - rust.t < 1) return [(Math.floor(t * 16) & 1) ? 1 : -1, 2];
+      const w = Math.sin(t * 1.7 + X * .045 + Y * .02) + Math.sin(t * .63 + X * .011) * .6;
+      return [w > .9 ? 1 : w < -.9 ? -1 : 0, 0];
+    }
+    function list(Z){ if (!Z.tallList) { Z.tallList = []; for (let i = 0; i < Z.w * Z.h; i++) if (Z.kind[i] === 1) Z.tallList.push(i); } return Z.tallList; }
+    // as duas fileiras de todos os tiles visíveis (antes das pessoas)
+    function drawAll(l, Z, ix, iy, t, V){
+      const L = list(Z); if (!L.length) return;
+      if ((nextR -= 1 / 60) <= 0) { nextR = 1.5 + Math.random() * 3; const c = L.filter(i => { const X = (i % Z.w) * TS, Y = ((i / Z.w) | 0) * TS; return X > V.x && X < V.x + V.w - 16 && Y > V.y && Y < V.y + V.h - 16; }); if (c.length) rust = { i: c[Math.floor(Math.random() * c.length)], t }; }
+      for (const i of L) {
+        const X = (i % Z.w) * TS, Y = ((i / Z.w) | 0) * TS; if (X < V.x - 18 || X > V.x + V.w || Y < V.y - 8 || Y > V.y + V.h + 8) continue;
+        const [a, m] = state(i, t, X, Y), v = vOf(i);
+        l.drawImage(frame(v, 0, a, m), X - 1 - ix, Y - 6 - iy);
+        l.drawImage(frame(v, 1, a, m), X - 1 - ix, Y - 6 - iy);
+      }
+    }
+    // a fileira da frente de novo, por cima das pernas de quem está no tile
+    function front(l, Z, i, ix, iy, t){ const X = (i % Z.w) * TS, Y = ((i / Z.w) | 0) * TS, [a, m] = state(i, t, X, Y); l.drawImage(frame(vOf(i), 1, a, m), X - 1 - ix, Y - 6 - iy); }
+    return { drawAll, front, step: (i, t) => hit.set(i, t), shake: (i, t) => { rust = { i, t }; } };
+  })();
+  // ----- personagens do mapa (v9): arte do PixelLab no tamanho do mapa (o jogador tem ~20 px, um pouco mais que 1 tile)
+  // assets/pixellab/treinador.png: 4 linhas (frente, esquerda, direita, costas) x 5 quadros (parado + 4 do andar), células 23x23,
+  // pés na linha 20. "Trocar visual" troca as cores da roupa no código (o boné, a jaqueta e a mochila mudam de tom; pele e cabelo ficam).
+  // assets/pixellab/moradores.png: 8 moradores de frente, células 16x18 (pés na base).
+  const PIX = (() => {
+    const P = { ok: false, tr: null, np: null, skins: [] }, C = 23, NW = 16, NH = 18;
+    const load = src => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
+    Promise.all([load('assets/pixellab/treinador.png'), load('assets/pixellab/moradores.png')]).then(([a, b]) => { if (a && b) { P.tr = a; P.np = b; P.ok = true; } });
+    const HUE = [0, 130, 205, 280, 45, 320];
+    function skin(k){
+      if (!k || !P.ok) return P.tr;
+      if (P.skins[k]) return P.skins[k];
+      const cv = document.createElement('canvas'); cv.width = P.tr.width; cv.height = P.tr.height; const c = cv.getContext('2d'); c.drawImage(P.tr, 0, 0);
+      const im = c.getImageData(0, 0, cv.width, cv.height), d = im.data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (!d[i + 3]) continue;
+        const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dd = mx - mn;
+        if (dd < .18) continue;                                         // cinzas, branco, preto e cabelo ficam
+        const sat = dd / (1 - Math.abs(2 * l - 1));
+        let h = mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4; h *= 60; if (h < 0) h += 360;
+        if (h > 8 && h < 44 && l > .45) continue;                          // pele (tons claros de laranja)
+        h = (h + HUE[k]) % 360;
+        const q = (1 - Math.abs(2 * l - 1)) * sat, x = q * (1 - Math.abs((h / 60) % 2 - 1)), m = l - q / 2;
+        const [R, G, B] = h < 60 ? [q, x, 0] : h < 120 ? [x, q, 0] : h < 180 ? [0, q, x] : h < 240 ? [0, x, q] : h < 300 ? [x, 0, q] : [q, 0, x];
+        d[i] = (R + m) * 255; d[i + 1] = (G + m) * 255; d[i + 2] = (B + m) * 255;
+      }
+      c.putImageData(im, 0, 0); P.skins[k] = cv; return cv;
+    }
+    // jogador: dir 0 baixo, 1 cima, 2 esquerda, 3 direita; fr = -1 parado ou 0-3 do andar
+    function player(l, x, y, dir, fr, k){
+      if (!P.ok) return false;
+      const row = [0, 3, 1, 2][dir], col = fr < 0 ? 0 : 1 + fr;
+      l.drawImage(skin(k), col * C, row * C, C, C, x - 4, y - 5, C, C); return true;
+    }
+    // morador i (0-7), com "respiração" de 1 px de vez em quando
+    function npc(l, i, x, y, t, ph){
+      if (!P.ok) return false;
+      const up = Math.floor((t * 1000 + (ph || 0)) / 1100) % 3 === 0 ? 1 : 0;
+      l.drawImage(P.np, i * NW, 0, NW, NH - 4, x, y - 2 + up, NW, NH - 4);
+      l.drawImage(P.np, i * NW, NH - 4, NW, 4, x, y + NH - 6, NW, 4); return true;
+    }
+    return { player, npc, get ok(){ return P.ok; } };
+  })();
+  // quem é quem: nome do personagem (o mesmo do retrato na conversa) -> morador do PixelLab
+  // 0 rapaz de chapéu, 1 senhor de terno, 2 enfermeira, 3 professor, 4 moça de vestido verde, 5 vovô de bengala, 6 moça de avental, 7 policial
+  const NPC_ART = { backpacker: 0, pokemonrangerf: 0, youngster: 0, acetrainer: 0, brock: 0, leaguestaff: 1, leaguestafff: 1, koga: 1, nurse: 2, oak: 3,
+    picnicker: 4, acetrainerf: 4, misty: 4, erika: 4, roxanne: 4, teacher: 5, blaine: 5, clerk: 6, 'mom-johto': 6, sabrina: 6, policeman: 7, ltsurge: 7 };
+  const npcArt = f => NPC_ART[f] != null ? NPC_ART[f] : 0;
+  const LIGA_GUARD = { ph: 300 };
   // ----- desenho por quadro
   function drawChar(c, skin, dir, fr, x, y, s){
     const col = dir === 0 ? 1 : dir === 1 ? 2 : 0, row = skin * 3 + fr;
@@ -579,7 +704,8 @@ const Town = (() => {
     l.drawImage(Z.cv, -ix, -iy);
     const rx = v => Math.round(v - ix), ry = v => Math.round(v - iy);
     if (Z.outdoor && PL.ok) { World.drawWater(l, Z, ix, iy, wt); PL.drawWater(l, Z, ix, iy, wt); }
-    else if (Z.outdoor) { World.drawWater(l, Z, ix, iy, wt); World.drawPlants(l, Z, ix, iy, wt, V); World.drawTall(l, Z, ix, iy, wt, V); }
+    else if (Z.outdoor) { World.drawWater(l, Z, ix, iy, wt); World.drawPlants(l, Z, ix, iy, wt, V); }
+    if (Z.outdoor) GRASS.drawAll(l, Z, ix, iy, wt, V);
     // sombra macia embaixo de quem anda
     const shadow = (x, y) => { l.fillStyle = 'rgba(30,20,40,.26)'; l.fillRect(rx(x + 3), ry(y + 13), 10, 2); l.fillRect(rx(x + 4), ry(y + 15), 8, 1); };
     // objetos com profundidade: árvores, arbustos, pedras e pessoas, ordenados pela base
@@ -602,11 +728,12 @@ const Town = (() => {
       else if (k === 0) { const TT = World.makeTree(o.k, o.v), behind = py + 14 < o.py && Math.abs(px + 8 - o.px) < TT.cw + 4 && py + 16 > o.py - TT.ay + 4; World.drawTree(l, o, ix, iy, wt, behind); }
       else if (k === 1) { const B = World.bush(o.v); l.drawImage(B.img, rx(o.px - B.ax), ry(o.py - B.ay)); }
       else if (k === 2) { const R = World.rock(o.v, o.big); l.drawImage(R.img, rx(o.px - R.ax), ry(o.py - R.ay)); }
-      else if (k === 3) { shadow(o.x * TS, o.y * TS); if (o.skin != null) drawChar(l, o.skin, o.dir, 0, rx(o.x * TS), ry(o.y * TS - 2), 1); else blit(l, o.spr[0], o.spr[1], o.spr[2], rx(o.x * TS), ry(o.y * TS), 1); }
+      else if (k === 3) { shadow(o.x * TS, o.y * TS); if (o.face && PIX.npc(l, npcArt(o.face), rx(o.x * TS), ry(o.y * TS), wt, o.ph)) {} else if (o.skin != null) drawChar(l, o.skin, o.dir, 0, rx(o.x * TS), ry(o.y * TS - 2), 1); else blit(l, o.spr[0], o.spr[1], o.spr[2], rx(o.x * TS), ry(o.y * TS), 1); }
+      else if (k === 4 && (shadow(o[0] * TS, o[1] * TS), PIX.npc(l, 7, rx(o[0] * TS), ry(o[1] * TS), wt, LIGA_GUARD.ph))) {}
       else if (k === 4) l.drawImage(IMG.city, 1 * TS, 10 * TS, TS, TS, rx(o[0] * TS), ry(o[1] * TS), TS, TS);
       else {
-        shadow(px, py); drawChar(l, T.skin, T.dir, fr, rx(px), ry(py - 2), 1);
-        if (Z.outdoor && Z.kind[idx(gx, gy)] === 1) { if (PL.ok) PL.tallFront(l, Z, idx(gx, gy), ix, iy); else World.drawTallFront(l, Z, idx(gx, gy), ix, iy, wt); }   // pernas escondidas na grama alta
+        shadow(px, py); if (!PIX.player(l, rx(px), ry(py), T.dir, T.mv ? (T.stepN * 2 + (T.mv.p < .5 ? 0 : 1)) % 4 : -1, T.skin)) drawChar(l, T.skin, T.dir, fr, rx(px), ry(py - 2), 1);
+        if (Z.outdoor && Z.kind[idx(gx, gy)] === 1) GRASS.front(l, Z, idx(gx, gy), ix, iy, wt);   // pernas escondidas na grama alta
       }
     }
     if (T.door) { const k = Math.min(1, (t - T.door.t) / 160); l.fillStyle = '#1b1420'; l.fillRect(rx(T.door.x * TS + 3), ry(T.door.y * TS + 3 + 11 * (1 - k)), 10, Math.round(11 * k)); }
@@ -721,7 +848,7 @@ const Town = (() => {
     if (T.dirty) save();
   }
   Rank.onProfile(() => { T.loaded = false; });
-  return { enter, leave, hud, get map(){ return M; }, get from(){ return T.from; }, set from(v){ T.from = v; }, goBack, room: id => { const b = M && M.blds.find(x => x.id === id); return b ? goRoom(b) : null; }, get state(){ return { x: T.x, y: T.y, dir: T.dir, skin: T.skin, busy: T.busy, dlg: !!T.dlg }; }, _t: T };
+  return { enter, leave, hud, get map(){ return M; }, get from(){ return T.from; }, set from(v){ T.from = v; }, goBack, room: id => { const b = M && M.blds.find(x => x.id === id); return b ? goRoom(b) : null; }, get state(){ return { x: T.x, y: T.y, dir: T.dir, skin: T.skin, busy: T.busy, dlg: !!T.dlg }; }, _t: T, _enc: () => encounter() };
 })();
 
 
