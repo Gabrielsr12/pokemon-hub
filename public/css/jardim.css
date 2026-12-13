@@ -1,0 +1,45 @@
+/* v10 (2026-12-12): Jardim no fim do mapa lateral (captura idle). Os Pokémon são <img> com GIF 2D do PokeAnim
+   por cima do canvas, posicionados a cada quadro pelo js/mapa.js (G.place). */
+.gd{position:absolute;inset:0;pointer-events:none;z-index:6;font-family:var(--f-pix)}
+.gd-hud{position:absolute;left:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;max-width:calc(100% - 16px);
+  padding:6px 8px 6px 10px;border-radius:10px;background:rgba(8,14,34,.84);border:1px solid rgba(124,207,106,.55);color:#e9f1ff;font-size:9px;line-height:1.4;pointer-events:auto}
+.gd-t{color:#7ccf6a;font-weight:400}
+.gd-time{color:#ffd34d}
+.gd-balls{display:flex;align-items:center;gap:3px}
+.gb{display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid #151515;background:linear-gradient(#e83a30 0 45%,#151515 45% 58%,#f4f4f4 58%)}
+.gb.great{background:linear-gradient(#2f74e8 0 45%,#151515 45% 58%,#f4f4f4 58%)}
+.gb.ultra{background:linear-gradient(#2e2e2e 0 45%,#151515 45% 58%,#f4f4f4 58%)}
+.gd-exit{font-family:inherit;font-size:9px;padding:5px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:#2b2f3a;color:#fff;cursor:pointer}
+.gd-exit:hover{background:#4a5580}
+.gd.fainted .gd-hud{border-color:rgba(255,122,106,.8)}
+.gd-team{position:absolute;left:8px;top:48px;display:flex;gap:4px}
+.gt{position:relative;width:36px;height:40px;border-radius:7px;background:rgba(8,14,34,.72);border:1px solid rgba(255,255,255,.15);overflow:hidden}
+.gt img{position:absolute;left:2px;top:0;width:32px;height:32px;image-rendering:pixelated;object-fit:contain}
+.gt b{position:absolute;left:3px;right:3px;bottom:3px;height:4px;background:#1a1a1a;border-radius:2px}
+.gt b::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--hp);background:#4fdc7f;border-radius:2px}
+.gt b.yel::after{background:#ffd34d}.gt b.red::after{background:#ef4a3f}
+.gt.on{border-color:#ffd34d;box-shadow:0 0 0 1px #ffd34d}
+.gt.ko img{filter:grayscale(1);opacity:.4}
+.gd-mon{position:absolute;display:none}
+.gd-mon.show{display:block}
+.gd-body{position:relative;width:100%;height:100%}
+.gd-body img{width:100%;height:100%;image-rendering:pixelated;object-fit:contain;display:block}
+.gd-you img{scale:-1 1}
+.gd-mon.in-ball .gd-body{opacity:0}
+.gd-bar{position:absolute;left:18%;right:18%;top:-10px;height:6px;background:#1a1a1a;border:1px solid #1a1a1a;border-radius:3px;z-index:3}
+.gd-bar i{display:block;height:100%;width:100%;background:#4fdc7f;border-radius:2px;transition:width .35s steps(5,end)}
+.gd-bar i.yel{background:#ffd34d}.gd-bar i.red{background:#ef4a3f}
+.gd-name{position:absolute;left:50%;top:-24px;transform:translateX(-50%);white-space:nowrap;font-size:8px;color:#fff;text-shadow:1px 1px 0 #1a1a1a,-1px 1px 0 #1a1a1a,1px -1px 0 #1a1a1a,-1px -1px 0 #1a1a1a;z-index:3}
+.gd-fx{position:absolute;inset:0}
+.gd-pop{position:absolute;transform:translate(-50%,0);white-space:nowrap;font-size:12px;color:#fff;text-shadow:2px 2px 0 #1a1a1a,-1px -1px 0 #1a1a1a;animation:gdpop 1.05s steps(10,end) forwards}
+.gd-pop.small{font-size:8px;margin-top:-14px}
+.gd-pop.crit{color:#ff8a7a}.gd-pop.sup{color:#ffd34d}.gd-pop.weak{color:#c9d6e8}
+@keyframes gdpop{0%{opacity:0;translate:0 6px}15%{opacity:1;translate:0 0}75%{opacity:1}100%{opacity:0;translate:0 -18px}}
+.gd-log{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);max-width:calc(100% - 24px);padding:7px 14px;border-radius:999px;background:rgba(8,14,34,.86);
+  border:1px solid rgba(255,255,255,.2);color:#fff;font-size:9px;line-height:1.5;text-align:center;opacity:0;transition:opacity .2s}
+.gd-log.show{opacity:1}
+.gd-log:empty{display:none}
+@media (max-width:560px){.gd-hud{font-size:8px;gap:4px 8px}.gd-team{top:62px}.gt{width:30px;height:34px}.gt img{width:28px;height:28px;left:1px}}
+@media (prefers-reduced-motion:reduce){.gd-pop{animation-duration:.01s}}
+.tw-msg:not([hidden]) ~ .gd .gd-log{display:none}
+@media (pointer:coarse),(max-width:760px){body.gfull .gd-log{top:112px;bottom:auto}}

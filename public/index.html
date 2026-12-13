@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="css/tela-cheia.css">
 <link rel="stylesheet" href="css/batalha-hud.css">
 <link rel="stylesheet" href="css/captura-fx.css">
+<link rel="stylesheet" href="css/jardim.css">
 </head>
 <body>
 
@@ -271,7 +272,7 @@
       </div>
     </div>
     <div class="tw-stage" id="twstage">
-      <canvas id="twcv" role="img" aria-label="Mapa da Vila Aurora visto de cima. Setas para andar, Enter para falar."></canvas>
+      <canvas id="twcv" role="img" aria-label="Rua da Vila Aurora vista de lado. Setas para a esquerda e para a direita andam, seta para cima ou Enter entra e fala."></canvas>
       <div class="tw-flash" id="twflash" hidden></div>
       <div class="fieldmsg tw-msg" id="twmsg" aria-live="polite" hidden></div>
     </div>
@@ -279,8 +280,8 @@
       <div class="tw-dpad" id="twdpad" aria-label="Direcional"><b></b><i data-d="1">▲</i><i data-d="2">◀</i><i data-d="3">▶</i><i data-d="0">▼</i></div>
       <div class="tw-ab"><button id="twb" aria-label="B: segure para correr">B</button><button id="twa" aria-label="A: falar ou ler">A</button></div>
     </div>
-    <p class="note tw-keys"><b>Setas</b> ou <b>WASD</b> andam · <b>Shift</b> corre · <b>Enter</b>, <b>Espaço</b> ou <b>Z</b> falam com as pessoas e leem placas · ande até uma porta para entrar no prédio.</p>
-    <p class="note">Na grama alta aparecem Pokémon selvagens e você vai direto para a Captura. Entre nos prédios e fale com quem está lá dentro: PC, Market, Laboratório (Pokédex), Arena (Batalha e Amigos), Escola (Quem é?), sua casa (Ovo), os 8 Ginásios e, com as 8 insígnias, a Liga. Nos modos abertos pelo mapa, o botão verde "Voltar ao mapa" leva de volta para o mesmo lugar; para sair do prédio, passe pelo capacho da porta. A cada 25 passos no mapa o ovo ganha 1 passo (até 10 por dia). A sua posição fica salva na conta. Ao sul da vila, a trilha leva ao Bosque Aurora, com cachoeira e lago. O mundo segue a hora do seu relógio (manhã, tarde e noite com vagalumes) e às vezes chove. Arte: Tiny City, Tiny Town, RPG Urban Pack, Roguelike RPG e Roguelike Indoors, de Kenney (CC0); árvores, plantas, água e luz desenhadas no código; Pokémon animados do Pokémon Showdown (via PokeAPI/sprites).</p>
+    <p class="note tw-keys"><b>◀ ▶</b> ou <b>A</b>/<b>D</b> andam · <b>Shift</b> corre · <b>▲</b>, <b>Enter</b>, <b>Espaço</b> ou <b>Z</b> entram nos prédios e falam com as pessoas.</p>
+    <p class="note">A Vila Aurora agora é uma rua só, vista de lado. Indo para a direita: sua casa (Ovo), PC, Market, Laboratório (Pokédex), Escola (Quem é?), Arena (Batalha e Amigos), a Rua dos 8 Ginásios, a Liga, a Rota 1 com grama alta (Pokémon selvagens levam à Captura), o guarda do Safari fujão, o Centro Pokémon e, no fim da rua, o JARDIM. No Jardim o seu time de batalha (Batalha contra amigos) luta sozinho contra hordas de 1 Pokémon por vez; vencendo, você lança até 3 Poké Bolas automaticamente e quem for pego vai para o PC. O evento dura 12 horas ou até as Poké Bolas acabarem; se o time todo desmaiar, cure no Centro Pokémon. A cada 25 passos no mapa o ovo ganha 1 passo (até 10 por dia). O mundo segue a hora do seu relógio e às vezes chove. Arte: PixelLab (prédios, árvores, treinador e moradores); céu, montanhas e grama desenhados no código; Pokémon animados em 2D (PokeAPI/sprites e Pokémon Showdown).</p>
   </div>
 </main>
 

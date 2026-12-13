@@ -1,489 +1,465 @@
-// Arte: Kenney (CC0) — Tiny City (prédios, calçada, árvores, poste, pessoas), Tiny Town (grama, árvores, cerca, placa)
-// RPG Urban Pack (personagem com 4 direções), Roguelike Base e Roguelike Indoor (interiores). Arquivos em assets/kenney/.
-// A grama alta, as paredes laterais e o capacho da saída são desenhados aqui.
+// ---------- Mapa da cidade em side-scrolling (v10, 2026-12-12): uma rua só, vista de lado. O treinador anda para a
+// direita (até o fim do mapa) ou para a esquerda (para voltar às casas). Arte do PixelLab já gerada (assets/pixellab:
+// prédios, árvores, arbustos, treinador e moradores); céu, montanhas, chão, grama, luz e chuva desenhados aqui.
+// Ordem da rua: Casa, PC, Market, Laboratório, Escola, Arena, Rua dos Ginásios (1 a 8), Liga, Rota com grama alta,
+// guarda do Safari, Centro Pokémon e, no fim, o JARDIM (captura idle, regras no banco: migração 0019).
 const Town = (() => {
-  const TS = 16, MW = 52, MH = 42, SKINS = 6, WALK_EGG = 25;
-  const DX = [0, 0, -1, 1], DY = [1, -1, 0, 0];          // dir: 0 baixo, 1 cima, 2 esquerda, 3 direita
-  const START = [20, 17];
-  const T = { active: false, x: START[0], y: START[1], dir: 0, skin: 0, mv: null, keys: [], run: false, dlg: null, busy: false,
-              loaded: false, walked: 0, dirty: false, saveT: 0, raf: 0, s: 3, cool: 3, bang: 0, bump: 0, hold: 0, stepN: 0, pad: null, npcFace: {} };
+  const SKINS = 6, WALK_EGG = 25, STEP = 16, MAPW = 2900, START_X = 104, SPEED = 64, RUN = 124;
+  const GX0 = 2448, GSPOT = 2528, GYOU = 2566, GWILD = 2660, GRASS0 = 1880, GRASS1 = 2236;   // Jardim e grama alta
+  const T = { active: false, x: START_X, dir: 3, skin: 0, keys: [], run: false, dlg: null, busy: false, loaded: false, walked: 0, acc: 0,
+              dirty: false, saveT: 0, raf: 0, s: 3, cool: 3, bang: 0, pad: null, from: false, back: false, lastT: 0, cam: 0, auto: null,
+              pop: null, face: null, moving: false, dist: 0, throwT: 0, view: null };
   const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
   const ids = () => ({ p_profile: Rank.me.id, p_secret: Rank.me.secret });
   const one = x => Array.isArray(x) ? x[0] : x;
   const lkey = () => 'pokehub-town:' + (Rank.me && Rank.me.id || 'local');
-  let M = null, Z = null;                                   // M = a vila; Z = cena atual (a vila ou uma sala)
-  const idx = (x, y) => y * (Z ? Z.w : MW) + x;
-  const inb = (x, y) => x >= 0 && y >= 0 && x < (Z ? Z.w : MW) && y < (Z ? Z.h : MH);
   const wait = ms => new Promise(z => setTimeout(z, ms));
+  const H = (a, b, c = 0) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); };
   const ligaOpen = () => Gym.count >= 8;
-  const GUARD = [25, 10], GUARD_OFF = [24, 12];
-  const guardAt = () => ligaOpen() ? GUARD_OFF : GUARD;
+  const nm = sid => (S.byId && S.byId.get(sid) || [0, '#' + sid])[1];
 
-  // ----- imagens
+  // ----- imagens (PixelLab)
   const IMG = {};
-  const SP = { base: 17, indoor: 17 };                     // os pacotes Roguelike têm 1 px entre os tiles
-  const blit = (c, sh, col, row, dx, dy, s = 1) => { const p = SP[sh] || TS; c.drawImage(IMG[sh], col * p, row * p, TS, TS, dx, dy, TS * s, TS * s); };
   function loadImgs(){
     if (T.imgP) return T.imgP;
-    const get = (k, src) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { IMG[k] = im; ok(); }; im.onerror = () => no(new Error(src)); im.src = src; });
-    T.imgP = Promise.all([get('city', 'assets/kenney/tiny-city.png'), get('town', 'assets/kenney/tiny-town.png'), get('chars', 'assets/kenney/urban-chars.png'),
-      get('base', 'assets/kenney/roguelike-base.png'), get('indoor', 'assets/kenney/roguelike-indoor.png'), PL.load()]);
+    const get = (k, src) => new Promise(ok => { const im = new Image(); im.onload = () => { IMG[k] = im; ok(true); }; im.onerror = () => ok(false); im.src = src; });
+    T.imgP = Promise.all([PL.load(), get('tr', 'assets/pixellab/treinador.png'), get('np', 'assets/pixellab/moradores.png')]).then(r => { if (!IMG.tr) throw new Error('arte'); return r; });
     T.imgP.catch(() => { T.imgP = null; });
     return T.imgP;
   }
+  const cnv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  // base visível do sprite (última linha opaca) e o centro dela
+  const META = new Map();
+  function meta(im){
+    if (META.has(im)) return META.get(im);
+    const c = cnv(im.width, im.height), x = c.getContext('2d'); x.drawImage(im, 0, 0);
+    const d = x.getImageData(0, 0, im.width, im.height).data; let by = 0, minx = im.width, maxx = 0, top = im.height;
+    for (let y = 0; y < im.height; y++) for (let i = 0; i < im.width; i++) if (d[(y * im.width + i) * 4 + 3] > 40){ by = y; if (y < top) top = y; }
+    for (let y = Math.max(0, by - 3); y <= by; y++) for (let i = 0; i < im.width; i++) if (d[(y * im.width + i) * 4 + 3] > 40){ minx = Math.min(minx, i); maxx = Math.max(maxx, i); }
+    const m = { ax: Math.round((minx + maxx + 1) / 2), ay: by + 1, top, w: im.width, h: im.height };
+    META.set(im, m); return m;
+  }
+  // telhado tingido (ginásios na cor do tipo, Centro Pokémon em rosa)
+  const TINT = new Map();
+  function tint(im, col, part = .55, a = .45){
+    const key = im.src + col + part + a; if (TINT.has(key)) return TINT.get(key);
+    const c = cnv(im.width, im.height), x = c.getContext('2d'); x.drawImage(im, 0, 0);
+    x.globalCompositeOperation = 'source-atop'; x.globalAlpha = a; x.fillStyle = col; x.fillRect(0, 0, im.width, Math.round(im.height * part));
+    TINT.set(key, c); return c;
+  }
 
-  // ----- o mapa (original: Vila Aurora)
-  function build(){
-    const N = MW * MH, g = new Array(N), obj = [], solid = new Uint8Array(N), kind = new Uint8Array(N), at = new Map(), plates = [], blds = [], npcs = [];
-    const trees = [], bushes = [], rocks = [], forest = new Uint8Array(N), water = new Uint8Array(N), dirt = new Uint8Array(N), pave = new Uint8Array(N), lights = [], shadeRects = [], vines = [], stamps = [];
-    const H = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
-    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) g[idx(x, y)] = ['town', 0, 0];
-    const path = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { g[idx(x, y)] = ['city', 4, 7]; kind[idx(x, y)] = 3; pave[idx(x, y)] = 1; } };
-    const tall = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!kind[idx(x, y)] && !solid[idx(x, y)]) { g[idx(x, y)] = ['tall']; kind[idx(x, y)] = 1; } };
-    const put = (sh, c, r, x, y, block = true) => { obj.push([sh, c, r, x, y]); if (block) solid[idx(x, y)] = 1; };
-    const talk = (x, y, lines) => at.set(idx(x, y), { t: 'talk', lines });
-    // árvores desenhadas no código (World.Trees): copa no tile y, tronco no tile y+1
-    const KINDS = ['round', 'fruit', 'lime', 'blossom', 'round', 'autumn'];
-    const tree = (x, y, k) => { solid[idx(x, y)] = 1; solid[idx(x, y + 1)] = 1; trees.push({ k: typeof k === 'string' ? k : KINDS[Math.floor(H(x * 3, y * 7) * KINDS.length)], v: (x * 13 + y * 7) % 5, px: x * TS + 8, py: (y + 1) * TS + 13 }); };
-    const lamp = (x, y) => { put('city', 2, 7, x, y); put('city', 2, 8, x, y + 1); lights.push([x * TS + 8, y * TS + 5, 30, '#ffa848', 1]); };
-    const fence = (x0, x1, y) => { for (let x = x0; x <= x1; x++) { put('town', x === x0 ? 8 : x === x1 ? 10 : 9, 6, x, y); if (H(x, y) < .22) vines.push([x * TS + 2 + (H(y, x) * 12 | 0), y * TS + 13, 8 + (H(x, x) * 5 | 0)]); } };
-    const sign = (x, y, lines) => { put('town', 11, 6, x, y); talk(x, y, lines); };
-    const npc = (c, r, x, y, lines, face) => npcs.push({ x, y, dir: 0, face, spr: ['city', c, r], lines, ph: x * 97 });
-    const bush = (x, y) => { solid[idx(x, y)] = 1; bushes.push({ px: x * TS + 8, py: y * TS + 14, v: (x * 5 + y) % 6 }); };
-    const rock = (x, y, big) => { solid[idx(x, y)] = 1; rocks.push({ px: x * TS + 8, py: y * TS + 14, v: (x + y * 3) % 7, big }); };
-    // prédio Tiny City: telhado (rh linhas) + fachada de 2 linhas, porta embaixo
-    const bld = b => {
-      const ox = b.blue ? 6 : 0, fy = b.y + b.rh, dy = fy + 1;
-      for (let j = 0; j < b.rh; j++) for (let i = 0; i < b.w; i++) { put('city', ox + (i === 0 ? 0 : i === b.w - 1 ? 2 : 1), j === 0 ? 0 : j === b.rh - 1 ? 2 : 1, b.x + i, b.y + j); at.set(idx(b.x + i, b.y + j), { t: 'bld', b }); }
-      for (let i = 0; i < b.w; i++) {
-        const X = b.x + i, L = i === 0, R = i === b.w - 1, door = b.dbl ? (i === b.door || i === b.door + 1) : i === b.door;
-        put('city', ox + (L ? 0 : R ? 5 : door ? (b.dbl ? 1 : 4) : i % 2 === 0 ? 4 : 3), 3, X, fy); at.set(idx(X, fy), { t: 'bld', b });
-        if (door) { put('city', ox + (b.dbl ? (i === b.door ? 2 : 3) : 4), 4, X, dy, false); kind[idx(X, dy)] = 2; at.set(idx(X, dy), { t: 'door', b }); }
-        else { put('city', ox + (L ? 0 : R ? 5 : 1), 4, X, dy); at.set(idx(X, dy), { t: 'bld', b }); }
-      }
-      if (b.plate) plates.push({ x: Math.round((b.x + b.w / 2) * TS - (b.plate[0].length * 4 + 3) / 2), y: (b.y + b.rh - 1) * TS + 4, txt: b.plate[0], col: b.plate[1] });
-      lights.push([(b.x + b.door + (b.dbl ? 1 : .5)) * TS, (dy + 1) * TS + 2, b.liga ? 30 : 20, '#ffb45a']);
-      shadeRects.push([b.x * TS + 2, (dy + 1) * TS, b.w * TS, 5, .5], [(b.x + b.w) * TS, b.y * TS + 10, 4, (b.rh + 2) * TS - 10, .38]);
-      if (H(b.x, b.y) < .6) vines.push([b.x * TS + 1, (dy + 1) * TS - 2, 12 + (H(b.y, b.x) * 10 | 0)]);
-      if (H(b.y, b.x + 1) < .5) vines.push([(b.x + b.w) * TS - 2, (dy + 1) * TS - 2, 10 + (H(b.x, 3) * 12 | 0)]);
-      blds.push(b);
-    };
-
-    // borda de floresta (2 tiles), com a entrada do Bosque Aurora no sul
-    const gate = (x, y) => y >= MH - 2 && (x === 25 || x === 26);
-    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if ((y < 2 || y >= MH - 2 || x < 2 || x >= MW - 2) && !gate(x, y)) { forest[idx(x, y)] = 1; solid[idx(x, y)] = 1; }
-    for (const x of [25, 26]) { dirt[idx(x, MH - 2)] = dirt[idx(x, MH - 1)] = 1; kind[idx(x, MH - 1)] = 7; }
-
-    // caminhos
-    path(25, 8, 26, 9); path(25, 10, 25, 10); path(25, 11, 26, 39);   // estrada norte-sul (portão da Liga)
-    path(9, 21, 42, 22);                                              // avenida
-    path(9, 29, 42, 29); path(9, 34, 42, 34);                         // ruas do sul
-    path(9, 16, 9, 34); path(42, 16, 42, 34);                         // ruas dos ginásios
-    path(14, 17, 14, 20); path(20, 17, 20, 20); path(31, 17, 32, 20); path(38, 17, 38, 20);   // entradas
-    path(14, 28, 15, 28); path(32, 28, 32, 28);
-
-    // Liga Pokémon, cerca e portão
-    bld({ id: 'liga', x: 22, y: 3, w: 8, rh: 3, blue: true, door: 3, dbl: true, go: 'ginasios', liga: true, plate: ['LIGA', '#e0a81c'], name: 'LIGA POKEMON' });
-    fence(2, 24, 10); fence(26, 49, 10);
-    tree(20, 4, 'pineB'); tree(31, 4, 'pineB'); tree(20, 7, 'pine'); tree(31, 7, 'pine');
-    sign(24, 11, ['LIGA POKÉMON: Elite 4 e Campeã. Só passa quem tem as 8 insígnias dos ginásios.']);
-
-    // centro da vila
-    bld({ id: 'pc', x: 12, y: 13, w: 5, rh: 2, blue: true, door: 2, go: 'pc', plate: ['PC', '#d6312b'], name: 'PC', about: 'O PC guarda os Pokémon que você capturou.' });
-    bld({ id: 'casa', x: 18, y: 13, w: 5, rh: 2, door: 2, go: 'ovo', name: 'SUA CASA', about: 'Sua casa. O ovo do dia fica aqui, no ninho.' });
-    bld({ id: 'market', x: 29, y: 13, w: 6, rh: 2, blue: true, door: 2, dbl: true, go: 'market', plate: ['M', '#3f9a45'], name: 'POKE MARKET', about: 'O Market troca PokéMoedas por Poké Bolas e itens de batalha.' });
-    bld({ id: 'lab', x: 36, y: 13, w: 5, rh: 2, door: 2, go: 'dex', plate: ['DEX', '#2a8de0'], name: 'LABORATORIO', about: 'No Laboratório fica a Pokédex com os 1.025 Pokémon.' });
-    bld({ id: 'arena', x: 12, y: 24, w: 6, rh: 2, door: 2, dbl: true, go: 'batalha', plate: ['VS', '#e0862f'], name: 'ARENA', about: 'Na Arena você joga a Batalha de cartas livre ou contra os times dos amigos.' });
-    bld({ id: 'escola', x: 30, y: 24, w: 5, rh: 2, blue: true, door: 2, go: 'jogo', plate: ['?', '#8a5cc7'], name: 'ESCOLA', about: 'Na Escola tem o desafio "Quem é esse Pokémon?".' });
-
-    // 8 ginásios: oeste de cima para baixo (1 a 4), leste de baixo para cima (5 a 8)
-    const GY = [12, 18, 24, 30];
-    for (let k = 0; k < 8; k++) {
-      const west = k < 4, y = west ? GY[k] : GY[7 - k], x = west ? 3 : 44, n = k + 1, gy = GYMS[n - 1];
-      bld({ id: 'gym' + n, x, y, w: 5, rh: 2, blue: n % 2 === 0, door: 2, gym: n, plate: [String(n), gy.col], name: 'GINASIO ' + n, go: 'ginasios' });
-      if (west) path(5, y + 4, 8, y + 4); else path(43, y + 4, 46, y + 4);
+  // ----- a rua (x em pixels da arte; cada prédio fica com a porta no centro)
+  const W = (() => {
+    const blds = [], npcs = [], trees = [], bushes = [], lamps = [], signs = [], fences = [];
+    const b = (k, x, o) => blds.push({ k, x, ...o });
+    const npc = (art, x, o) => npcs.push({ art, x, ph: x * 37, ...o });
+    const tree = (k, x, back = true) => trees.push({ k, x, back, v: (x * 7) % 5 });
+    // começo da vila: mata
+    for (const [k, x] of [['pine', 8], ['oak', 34], ['pine', 52]]) tree(k, x);
+    signs.push({ x: 66, lines: ['VILA AURORA', 'Siga para a direita: PC, Market, Laboratório, Escola, Arena, os 8 Ginásios, a Liga, a Rota com grama alta e, no fim da rua, o JARDIM.'] });
+    b('casa', 106, { go: 'ovo', name: 'SUA CASA', face: 'mom-johto', lines: ['Sua casa. O ovo do dia fica aqui, no ninho.'], ask: 'Ver o ovo?', yes: 'ENTRAR' });
+    lamps.push(156);
+    b('pc', 206, { go: 'pc', name: 'PC', plate: ['PC', '#d6312b'], face: 'nurse', lines: ['Aqui fica o PC com os Pokémon que você capturou.'], ask: 'Abrir o PC?', yes: 'ABRIR' });
+    b('market', 318, { go: 'market', name: 'POKE MARKET', plate: ['M', '#3f9a45'], face: 'clerk', lines: ['Bem-vindo ao Market! PokéMoedas viram Poké Bolas, doces e itens de batalha.'], ask: 'Entrar no Market?', yes: 'ENTRAR' });
+    tree('blossom', 382);
+    b('lab', 440, { go: 'dex', name: 'LABORATORIO', plate: ['DEX', '#2a8de0'], face: 'oak', lines: ['Olá! No Laboratório fica a Pokédex com os 1.025 Pokémon.'], ask: 'Abrir a Pokédex?', yes: 'ABRIR' });
+    lamps.push(494);
+    b('escola', 544, { go: 'jogo', name: 'ESCOLA', plate: ['?', '#8a5cc7'], face: 'teacher', lines: ['Bem-vindo à aula! Eu mostro a silhueta e você diz qual Pokémon é.'], ask: 'Começar o "Quem é esse Pokémon?"', yes: 'COMECAR' });
+    tree('oak', 604);
+    b('arena', 664, { go: 'batalha', name: 'ARENA', plate: ['VS', '#e0862f'], face: 'leaguestaff', lines: ['Eu sou o juiz da Arena. Aqui se joga a Batalha de cartas livre: 5 cartas contra a CPU.'], ask: 'Jogar uma partida livre?', yes: 'JOGAR' });
+    npc(4, 726, { face: 'acetrainerf', lines: ['Aqui a gente desafia os times dos amigos!', 'O seu time de batalha também é o time que luta sozinho no JARDIM, lá no fim da rua.'], ask: 'Ir para a Batalha contra amigos?', go: 'amigos' });
+    lamps.push(756);
+    signs.push({ x: 782, lines: ['RUA DOS GINÁSIOS', 'Os ginásios abrem em ordem: vença o 1 para liberar o 2, e assim por diante.'] });
+    for (let n = 1; n <= 8; n++) {
+      const x = 840 + (n - 1) * 100, gy = GYMS[n - 1];
+      b('gym', x, { gym: n, name: 'GINASIO ' + n, plate: [String(n), gy.col] });
+      if (n < 8) lamps.push(x + 50);
     }
+    npc(0, 1590, { face: 'acetrainer', lines: ['Com as 8 insígnias, a Liga Pokémon abre as portas logo ali.'] });
+    npc(7, 1626, { face: 'policeman', guard: true });
+    b('liga', 1700, { liga: true, name: 'LIGA POKEMON', plate: ['LIGA', '#e0a81c'] });
+    tree('pine', 1786); tree('pine', 1812); tree('oak', 1846);
+    signs.push({ x: 1866, lines: ['ROTA 1 · GRAMA ALTA', 'Pokémon selvagens aparecem quando você anda pela grama. Lá no fim da rota fica o JARDIM.'] });
+    npc(4, 1872, { face: 'picnicker', lines: ['Ande pela grama alta! Quando um Pokémon aparecer, você vai direto para a Captura.', 'Cada 25 passos no mapa contam 1 passo para o seu ovo (até 10 por dia).'] });
+    for (const [k, x] of [['oak', 1930], ['autumn', 2010], ['blossom', 2090], ['oak', 2170]]) tree(k, x);
+    for (const x of [1960, 2050, 2140, 2210]) bushes.push({ x, v: (x >> 3) % 2 });
+    npc(0, 2262, { face: 'backpacker', lines: ['Sou o guarda do Safari. Aqui os treinadores caçam Pokémon...', 'Quer ver como é do outro lado? No SAFARI FUJÃO você é o Pokémon e tem que escapar das bolas!'], ask: 'Jogar o Safari fujão?', yes: 'FUGIR', go: 'fuga' });
+    b('centro', 2346, { centro: true, name: 'CENTRO POKEMON', plate: ['+', '#e8508a'] });
+    lamps.push(2400);
+    npc(4, GX0 + 14, { face: 'pokemonrangerf', gardener: true });
+    for (const [k, x] of [['blossom', 2720], ['oak', 2790], ['pine', 2838], ['autumn', 2876]]) tree(k, x);
+    fences.push([GX0 - 6, 2860]);
+    return { blds, npcs, trees, bushes, lamps, signs, fences };
+  })();
+  const imgOf = k => k === 'centro' ? PL.IMG.pc : k === 'gym' ? PL.IMG.gym : PL.IMG[k];
+  const zone = x => x >= GX0 - 8 ? 'garden' : x >= 1760 ? 'route' : 'town';
+  const inGrass = x => x >= GRASS0 && x <= GRASS1;
 
-    // enfeites
-    for (const x of [11, 17, 24, 28, 35, 41]) lamp(x, 19);
-    put('city', 9, 7, 15, 18); put('city', 10, 7, 16, 18);                     // banco
-    put('city', 9, 6, 33, 18); put('city', 10, 6, 34, 18); put('city', 11, 6, 35, 18);   // canteiro
-    put('city', 4, 9, 27, 15); put('city', 5, 9, 28, 15); put('city', 4, 10, 27, 16); put('city', 5, 10, 28, 16);   // caminhão do Market
-    put('city', 1, 9, 23, 20); put('city', 6, 8, 33, 17);
-    for (const [x, y] of [[10, 11], [27, 11], [35, 11], [41, 11], [20, 24], [22, 25], [37, 24], [39, 25]]) tree(x, y);
-    tree(8, 36, 'oak'); tree(43, 35, 'autumn');
-    bush(19, 11); bush(23, 11); bush(2, 17); bush(49, 17);
-
-    // lagoas nos cantos do sul (água animada, juncos e vitórias-régias)
-    const pond = rows => rows.forEach(([y, x0, x1]) => { for (let x = x0; x <= x1; x++) { water[idx(x, y)] = 1; solid[idx(x, y)] = 1; } });
-    pond([[36, 3, 6], [37, 2, 7], [38, 2, 7], [39, 3, 6]]);
-    pond([[36, 45, 48], [37, 44, 49], [38, 44, 49], [39, 45, 48]]);
-    rock(8, 38, true); rock(43, 38);
-    // trilha de terra até a lagoa oeste e até o Bosque
-    for (const [x, y] of [[8, 34], [8, 35], [7, 35], [43, 34], [43, 35], [44, 35]]) if (!pave[idx(x, y)] && !solid[idx(x, y)]) dirt[idx(x, y)] = 1;
-
-    // grama alta (só onde não tem caminho nem obstáculo)
-    tall(11, 30, 23, 39); tall(28, 30, 40, 39); tall(3, 3, 18, 8); tall(33, 3, 48, 8);
-
-    // placas e pessoas
-    sign(23, 17, ['VILA AURORA', 'Casa, PC, Market e Laboratório na avenida. Ginásios nas ruas dos lados. A Liga fica ao norte.']);
-    sign(24, 30, ['CUIDADO: GRAMA ALTA', 'Pokémon selvagens aparecem quando você anda pela grama.']);
-    sign(27, 39, ['BOSQUE AURORA', 'Siga a trilha para o sul: árvores antigas, uma cachoeira e muita grama alta. À noite aparecem vagalumes.']);
-    npc(0, 9, 19, 27, ['Na ARENA dá para jogar a Batalha de cartas livre ou desafiar os times dos seus amigos!'], 'youngster');
-    npc(0, 10, 27, 31, ['Ande pela grama alta! Quando um Pokémon aparecer, você vai direto para a Captura.', 'Cada 25 passos no mapa contam 1 passo para o seu ovo (até 10 por dia).'], 'picnicker');
-    npcs.push({ x: 27, y: 36, dir: 0, face: 'backpacker', spr: ['city', 1, 10], ph: 500, act: { lines: ['Sou o guarda do Safari. Aqui os treinadores caçam Pokémon com Safari Balls...', 'Quer ver como é do outro lado? No SAFARI FUJÃO você é o Pokémon e tem que escapar das bolas!'], ask: 'Jogar o Safari fujão?', yes: 'FUGIR', go: 'fuga' } });
-    npcs.push({ skin: 2, x: 35, y: 17, dir: 0, face: 'acetrainer', lines: ['Os ginásios abrem em ordem: vença o 1 para liberar o 2, e assim por diante.', 'Com as 8 insígnias, o guarda abre o portão da Liga lá no norte.'] });
-    for (const n of npcs) solid[idx(n.x, n.y)] = 1;
-    const V = { id: 'vila', outdoor: true, leaves: true, w: MW, h: MH, g, obj, solid, kind, at, plates, blds, npcs, trees, bushes, rocks, forest, water, dirt, pave, lights, shadeRects, vines, stamps, flyN: 3, fireN: 9 };
-    forestTrees(V, ['oak', 'deep', 'round', 'pine', 'oak', 'autumn', 'deep', 'pineB']);
-    decorate(V);
-    return V;
+  // ----- céu, nuvens e montanhas (feitos uma vez, em pixels)
+  const SKY = {
+    day: [[95, 168, 232], [191, 227, 245]], dusk: [[58, 70, 140], [242, 160, 110]], night: [[10, 14, 44], [40, 46, 96]],
+  };
+  const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+  const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+  function skyCols(){
+    const E = World.env, h = E.h, dusk = Math.max(0, 1 - Math.min(Math.abs(h - 18.6), Math.abs(h - 6.2)) / 1.4);
+    let top = mix(SKY.day[0], SKY.night[0], E.night), bot = mix(SKY.day[1], SKY.night[1], E.night);
+    top = mix(top, SKY.dusk[0], dusk * .7); bot = mix(bot, SKY.dusk[1], dusk * .85);
+    if (E.rain) { top = mix(top, [96, 104, 120], .55); bot = mix(bot, [150, 156, 168], .55); }
+    return { top, bot, dusk };
   }
-  // árvores da floresta: espaçadas (~1,5 tile) para as copas se encostarem sem virar um bloco
-  function forestTrees(Z, kinds){
-    const H = World.hash, cand = [];
-    for (let y = 0; y < Z.h; y++) for (let x = 0; x < Z.w; x++) if (Z.forest[y * Z.w + x]) cand.push([H(x, y, 3), x, y]);
-    cand.sort((a, b) => a[0] - b[0]);
-    const placed = [];
-    for (const [, x, y] of cand) {
-      if (placed.some(p => (p[0] - x) ** 2 + (p[1] - y) ** 2 < 2.3)) continue;
-      placed.push([x, y]);
-      const k = kinds[Math.floor(H(x, y, 4) * kinds.length)];
-      Z.trees.push({ k, v: (x * 3 + y * 5) % 5, px: x * TS + 8 + Math.round((H(x, y, 6) - .5) * 8), py: y * TS + 13 + Math.round((H(x, y, 7) - .5) * 4) });
-    }
-  }
-  // plantas, flores, juncos, poças e mosquitinhos espalhados de forma natural
-  function decorate(Z){
-    const w = Z.w, h = Z.h, H = World.hash, plants = [], flowers = [], puddles = [], gnats = [];
-    const inb2 = (x, y) => x >= 0 && y >= 0 && x < w && y < h;
-    const free = (x, y) => inb2(x, y) && !Z.solid[y * w + x] && !Z.kind[y * w + x] && !(Z.pave && Z.pave[y * w + x]) && !Z.water[y * w + x];
-    const N4 = [[0, -1], [1, 0], [-1, 0], [0, 1]];
-    const P = (k, v, x, y, ti) => plants.push({ k, v, x, y, ti });
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = y * w + x, X = x * TS, Y = y * TS, r = H(x, y, 11);
-      if (Z.forest[i]) {
-        if (inb2(x, y + 1) && !Z.forest[(y + 1) * w + x] && !Z.water[(y + 1) * w + x]) for (let j = 0; j < 2; j++) { const q = H(x, y, 20 + j); P(q < .45 ? 'fern' : q < .7 ? 'tropical' : 'tuft', (x + j * 3) % 6, X + 4 + j * 8 + (q * 3 | 0), Y + 14, i); }
-        else if (r < .25) P('fern', x % 6, X + 8, Y + 12, i);
-        continue;
+  let CLOUDS = null;
+  function clouds(){
+    if (CLOUDS) return CLOUDS;
+    CLOUDS = [0, 1, 2].map(v => {
+      const w = 46 + v * 14, h = 16 + v * 3, c = cnv(w, h), x = c.getContext('2d');
+      const blobs = [[w * .3, h * .62, h * .42], [w * .52, h * .45, h * .55], [w * .72, h * .64, h * .38], [w * .16, h * .74, h * .26], [w * .86, h * .76, h * .22]];
+      for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+        let inside = false, low = false;
+        for (const [bx, by, r] of blobs) { const d = Math.hypot(xx - bx, (yy - by) * 1.25); if (d < r) { inside = true; if (yy > by + r * .25) low = true; } }
+        if (!inside || yy > h - 3) continue;
+        x.fillStyle = low ? '#dfe7f2' : '#ffffff'; x.fillRect(xx, yy, 1, 1);
       }
-      if (Z.water[i] === 1) {
-        for (const [dx, dy] of N4) { const nx = x + dx, ny = y + dy; if (!inb2(nx, ny) || Z.water[ny * w + nx] || Z.cliff && Z.cliff[ny * w + nx] || H(x, y, 30 + dx * 3 + dy) > .45) continue;
-          P('reed', (x + y + dx) % 6, X + 8 + dx * 5 + (dy ? (H(x, y, 31) - .5) * 8 : 0), Y + (dy < 0 ? 6 : dy > 0 ? 15 : 11), i); }
-        continue;
-      }
-      if (!free(x, y)) continue;
-      if (Z.dirt[i]) { if (H(x, y, 7) < .09) puddles.push([X + 8, Y + 9, 4 + (H(x, y, 8) * 3 | 0)]); if (H(x, y, 9) < .3) P('tuft', x % 6, X + (H(x, y, 10) < .5 ? 2 : 14), Y + 12, i); continue; }
-      const nearW = N4.some(([dx, dy]) => inb2(x + dx, y + dy) && Z.water[(y + dy) * w + x + dx] === 1), nearF = N4.some(([dx, dy]) => inb2(x + dx, y + dy) && Z.forest[(y + dy) * w + x + dx]);
-      if (nearW) { if (r < .55) P('tropical', x % 6, X + 8, Y + 14, i); if (H(x, y, 40) < .4) gnats.push([X + 8, Y + 4]); }
-      if (nearF && r < .55) P('fern', (x + y) % 6, X + 4 + (H(x, y, 12) * 8 | 0), Y + 13, i);
-      for (let j = 0; j < 2; j++) if (H(x, y, 13 + j) < .42) P('tuft', (x * 3 + y + j) % 6, X + 3 + (H(x, y, 15 + j) * 10 | 0), Y + 6 + (H(x, y, 17 + j) * 9 | 0), i);
-      const fr = H(x, y, 19);
-      if (fr < .17 || Z.flowerT && Z.flowerT[i]) { const n = Z.flowerT && Z.flowerT[i] ? 5 : 1 + (H(x, y, 21) * 3 | 0), v0 = (H(x, y, 22) * 6 | 0);
-        for (let j = 0; j < n; j++) { const fx = X + 2 + (H(x, y, 23 + j) * 12 | 0), fy = Y + 5 + (H(x, y, 28 + j) * 10 | 0); P('flower', (v0 + (j > 2 ? 1 : 0)) % 6 + 6 * (j & 1), fx, fy, i); flowers.push({ x: fx, y: fy }); } }
-      else if (fr < .2) { P('lupine', x % 4, X + 8, Y + 13, i); flowers.push({ x: X + 8, y: Y + 6 }); }
-    }
-    if (Z.pave) for (let i = 0; i < w * h; i++) if (Z.pave[i] && H(i % w, (i / w) | 0, 50) < .05) puddles.push([(i % w) * TS + 8, ((i / w) | 0) * TS + 9, 4 + (H(i, 1, 51) * 3 | 0)]);
-    plants.sort((a, b) => a.y - b.y);
-    Z.plants = plants; Z.flowers = flowers; Z.puddles = puddles; Z.gnats = gnats.slice(0, 12);
-    Z.tallList = []; for (let i = 0; i < w * h; i++) if (Z.kind[i] === 1) Z.tallList.push(i);
+      return c;
+    });
+    return CLOUDS;
   }
-  // ----- Bosque Aurora: floresta ao sul da vila, com nascente, cachoeira, lago e ilha
-  const FMAP = [
-    'TTTTTTTTTTTTTTTTTTTEETTTTTTTTTTTTTTTTTTT', 'TTTTTTTTTTTTTTTTTTT::TTTTTTTTTTTTTTTTTTT', 'TTTTTTTTTTTTTTTTT..::..TTTTTTTTTTTTTTTTT',
-    'TTTTTTTTTTTTTT.f...::...f.TTTTTTTTTTTTTT', 'TTTTTTTTTTgggg.b...::.....Y..TTTTTTTTTTT', 'TTTTTTTTgggggggg...::...m......TTTTTTTTT',
-    'TTTTTTTggggggggggg.::.......f.s..TTTTTTT', 'TTTTTTgggggYggggg..:::::::..m.....TTTTTT', 'TTTTTggggggggggg..:::...f::::.....TTTTTT',
-    'TTTTTgggggggggg..::..~~~~..::.r....TTTTT', 'TTTTT.ggggggggg.::..~~~~~~..::..m..TTTTT', 'TTTTT..f.......::..~~~~~~~~..::.ll..TTTT',
-    'TTTTT..r.....:::...~~~~~~~~...::.....TTT', 'TTTT....f...::.....~~~~~~~~....::..f..TT', 'TTT....b...::...f...~~~~~~...f...::...TT',
-    'TTT.......::CCCCCCCCWWWWWWCCCCCCC.::..TT', 'TTT......::.CCCCCCCCWWWWWWCCCCCCC..::.TT', 'TTT.....::..CCCCCCCCWWWWWWCCCCCCC...::TT',
-    'TTT....::...~~~~~~~~~~~~~~~~~~~~~~..::TT', 'TTgg..::...~~~~~~~~~~~~~~~~~~~~~~~...:TT', 'TTggg::...~~~~~~~~~~~~~~~~~~~~~~~~~..:gT',
-    'TTggg:....~~~~~~~~~~~oo~~~~~~~~~~~...:gT', 'TTgggg:...~~~~~~~~~~~oo~~~~~~~~~~~..::gT', 'TTgggg::...~~~~~~~~~~~~~~~~~~~~~~...:ggT',
-    'TTggggg::...~~~~~~~~~~~~~~~~~~~~...::ggT', 'TTgggggg::....~~~~~~~~~~~~~~~~....::gggT', 'TTTggggg.:::.....~~~~~~~~~.....:::gggTTT',
-    'TTTgggggf..::::.f...........f.:::..ggTTT', 'TTTTgggg..b...::::::::::::::::..b..gTTTT', 'TTTTTT..f...m...........f.......TTTTTTTT',
-    'TTTTTTTT............TTTTTT....TTTTTTTTTT', 'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT', 'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT', 'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT'];
-  let FOREST = null;
-  function makeForest(){
-    const w = 40, h = FMAP.length, N = w * h, I = (x, y) => y * w + x;
-    const Z = { id: 'bosque', name: 'BOSQUE AURORA', outdoor: true, w, h, g: [], obj: [], solid: new Uint8Array(N), kind: new Uint8Array(N), at: new Map(), npcs: [], trees: [], bushes: [], rocks: [], plates: [],
-      forest: new Uint8Array(N), water: new Uint8Array(N), dirt: new Uint8Array(N), cliff: new Uint8Array(N), flowerT: new Uint8Array(N), pave: null, lights: [], stamps: [], vines: [], shadeRects: [],
-      leaves: true, forestShrooms: true, exit: [19, 0], exitDir: 1, exitFace: 1, entry: [19, 1], fireN: 22, flyN: 4, dark: .06,
-      rays: [[13 * TS, 2 * TS], [25 * TS, 5 * TS], [5 * TS, 17 * TS], [30 * TS, 24 * TS]] };
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const ch = FMAP[y][x] || 'T', i = I(x, y), X = x * TS, Y = y * TS;
-      switch (ch) {
-        case 'T': Z.forest[i] = 1; Z.solid[i] = 1; break;
-        case 'E': Z.kind[i] = 4; Z.dirt[i] = 1; break;
-        case ':': Z.dirt[i] = 1; break;
-        case 'g': Z.kind[i] = 1; break;
-        case '~': Z.water[i] = 1; Z.solid[i] = 1; break;
-        case 'W': Z.water[i] = 2; Z.cliff[i] = 1; Z.solid[i] = 1; break;
-        case 'C': Z.cliff[i] = 1; Z.solid[i] = 1; break;
-        case 'o': Z.solid[i] = 1; break;
-        case 'Y': Z.solid[i] = 1; Z.solid[I(x, y - 1)] = 1; Z.trees.push({ k: x < 20 ? 'oak' : 'fruit', v: 2, px: X + 8, py: Y + 13 }); break;
-        case 'b': Z.solid[i] = 1; Z.bushes.push({ px: X + 8, py: Y + 14, v: (x + y) % 6 }); break;
-        case 'r': Z.solid[i] = 1; Z.rocks.push({ px: X + 8, py: Y + 14, v: 3, big: true }); break;
-        case 's': Z.solid[i] = 1; Z.stamps.push(['stump', X + 3, Y + 5]); break;
-        case 'l': Z.solid[i] = 1; if (FMAP[y][x - 1] !== 'l') Z.stamps.push(['log', X + 6, Y + 7]); break;
-        case 'm': for (let j = 0; j < 4; j++) Z.stamps.push([j === 3 ? 'mushG' : j & 1 ? 'mushR' : 'mushB', X + 1 + j * 4, Y + 6 + (j & 1) * 4]); Z.lights.push([X + 13, Y + 10, 12, '#4ac8e0']); break;
-        case 'f': Z.flowerT[i] = 1; break;
-      }
+  // perfil das montanhas: soma de senos com ruído (repete a cada 1024 px)
+  const ridge = (x, seed, amp) => {
+    const u = x / 1024 * Math.PI * 2;
+    return amp * (.5 + .28 * Math.sin(u * 3 + seed) + .16 * Math.sin(u * 7 + seed * 2.3) + .08 * Math.sin(u * 17 + seed * 4.1) + .05 * (H(Math.floor(x / 3), seed) - .5));
+  };
+
+  // ----- personagens (PixelLab)
+  // treinador.png: 4 linhas (frente, esquerda, direita, costas) x 5 quadros (parado + 4 do andar), células 23x23, pés na linha 20.
+  const HUE = [0, 130, 205, 280, 45, 320], SKIN = [];
+  function skinImg(k){
+    if (!k) return IMG.tr;
+    if (SKIN[k]) return SKIN[k];
+    const cv = cnv(IMG.tr.width, IMG.tr.height), c = cv.getContext('2d'); c.drawImage(IMG.tr, 0, 0);
+    const im = c.getImageData(0, 0, cv.width, cv.height), d = im.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (!d[i + 3]) continue;
+      const r = d[i] / 255, g = d[i + 1] / 255, bb = d[i + 2] / 255, mx = Math.max(r, g, bb), mn = Math.min(r, g, bb), l = (mx + mn) / 2, dd = mx - mn;
+      if (dd < .18) continue;
+      const sat = dd / (1 - Math.abs(2 * l - 1));
+      let h = mx === r ? ((g - bb) / dd) % 6 : mx === g ? (bb - r) / dd + 2 : (r - g) / dd + 4; h *= 60; if (h < 0) h += 360;
+      if (h > 8 && h < 44 && l > .45) continue;
+      h = (h + HUE[k]) % 360;
+      const q = (1 - Math.abs(2 * l - 1)) * sat, xx = q * (1 - Math.abs((h / 60) % 2 - 1)), m = l - q / 2;
+      const [R, G, B] = h < 60 ? [q, xx, 0] : h < 120 ? [xx, q, 0] : h < 180 ? [0, q, xx] : h < 240 ? [0, xx, q] : h < 300 ? [xx, 0, q] : [q, 0, xx];
+      d[i] = (R + m) * 255; d[i + 1] = (G + m) * 255; d[i + 2] = (B + m) * 255;
     }
-    Z.trees.push({ k: 'round', v: 4, px: 22 * TS, py: 22 * TS + 12 });                  // árvore da ilha
-    Z.rocks.push({ px: 19 * TS + 4, py: 18 * TS + 12, v: 5 }, { px: 26 * TS + 12, py: 18 * TS + 12, v: 6 });   // pedras no pé da cachoeira
-    Z.npcs.push({ skin: 3, x: 31, y: 7, dir: 0, face: 'pokemonrangerf', lines: ['Bem-vindo ao BOSQUE AURORA! Eu cuido das trilhas.', 'A nascente desce pela cachoeira até o lago. Na grama alta aparecem Pokémon selvagens, como na vila.', 'À noite os vagalumes acendem e os cogumelos azuis brilham. Quando chove, o lago fica cheio de ondinhas.'] });
-    for (const n of Z.npcs) Z.solid[I(n.x, n.y)] = 1;
-    forestTrees(Z, ['deep', 'oak', 'pine', 'deep', 'pineB', 'oak', 'lime', 'deep']);
-    decorate(Z);
-    return Z;
+    c.putImageData(im, 0, 0); SKIN[k] = cv; return cv;
   }
-  function renderOutdoor(Z){
-    Z.waterB = World.buildWater(Z); Z.cv = World.buildGround(Z, IMG, blit);
-    if (PL.ok) { Z.cv = PL.ground(Z, Z.cv, IMG, blit); Z.waterB = { bodies: [], falls: Z.waterB.falls }; }   // arte do PixelLab
-    for (const p of Z.plates) plate(Z.cv.getContext('2d'), p); }
-  async function goForest(){
-    T.busy = true; T.keys = []; Music.blip(392, .06); setTimeout(() => Music.blip(523, .08), 90);
-    await dark(true);
-    T.out = { x: T.x, y: MH - 3 };
-    if (!FOREST) FOREST = makeForest();
-    if (!FOREST.cv) renderOutdoor(FOREST);
-    Z = FOREST; T.room = FOREST; T.x = T.x === 26 ? 20 : 19; T.y = 1; T.dir = 0; T.mv = null; T.cool = 3;
-    await wait(100); await dark(false);
-    T.busy = false; hud(); save();
+  function drawPlayer(l, x, y, dir, fr){
+    const row = dir === 2 ? 1 : dir === 3 ? 2 : dir === 1 ? 3 : 0, col = fr < 0 ? 0 : 1 + fr;
+    l.drawImage(skinImg(T.skin), col * 23, row * 23, 23, 23, x - 11, y - 20, 23, 23);
+  }
+  // moradores.png: 8 moradores de frente, células 16x18 (pés na base)
+  function drawNpc(l, i, x, y, t, ph){
+    if (!IMG.np) return;
+    const up = Math.floor((t * 1000 + (ph || 0)) / 1100) % 3 === 0 ? 1 : 0;
+    l.drawImage(IMG.np, i * 16, 0, 16, 14, x - 8, y - 18 + up, 16, 14);
+    l.drawImage(IMG.np, i * 16, 14, 16, 4, x - 8, y - 4, 16, 4);
   }
 
-  // ----- desenho da camada fixa (uma vez)
+  // ----- placas dos prédios (fonte 3x5)
   const FONT = { '1': '010110010010111', '2': '111001111100111', '3': '111001111001111', '4': '101101111001001', '5': '111100111001111', '6': '111100111101111', '7': '111001010010010', '8': '111101111101111',
-    P: '111101111100100', C: '111100100100111', M: '101111111101101', L: '100100100100111', I: '111010010010111', G: '111100101101111', A: '010101111101101', D: '110101101101110', E: '111100111100111', X: '101101010101101', V: '101101101101010', S: '111100111001111', '?': '111001011000010' };
-  function plate(c, p){
-    const w = p.txt.length * 4 + 3, h = 9;
-    c.fillStyle = '#3f2631'; c.fillRect(p.x, p.y, w, h);
-    c.fillStyle = p.col; c.fillRect(p.x + 1, p.y + 1, w - 2, h - 2);
+    P: '111101111100100', C: '111100100100111', M: '101111111101101', L: '100100100100111', I: '111010010010111', G: '111100101101111', A: '010101111101101', D: '110101101101110', E: '111100111100111',
+    X: '101101010101101', V: '101101101101010', S: '111100111001111', '?': '111001011000010', '+': '000010111010000' };
+  function plate(c, txt, col, cx, y){
+    const w = txt.length * 4 + 3, x = Math.round(cx - w / 2);
+    c.fillStyle = '#3f2631'; c.fillRect(x, y, w, 9); c.fillStyle = col; c.fillRect(x + 1, y + 1, w - 2, 7);
     c.fillStyle = '#fff';
-    [...p.txt].forEach((ch, k) => { const f = FONT[ch]; if (!f) return; for (let i = 0; i < 15; i++) if (f[i] === '1') c.fillRect(p.x + 2 + k * 4 + i % 3, p.y + 2 + Math.floor(i / 3), 1, 1); });
+    [...txt].forEach((ch, k) => { const f = FONT[ch]; if (!f) return; for (let i = 0; i < 15; i++) if (f[i] === '1') c.fillRect(x + 2 + k * 4 + i % 3, y + 2 + Math.floor(i / 3), 1, 1); });
   }
-  function renderStatic(){ renderOutdoor(M); }
 
-  // ----- regras de movimento
-  function blocked(x, y){
-    if (!inb(x, y) || Z.solid[idx(x, y)]) return true;
-    if (Z === M) { const g = guardAt(); if (x === g[0] && y === g[1]) return true; }
-    return false;
-  }
-  const okSpot = (x, y) => Number.isInteger(x) && Number.isInteger(y) && inb(x, y) && !blocked(x, y) && M.kind[idx(x, y)] !== 2 && M.kind[idx(x, y)] !== 7 && !(y <= 10 && !ligaOpen());
-  function doorLock(b){
-    if (b.gym && !Gym.isOpen(b.gym)) return [`${b.name} · ${GYMS[b.gym - 1].city}`, `A porta está trancada. Vença o Ginásio ${b.gym - 1} (${GYMS[b.gym - 2].city}) primeiro.`];
-    if (b.liga && !ligaOpen()) return ['A Liga só abre para quem tem as 8 insígnias.'];
-    return null;
-  }
-  const bumpS = t => { if (t - T.bump > 320) { T.bump = t; Music.blip(130, .05); } };
-  function tryMove(d, t){
-    if (T.dir !== d) T.dir = d;
-    if (t < T.hold) return;
-    const nx = T.x + DX[d], ny = T.y + DY[d];
-    if (blocked(nx, ny)) { if (t - T.bump > 320) { T.bump = t; Music.blip(130, .05); } return; }
-    if (Z.kind[idx(nx, ny)] === 4 && d !== (Z.exitDir || 0)) { bumpS(t); return; }
-    if (Z.kind[idx(nx, ny)] === 2) {
-      if (d !== 1) { if (t - T.bump > 320) { T.bump = t; Music.blip(130, .05); } return; }
-      const lock = doorLock(Z.at.get(idx(nx, ny)).b); if (lock) { T.keys = []; say(lock); return; }
+  // ----- partículas (mundo): folhas, pétalas, vagalumes, chuva, estrelas da captura
+  const PT = [];
+  const add = o => { if (PT.length < 220) PT.push(o); };
+
+  // ----- desenho por quadro: tudo em pixels da arte num canvas pequeno, ampliado por escala inteira
+  function draw(t){
+    const cv = $('#twcv'), c = cv.getContext('2d'), s = T.s, VW = Math.ceil(cv.width / s), VH = Math.ceil(cv.height / s), wt = World.t;
+    const BY = VH - 30 - (T.inset || 0);                   // linha dos pés (acima do direcional quando ele cobre a tela)
+    const HZ = BY - 30;                                    // horizonte (fundo do gramado de trás)
+    // câmera: segue o treinador; no Jardim mostra a área da batalha
+    let want = T.x - VW * .42;
+    if (G.inside) { want = Math.round((GSPOT - 24 + GWILD + 40) / 2 - VW / 2); want = Math.max(Math.min(want, T.x - 16), T.x - VW + 16); }
+    want = Math.max(0, Math.min(MAPW - VW, want));
+    T.cam += (want - T.cam) * Math.min(1, (T.dt || .016) * 8); if (Math.abs(want - T.cam) < .3) T.cam = want;
+    const cx = Math.round(T.cam);
+    const L = World.layer(VW, VH), l = L.getContext('2d'); l.imageSmoothingEnabled = false; l.globalAlpha = 1; l.globalCompositeOperation = 'source-over';
+    T.view = { cx, VW, VH, BY };
+    const E = World.env, sk = skyCols();
+    // céu em faixas de 3 px
+    for (let y = 0; y < HZ + 4; y += 3) { const k = Math.min(1, y / Math.max(1, HZ)); l.fillStyle = rgb(mix(sk.top, sk.bot, k * k)); l.fillRect(0, y, VW, 3); }
+    // estrelas e lua à noite
+    if (E.night > .35) {
+      l.globalAlpha = Math.min(1, (E.night - .35) * 2);
+      for (let i = 0; i < 70; i++) { const x = Math.floor(H(i, 3) * 1400 - cx * .04) % 1400, y = H(i, 7) * (HZ - 30); if (x < 0 || x > VW) continue; const tw = Math.sin(wt * (1 + H(i, 9) * 2) + i) > .7; l.fillStyle = tw ? '#fff' : '#c7cff5'; l.fillRect(x, y, 1, 1); if (tw && i % 5 === 0) { l.fillRect(x - 1, y, 3, 1); l.fillRect(x, y - 1, 1, 3); } }
+      const mx = VW * .78, my = 22; l.fillStyle = '#f4f0d8'; for (let y = -6; y <= 6; y++) { const w = Math.round(Math.sqrt(36 - y * y)); l.fillRect(mx - w, my + y, w * 2, 1); }
+      l.fillStyle = rgb(sk.top); for (let y = -6; y <= 6; y++) { const w = Math.round(Math.sqrt(30 - y * y) || 0); l.fillRect(mx - w + 4, my + y - 1, w * 2, 1); }
+      l.globalAlpha = 1;
+    } else if (!E.rain) {
+      const sx = VW * .2, sy = 18 + Math.abs(E.h - 13) * 3; l.fillStyle = sk.dusk > .3 ? '#ffd08a' : '#fff6c8';
+      for (let y = -5; y <= 5; y++) { const w = Math.round(Math.sqrt(25 - y * y)); l.fillRect(sx - w, sy + y, w * 2, 1); }
     }
-    T.mv = { fx: T.x, fy: T.y, tx: nx, ty: ny, t0: t, dur: T.run ? 125 : 215, p: 0 }; T.stepN ^= 1;
+    // nuvens (andam devagar)
+    const CL = clouds();
+    l.globalAlpha = E.night > .5 ? .35 : E.rain ? .9 : .95;
+    for (let i = 0; i < 7; i++) { const im = CL[i % 3], span = 1600, x = ((H(i, 11) * span + wt * (2 + i % 3) - cx * .08) % span + span) % span - 80, y = 8 + H(i, 13) * Math.max(10, HZ - 70); if (x > VW || x + im.width < 0) continue; l.drawImage(im, Math.round(x), Math.round(y)); }
+    l.globalAlpha = 1;
+    // montanhas (duas camadas) e linha de árvores ao longe: paralaxe
+    const far = mix(sk.bot, [92, 120, 160], .45), mid = mix(sk.bot, [70, 120, 92], .6 - E.night * .2), wood = mix([38, 92, 58], sk.top, E.night * .5);
+    for (let x = 0; x < VW; x++) {
+      const a = ridge(x + cx * .12, 1.3, 46), b2 = ridge(x + cx * .25 + 300, 4.2, 26);
+      l.fillStyle = rgb(far); l.fillRect(x, Math.round(HZ - 14 - a), 1, Math.round(a) + 16);
+      if (a > 36 && E.night < .6) { l.fillStyle = '#f2f4fa'; l.fillRect(x, Math.round(HZ - 14 - a), 1, Math.round((a - 36) * .6) + 1); }
+      l.fillStyle = rgb(mid); l.fillRect(x, Math.round(HZ - 6 - b2), 1, Math.round(b2) + 8);
+    }
+    // copas ao longe (bolinhas escuras)
+    l.fillStyle = rgb(wood);
+    for (let i = -1; i < VW / 9 + 2; i++) { const wx = Math.floor((cx * .45) / 9) + i, x = Math.round(wx * 9 - cx * .45), r = 5 + Math.floor(H(wx, 5) * 4), y = HZ - 2 - r;
+      for (let yy = -r; yy <= r; yy++) { const w = Math.round(Math.sqrt(r * r - yy * yy)); l.fillRect(x - w, y + yy, w * 2, 1); } }
+    l.fillRect(0, HZ - 4, VW, 6);
+    // gramado de trás (onde ficam os prédios) e calçada
+    const lawn = mix([96, 170, 74], [40, 70, 60], E.night * .4);
+    l.fillStyle = rgb(lawn); l.fillRect(0, HZ, VW, BY - HZ);
+    l.fillStyle = rgb(mix(lawn, [60, 120, 52], .5));
+    for (let x = 0; x < VW; x++) { const wx = x + cx; if (H(wx, 1) < .5) l.fillRect(x, HZ + 3 + (wx * 7) % (BY - HZ - 14), 1, 2); }
+    // cercas, prédios, árvores, postes e placas do fundo
+    const vis = (x, w) => x + w > cx - 10 && x - w < cx + VW + 10;
+    for (const [x0, x1] of W.fences) for (let x = Math.max(x0, cx - 8); x < Math.min(x1, cx + VW + 8); x++) {
+      const X = x - cx, y = BY - 22;
+      if (((x - x0) % 8) === 0) { l.fillStyle = '#7a5a3a'; l.fillRect(X, y - 2, 3, 12); l.fillStyle = '#fff4dc'; l.fillRect(X, y - 3, 3, 11); l.fillRect(X + 1, y - 4, 1, 1); }
+      else { l.fillStyle = '#efe2c4'; l.fillRect(X, y + 1, 1, 2); l.fillRect(X, y + 5, 1, 2); }
+    }
+    for (const tr of W.trees) if (vis(tr.x, 40)) PL.drawTree(l, { k: tr.k, v: tr.v, px: tr.x, py: BY - 13 }, cx, 0, wt, false);
+    for (const b of W.blds) {
+      const im0 = imgOf(b.k); if (!im0 || !vis(b.x, im0.width)) continue;
+      const im = b.gym ? tint(im0, b.plate[1], .55, .5) : b.centro ? tint(im0, '#ff4f86', .5, .55) : im0, m = meta(im0);
+      const X = Math.round(b.x - m.ax - cx), Y = Math.round(BY - 10 - m.ay);
+      l.drawImage(im, X, Y);
+      if (b.plate) plate(l, b.plate[0], b.plate[1], b.x - cx, Y + Math.max(2, m.top + Math.round((m.ay - m.top) * .32)));
+      if (b.gym && Gym.has(b.gym)) { l.fillStyle = '#ffd34d'; l.fillRect(b.x - cx + 10, Y + m.top + 4, 3, 3); }
+      b.doorY = BY - 14;
+    }
+    for (const x of W.lamps) if (vis(x, 6)) { const X = x - cx; l.fillStyle = '#2f3440'; l.fillRect(X, BY - 34, 2, 24); l.fillRect(X - 2, BY - 11, 6, 2); l.fillStyle = E.night > .3 ? '#ffe9a0' : '#cfd6e0'; l.fillRect(X - 2, BY - 38, 6, 4); l.fillStyle = '#2f3440'; l.fillRect(X - 2, BY - 39, 6, 1); }
+    for (const sg of W.signs) if (vis(sg.x, 8)) { const X = sg.x - cx; l.fillStyle = '#5a3a22'; l.fillRect(X - 1, BY - 16, 2, 8); l.fillStyle = '#3f2631'; l.fillRect(X - 7, BY - 23, 14, 9); l.fillStyle = '#c9965a'; l.fillRect(X - 6, BY - 22, 12, 7); l.fillStyle = '#8a5f34'; l.fillRect(X - 4, BY - 20, 8, 1); l.fillRect(X - 4, BY - 18, 6, 1); }
+    // canteiro do Jardim: flores e arco
+    gardenBack(l, cx, BY, wt);
+    // caminho (pedra na vila, terra na rota, cascalho claro no Jardim)
+    for (let x = 0; x < VW; x++) {
+      const wx = x + cx, z = zone(wx), y0 = BY - 8;
+      const base = z === 'town' ? [178, 170, 160] : inGrass(wx) ? [92, 150, 70] : z === 'route' ? [176, 132, 86] : [214, 196, 160], dark = mix(base, [60, 50, 40], .28);
+      l.fillStyle = rgb(mix(base, [40, 44, 70], E.night * .35)); l.fillRect(x, y0, 1, 12);
+      l.fillStyle = rgb(mix(dark, [30, 34, 60], E.night * .35));
+      if (z === 'town') { if (wx % 12 === 0) l.fillRect(x, y0, 1, 12); if ((wx + 6) % 12 === 0) l.fillRect(x, y0 + 6, 1, 6); l.fillRect(x, y0 + 5, 1, 1); }
+      else { if (H(wx, 2) < .18) l.fillRect(x, y0 + 2 + (H(wx, 3) * 8 | 0), 1, 1); if (H(wx, 4) < .06) l.fillRect(x, y0 + 4 + (H(wx, 5) * 5 | 0), 2, 1); }
+      l.fillStyle = '#3b6b34'; if (H(wx, 6) < .3) l.fillRect(x, y0 - 1, 1, 1);
+    }
+    // arbustos da rota
+    for (const bu of W.bushes) if (vis(bu.x, 16)) PL.drawBush(l, { px: bu.x, py: BY - 9, v: bu.v }, cx, 0, wt);
+    // grama alta de trás (atrás das pernas)
+    if (GRASS1 > cx && GRASS0 < cx + VW) tallGrass(l, cx, BY, wt, 0);
+    // pessoas
+    for (const n of W.npcs) if (vis(n.x, 10)) { shadow(l, n.x - cx, BY); drawNpc(l, n.art, n.x - cx, BY, wt, n.ph); }
+    // treinador
+    const fr = T.moving ? Math.floor(T.dist / 7) % 4 : -1;
+    shadow(l, T.x - cx, BY);
+    drawPlayer(l, Math.round(T.x - cx), BY - (T.throwT && t - T.throwT < 260 ? 1 : 0), G.inside && !T.moving && G.running ? 3 : T.dir, fr);
+    // grama alta da frente (esconde as pernas)
+    if (GRASS1 > cx && GRASS0 < cx + VW) tallGrass(l, cx, BY, wt, 1);
+    // Poké Bola do Jardim e partículas
+    G.drawBall(l, cx, BY, t);
+    // chão da frente
+    const front = mix([74, 150, 62], [30, 56, 52], E.night * .45);
+    l.fillStyle = rgb(front); l.fillRect(0, BY + 4, VW, VH - BY - 4);
+    l.fillStyle = rgb(mix(front, [40, 96, 44], .5)); l.fillRect(0, BY + 4, VW, 1);
+    for (let x = 0; x < VW; x++) { const wx = x + cx; if (H(wx, 8) < .35) { l.fillStyle = rgb(mix(front, [150, 210, 110], .35)); l.fillRect(x, BY + 3 - (H(wx, 9) * 3 | 0), 1, 2 + (H(wx, 9) * 3 | 0)); }
+      if (H(wx, 10) < .02) { l.fillStyle = ['#ffd34d', '#ff8ac8', '#ffffff', '#9fc4ff'][wx % 4]; l.fillRect(x, BY + 8 + (H(wx, 12) * 14 | 0), 2, 2); } }
+    l.fillStyle = rgb(mix(front, [36, 26, 20], .55)); l.fillRect(0, VH - 8, VW, 8);
+    for (let x = 0; x < VW; x++) { const wx = x + cx; if ((wx * 13) % 7 < 2) { l.fillStyle = '#4a3324'; l.fillRect(x, VH - 8 + (wx % 3), 1, 1); } }
+    // partículas
+    updParticles(l, cx, BY, VW, VH, wt);
+    // luz: cor do horário (multiplica) + postes e portas acesas à noite
+    if (E.night > .02 || E.rain) {
+      l.globalCompositeOperation = 'multiply'; l.fillStyle = rgb(E.tint); l.fillRect(0, 0, VW, VH);
+      if (E.night > .3) {
+        l.globalCompositeOperation = 'lighter'; l.globalAlpha = Math.min(1, E.night) * .4;
+        for (const x of W.lamps) if (vis(x, 30)) { glow(l, x - cx, BY - 36, 9, '#c0903a'); glow(l, x - cx, BY - 8, 16, '#6a4c22'); }
+        for (const b of W.blds) if (vis(b.x, 30)) glow(l, b.x - cx, BY - 16, 9, '#a06a2a');
+        glow(l, T.x - cx, BY - 10, 12, '#4a4030');
+        l.globalAlpha = 1;
+      }
+      l.globalCompositeOperation = 'source-over';
+    }
+    // balão de "dá para falar/entrar" em cima de quem está perto
+    const tg = !T.dlg && !T.busy && !T.moving ? target() : null;
+    if (tg) { const bx = Math.round(T.x - cx), by = BY - 34 - (Math.floor(t / 300) % 2); l.fillStyle = '#1a1a1a'; l.fillRect(bx - 4, by - 1, 9, 9); l.fillStyle = '#ffd34d'; l.fillRect(bx - 3, by, 7, 7); l.fillStyle = '#1a1a1a'; if (tg.b) { l.fillRect(bx, by + 1, 1, 1); l.fillRect(bx - 1, by + 2, 3, 1); l.fillRect(bx - 2, by + 3, 5, 1); l.fillRect(bx, by + 4, 1, 2); } else { l.fillRect(bx, by + 1, 1, 3); l.fillRect(bx, by + 5, 1, 1); } }
+    // "!" do encontro na grama
+    if (T.bang && t - T.bang < 900) { const bx = Math.round(T.x - cx - 4), by = BY - 40; l.fillStyle = '#3f2631'; l.fillRect(bx - 1, by - 1, 10, 13); l.fillStyle = '#fff'; l.fillRect(bx, by, 8, 11); l.fillStyle = '#d6312b'; l.fillRect(bx + 3, by + 1, 2, 6); l.fillRect(bx + 3, by + 8, 2, 2); }
+    c.imageSmoothingEnabled = false;
+    c.drawImage(L, 0, 0, VW * s, VH * s);
+    // aviso rápido (passo do ovo)
+    if (T.pop) {
+      const k = (t - T.pop.t) / 1600; if (k > 1) T.pop = null;
+      else { c.font = `${Math.max(8, 4 * s)}px ${getComputedStyle(document.body).getPropertyValue('--f-pix') || 'monospace'}`; c.textAlign = 'center';
+        const tx = (T.x - cx) * s, ty = (BY - 34 - k * 10) * s; c.fillStyle = '#3f2631'; c.fillText(T.pop.txt, tx + Math.max(1, s / 2), ty + Math.max(1, s / 2)); c.fillStyle = '#ffd34d'; c.fillText(T.pop.txt, tx, ty); }
+    }
+    G.place();
   }
-  function arrive(){
-    T.dirty = true; T.walked++; if (T.cool > 0) T.cool--;
-    if (T.walked % WALK_EGG === 0 && Z === M) eggStep();
-    const k = Z.kind[idx(T.x, T.y)];
-    if (k === 2) { enterDoor(Z.at.get(idx(T.x, T.y)).b); return; }
-    if (k === 4) { exitRoom(); return; }
-    if (k === 7) { goForest(); return; }
-    if (Z.outdoor) { World.step(Z, T.x, T.y, T.dir, T.run); if (k === 1) GRASS.step(idx(T.x, T.y), World.t); }
-    if (k === 1) { Music.blip(220 + Math.random() * 60, .03); if (T.cool <= 0 && Math.random() < .1) { encounter(); return; } }
-    hud(); scheduleSave();
+  const shadow = (l, x, y) => { l.fillStyle = 'rgba(30,20,40,.28)'; l.fillRect(Math.round(x) - 6, y - 1, 12, 2); l.fillRect(Math.round(x) - 4, y + 1, 8, 1); };
+  const GLOW = new Map();
+  function glow(l, x, y, r, col){
+    const k = r + col; let g = GLOW.get(k);
+    if (!g) {   // luz em faixas pontilhadas (pixel art, sem borrão)
+      g = cnv(r * 2, r * 2); const x2 = g.getContext('2d'); x2.fillStyle = col;
+      const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+      for (let y = 0; y < r * 2; y++) for (let x = 0; x < r * 2; x++) { const d = Math.hypot(x + .5 - r, y + .5 - r) / r; if (d >= 1) continue; if ((1 - d) * 1.4 > BAY[(y & 3) * 4 + (x & 3)] / 16) x2.fillRect(x, y, 1, 1); }
+      GLOW.set(k, g); }
+    l.drawImage(g, Math.round(x - r), Math.round(y - r));
   }
-  // ----- prédios por dentro: porta abre, tela escurece, e o treinador entra na sala
-  async function enterDoor(b){
-    T.busy = true; T.keys = [];
-    Music.blip(523, .06); setTimeout(() => Music.blip(784, .08), 90);
-    T.door = { x: T.x, y: T.y, t: performance.now() };
-    await wait(220);
-    await dark(true);
-    T.door = null; T.out = { x: T.x, y: T.y + 1 };
-    goRoom(b);
-    await wait(120);
-    await dark(false);
-    T.busy = false; hud(); save();
+  // grama alta em duas fileiras (trás e frente), com vento e abrindo onde o treinador passa
+  function tallGrass(l, cx, BY, t, row){
+    const P = row ? ['#1b4529', '#2f7a38', '#47a043', '#79c757'] : ['#173f26', '#25602f', '#38823a', '#55a446'];
+    const x0 = Math.max(GRASS0, cx - 6), x1 = Math.min(GRASS1, cx + T.view.VW + 6);
+    for (let wx = x0; wx < x1; wx++) {
+      const r = H(wx, 40 + row); if (r > (row ? .42 : .55)) continue;               // tufos irregulares, não uma cerca
+      const edge = Math.min(wx - GRASS0, GRASS1 - wx), fadeIn = Math.min(1, edge / 18);
+      const near = T.moving && Math.abs(wx - T.x) < 9;
+      const hg = Math.round(((row ? 6 : 9) + H(wx, 41 + row) * (row ? 8 : 10)) * (.4 + .6 * fadeIn)) - (near ? 4 : 0); if (hg < 2) continue;
+      const lean = Math.sin(t * 1.6 + wx * .045) * 1.8 + (H(wx, 42) - .5) * 3 + (near ? Math.sign(wx - T.x || 1) * 3 : 0) + (G.rust === wx >> 4 ? Math.sin(t * 40 + wx) * 1.5 : 0);
+      const y0 = BY + (row ? 4 : -2) + (H(wx, 43) * 3 | 0);
+      for (let y = 0; y < hg; y++) { const f = y / hg, x = Math.round(wx - cx + lean * f * f); l.fillStyle = P[f > .8 ? 3 : f > .5 ? 2 : f > .2 ? 1 : 0]; l.fillRect(x, y0 - y, y < hg * .35 ? 2 : 1, 1); }
+    }
   }
-  function goRoom(b){
-    if (!b.room) b.room = makeRoom(b);
-    if (!b.room.cv && IMG.base) renderRoom(b.room);
-    if (!T.out || Z === M) T.out = T.out || { x: b.x + b.door, y: b.y + b.rh + 2 };
-    Z = b.room; T.room = b.room; T.x = Z.entry[0]; T.y = Z.entry[1]; T.dir = 1; T.mv = null;
-    return Z;
+  function updParticles(l, cx, BY, VW, VH, t){
+    const E = World.env, dt = T.dt || .016;
+    if (E.rain) for (let i = 0; i < 3; i++) add({ k: 'rain', x: cx + Math.random() * (VW + 40), y: -4, vx: -30, vy: 220, life: 2 });
+    if (E.night > .55 && Math.random() < .05) add({ k: 'fly', x: cx + Math.random() * VW, y: BY - 10 - Math.random() * 40, vx: 0, vy: 0, life: 6, ph: Math.random() * 9 });
+    if (!E.rain && Math.random() < .03) add({ k: 'leaf', x: cx + Math.random() * VW, y: -2, vx: -8 - Math.random() * 6, vy: 12 + Math.random() * 6, life: 12, col: zone(cx + VW / 2) === 'garden' ? '#ffb7d5' : ['#6fae4a', '#e0a84a', '#b5d870'][Math.floor(Math.random() * 3)], ph: Math.random() * 6 });
+    for (let i = PT.length - 1; i >= 0; i--) {
+      const p = PT[i]; p.life -= dt;
+      if (p.k === 'fly') { p.x += Math.sin(t * .9 + p.ph) * 6 * dt; p.y += Math.cos(t * 1.3 + p.ph) * 5 * dt; }
+      else if (p.k === 'leaf') { p.x += (p.vx + Math.sin(t * 2 + p.ph) * 10) * dt; p.y += p.vy * dt; if (p.y > BY + 20) p.life = 0; }
+      else { p.x += p.vx * dt; p.y += p.vy * dt; if (p.g) p.vy += p.g * dt; if (p.k === 'rain' && p.y > BY + 6) { p.life = 0; add({ k: 'drop', x: p.x, y: BY + 5, vx: 0, vy: 0, life: .15 }); } }
+      if (p.life <= 0) { PT.splice(i, 1); continue; }
+      const X = Math.round(p.x - cx), Y = Math.round(p.y);
+      if (p.k === 'rain') { l.fillStyle = 'rgba(200,215,255,.55)'; l.fillRect(X, Y, 1, 4); }
+      else if (p.k === 'drop') { l.fillStyle = 'rgba(220,230,255,.7)'; l.fillRect(X - 1, Y, 3, 1); }
+      else if (p.k === 'fly') { if (Math.sin(t * 3 + p.ph) > -.2) { l.fillStyle = '#fff7a0'; l.fillRect(X, Y, 1, 1); l.fillStyle = 'rgba(255,240,120,.35)'; l.fillRect(X - 1, Y - 1, 3, 3); } }
+      else if (p.k === 'leaf') { l.fillStyle = p.col; l.fillRect(X, Y, 2, 1); }
+      else { l.fillStyle = p.col || '#ffd34d'; l.fillRect(X, Y, p.sz || 1, p.sz || 1); }
+    }
   }
-  async function exitRoom(){
-    T.busy = true; T.keys = []; Music.blip(784, .06); setTimeout(() => Music.blip(523, .08), 90);
-    await dark(true);
-    const b = Z.b, o = T.out || { x: b.x + b.door, y: b.y + b.rh + 2 }, face = Z.exitFace || 0;
-    Z = M; T.room = null; T.x = o.x; T.y = o.y; T.dir = face; T.cool = 3; T.from = false; T.out = null;
-    await wait(100); await dark(false);
-    T.busy = false; hud(); save();
+  // fundo do Jardim: canteiros de flores, arco de entrada com placa e uma fonte
+  function gardenBack(l, cx, BY, t){
+    if (GX0 - 30 > cx + T.view.VW || 2900 < cx) return;
+    const X0 = GX0 - cx;
+    // canteiros
+    for (let wx = GX0 + 4; wx < 2860; wx += 2) {
+      const X = wx - cx; if (X < -2 || X > T.view.VW + 2) continue;
+      const y = BY - 12 - (H(wx, 30) * 6 | 0);
+      l.fillStyle = '#2f7a3a'; l.fillRect(X, y, 1, BY - 10 - y);
+      if (H(wx, 31) < .55) { l.fillStyle = ['#ff6f9a', '#ffd34d', '#ffffff', '#b98cff', '#ff9a4a'][(wx >> 1) % 5]; const sw = Math.sin(t * 2 + wx * .2) > .7 ? 1 : 0; l.fillRect(X + sw, y - 2, 2, 2); }
+    }
+    // arco
+    l.fillStyle = '#5a3a22'; l.fillRect(X0 - 2, BY - 44, 3, 34); l.fillRect(X0 + 30, BY - 44, 3, 34);
+    l.fillStyle = '#3f8a3e'; for (let i = 0; i < 36; i++) { const a = Math.PI * i / 35, x = X0 + 15 + Math.cos(a) * 17, y = BY - 44 - Math.sin(a) * 10; l.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3); if (i % 4 === 0) { l.fillStyle = '#ff8ac8'; l.fillRect(Math.round(x), Math.round(y) - 2, 2, 2); l.fillStyle = '#3f8a3e'; } }
+    l.fillStyle = '#3f2631'; l.fillRect(X0 + 1, BY - 50, 30, 9); l.fillStyle = '#7ccf6a'; l.fillRect(X0 + 2, BY - 49, 28, 7);
+    const word = 'JARDIM', F2 = { J: '001001001101111', R: '110101110101101', D: '110101101101110', I: '111010010010111', M: '101111111101101', A: '010101111101101' };
+    l.fillStyle = '#16361c'; [...word].forEach((ch, k) => { const f = F2[ch]; for (let i = 0; i < 15; i++) if (f[i] === '1') l.fillRect(X0 + 4 + k * 4 + i % 3, BY - 48 + Math.floor(i / 3), 1, 1); });
+    // fonte
+    const FX = 2780 - cx; if (FX > -20 && FX < T.view.VW + 20) {
+      l.fillStyle = '#8a8f9c'; l.fillRect(FX - 12, BY - 16, 24, 6); l.fillStyle = '#b8bdc8'; l.fillRect(FX - 11, BY - 16, 22, 1); l.fillRect(FX - 2, BY - 28, 4, 12);
+      l.fillStyle = '#6fb8ff'; l.fillRect(FX - 10, BY - 15, 20, 3);
+      for (let i = 0; i < 6; i++) { const k = ((t * 1.5 + i / 6) % 1), x = FX + (i % 2 ? 1 : -1) * k * 9, y = BY - 30 + k * k * 16 - k * 8; l.fillStyle = 'rgba(170,215,255,.85)'; l.fillRect(Math.round(x), Math.round(y), 1, 2); }
+    }
   }
-  // conversa com quem atende: a última fala pergunta se quer abrir o modo
-  function run(a){
-    const L = typeof a.lines === 'function' ? a.lines() : a.lines;
-    if (a.face && !T.face) T.face = a.face;
-    if (!a.go) { say(L); return; }
-    say(L, null, { q: typeof a.ask === 'function' ? a.ask() : a.ask, yes: a.yes, go: () => open(a) });
+
+  // ----- quem está perto (pessoa, porta ou placa)
+  function target(){
+    let best = null, bd = 99;
+    for (const n of W.npcs) { const d = Math.abs(n.x - T.x); if (d < 13 && d < bd) { best = { n, x: n.x }; bd = d; } }
+    for (const b of W.blds) { const d = Math.abs(b.x - T.x); if (d < 14 && d < bd) { best = { b, x: b.x }; bd = d; } }
+    for (const sg of W.signs) { const d = Math.abs(sg.x - T.x); if (d < 9 && d < bd) { best = { sg, x: sg.x }; bd = d; } }
+    return best;
   }
-  async function open(a){
+  function interact(){
+    if (T.busy) return;
+    if (T.dlg) { next(); return; }
+    const tg = target(); if (!tg) return;
+    if (tg.sg) { say(tg.sg.lines); return; }
+    if (tg.n) {
+      const n = tg.n; T.face = n.face;
+      if (n.guard) { say(ligaOpen() ? ['Você tem as 8 insígnias! A porta da Liga está aberta. Boa sorte!'] : [`A Liga só abre para quem tem as 8 insígnias. Você tem ${Gym.count}.`, 'Mas a rua continua: lá no fim fica o JARDIM.']); return; }
+      if (n.gardener) { G.talk(); return; }
+      if (n.go) { say(n.lines, null, { q: n.ask, yes: n.yes, go: () => open(n.go) }); return; }
+      say(n.lines); return;
+    }
+    door(tg.b);
+  }
+  function door(b){
+    if (b.gym) {
+      const n = b.gym, gy = GYMS[n - 1], has = Gym.has(n);
+      if (!Gym.isOpen(n)) { say([`${b.name} · ${gy.city}`, `A porta está trancada. Vença o Ginásio ${n - 1} (${GYMS[n - 2].city}) primeiro.`]); return; }
+      T.face = gy.spr || null;
+      say([`${b.name} · ${gy.city}`, `Líder ${gy.leader} · tipo ${TYPE_PT[gy.t]} · Insígnia ${gy.badge}${has ? ' (já é sua)' : ''}.`], null,
+        { q: has ? 'Quer a revanche?' : 'Desafiar o líder?', yes: 'BATALHAR', go: () => open(() => { location.hash = 'ginasios'; setTimeout(() => Gym.challenge(n), 80); }) });
+      return;
+    }
+    if (b.liga) {
+      if (!ligaOpen()) { say(['LIGA POKÉMON', `A porta só abre com as 8 insígnias. Você tem ${Gym.count}.`]); return; }
+      say(['LIGA POKÉMON', `Elite 4 e Campeã. ${League.titles ? `Você já foi campeão ${League.titles} ${League.titles > 1 ? 'vezes' : 'vez'}.` : 'Vença as 5 lutas seguidas para entrar no Hall da Fama.'}`], null,
+        { q: 'Entrar na Liga?', yes: 'ENTRAR', go: () => open(() => { Gym.select(9); location.hash = 'ginasios'; }) });
+      return;
+    }
+    if (b.centro) { G.center(); return; }
+    T.face = b.face;
+    say(b.lines, null, { q: b.ask, yes: b.yes, go: () => open(b.go) });
+  }
+  async function open(go){
     T.busy = true; T.keys = []; T.from = true;
     Music.blip(880, .06); setTimeout(() => Music.blip(1320, .08), 90);
     await dark(true);
     T.busy = false; T.back = true; save();
-    if (typeof a.go === 'function') a.go(); else location.hash = a.go;
+    if (typeof go === 'function') go(); else location.hash = go;
   }
   function goBack(){ location.hash = 'mapa'; }
 
-  const CARPET = { teal: 7, green: 10, orange: 13, gframe: 16, oframe: 19, tframe: 22 };
-  function makeRoom(b){
-    const D = (b.gym ? ROOM.gym : ROOM[b.id])(b);
-    const w = D.w || 13, h = D.h || 10, I = (x, y) => y * w + x, ex = D.exit != null ? D.exit : w >> 1;
-    const R = { id: b.id, b, name: D.name, w, h, D, solid: new Uint8Array(w * h), kind: new Uint8Array(w * h), at: new Map(), npcs: [], obj: [], deco: [], carpets: [], exit: [ex, h - 1], entry: [ex, h - 2] };
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (y < 2 || x === 0 || x === w - 1 || y === h - 1) R.solid[I(x, y)] = 1;
-    R.solid[I(ex, h - 1)] = 0; R.kind[I(ex, h - 1)] = 4;
-    D.build({
-      put: (sh, c, r, x, y, block = true) => { R.obj.push([sh, c, r, x, y]); if (block) R.solid[I(x, y)] = 1; },
-      act: (x, y, a) => R.at.set(I(x, y), { t: 'act', a }),
-      block: (x, y) => { R.solid[I(x, y)] = 1; },
-      npc: n => { if (n.ph == null) n.ph = n.x * 131 + n.y * 71; if (n.act && n.face && !n.act.face) n.act.face = n.face; R.npcs.push(n); R.solid[I(n.x, n.y)] = 1; },
-      carpet: (x0, y0, x1, y1, k) => R.carpets.push([x0, y0, x1, y1, CARPET[k]]),
-      draw: f => R.deco.push(f),
-    }, R);
-    return R;
+  // ----- andar
+  function update(dt, t){
+    T.moving = false; G.check();
+    if (T.busy || T.dlg) return;
+    let d = 0;
+    if (T.auto != null) { d = Math.sign(T.auto - T.x); if (Math.abs(T.auto - T.x) < 1) { T.x = T.auto; T.auto = null; d = 0; T.dir = 3; if (G.inside) G.arrived(); } }
+    else { const k = T.keys[T.keys.length - 1]; if (k === 2) d = -1; else if (k === 3) d = 1; }
+    if (!d) return;
+    if (G.inside && G.running && d > 0) return;              // durante as hordas não passa da marca
+    const sp = (T.run || T.auto != null ? RUN : SPEED) * dt, nx = Math.max(10, Math.min(G.limit(), T.x + d * sp));
+    T.dir = d < 0 ? 2 : 3;
+    if (nx === T.x) { if (t - (T.bump || 0) > 400) { T.bump = t; Music.blip(130, .04); } return; }
+    const moved = Math.abs(nx - T.x); T.x = nx; T.moving = true; T.dist += moved; T.acc += moved; T.dirty = true;
+    if (T.acc >= STEP) { T.acc -= STEP; stepDone(); }
+    G.check();
   }
-  function renderRoom(R){
-    const D = R.D, w = R.w, h = R.h, [ex, ey] = R.exit;
-    const cv = document.createElement('canvas'); cv.width = w * TS; cv.height = h * TS; const c = cv.getContext('2d');
-    const [fs, fc, fr] = D.floor;
-    for (let y = 2; y < h - 1; y++) for (let x = 1; x < w - 1; x++) blit(c, fs, fc, fr, x * TS, y * TS);
-    blit(c, fs, fc, fr, ex * TS, ey * TS);
-    for (const [x0, y0, x1, y1, r0] of R.carpets) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++)
-      blit(c, 'base', 10 + (x === x0 ? 0 : x === x1 ? 2 : 1), r0 + (y === y0 ? 0 : y === y1 ? 2 : 1), x * TS, y * TS);
-    // parede do fundo (2 linhas de tijolo), sombra no pé da parede, laterais e frente
-    const [wa, wb] = D.wall || [[6, 4], [7, 5]];
-    for (let x = 0; x < w; x++) { blit(c, 'base', wa[0], wa[1], x * TS, 0); blit(c, 'base', wb[0], wb[1], x * TS, TS); }
-    c.fillStyle = 'rgba(20,10,20,.22)'; c.fillRect(0, 2 * TS, w * TS, 3);
-    c.fillStyle = '#3f2631'; c.fillRect(0, 0, w * TS, 2); c.fillRect(0, 2 * TS - 1, w * TS, 1);
-    const wall = (x0, y0, ww, hh) => { c.fillStyle = '#3f2631'; c.fillRect(x0, y0, ww, hh); c.fillStyle = '#6b4a35'; c.fillRect(x0 + 2, y0 + 2, ww - 4, hh - 4); c.fillStyle = '#86603f'; c.fillRect(x0 + 2, y0 + 2, ww - 4, 2); };
-    wall(0, 0, TS, h * TS); wall((w - 1) * TS, 0, TS, h * TS);
-    wall(0, (h - 1) * TS, ex * TS, TS); wall((ex + 1) * TS, (h - 1) * TS, (w - ex - 1) * TS, TS);
-    // capacho da porta
-    c.fillStyle = '#3f2631'; c.fillRect(ex * TS + 1, ey * TS + 3, 14, 11); c.fillStyle = '#b5523b'; c.fillRect(ex * TS + 2, ey * TS + 4, 12, 9);
-    c.fillStyle = '#e0862f'; for (let i = 0; i < 3; i++) c.fillRect(ex * TS + 3, ey * TS + 5 + i * 3, 10, 1);
-    for (const [sh, col, row, x, y] of R.obj) blit(c, sh, col, row, x * TS, y * TS);
-    for (const f of R.deco) f(c);
-    R.cv = cv;
+  function stepDone(){
+    T.walked++; if (T.cool > 0) T.cool--;
+    if (T.walked % WALK_EGG === 0) Egg.step('walk').then(r => { if (r && r.gained) pop(`+1 PASSO NO OVO (${r.steps}/20)`); hud(); }).catch(() => {});
+    if (inGrass(T.x)) { Music.blip(220 + Math.random() * 60, .03); G.rust = T.x >> 4; if (T.cool <= 0 && T.auto == null && Math.random() < .09) { encounter(); return; } }
+    hud(); scheduleSave();
   }
-  function nest(c, x, y){
-    const X = x * TS, Y = y * TS;
-    c.fillStyle = '#3f2631'; c.fillRect(X + 1, Y + 9, 14, 6); c.fillStyle = '#9a5f22'; c.fillRect(X + 2, Y + 10, 12, 4); c.fillStyle = '#c98a3a'; c.fillRect(X + 3, Y + 10, 10, 1);
-    c.fillStyle = '#3f2631'; c.fillRect(X + 6, Y + 1, 4, 1); c.fillRect(X + 5, Y + 2, 6, 1); c.fillRect(X + 4, Y + 3, 8, 8);
-    c.fillStyle = '#fff6dc'; c.fillRect(X + 6, Y + 2, 4, 1); c.fillRect(X + 5, Y + 3, 6, 7);
-    c.fillStyle = '#5cc44a'; c.fillRect(X + 6, Y + 4, 2, 2); c.fillRect(X + 9, Y + 6, 2, 2); c.fillStyle = '#fff'; c.fillRect(X + 6, Y + 3, 1, 1);
-  }
-  const plant = (A, ...xy) => xy.forEach(([x, y], i) => A.put('indoor', 16 + (i % 2), 0, x, y));
-  const ROOM = {
-    pc: () => ({ name: 'PC DA VILA', floor: ['base', 7, 2], build(A){
-      const act = { lines: ['Olá! Este é o PC da Vila Aurora.', 'Os Pokémon que você captura ficam guardados nas caixas daqui.'], ask: 'Abrir as caixas do PC?', go: 'pc' };
-      [0, 1, 2, 3, 2, 1, 0].forEach((k, i) => { A.put('indoor', k, 14, 3 + i, 4); A.act(3 + i, 4, act); });
-      A.npc({ x: 6, y: 3, spr: ['city', 0, 9], face: 'nurse', act });
-      const pcA = { lines: ['É o computador do PC. Na tela aparecem as suas caixas de Pokémon.'], ask: 'Ligar o computador?', go: 'pc' };
-      for (const x of [10, 11]) { A.put('indoor', x + 15, 8, x, 2); A.put('indoor', x + 15, 9, x, 3); A.act(x, 3, pcA); }
-      A.carpet(4, 6, 8, 7, 'teal');
-      plant(A, [1, 2], [1, 8], [11, 8]);
-      A.put('indoor', 20, 12, 3, 1); A.put('indoor', 21, 12, 4, 1); A.put('indoor', 19, 13, 8, 1);
-    } }),
-    market: () => ({ name: 'POKE MARKET', floor: ['base', 8, 2], build(A){
-      const act = { lines: ['Bem-vindo ao Poké Market!', 'Temos Poké, Great e Ultra Balls, e também Berries, Potions e Revive.'], ask: 'Ver os produtos?', go: 'market' };
-      const SH = [['base', 16, 6], ['indoor', 19, 17], ['base', 17, 6], ['indoor', 20, 17], ['base', 18, 6], ['indoor', 21, 17]];
-      for (let x = 1; x <= 11; x++) { const t = SH[(x - 1) % SH.length]; A.put(t[0], t[1], t[2], x, 2); A.act(x, 2, { lines: ['Prateleiras cheias de frutas, Berries e Poké Bolas.'] }); }
-      [5, 6, 4, 0].forEach((k, i) => { A.put('indoor', k, 14, 1 + i, 5); A.act(1 + i, 5, act); });
-      A.npc({ x: 2, y: 4, spr: ['city', 0, 10], face: 'clerk', act });
-      for (const [y, r] of [[5, 4], [7, 5]]) for (let i = 0; i < 3; i++) { A.put('base', 11 + i, r, 7 + i, y); A.act(7 + i, y, { lines: ['Produtos em promoção. O caixa fica no balcão da esquerda.'] }); }
-      A.put('base', 23, 0, 11, 4); A.put('base', 24, 0, 11, 5); A.put('base', 26, 0, 11, 7);
-      plant(A, [1, 8]);
-    } }),
-    gym: b => { const n = b.gym, g = GYMS[n - 1];
-      const CK = { rock: 'orange', water: 'teal', electric: 'oframe', grass: 'green', poison: 'tframe', psychic: 'gframe', fire: 'orange', ground: 'oframe' };
-      return { name: `GINASIO ${n}`, floor: ['base', 6, 2], build(A){
-        const act = { lines: () => Gym.has(n) ? ['De volta, treinador?', `A Insígnia ${g.badge} já é sua. A revanche não dá PokéMoedas, mas vale o treino.`]
-                                         : [`Eu sou ${g.leader}, líder do Ginásio de ${g.city}!`, `Meus Pokémon são do tipo ${TYPE_PT[g.t]}. Vença e a Insígnia ${g.badge} é sua.`],
-          ask: () => Gym.has(n) ? 'Quer a revanche?' : 'Começar a batalha?', yes: 'BATALHAR',
-          go: () => { location.hash = 'ginasios'; setTimeout(() => Gym.challenge(n), 80); } };
-        A.carpet(5, 3, 7, 8, CK[g.t] || 'teal');
-        A.npc({ x: 6, y: 3, skin: n % 6, dir: 0, face: g.spr, act });
-        for (const [x, y] of [[3, 3], [9, 3], [3, 6], [9, 6]]) { A.put('base', 15, 5, x, y); A.act(x, y, { lines: [`Uma estátua do Ginásio de ${g.city}. Embaixo está escrito: Líder ${g.leader}.`] }); }
-        for (const x of [2, 4, 8, 10]) A.put('base', 51, [0, 3, 6][n % 3], x, 1);
-        A.draw(c => plate(c, { x: 6 * TS + 8 - Math.round((String(n).length * 4 + 3) / 2), y: TS + 3, txt: String(n), col: g.col }));
-      } };
-    },
-    liga: () => ({ name: 'LIGA POKEMON', w: 15, h: 12, floor: ['base', 7, 2], build(A){
-      const act = { lines: ['Bem-vindo à LIGA POKÉMON!', 'Escolha 5 cartas e vença Neve, Tora, Morgana, Draco e a Campeã Aurora, uma luta depois da outra.'], ask: 'Entrar na Liga?', yes: 'ENTRAR',
-        go: () => { Gym.select(9); location.hash = 'ginasios'; } };
-      A.carpet(6, 3, 8, 10, 'oframe');
-      A.npc({ x: 7, y: 3, skin: 4, dir: 0, face: 'leaguestafff', act });
-      for (const y of [4, 6, 8]) for (const x of [4, 10]) { A.put('base', 15, 5, x, y); A.act(x, y, { lines: ['A estátua de um campeão do Hall da Fama.'] }); }
-      for (const x of [2, 5, 9, 12]) A.put('base', 51, 0, x, 1);
-      plant(A, [1, 2], [13, 2], [1, 10], [13, 10]);
-      A.draw(c => plate(c, { x: 7 * TS + 8 - 9, y: TS + 3, txt: 'LIGA', col: '#e0a81c' }));
-    } }),
-    casa: () => ({ name: 'SUA CASA', floor: ['base', 8, 2], build(A){
-      const egg = { lines: ['O ovo do dia está aqui no ninho, quentinho perto da lareira.'], ask: 'Olhar o ovo?', go: 'ovo' };
-      A.put('base', 13, 0, 6, 1);
-      A.block(6, 3); A.act(6, 3, egg); A.draw(c => nest(c, 6, 3));
-      A.put('base', 17, 3, 10, 2); A.put('base', 17, 4, 10, 3);
-      A.put('base', 26, 5, 11, 2); A.put('base', 26, 6, 11, 3);
-      A.put('indoor', 23, 8, 1, 2); A.put('indoor', 24, 8, 2, 2); A.put('indoor', 23, 9, 1, 3); A.put('indoor', 24, 9, 2, 3);
-      A.act(1, 3, { lines: ['Um piano. Você toca umas notas da música da vila.'] }); A.act(2, 3, { lines: ['Um piano. Você toca umas notas da música da vila.'] });
-      A.put('base', 19, 6, 3, 6); A.put('base', 20, 6, 4, 6);
-      A.carpet(5, 5, 7, 6, 'green');
-      A.npc({ x: 9, y: 6, skin: 1, dir: 0, face: 'mom-johto', lines: ['Bom dia! O seu ovo está no ninho, perto da lareira.', 'Para sair, é só passar pelo capacho da porta.'] });
-      plant(A, [1, 8], [11, 8]);
-    } }),
-    lab: () => ({ name: 'LABORATORIO', floor: ['base', 7, 2], build(A){
-      const act = { lines: ['Olá! Eu estudo todos os Pokémon.', 'A Pokédex tem os 1.025, com tipos, evoluções e golpes. Cada ficha que você abre conta no Ranking.'], ask: 'Abrir a Pokédex?', go: 'dex' };
-      const BK = [46, 47, 48, 49, 43, 44, 45];
-      for (let x = 1; x <= 11; x++) { A.put('base', BK[x % BK.length], 14, x, 2); A.act(x, 2, { lines: ['Livros sobre os Pokémon de todas as regiões.'] }); }
-      A.npc({ x: 6, y: 4, skin: 2, dir: 0, face: 'oak', act });
-      for (const [x, k] of [[2, 7], [3, 8], [9, 4], [10, 7]]) { A.put('indoor', k, 14, x, 6); A.act(x, 6, { lines: ['Equipamentos do laboratório. Melhor não mexer.'] }); }
-      plant(A, [1, 8], [11, 8]);
-    } }),
-    arena: () => ({ name: 'ARENA', floor: ['base', 6, 2], build(A){
-      A.carpet(3, 3, 9, 7, 'gframe');
-      A.npc({ x: 2, y: 5, skin: 3, dir: 3, face: 'leaguestaff', act: { lines: ['Eu sou o juiz da Arena.', 'Aqui se joga a Batalha de cartas livre: 5 cartas contra a CPU.'], ask: 'Jogar uma partida livre?', yes: 'JOGAR', go: 'batalha' } });
-      A.npc({ x: 10, y: 5, skin: 5, dir: 2, face: 'acetrainerf', act: { lines: ['Aqui a gente desafia os times dos amigos!', 'Registre 5 Pokémon do seu PC e lute contra os times dos outros treinadores.'], ask: 'Ir para a Batalha contra amigos?', go: 'amigos' } });
-      for (const x of [2, 4, 8, 10]) A.put('base', 51, 3, x, 1);
-      plant(A, [1, 2], [11, 2], [1, 8], [11, 8]);
-    } }),
-    escola: () => ({ name: 'ESCOLA', floor: ['base', 8, 2], build(A){
-      const act = { lines: ['Bem-vindo à aula!', 'Eu mostro a silhueta e você diz qual Pokémon é. Cada acerto seguido aumenta a sua sequência.'], ask: 'Começar o "Quem é esse Pokémon?"', yes: 'COMECAR', go: 'jogo' };
-      for (let i = 0; i < 3; i++) { A.put('indoor', 16 + i, 14, 5 + i, 1); A.act(5 + i, 1, act); }
-      A.npc({ x: 8, y: 3, skin: 1, dir: 0, face: 'teacher', act });
-      for (const y of [5, 7]) for (const x of [2, 4, 8, 10]) { A.put('base', 25, 4, x, y); A.act(x, y, { lines: ['Uma carteira com um caderno cheio de desenhos de Pokémon.'] }); }
-      plant(A, [1, 2], [11, 2]);
-    } }),
-  };
-  // grama alta: o servidor sorteia na hora. Item = aviso no topo e você segue andando; Pokémon = direto para a tela de captura
+  // grama alta: o servidor sorteia. Item = aviso no topo; Pokémon = direto para a tela de captura
   async function encounter(){
-    T.busy = true; T.keys = []; if (Z.outdoor) { World.shake(Z, T.x, T.y); GRASS.shake(idx(T.x, T.y), World.t); }
+    T.busy = true; T.keys = [];
     const req = Safari.mapEncounter().catch(() => ({ none: 'Sem conexão com o servidor. Tente de novo.' }));
     Music.fx('rustle');
     const r = await req;
     if (!T.active) { T.busy = false; return; }
-    if (!r.species) {
-      T.cool = r.item ? 6 : 3; T.busy = false; hud();
-      if (r.item) { note(r.text, 'item'); Music.fx('item'); }
-      else if (r.none) note(r.none, 'warn');
-      return;
-    }
+    if (!r.species) { T.cool = r.item ? 6 : 3; T.busy = false; hud(); if (r.item) { note(r.text, 'item'); Music.fx('item'); } else if (r.none) note(r.none, 'warn'); return; }
     T.bang = performance.now(); Music.blip(880, .06); setTimeout(() => Music.blip(1175, .12), 100);
     await wait(650);
     if (!T.active) { T.busy = false; return; }
@@ -491,11 +467,10 @@ const Town = (() => {
     T.cool = 4; save(); T.busy = false; T.from = true;
     location.hash = 'captura';
   }
-  // aviso no topo do mapa (itens achados na grama e recados), some sozinho
   function note(txt, kind){
-    let n = $('#twnote'); if (!n) { n = document.createElement('div'); n.id = 'twnote'; n.className = 'tw-note'; n.setAttribute('role', 'status'); n.setAttribute('aria-live', 'polite'); $('.tw-stage').appendChild(n); }
+    let n = $('#twnote'); if (!n) { n = document.createElement('div'); n.id = 'twnote'; n.setAttribute('role', 'status'); n.setAttribute('aria-live', 'polite'); $('.tw-stage').appendChild(n); }
     n.className = 'tw-note ' + (kind || ''); n.textContent = txt; n.classList.remove('show'); void n.offsetWidth; n.classList.add('show');
-    clearTimeout(note.t); note.t = setTimeout(() => n.classList.remove('show'), 2600);
+    clearTimeout(note.t); note.t = setTimeout(() => n.classList.remove('show'), 2800);
   }
   async function fade(n = 1){
     const f = $('#twflash'); f.style.background = '#fff'; if (reduced) { await wait(250); return; }
@@ -503,19 +478,15 @@ const Town = (() => {
     for (let i = 0; i < n; i++) await f.animate([{ opacity: 0 }, { opacity: n > 1 ? .95 : 1 }, { opacity: n > 1 ? 0 : 1 }], { duration: n > 1 ? 260 : 380, fill: 'forwards' }).finished;
     setTimeout(() => { f.hidden = true; f.getAnimations().forEach(a => a.cancel()); }, 400);
   }
-  // escurece (dir = 1) ou clareia (dir = 0) a tela, como ao passar por uma porta
   async function dark(on){
     const f = $('#twflash'); f.style.background = '#000'; f.getAnimations().forEach(a => a.cancel());
     f.hidden = false; f.style.opacity = on ? 0 : 1;
     if (!reduced) await f.animate([{ opacity: on ? 0 : 1 }, { opacity: on ? 1 : 0 }], { duration: 260, fill: 'forwards' }).finished;
     f.getAnimations().forEach(a => a.cancel()); f.style.opacity = on ? 1 : 0; if (!on) f.hidden = true;
   }
-  function eggStep(){
-    Egg.step('walk').then(r => { if (r && r.gained) pop(`+1 PASSO NO OVO (${r.steps}/20)`); hud(); });
-  }
 
   // ----- conversa (a última fala pode ter uma pergunta SIM / NÃO)
-  function say(lines, done, ask){ T.dlg = { lines: lines.slice(), i: 0, done, ask, sel: 0, face: T.face || null }; T.face = null; if (ask) T.dlg.lines.push(ask.q); paintDlg(); Music.blip(990, .03); }
+  function say(lines, done, ask){ T.keys = []; T.dlg = { lines: lines.slice(), i: 0, done, ask, sel: 0, face: T.face || null }; T.face = null; if (ask) T.dlg.lines.push(ask.q); paintDlg(); Music.blip(990, .03); }
   function paintDlg(){
     const d = T.dlg; if (!d) { showMsg(null); return; }
     const last = d.i === d.lines.length - 1;
@@ -523,252 +494,319 @@ const Town = (() => {
       m.innerHTML = `${faceImg(d.face)}${esc(d.lines[d.i])}<span class="tw-ask"><button data-yes="1" class="${d.sel === 0 ? 'on' : ''}">▶ ${esc(d.ask.yes || 'SIM')}</button><button data-yes="0" class="${d.sel === 1 ? 'on' : ''}">▶ ${esc(d.ask.no || 'NAO')}</button></span>`; return; }
     showMsg(d.lines[d.i], !last, d.face);
   }
-  // retrato de quem está falando (personagem dos jogos, sprite do Showdown guardado no site)
-  const faceImg = f => f ? `<span class="tw-face">${SPR.trainerImg(f)}</span>` : '';
+  const faceImg = f => f && SPR.trainerImg ? `<span class="tw-face">${SPR.trainerImg(f)}</span>` : '';
   function showMsg(txt, more, face){ const m = $('#twmsg'); m.hidden = !txt; m.classList.toggle('has-face', !!(txt && face)); if (txt) m.innerHTML = `${txt && face ? faceImg(face) : ''}${esc(txt)}${more ? ' <b class="tw-more">▼</b>' : ''}`; }
   function next(yes){
-    const d = T.dlg; if (!d || d.auto) return;
+    const d = T.dlg; if (!d) return;
     const last = d.i === d.lines.length - 1;
-    if (last && d.ask) { const ok = yes != null ? yes : d.sel === 0; T.dlg = null; showMsg(null); Music.blip(ok ? 1320 : 440, .05); if (ok) d.ask.go(); else if (d.done) d.done(); return; }
+    if (last && d.ask) { const ok = yes != null ? yes : d.sel === 0; T.dlg = null; showMsg(null); Music.blip(ok ? 1320 : 440, .05); if (ok) d.ask.go(); else if (d.ask.no_go) d.ask.no_go(); else if (d.done) d.done(); return; }
     d.i++; if (d.i < d.lines.length) { paintDlg(); Music.blip(990, .03); return; }
     T.dlg = null; showMsg(null); if (d.done) d.done();
   }
   function choose(k){ const d = T.dlg; if (!d || !d.ask || d.i !== d.lines.length - 1) return false; d.sel = k; Music.blip(660, .03); paintDlg(); return true; }
   function pop(txt){ T.pop = { txt, t: performance.now() }; }
-  function interact(){
-    if (T.busy || T.mv) return;
-    if (T.dlg) { next(); return; }
-    const fx = T.x + DX[T.dir], fy = T.y + DY[T.dir]; if (!inb(fx, fy)) return;
-    const g = Z === M ? guardAt() : [-1, -1];
-    if (fx === g[0] && fy === g[1]) {
-      T.face = 'policeman'; say(ligaOpen() ? ['Você tem as 8 insígnias! O portão da Liga está aberto. Boa sorte!'] : [`Alto lá! Só passa quem tem as 8 insígnias. Você tem ${Gym.count}.`]); return; }
-    const n = Z.npcs.find(p => p.x === fx && p.y === fy);
-    if (n) { n.dir = [1, 0, 3, 2][T.dir]; T.face = n.face; if (n.act) run(n.act); else say(n.lines); return; }
-    const a = Z.at.get(idx(fx, fy)); if (!a) return;
-    if (a.t === 'talk') { T.face = a.face; say(a.lines); return; }
-    if (a.t === 'act') { T.face = a.face; run(a.a); return; }
-    const b = a.b;
-    if (b.gym) { const gy = GYMS[b.gym - 1], has = Gym.has(b.gym);
-      say([`${b.name} · ${gy.city}`, `Líder ${gy.leader} · tipo ${TYPE_PT[gy.t]} · Insígnia ${gy.badge}${has ? ' (já é sua)' : ''}.`, Gym.isOpen(b.gym) ? 'A porta fica embaixo: entre para desafiar o líder.' : `Trancado: vença o Ginásio ${b.gym - 1} primeiro.`]); return; }
-    if (b.liga) { say([`LIGA POKÉMON`, `Elite 4 e Campeã. ${League.titles ? `Você já foi campeão ${League.titles} ${League.titles > 1 ? 'vezes' : 'vez'}.` : 'Vença as 5 lutas seguidas para entrar no Hall da Fama.'}`]); return; }
-    say([b.about || b.name]);
-  }
 
-  // ----- salvar a posição
+  // ======================================================================= JARDIM (captura idle)
+  // O banco decide tudo (pokehub_garden_*): o site só mostra a horda, a batalha golpe a golpe e as bolas.
+  const G = (() => {
+    const g = { inside: false, st: null, running: false, cancel: false, skew: 0, hp: [], slot: -1, wild: null, ball: null, rust: -1, el: null, loading: false, told: false };
+    const ms = v => reduced ? Math.min(v, 120) : v;
+    const sleep = async v => { const end = performance.now() + v; while (performance.now() < end) { if (!alive()) return false; await wait(Math.min(120, end - performance.now())); } return alive(); };
+    const alive = () => T.active && g.inside && !g.cancel;
+    const now = () => Date.now() + g.skew;
+    const total = st => st ? st.balls + st.great + st.ultra : 0;
+    const rpc = (fn) => Rank.rpc(fn, ids());
+    // ---- DOM: placar, time e os dois Pokémon (GIFs 2D animados do PokeAnim por cima do canvas)
+    function dom(){
+      if (g.el) return g.el;
+      const el = document.createElement('div'); el.className = 'gd'; el.id = 'twgd'; el.hidden = true;
+      el.innerHTML = `<div class="gd-hud" aria-live="polite"><b class="gd-t">JARDIM</b><span class="gd-time"></span><span class="gd-balls"></span><span class="gd-info"></span>
+          <button class="gd-exit" type="button">◀ Sair</button></div>
+        <div class="gd-team" aria-label="Seu time"></div>
+        <div class="gd-mon gd-you"><div class="gd-bar"><i></i></div><div class="gd-body"><img alt=""></div></div>
+        <div class="gd-mon gd-wild"><div class="gd-name"></div><div class="gd-bar"><i></i></div><div class="gd-body"><img alt=""></div></div>
+        <div class="gd-fx"></div><div class="gd-log" aria-live="polite"></div>`;
+      $('.tw-stage').appendChild(el);
+      el.querySelector('.gd-exit').addEventListener('click', () => { leaveGarden(); });
+      return (g.el = el);
+    }
+    const q = s => dom().querySelector(s);
+    function paint(){
+      const st = g.st; if (!st) return;
+      const el = dom();
+      const left = st.active ? Math.max(0, Date.parse(st.ends_at) - now()) : 0, hh = Math.floor(left / 36e5), mm = Math.floor(left / 6e4) % 60, ss = Math.floor(left / 1e3) % 60;
+      q('.gd-time').textContent = st.active ? `${hh}h ${String(mm).padStart(2, '0')}m ${String(ss).padStart(2, '0')}s` : st.ended_at ? 'EVENTO ENCERRADO' : 'PARADO';
+      q('.gd-balls').innerHTML = `<i class="gb"></i>${st.balls}${st.great ? ` <i class="gb great"></i>${st.great}` : ''}${st.ultra ? ` <i class="gb ultra"></i>${st.ultra}` : ''}`;
+      q('.gd-info').textContent = `HORDA ${st.wave} · ${st.caught} CAPTURADO${st.caught === 1 ? '' : 'S'}`;
+      const sp = st.species && st.species.length ? st.species : st.team_species || [];
+      const hp = g.hp.length ? g.hp : st.hp && st.hp.length ? st.hp : sp.map(() => 100);
+      q('.gd-team').innerHTML = sp.map((id, i) => `<span class="gt${hp[i] <= 0 ? ' ko' : ''}${i === g.slot ? ' on' : ''}" title="${esc(nm(id))}: ${hp[i]}%"><img src="${(st.shiny && st.shiny[i] && S.shiny[id]) || S.front[id] || ''}" alt="${esc(nm(id))}"><b style="--hp:${hp[i]}%" class="${hp[i] < 25 ? 'red' : hp[i] < 50 ? 'yel' : ''}"></b></span>`).join('');
+      el.classList.toggle('fainted', !!st.fainted);
+    }
+    // posiciona os Pokémon do DOM no lugar certo do mundo (chamado a cada quadro)
+    function place(){
+      if (!g.el || g.el.hidden || !T.view) return;
+      const cv = $('#twcv'), k = cv.clientWidth / cv.width * T.s, V = T.view, box = Math.round(42 * k);
+      for (const [sel, wx] of [['.gd-you', GYOU], ['.gd-wild', GWILD]]) {
+        const m = g.el.querySelector(sel); m.style.width = m.style.height = box + 'px';
+        m.style.left = Math.round((wx - V.cx) * k - box / 2) + 'px'; m.style.top = Math.round((V.BY + 2) * k - box) + 'px';
+      }
+      g.k = k;
+    }
+    const scr = (wx, wy) => ({ x: (wx - T.view.cx) * g.k, y: wy * g.k });
+    function setMon(sel, id, shiny){
+      const img = q(sel + ' img'), m = q(sel);
+      if (!id) { m.classList.remove('show'); PokeAnim.reset(img); img.removeAttribute('src'); return; }
+      m.classList.add('show');
+      img.src = (shiny && S.shiny[id]) || S.front[id] || ''; img.alt = nm(id);
+      PokeAnim.attach(img, id, { shiny: !!shiny });
+    }
+    function bar(sel, v){ const b = q(sel + ' .gd-bar i'); b.style.width = Math.max(0, v) + '%'; b.className = v < 25 ? 'red' : v < 50 ? 'yel' : ''; }
+    function log(txt){ const L = q('.gd-log'); L.textContent = txt; L.classList.remove('show'); void L.offsetWidth; L.classList.add('show'); }
+    function float(wx, txt, cls){
+      if (!g.k) return; const p = scr(wx, T.view.BY - 46), d = document.createElement('span');
+      d.className = 'gd-pop ' + (cls || ''); d.textContent = txt; d.style.left = Math.round(p.x) + 'px'; d.style.top = Math.round(p.y) + 'px';
+      q('.gd-fx').appendChild(d); setTimeout(() => d.remove(), 1100);
+    }
+    const anim = (sel, frames, dur) => { const b = q(sel + ' .gd-body'); if (reduced) return Promise.resolve(); return b.animate(frames, { duration: dur, easing: 'steps(6,end)' }).finished.catch(() => {}); };
+    const px = n => Math.round(n * (g.k || 3)) + 'px';
+    // ---- entrar / sair
+    async function enterZone(){
+      g.inside = true; g.cancel = false; dom().hidden = false; document.body.classList.add('in-garden');
+      if (!online()) { paintOffline(); T.face = 'pokemonrangerf'; say(['JARDIM', 'O Jardim usa o seu time de batalha, que fica salvo na sua conta. Entre com o seu perfil (com internet) para jogar.']); return; }
+      await load();
+      if (!g.inside) return;
+      if (!g.st) { log('Sem conexão com o servidor.'); return; }
+      if (g.st.active && !g.st.fainted) { T.auto = GSPOT; log('O evento continua! Indo para o gramado...'); return; }
+      if (g.st.active && g.st.fainted) { faintedMsg(); return; }
+      if (!g.told) { g.told = true; talk(); }
+    }
+    function paintOffline(){ g.st = { active: false, balls: 0, great: 0, ultra: 0, wave: 0, caught: 0, species: [], hp: [] }; paint(); }
+    function leaveZone(){
+      g.inside = false; g.cancel = true; g.told = false; document.body.classList.remove('in-garden');
+      if (g.el) { g.el.hidden = true; setMon('.gd-you', 0); setMon('.gd-wild', 0); }
+      g.ball = null; g.slot = -1;
+    }
+    function leaveGarden(){ if (T.dlg) { T.dlg = null; showMsg(null); } g.cancel = true; T.auto = GX0 - 40; }
+    function check(){ const z = T.x >= GX0 - 2; if (z && !g.inside) enterZone(); else if (!z && g.inside) leaveZone(); }
+    const limit = () => g.inside && g.running ? GSPOT : g.st && g.st.active && !g.st.fainted ? GSPOT + 14 : MAPW - 40;
+    async function load(){
+      if (g.loading) return; g.loading = true;
+      try { apply(one(await rpc('pokehub_garden_state'))); }
+      catch (e) { console.warn('jardim', e.message); if (/pokehub_garden_state|function|404/i.test(e.message)) note('O Jardim precisa da migração 0019 no banco.', 'warn'); }
+      finally { g.loading = false; }
+    }
+    function apply(st, fresh = true){
+      if (!st) return; g.st = st; if (fresh) g.skew = Date.parse(st.server_now) - Date.now(); g.hp = (st.hp || []).slice();
+      try { Safari.applyBag(st.balls, st.great, st.ultra, st.refill_at, st.server_now); } catch (e) {}
+      paint();
+    }
+    // ---- conversa com a jardineira (começar o evento)
+    function talk(){
+      T.face = 'pokemonrangerf';
+      if (!online()) { say(['O Jardim usa o seu time de batalha, que fica na sua conta. Entre com o seu perfil para jogar.']); return; }
+      const st = g.st; if (!st) { load().then(() => g.st && talk()); return; }
+      if (st.active && !st.fainted) { say(['O evento está correndo! Fique no gramado e o seu time batalha sozinho.', `Faltam ${q('.gd-time').textContent}. Seus Pokémon capturados vão direto para o PC.`]); return; }
+      if (st.active && st.fainted) { faintedMsg(); return; }
+      const intro = ['Bem-vindo ao JARDIM! Aqui aparecem hordas de Pokémon selvagens, um de cada vez.', 'O seu time de batalha luta sozinho. Vencendo, você lança até 3 Poké Bolas automaticamente e quem for pego vai para o PC.', 'O evento dura 12 horas ou até as suas Poké Bolas acabarem. Se o time todo desmaiar, cure no Centro Pokémon e volte.'];
+      if (st.ended_at && st.wave) intro.unshift(`Último evento: ${st.wave} hordas, ${st.caught} capturado${st.caught === 1 ? '' : 's'} (${st.end_reason === 'sem_bolas' ? 'as Poké Bolas acabaram' : 'as 12 horas passaram'}).`);
+      if (!st.has_team) { say([...intro, 'Mas você ainda não tem um time de batalha! Monte um com 5 Pokémon do seu PC na Batalha contra amigos.'], null, { q: 'Montar o time agora?', yes: 'MONTAR', go: () => open('amigos') }); return; }
+      if (total(st) <= 0) { say([...intro, st.refill_at ? `Suas Poké Bolas acabaram. Novas em ${Safari.fmt(Date.parse(st.refill_at) - now())}, ou compre no Market.` : 'Suas Poké Bolas acabaram. Compre mais no Market.']); return; }
+      say(intro, null, { q: `Começar o evento? (${total(st)} bolas)`, yes: 'COMECAR', go: start });
+    }
+    async function start(){
+      T.busy = true;
+      try { apply(one(await rpc('pokehub_garden_start'))); }
+      catch (e) { T.busy = false; const m = String(e.message || ''); T.face = 'pokemonrangerf'; say([/sem time/.test(m) ? 'Você precisa de um time de 5 Pokémon na Batalha contra amigos.' : /sem bolas/.test(m) ? 'Suas Poké Bolas acabaram.' : 'Sem conexão com o servidor. Tente de novo.']); return; }
+      T.busy = false; Music.fx('item'); log('O evento começou! 12 horas no relógio.');
+      T.auto = GSPOT;
+    }
+    function arrived(){ if (g.st && g.st.active && !g.st.fainted && !g.running) run(); }
+    function faintedMsg(){ T.face = 'pokemonrangerf'; say(['Seu time todo desmaiou!', 'Leve os seus Pokémon ao CENTRO POKÉMON (um pouco para trás, à esquerda) para curar. Depois é só voltar: o evento continua.']); }
+    // ---- Centro Pokémon
+    function center(){
+      T.face = 'nurse';
+      if (!online()) { say(['Bem-vindo ao Centro Pokémon!', 'Aqui eu curo o time que luta no Jardim. Entre com o seu perfil para usar.']); return; }
+      say(['Bem-vindo ao Centro Pokémon!', 'Aqui eu curo e revivo o time que luta no Jardim. Se você trocou o time na Batalha contra amigos, ele entra agora.'], null, { q: 'Curar os seus Pokémon?', yes: 'CURAR', go: heal });
+    }
+    async function heal(){
+      T.busy = true;
+      try {
+        const st = one(await rpc('pokehub_garden_heal'));
+        await dark(true); Music.fx('pc'); await wait(ms(500)); await dark(false);
+        apply(st);
+        T.busy = false; T.face = 'nurse';
+        say(['Prontinho! Seus Pokémon estão em plena forma.', st.active ? 'O evento do Jardim continua. Boa sorte!' : 'Volte sempre!']);
+      } catch (e) { T.busy = false; say(['Sem conexão com o servidor. Tente de novo.']); }
+    }
+    // ---- as hordas
+    async function run(){
+      if (g.running) return; g.running = true; g.cancel = false;
+      try {
+        while (alive()) {
+          const st = g.st; if (!st || !st.active || st.fainted) break;
+          const gap = st.last_wave ? Date.parse(st.last_wave) + 8300 - now() : 400;
+          if (gap > 0 && !(await sleep(gap))) break;
+          let r;
+          try { r = one(await rpc('pokehub_garden_wave')); }
+          catch (e) {
+            const m = String(e.message || '');
+            if (/calma/.test(m)) { if (!(await sleep(1500))) break; continue; }
+            await load();
+            if (/desmaiado/.test(m)) { faintedMsg(); break; }
+            if (/sem evento/.test(m)) { ended(); break; }
+            log('Sem conexão. Tentando de novo...'); if (!(await sleep(5000))) break; continue;
+          }
+          if (!r) break;
+          // o resultado já vale: PC e bolas atualizam na hora, mesmo que o treinador saia no meio da animação
+          if (r.caught && r.catch_id) { try { Safari.addCatch({ id: r.catch_id, species: r.wild.species, shiny: !!r.wild.shiny, nickname: null, friendship: 0, caught_at: new Date().toISOString() }); } catch (e) {} }
+          const st2 = r.state; g.skew = Date.parse(st2.server_now) - Date.now(); try { Safari.applyBag(st2.balls, st2.great, st2.ultra, st2.refill_at, st2.server_now); } catch (e) {}
+          if (!r.wild) { apply(st2); ended(); break; }
+          await play(r);
+          apply(st2, false);
+          if (st2.fainted) { log('O seu time desmaiou! Vá ao Centro Pokémon.'); Music.fx('escape'); if (alive()) faintedMsg(); break; }
+          if (!st2.active) { if (alive()) ended(); break; }
+        }
+      } finally { g.running = false; g.slot = -1; if (g.el) setMon('.gd-wild', 0); paint(); }
+    }
+    function ended(){
+      const st = g.st || {}; T.face = 'pokemonrangerf'; Music.fx('item');
+      say([`Fim do evento! ${st.end_reason === 'sem_bolas' ? 'Suas Poké Bolas acabaram.' : 'As 12 horas passaram.'}`, `Hordas: ${st.wave || 0} · vitórias: ${st.wins || 0} · capturados: ${st.caught || 0}. Os capturados já estão no PC.`]);
+    }
+    // uma horda: o selvagem chega, a luta acontece golpe a golpe (registro do banco), depois as bolas
+    async function play(r){
+      const w = r.wild, wn = nm(w.species);
+      g.hp = (g.st.hp || []).slice();
+      const first = r.log.length ? r.log[0].s : g.hp.findIndex(v => v > 0);
+      if (first !== g.slot) { g.slot = first; setMon('.gd-you', g.st.species[first], g.st.shiny[first]); }
+      bar('.gd-you', g.hp[g.slot]); paint();
+      q('.gd-wild .gd-name').textContent = `${wn}${w.shiny ? ' ★' : ''}`;
+      bar('.gd-wild', 100); const wb = q('.gd-wild .gd-body'); wb.style.opacity = '0'; wb.style.transform = '';
+      setMon('.gd-wild', w.species, w.shiny);
+      await Promise.race([PokeAnim.ready(q('.gd-wild img')), wait(3000)]);
+      const ent = anim('.gd-wild', [{ transform: `translateX(${px(70)})`, opacity: 0 }, { transform: 'none', opacity: 1 }], ms(700));
+      wb.style.opacity = '';
+      Music.fx('rustle'); log(`Um ${wn}${w.shiny ? ' BRILHANTE' : ''} selvagem apareceu!`); if (w.shiny) { Music.fx('shiny'); burst(GWILD, '#ffe27a', 14); }
+      await ent; if (!alive()) return;
+      await sleep(ms(350));
+      for (const e of r.log) {
+        if (!alive()) return;
+        if (e.a === 'y') {
+          if (e.s !== g.slot) { g.slot = e.s; setMon('.gd-you', g.st.species[e.s], g.st.shiny[e.s]); bar('.gd-you', g.hp[e.s]); paint(); log(`Vai, ${nm(g.st.species[e.s])}!`); Music.fx('pop');
+            await anim('.gd-you', [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'none', opacity: 1 }], ms(380)); await sleep(ms(250)); }
+          await anim('.gd-you', [{ transform: 'none' }, { transform: `translateX(${px(10)})` }, { transform: 'none' }], ms(260));
+          hit('.gd-wild', GWILD, e); bar('.gd-wild', e.hp);
+        } else {
+          await anim('.gd-wild', [{ transform: 'none' }, { transform: `translateX(${px(-10)})` }, { transform: 'none' }], ms(260));
+          hit('.gd-you', GYOU, e); g.hp[e.s] = e.hp; bar('.gd-you', e.hp); paint();
+          if (e.hp <= 0) { await sleep(ms(300)); log(`${nm(g.st.species[e.s])} desmaiou!`); Music.fx('escape'); await anim('.gd-you', [{ transform: 'none', opacity: 1 }, { transform: `translateY(${px(14)})`, opacity: 0 }], ms(500)); q('.gd-you').classList.remove('show'); }
+        }
+        if (!(await sleep(ms(520)))) return;
+      }
+      if (r.won) {
+        log(`${wn} foi derrotado!`);
+        await anim('.gd-wild', [{ transform: 'none' }, { transform: `translateY(${px(3)}) scaleY(.9)` }], ms(300)); q('.gd-wild .gd-body').style.transform = `translateY(${px(3)}) scaleY(.9)`;
+        if (!r.tries.length) { log('Sem Poké Bolas para lançar...'); await sleep(ms(700)); }
+        for (const tr of r.tries) { if (!alive()) return; await throwBall(tr, w, wn); if (tr.ok) break; }
+        q('.gd-wild .gd-body').style.transform = '';
+        if (!r.caught && alive()) { log(`${wn} fugiu!`); await anim('.gd-wild', [{ transform: 'none', opacity: 1 }, { transform: `translateX(${px(90)})`, opacity: 0 }], ms(600)); }
+      } else if (r.fled) {
+        log(`${wn} cansou da luta e fugiu!`); await anim('.gd-wild', [{ transform: 'none', opacity: 1 }, { transform: `translateX(${px(90)})`, opacity: 0 }], ms(600));
+      } else {
+        log(`${wn} venceu o seu time...`); await anim('.gd-wild', [{ transform: 'none' }, { transform: `translateY(${px(-6)})` }, { transform: 'none' }], ms(400));
+      }
+      setMon('.gd-wild', 0);
+    }
+    function hit(sel, wx, e){
+      Music.blip(e.e > 1 ? 160 : 220, .05);
+      anim(sel, [{ opacity: 1 }, { opacity: .1 }, { opacity: 1 }, { opacity: .1 }, { opacity: 1 }], ms(360));
+      float(wx, `-${e.d}`, e.c ? 'crit' : '');
+      if (e.c) setTimeout(() => float(wx, 'CRITICO!', 'crit small'), 160);
+      if (e.e > 1) setTimeout(() => float(wx, 'SUPER EFETIVO!', 'sup small'), 260); else if (e.e < 1) setTimeout(() => float(wx, 'NAO MUITO EFETIVO', 'weak small'), 260);
+      burst(wx, e.e > 1 ? '#ffd34d' : '#ffffff', e.c ? 8 : 4);
+    }
+    function burst(wx, col, n){ const BY = T.view ? T.view.BY : 150; for (let i = 0; i < n; i++) add({ k: 'spark', x: wx + (Math.random() - .5) * 16, y: BY - 18 - Math.random() * 16, vx: (Math.random() - .5) * 70, vy: -30 - Math.random() * 50, g: 160, life: .5 + Math.random() * .3, col, sz: Math.random() < .3 ? 2 : 1 }); }
+    // ---- Poké Bola em pixel art (no canvas): arco, suga o Pokémon, cai, balança e fecha ou estoura
+    const tween = (dur, f) => new Promise(res => { const t0 = performance.now(); const step = () => { if (!alive()) return res(false); const k = Math.min(1, (performance.now() - t0) / Math.max(1, dur)); f(k); if (k < 1) requestAnimationFrame(step); else res(true); }; requestAnimationFrame(step); });
+    async function throwBall(tr, w, wn){
+      const BY = T.view.BY, kind = tr.ball;
+      log(`${tr.ball === 'great' ? 'Great Ball' : tr.ball === 'ultra' ? 'Ultra Ball' : 'Poké Bola'}, vai!`);
+      T.throwT = performance.now(); Music.fx('throw');
+      const x0 = T.x + 6, y0 = BY - 16, x1 = GWILD - 2, y1 = BY - 24;
+      g.ball = { kind, x: x0, y: y0, rot: 0, open: false };
+      if (!(await tween(ms(520), k => { g.ball.x = x0 + (x1 - x0) * k; g.ball.y = y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * 26; g.ball.rot = Math.floor(k * 8); }))) return;
+      g.ball.open = true; Music.fx('pop'); burst(x1, '#ffffff', 8);
+      await anim('.gd-wild', [{ transform: 'none', opacity: 1, filter: 'none' }, { transform: 'scale(.15)', opacity: 0, filter: 'brightness(0) invert(35%) sepia(1) saturate(30) hue-rotate(-40deg)' }], ms(320));
+      q('.gd-wild').classList.add('in-ball');
+      g.ball.open = false;
+      if (!(await tween(ms(300), k => { g.ball.y = y1 + (BY - 4 - y1) * (k * k); g.ball.rot = 0; }))) return;
+      Music.fx('drop');
+      for (let i = 0; i < tr.shakes; i++) {
+        if (!(await sleep(ms(300)))) return;
+        Music.fx('wobble'); g.ball.lit = true;
+        if (!(await tween(ms(420), k => { g.ball.wob = Math.round(Math.sin(k * Math.PI * 2) * 2); }))) return;
+        g.ball.wob = 0; g.ball.lit = false;
+      }
+      if (!(await sleep(ms(320)))) return;
+      if (tr.ok) {
+        Music.fx('click'); g.ball.done = true; burst(GWILD, '#ffd34d', 12); await sleep(ms(200)); Music.fx('catch');
+        log(`Peguei! ${wn}${w.shiny ? ' brilhante' : ''} foi para o PC.`); float(GWILD, 'CAPTURADO!', 'sup');
+        await sleep(ms(1100)); g.ball = null; q('.gd-wild').classList.remove('in-ball');
+      } else {
+        Music.fx('escape'); g.ball = null; burst(GWILD, '#ff7a6a', 8);
+        q('.gd-wild').classList.remove('in-ball');
+        await anim('.gd-wild', [{ transform: 'scale(.3)', opacity: 0 }, { transform: `translateY(${px(3)}) scaleY(.9)`, opacity: 1 }], ms(260));
+        log(['Ah, não! Escapou!', 'Quase! Foi por pouco!', 'Ele saiu da bola!'][tr.shakes] || 'Escapou!');
+        await sleep(ms(500));
+      }
+    }
+    const BALLC = { poke: ['#e83a30', '#a8231a'], great: ['#2f74e8', '#1c4aa8'], ultra: ['#2e2e2e', '#161616'] };
+    function drawBall(l, cx, BY){
+      const b = g.ball; if (!b) return;
+      const X = Math.round(b.x - cx) + (b.wob || 0), Y = Math.round(b.y), [top, sh] = BALLC[b.kind] || BALLC.poke;
+      l.fillStyle = 'rgba(30,20,40,.28)'; if (Y > BY - 8) l.fillRect(X - 3, BY - 1, 7, 1);
+      const rows = ['..###..', '.#ttt#.', '#ttttt#', '#######', '#bbbbb#', '.#bbb#.', '..###..'];
+      for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) {
+        const ch = rows[(b.rot & 1) && y !== 3 ? y : y][x]; if (ch === '.') continue;
+        l.fillStyle = ch === '#' ? '#151515' : ch === 't' ? (x > 3 && y > 1 ? sh : top) : (x > 3 ? '#c3c3cf' : '#f4f4f4');
+        l.fillRect(X - 3 + x, Y - 3 + y - (b.open && y < 3 ? 2 : 0), 1, 1);
+      }
+      l.fillStyle = '#151515'; l.fillRect(X - 1, Y - 1, 3, 3); l.fillStyle = b.lit ? '#ff5a4a' : b.done ? '#ffd34d' : '#ffffff'; l.fillRect(X, Y, 1, 1);
+      if (b.kind === 'ultra') { l.fillStyle = '#ffd34d'; l.fillRect(X - 2, Y - 2, 1, 1); l.fillRect(X + 2, Y - 2, 1, 1); }
+    }
+    function tick(){ if (g.inside && g.st && g.st.active && T.active) { const t = q('.gd-time'), left = Math.max(0, Date.parse(g.st.ends_at) - now()); if (left <= 0 && !g.running) { load(); } paint(); } }
+    setInterval(tick, 1000);
+    return { check, limit, arrived, talk, center, place, drawBall, get inside(){ return g.inside; }, get running(){ return g.running; }, get rust(){ return g.rust; }, set rust(v){ g.rust = v; },
+      reset(){ leaveZone(); g.st = null; }, _g: g };
+  })();
+
+  // ----- salvar a posição (x em pixels, y = 99 marca o mapa lateral)
   function scheduleSave(){ clearTimeout(T.saveT); T.saveT = setTimeout(save, 2500); }
   async function save(){
     clearTimeout(T.saveT); if (!Rank.me) return;
     T.dirty = false;
-    const o = Z && Z !== M && T.out ? { x: T.out.x, y: T.out.y, dir: 0 } : { x: T.x, y: T.y, dir: T.dir };   // dentro de um prédio, guarda a porta
+    const x = Math.round(Math.max(10, Math.min(MAPW - 40, T.x)));
+    const o = { x, y: 99, dir: T.dir };
     store.set(lkey(), JSON.stringify({ ...o, skin: T.skin }));
     if (online()) { try { await Rank.rpc('pokehub_town_save', { ...ids(), p_x: o.x, p_y: o.y, p_dir: o.dir, p_skin: T.skin }); } catch (e) { console.warn('mapa', e.message); } }
   }
   async function load(){
     let d = null;
     if (online()) { try { d = one(await Rank.rpc('pokehub_town_state', ids())); } catch (e) { console.warn('mapa', e.message); } }
-    if (!d) { try { d = JSON.parse(store.get(lkey()) || 'null'); } catch (e) {} }
-    Z = M; T.room = null;
-    if (d && okSpot(d.x, d.y)) { T.x = d.x; T.y = d.y; T.dir = (d.dir | 0) % 4; } else { [T.x, T.y] = START; T.dir = 0; }
+    if (!d || d.y !== 99) { try { const l2 = JSON.parse(store.get(lkey()) || 'null'); if (l2 && l2.y === 99) d = l2; else if (!d || d.y !== 99) d = null; } catch (e) {} }
+    T.x = d && d.y === 99 && d.x >= 10 && d.x <= MAPW - 40 ? d.x : START_X; T.dir = d && d.dir === 2 ? 2 : 3;
     T.skin = d && d.skin != null ? (d.skin | 0) % SKINS : 0;
-    T.loaded = true;
+    T.cam = T.x - 120; T.loaded = true;
   }
 
-  // ----- grama alta do mapa (v9): moitas em pixel art desenhadas no código, 2 fileiras de tufos por tile
-  // (a de trás fica atrás do personagem, a da frente esconde as pernas), balançam com o vento, abrem quando você pisa
-  // e tremem sozinhas de vez em quando. Arte: 16 x 22 px (6 px passam do tile para cima).
-  const GRASS = (() => {
-    const PAL = { back: ['#1d4a2c', '#2b6b37', '#3f8a3e', '#5aa848'], front: ['#1b4529', '#33803b', '#4fa346', '#7cc85a', '#b5e57c'] };
-    const C = new Map(), hit = new Map(); let rust = null, nextR = 2;
-    // um tufo: 3 a 4 folhas pontudas saindo da mesma base
-    function blades(v, row){
-      const R = World.rnd(v * 131 + row * 17 + 5), out = [], base = row ? 21 : 13, n = row ? 3 : 3, x0 = row ? 0 : 2.5;
-      for (let c = 0; c < n; c++) {
-        const cx = x0 + 2.7 + c * (16 / n) + (R() - .5) * 1.2;
-        for (const [dx, lean, hg] of [[-1.6, -2.2, 6 + R() * 2], [0, (R() - .5) * 1.2, 9 + R() * 2], [1.6, 2.2, 6 + R() * 2], [R() < .5 ? -.6 : .6, (R() - .5) * 3, 7 + R() * 2]])
-          out.push({ x: cx + dx * .6, lean, hg: Math.round(row ? hg : hg - 1), base, side: Math.sign(cx - 8) || 1 });
-      }
-      return out;
-    }
-    // mode: 0 normal, 1 pisada (abre para os lados e abaixa), 2 tremendo; amp = vento em pixels no topo
-    function frame(v, row, amp, mode){
-      const key = v + '|' + row + '|' + amp + '|' + mode; let cv = C.get(key); if (cv) return cv;
-      const W = 18, H = 22, on = new Int8Array(W * H).fill(-1), P = row ? PAL.front : PAL.back;
-      for (const b of blades(v, row)) {
-        const hg = mode === 1 ? Math.max(3, b.hg - 3) : b.hg, push = mode === 1 ? b.side * 2.5 : 0;
-        for (let y = 0; y < hg; y++) {
-          const f = y / hg, x = Math.round(1 + b.x + (b.lean + amp + push) * f * f), yy = b.base - y;
-          const tone = y >= hg - 1 ? P.length - 1 : f > .6 ? P.length - 2 : f > .25 ? P.length - 3 : 1;
-          const wide = y < hg * .45 ? 1 : 0;
-          for (let k = 0; k <= wide; k++) { const xx = x + k; if (xx >= 0 && xx < W && yy >= 0) on[yy * W + xx] = Math.max(on[yy * W + xx], k ? Math.max(1, tone - 1) : tone); }
-        }
-      }
-      cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const q = on[y * W + x];
-        if (q >= 0) { c.fillStyle = P[q]; c.fillRect(x, y, 1, 1); }
-        else if ((x > 0 && on[y * W + x - 1] >= 0) || (x < W - 1 && on[y * W + x + 1] >= 0) || (y < H - 1 && on[(y + 1) * W + x] >= 0)) { c.fillStyle = P[0]; c.fillRect(x, y, 1, 1); }
-      }
-      C.set(key, cv); return cv;
-    }
-    const vOf = i => (i * 7 + (i >> 3)) % 5;
-    function state(i, t, X, Y){
-      const h = hit.get(i); if (h != null && t - h < .45) return [0, 1];
-      if (rust && rust.i === i && t - rust.t < 1) return [(Math.floor(t * 16) & 1) ? 1 : -1, 2];
-      const w = Math.sin(t * 1.7 + X * .045 + Y * .02) + Math.sin(t * .63 + X * .011) * .6;
-      return [w > .9 ? 1 : w < -.9 ? -1 : 0, 0];
-    }
-    function list(Z){ if (!Z.tallList) { Z.tallList = []; for (let i = 0; i < Z.w * Z.h; i++) if (Z.kind[i] === 1) Z.tallList.push(i); } return Z.tallList; }
-    // as duas fileiras de todos os tiles visíveis (antes das pessoas)
-    function drawAll(l, Z, ix, iy, t, V){
-      const L = list(Z); if (!L.length) return;
-      if ((nextR -= 1 / 60) <= 0) { nextR = 1.5 + Math.random() * 3; const c = L.filter(i => { const X = (i % Z.w) * TS, Y = ((i / Z.w) | 0) * TS; return X > V.x && X < V.x + V.w - 16 && Y > V.y && Y < V.y + V.h - 16; }); if (c.length) rust = { i: c[Math.floor(Math.random() * c.length)], t }; }
-      for (const i of L) {
-        const X = (i % Z.w) * TS, Y = ((i / Z.w) | 0) * TS; if (X < V.x - 18 || X > V.x + V.w || Y < V.y - 8 || Y > V.y + V.h + 8) continue;
-        const [a, m] = state(i, t, X, Y), v = vOf(i);
-        l.drawImage(frame(v, 0, a, m), X - 1 - ix, Y - 6 - iy);
-        l.drawImage(frame(v, 1, a, m), X - 1 - ix, Y - 6 - iy);
-      }
-    }
-    // a fileira da frente de novo, por cima das pernas de quem está no tile
-    function front(l, Z, i, ix, iy, t){ const X = (i % Z.w) * TS, Y = ((i / Z.w) | 0) * TS, [a, m] = state(i, t, X, Y); l.drawImage(frame(vOf(i), 1, a, m), X - 1 - ix, Y - 6 - iy); }
-    return { drawAll, front, step: (i, t) => hit.set(i, t), shake: (i, t) => { rust = { i, t }; } };
-  })();
-  // ----- personagens do mapa (v9): arte do PixelLab no tamanho do mapa (o jogador tem ~20 px, um pouco mais que 1 tile)
-  // assets/pixellab/treinador.png: 4 linhas (frente, esquerda, direita, costas) x 5 quadros (parado + 4 do andar), células 23x23,
-  // pés na linha 20. "Trocar visual" troca as cores da roupa no código (o boné, a jaqueta e a mochila mudam de tom; pele e cabelo ficam).
-  // assets/pixellab/moradores.png: 8 moradores de frente, células 16x18 (pés na base).
-  const PIX = (() => {
-    const P = { ok: false, tr: null, np: null, skins: [] }, C = 23, NW = 16, NH = 18;
-    const load = src => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
-    Promise.all([load('assets/pixellab/treinador.png'), load('assets/pixellab/moradores.png')]).then(([a, b]) => { if (a && b) { P.tr = a; P.np = b; P.ok = true; } });
-    const HUE = [0, 130, 205, 280, 45, 320];
-    function skin(k){
-      if (!k || !P.ok) return P.tr;
-      if (P.skins[k]) return P.skins[k];
-      const cv = document.createElement('canvas'); cv.width = P.tr.width; cv.height = P.tr.height; const c = cv.getContext('2d'); c.drawImage(P.tr, 0, 0);
-      const im = c.getImageData(0, 0, cv.width, cv.height), d = im.data;
-      for (let i = 0; i < d.length; i += 4) {
-        if (!d[i + 3]) continue;
-        const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dd = mx - mn;
-        if (dd < .18) continue;                                         // cinzas, branco, preto e cabelo ficam
-        const sat = dd / (1 - Math.abs(2 * l - 1));
-        let h = mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4; h *= 60; if (h < 0) h += 360;
-        if (h > 8 && h < 44 && l > .45) continue;                          // pele (tons claros de laranja)
-        h = (h + HUE[k]) % 360;
-        const q = (1 - Math.abs(2 * l - 1)) * sat, x = q * (1 - Math.abs((h / 60) % 2 - 1)), m = l - q / 2;
-        const [R, G, B] = h < 60 ? [q, x, 0] : h < 120 ? [x, q, 0] : h < 180 ? [0, q, x] : h < 240 ? [0, x, q] : h < 300 ? [x, 0, q] : [q, 0, x];
-        d[i] = (R + m) * 255; d[i + 1] = (G + m) * 255; d[i + 2] = (B + m) * 255;
-      }
-      c.putImageData(im, 0, 0); P.skins[k] = cv; return cv;
-    }
-    // jogador: dir 0 baixo, 1 cima, 2 esquerda, 3 direita; fr = -1 parado ou 0-3 do andar
-    function player(l, x, y, dir, fr, k){
-      if (!P.ok) return false;
-      const row = [0, 3, 1, 2][dir], col = fr < 0 ? 0 : 1 + fr;
-      l.drawImage(skin(k), col * C, row * C, C, C, x - 4, y - 5, C, C); return true;
-    }
-    // morador i (0-7), com "respiração" de 1 px de vez em quando
-    function npc(l, i, x, y, t, ph){
-      if (!P.ok) return false;
-      const up = Math.floor((t * 1000 + (ph || 0)) / 1100) % 3 === 0 ? 1 : 0;
-      l.drawImage(P.np, i * NW, 0, NW, NH - 4, x, y - 2 + up, NW, NH - 4);
-      l.drawImage(P.np, i * NW, NH - 4, NW, 4, x, y + NH - 6, NW, 4); return true;
-    }
-    return { player, npc, get ok(){ return P.ok; } };
-  })();
-  // quem é quem: nome do personagem (o mesmo do retrato na conversa) -> morador do PixelLab
-  // 0 rapaz de chapéu, 1 senhor de terno, 2 enfermeira, 3 professor, 4 moça de vestido verde, 5 vovô de bengala, 6 moça de avental, 7 policial
-  const NPC_ART = { backpacker: 0, pokemonrangerf: 0, youngster: 0, acetrainer: 0, brock: 0, leaguestaff: 1, leaguestafff: 1, koga: 1, nurse: 2, oak: 3,
-    picnicker: 4, acetrainerf: 4, misty: 4, erika: 4, roxanne: 4, teacher: 5, blaine: 5, clerk: 6, 'mom-johto': 6, sabrina: 6, policeman: 7, ltsurge: 7 };
-  const npcArt = f => NPC_ART[f] != null ? NPC_ART[f] : 0;
-  const LIGA_GUARD = { ph: 300 };
-  // ----- desenho por quadro
-  function drawChar(c, skin, dir, fr, x, y, s){
-    const col = dir === 0 ? 1 : dir === 1 ? 2 : 0, row = skin * 3 + fr;
-    if (dir === 3) { c.save(); c.translate(x + TS * s, y); c.scale(-1, 1); c.drawImage(IMG.chars, col * TS, row * TS, TS, TS, 0, 0, TS * s, TS * s); c.restore(); }
-    else c.drawImage(IMG.chars, col * TS, row * TS, TS, TS, x, y, TS * s, TS * s);
-  }
-  // tudo é desenhado num canvas em pixels de arte (World.layer) e ampliado no fim com escala inteira;
-  // a fração da câmera vira um deslocamento do canvas final, então a rolagem continua suave
-  function draw(t){
-    const cv = $('#twcv'), c = cv.getContext('2d'), s = T.s, vw = cv.width / s, vh = cv.height / s, wt = World.t;
-    let px = T.x * TS, py = T.y * TS;
-    if (T.mv) { px = (T.mv.fx + (T.mv.tx - T.mv.fx) * T.mv.p) * TS; py = (T.mv.fy + (T.mv.ty - T.mv.fy) * T.mv.p) * TS; }
-    const fit = (p, v, m) => m <= v ? (m - v) / 2 : Math.max(0, Math.min(m - v, p - v / 2));
-    let cx = fit(px + TS / 2, vw, Z.w * TS), cy = fit(py + TS / 2, vh, Z.h * TS);
-    cx = Math.round(cx * s) / s; cy = Math.round(cy * s) / s;
-    const ix = Math.floor(cx), iy = Math.floor(cy), LW = Math.ceil(vw) + 2, LH = Math.ceil(vh) + 2;
-    const L = World.layer(LW, LH), l = L.getContext('2d'), V = { x: ix, y: iy, w: LW, h: LH }; T.view = V;
-    l.imageSmoothingEnabled = false; l.globalAlpha = 1; l.globalCompositeOperation = 'source-over';
-    l.fillStyle = Z.outdoor ? '#244a33' : '#1b1420'; l.fillRect(0, 0, LW, LH);
-    l.drawImage(Z.cv, -ix, -iy);
-    const rx = v => Math.round(v - ix), ry = v => Math.round(v - iy);
-    if (Z.outdoor && PL.ok) { World.drawWater(l, Z, ix, iy, wt); PL.drawWater(l, Z, ix, iy, wt); }
-    else if (Z.outdoor) { World.drawWater(l, Z, ix, iy, wt); World.drawPlants(l, Z, ix, iy, wt, V); }
-    if (Z.outdoor) GRASS.drawAll(l, Z, ix, iy, wt, V);
-    // sombra macia embaixo de quem anda
-    const shadow = (x, y) => { l.fillStyle = 'rgba(30,20,40,.26)'; l.fillRect(rx(x + 3), ry(y + 13), 10, 2); l.fillRect(rx(x + 4), ry(y + 15), 8, 1); };
-    // objetos com profundidade: árvores, arbustos, pedras e pessoas, ordenados pela base
-    const E = [], inView = (x, y, a, b) => x + a > ix && x - a < ix + LW && y > iy && y - b < iy + LH;
-    if (Z.outdoor) {
-      for (const tr of Z.trees) if (inView(tr.px, tr.py + 4, 34, 64)) E.push([tr.py, 0, tr]);
-      for (const b of Z.bushes) if (inView(b.px, b.py, 14, 20)) E.push([b.py, 1, b]);
-      for (const r of Z.rocks) if (inView(r.px, r.py, 14, 20)) E.push([r.py, 2, r]);
-    }
-    for (const n of Z.npcs) E.push([n.y * TS + 14, 3, n]);
-    if (Z === M) { const g = guardAt(); E.push([g[1] * TS + 14, 4, g]); }
-    E.push([py + 14.5, 5, null]);
-    E.sort((a, b) => a[0] - b[0]);
-    const fr = T.mv && T.mv.p < .55 ? 1 + T.stepN : 0;
-    const gx = T.mv ? (T.mv.p < .5 ? T.mv.fx : T.mv.tx) : T.x, gy = T.mv ? (T.mv.p < .5 ? T.mv.fy : T.mv.ty) : T.y;
-    for (const [, k, o] of E) {
-      if (k === 0 && PL.ok) { const B = PL.treeBox(o), behind = py + 14 < o.py && Math.abs(px + 8 - o.px) < B.cw + 4 && py + 16 > o.py - B.top + 4; PL.drawTree(l, o, ix, iy, wt, behind); }
-      else if (k === 1 && PL.ok) PL.drawBush(l, o, ix, iy, wt);
-      else if (k === 2 && PL.ok) PL.drawRock(l, o, ix, iy, Z);
-      else if (k === 0) { const TT = World.makeTree(o.k, o.v), behind = py + 14 < o.py && Math.abs(px + 8 - o.px) < TT.cw + 4 && py + 16 > o.py - TT.ay + 4; World.drawTree(l, o, ix, iy, wt, behind); }
-      else if (k === 1) { const B = World.bush(o.v); l.drawImage(B.img, rx(o.px - B.ax), ry(o.py - B.ay)); }
-      else if (k === 2) { const R = World.rock(o.v, o.big); l.drawImage(R.img, rx(o.px - R.ax), ry(o.py - R.ay)); }
-      else if (k === 3) { shadow(o.x * TS, o.y * TS); if (o.face && PIX.npc(l, npcArt(o.face), rx(o.x * TS), ry(o.y * TS), wt, o.ph)) {} else if (o.skin != null) drawChar(l, o.skin, o.dir, 0, rx(o.x * TS), ry(o.y * TS - 2), 1); else blit(l, o.spr[0], o.spr[1], o.spr[2], rx(o.x * TS), ry(o.y * TS), 1); }
-      else if (k === 4 && (shadow(o[0] * TS, o[1] * TS), PIX.npc(l, 7, rx(o[0] * TS), ry(o[1] * TS), wt, LIGA_GUARD.ph))) {}
-      else if (k === 4) l.drawImage(IMG.city, 1 * TS, 10 * TS, TS, TS, rx(o[0] * TS), ry(o[1] * TS), TS, TS);
-      else {
-        shadow(px, py); if (!PIX.player(l, rx(px), ry(py), T.dir, T.mv ? (T.stepN * 2 + (T.mv.p < .5 ? 0 : 1)) % 4 : -1, T.skin)) drawChar(l, T.skin, T.dir, fr, rx(px), ry(py - 2), 1);
-        if (Z.outdoor && Z.kind[idx(gx, gy)] === 1) GRASS.front(l, Z, idx(gx, gy), ix, iy, wt);   // pernas escondidas na grama alta
-      }
-    }
-    if (T.door) { const k = Math.min(1, (t - T.door.t) / 160); l.fillStyle = '#1b1420'; l.fillRect(rx(T.door.x * TS + 3), ry(T.door.y * TS + 3 + 11 * (1 - k)), 10, Math.round(11 * k)); }
-    if (Z.outdoor) World.drawParticles(l, ix, iy, wt);
-    // seta piscando perto da saída (salas e bosque)
-    if (Z !== M && Math.abs(T.x - Z.exit[0]) + Math.abs(T.y - Z.exit[1]) <= 2 && !T.mv) {
-      const b = Math.floor(t / 400) % 2, up = Z.exitDir === 1; l.fillStyle = '#ffd34d'; const ax = rx(Z.exit[0] * TS + 5 + (up ? 8 : 0)), ay = ry(Z.exit[1] * TS + (up ? 8 - b : 4 + b));
-      if (up) { l.fillRect(ax + 2, ay, 2, 2); l.fillRect(ax + 1, ay + 2, 4, 2); l.fillRect(ax, ay + 4, 6, 2); } else { l.fillRect(ax, ay, 6, 2); l.fillRect(ax + 1, ay + 2, 4, 2); l.fillRect(ax + 2, ay + 4, 2, 2); }
-    }
-    if (Z.outdoor) World.drawLight(l, Z, ix, iy, wt, V, World.env.night > .5 ? [[px + 8, py + 8, 20, '#8a7a58']] : []);
-    // "!" do encontro
-    if (T.bang && t - T.bang < 900) {
-      const bx = rx(px + 4), by = ry(py - 16);
-      l.fillStyle = '#3f2631'; l.fillRect(bx - 1, by - 1, 10, 13); l.fillStyle = '#fff'; l.fillRect(bx, by, 8, 11);
-      l.fillStyle = '#d6312b'; l.fillRect(bx + 3, by + 1, 2, 6); l.fillRect(bx + 3, by + 8, 2, 2);
-    }
-    c.imageSmoothingEnabled = false;
-    c.fillStyle = '#1b1420'; c.fillRect(0, 0, cv.width, cv.height);
-    c.drawImage(L, Math.round((ix - cx) * s), Math.round((iy - cy) * s), LW * s, LH * s);
-    const X = v => Math.round((v - cx) * s), Y = v => Math.round((v - cy) * s);
-    // aviso rápido (passo do ovo)
-    if (T.pop) {
-      const k = (t - T.pop.t) / 1600; if (k > 1) T.pop = null;
-      else { c.font = `${Math.max(8, 4 * s)}px ${getComputedStyle(document.body).getPropertyValue('--f-pix') || 'monospace'}`; c.textAlign = 'center';
-        const tx = X(px + 8), ty = Y(py - 6 - k * 10); c.fillStyle = '#3f2631'; c.fillText(T.pop.txt, tx + Math.max(1, s / 2), ty + Math.max(1, s / 2)); c.fillStyle = '#ffd34d'; c.fillText(T.pop.txt, tx, ty); }
-    }
-  }
   function frame(t){
     if (!T.active) return;
     T.raf = requestAnimationFrame(frame);
-    const dt = Math.min(.05, Math.max(0, (t - (T.lastT || t)) / 1000)); T.lastT = t;
+    const dt = Math.min(.05, Math.max(0, (t - (T.lastT || t)) / 1000)); T.lastT = t; T.dt = dt;
     try {
-      if (T.mv) { const p = Math.min(1, (t - T.mv.t0) / T.mv.dur); T.mv.p = p; if (p >= 1) { T.x = T.mv.tx; T.y = T.mv.ty; T.mv = null; arrive(); } }
-      if (!T.mv && !T.dlg && !T.busy && T.keys.length) tryMove(T.keys[T.keys.length - 1], t);
-      World.update(reduced ? dt * .5 : dt, Z, T.view || { x: 0, y: 0, w: 200, h: 200 });
+      update(dt, t);
+      if ((T.hudT = (T.hudT || 0) - dt) <= 0) { T.hudT = .5; hud(); }
+      World.update(reduced ? dt * .5 : dt, { outdoor: false }, { x: 0, y: 0, w: 1, h: 1 });
       draw(t);
     } catch (e) { console.error('mapa', e); }
   }
@@ -778,17 +816,22 @@ const Town = (() => {
     const full = !!st.closest('.gfs');
     const h = full ? Math.max(200, st.clientHeight) : Math.round(Math.max(240, Math.min(window.innerHeight * (coarse ? .5 : .66), w * (coarse ? 1 : .62), 640)));
     cv.style.height = full ? '' : h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-    T.s = Math.max(2, Math.round(Math.min(cv.width / ((coarse ? 11 : 15) * TS), cv.height / ((coarse ? 9 : 11) * TS))));
+    // altura do mundo entre ~150 e ~210 pixels da arte (escala inteira); no celular em pé, um pouco mais perto
+    T.s = Math.max(2, Math.round(Math.min(cv.height / (coarse ? 150 : 175), cv.width / (coarse ? 200 : 260))));
+    // no celular em tela cheia o direcional fica por cima do canvas: a rua sobe para ficar acima dele
+    const pad = $('#twpad'), sr = st.getBoundingClientRect(), pr = pad && pad.offsetParent ? pad.getBoundingClientRect() : null;
+    const over = pr && pr.height && pr.top < sr.bottom && pr.bottom > sr.top ? sr.bottom - pr.top : 0;
+    T.inset = Math.max(0, Math.round(over * dpr / T.s) - 20);
   }
   function hud(){
-    const place = Z && Z !== M ? Z.name : T.y <= 9 ? 'PLANALTO DA LIGA' : M && M.kind[idx(T.x, T.y)] === 1 ? 'GRAMA ALTA' : 'VILA AURORA';
-    $('#twplace').textContent = place;
+    const z = zone(T.x), gi = W.blds.find(b => b.gym && Math.abs(b.x - T.x) < 50);
+    $('#twplace').textContent = z === 'garden' ? 'JARDIM' : inGrass(T.x) ? 'GRAMA ALTA' : z === 'route' ? 'ROTA 1' : gi ? 'RUA DOS GINASIOS' : T.x > 1640 ? 'LIGA POKEMON' : 'VILA AURORA';
     $('#twstat').textContent = `INSIGNIAS ${Gym.count}/8${Egg.hud()}`;
   }
 
-  // ----- controles
-  const KEYS = { ArrowDown: 0, s: 0, S: 0, ArrowUp: 1, w: 1, W: 1, ArrowLeft: 2, a: 2, A: 2, ArrowRight: 3, d: 3, D: 3 };
-  const pressDir = d => { if (!T.keys.includes(d)) T.keys.push(d); if (!T.mv && T.dir !== d && !T.dlg) T.hold = performance.now() + 110; };
+  // ----- controles: ◀ ▶ andam, ▲ (ou A) entra / fala
+  const KEYS = { ArrowLeft: 2, a: 2, A: 2, ArrowRight: 3, d: 3, D: 3, ArrowUp: 1, w: 1, W: 1, ArrowDown: 0, s: 0, S: 0 };
+  const pressDir = d => { if (d === 1) { interact(); return; } if (d === 0) return; T.auto = null; if (!T.keys.includes(d)) T.keys.push(d); };
   const releaseDir = d => { T.keys = T.keys.filter(k => k !== d); };
   document.addEventListener('keydown', e => {
     if (!T.active || e.target.closest('input,select,textarea,.modal')) return;
@@ -800,7 +843,6 @@ const Town = (() => {
   document.addEventListener('keyup', e => { if (e.key in KEYS) releaseDir(KEYS[e.key]); if (e.key === 'Shift' || e.key === 'x' || e.key === 'X') T.run = false; });
   window.addEventListener('blur', () => { T.keys = []; T.run = false; });
   window.addEventListener('resize', () => { if (T.active) resize(); });
-  // direcional na tela: o dedo pode deslizar entre as direções
   const dpad = $('#twdpad');
   function padDir(e){
     const r = dpad.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
@@ -823,32 +865,30 @@ const Town = (() => {
   $('#twcv').addEventListener('click', () => { if (T.dlg && !T.dlg.ask) next(); });
   $('#twskin').addEventListener('click', () => { T.skin = (T.skin + 1) % SKINS; Music.blip(880, .05); save(); });
   $('#twhelp').addEventListener('click', intro);
-  function intro(){ say(['Bem-vindo à VILA AURORA!', 'Ande com as setas ou WASD (no celular, com o direcional). Segure Shift ou B para correr.', 'A, Enter ou Espaço: falar com as pessoas e ler placas. Para entrar num prédio, ande até a porta. Lá dentro, fale com quem está no balcão.', 'Na grama alta aparecem Pokémon selvagens. A cada 25 passos, o seu ovo ganha 1 passo (até 10 por dia).']); }
+  function intro(){ say(['Bem-vindo à VILA AURORA!', 'A cidade agora é uma rua só: ande para a direita (▶) para seguir e para a esquerda (◀) para voltar. Segure Shift ou B para correr.', 'Pare na frente de uma porta ou de uma pessoa e aperte ▲, A, Enter ou Espaço para entrar ou falar.', 'Na grama alta da Rota 1 aparecem Pokémon selvagens. No fim da rua fica o JARDIM: o seu time de batalha luta sozinho e captura Pokémon para você.']); }
 
   async function enter(){
-    T.active = true; T.keys = []; T.mv = null; T.busy = false; T.dlg = null; showMsg(null);
+    T.active = true; T.keys = []; T.busy = false; T.dlg = null; T.auto = null; showMsg(null);
     resize();
-    if (!M) M = build();
-    if (!Z) Z = M;
     try { await loadImgs(); } catch (e) { showMsg('Não foi possível carregar a arte do mapa. Recarregue a página.'); return; }
-    if (!M.cv) renderStatic();
     if (!T.loaded) await load();
     if (!T.active) return;
-    if (Z !== M && !Z.cv) { if (Z.outdoor) renderOutdoor(Z); else renderRoom(Z); }
     T.cool = 3; hud();
-    cancelAnimationFrame(T.raf); T.raf = requestAnimationFrame(frame);
+    cancelAnimationFrame(T.raf); T.lastT = 0; T.raf = requestAnimationFrame(frame);
+    setTimeout(() => { if (T.active) resize(); }, 350);
     const back = T.back; T.back = false;
     if (back) { const f = $('#twflash'); f.style.background = '#000'; f.style.opacity = 1; f.hidden = false; await dark(false); }
     else { $('#twflash').hidden = true; }
-    if (!store.get('pokehub-town-hello')) { store.set('pokehub-town-hello', '1'); intro(); }
+    G.check();
+    if (!store.get('pokehub-town-hello-v10')) { store.set('pokehub-town-hello-v10', '1'); intro(); }
   }
   function leave(){
     if (!T.active) return;
-    T.active = false; cancelAnimationFrame(T.raf); T.keys = []; T.run = false; padSet(null); T.mv = null; T.dlg = null; T.door = null;
+    T.active = false; cancelAnimationFrame(T.raf); T.keys = []; T.run = false; padSet(null); T.dlg = null; T.auto = null;
+    G.reset();
     if (T.dirty) save();
   }
-  Rank.onProfile(() => { T.loaded = false; });
-  return { enter, leave, hud, get map(){ return M; }, get from(){ return T.from; }, set from(v){ T.from = v; }, goBack, room: id => { const b = M && M.blds.find(x => x.id === id); return b ? goRoom(b) : null; }, get state(){ return { x: T.x, y: T.y, dir: T.dir, skin: T.skin, busy: T.busy, dlg: !!T.dlg }; }, _t: T, _enc: () => encounter() };
+  Rank.onProfile(() => { T.loaded = false; G.reset(); });
+  return { enter, leave, hud, get from(){ return T.from; }, set from(v){ T.from = v; }, goBack,
+    get state(){ return { x: T.x, dir: T.dir, skin: T.skin, busy: T.busy, dlg: !!T.dlg, garden: G.inside }; }, _t: T, _g: G._g, _enc: () => encounter(), GX0, GSPOT };
 })();
-
-
