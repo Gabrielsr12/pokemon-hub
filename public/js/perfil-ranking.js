@@ -201,18 +201,27 @@ const Rank = (() => {
     const badges = GYMS.map((g, i) => { const on = safe(() => Gym.has(i + 1)); return `<span class="pp-badge${on ? ' on' : ''}" title="Insígnia ${esc(g.badge)} (${esc(g.leader)})">${badgeArt(i + 1, on)}<small>${esc(g.badge)}</small></span>`; }).join('');
     const titles = safe(() => League.titles);
     const pc = safe(() => Safari.catches.length), species = safe(() => Safari.count);
-    b.innerHTML = `<div class="pp-hero"><span class="pp-av">${avatarImg(me.avatar) || ''}</span><div><small>TREINADOR</small><h2>${esc(me.nickname)}</h2>
+    b.innerHTML = `<div class="pp-hero"><span class="pp-av">${avatarImg(me.avatar) || ''}</span><div><small>TREINADOR</small><h2>${esc(me.nickname)}</h2>${me.title ? `<span class="pp-title">${esc(me.title)}</span>` : ''}
         <button class="btn${needKey ? ' primary' : ''}" id="pedit">${needKey ? 'Criar chave de segurança' : 'Editar perfil'}</button></div></div>
       <div class="pp-stats pp-top">${stat('<i class="coin" aria-hidden="true"></i><span class="coinval">...</span>', 'PokéMoedas')}<span id="pppvp">${stat('...', 'Pontos de batalha')}${stat('-', 'Posição')}${stat('-', 'Vitórias / derrotas')}</span></div>
       ${sec(`INSÍGNIAS <span>${safe(() => Gym.count)}/8</span>`, `<div class="pp-badges">${badges}</div>`)}
       ${sec('LIGA POKÉMON', `<div class="pp-row"><span class="pp-cup">${CUP_ICO}</span><span>${titles ? `Campeão ${titles} ${titles > 1 ? 'vezes' : 'vez'}` : 'Ainda sem título. Vença os 8 ginásios para entrar na Liga.'}</span><button class="btn" id="pphall">Hall da Fama</button></div>`)}
+      ${online && me.secret ? sec('MISSÕES E CONQUISTAS', `<div class="pp-row"><span class="pp-cup">★</span><span>Missões do dia e da semana, metas da Pokédex e títulos para usar no perfil.</span><button class="btn" id="ppmiss">Abrir</button></div>`) : ''}
       ${sec('COLEÇÃO', `<div class="pp-stats">${stat(pc, 'Pokémon no PC')}${stat(species, 'espécies')}${stat(Math.max(seen.size, server && server.dex || 0), 'vistos na Pokédex')}</div>`)}
-      ${sec('RECORDES', `<div class="pp-stats">${stat(best('battle'), 'Batalha contra a CPU')}${stat(best('quiz'), 'Quem é? (sequência)')}${stat(best('fuga'), 'Safari fujão')}</div>`)}`;
+      ${sec('RECORDES', `<div class="pp-stats">${stat(best('battle'), 'Batalha contra a CPU')}${stat(best('quiz'), 'Quem é? (sequência)')}${stat(best('fuga'), 'Safari fujão')}<span id="pptower">${stat('-', 'Torre (andares)')}</span></div>`)}`;
     $('#pedit').addEventListener('click', () => { closePanel(); ask(null, true); });
     $('#pphall').addEventListener('click', () => openPanel('hall'));
+    const pm = $('#ppmiss'); if (pm) pm.addEventListener('click', () => { closePanel(); location.hash = 'missoes'; });
+    if (online && me.id) api(`pokehub_tower?select=best&profile_id=eq.${me.id}`).then(rows => { const t = $('#pptower'); if (t && rows && rows[0]) t.innerHTML = stat(rows[0].best, 'Torre (andares)'); }).catch(() => {});
     try { Market.paint(); } catch (e) {}
     const r = await myPvp(); const box = $('#pppvp'); if (!box || panel.hidden) return;
     box.innerHTML = stat(r ? r.rating : '-', 'Pontos de batalha') + stat(r && r.position ? r.position + 'º' : '-', 'Posição') + stat(r ? `${r.wins} / ${r.losses}` : '0 / 0', 'Vitórias / derrotas');
+  }
+  // título escolhido nas conquistas (migração 0023); fica guardado junto do perfil
+  function setTitle(t){
+    if (!me || (me.title || null) === (t || null)) return;
+    me.title = t || null; store.set('pokehub-profile', JSON.stringify(me));
+    if (!panel.hidden && panelView === 'me') drawProfile();
   }
   // pontos de batalha do treinador (duelos contra jogadores)
   async function myPvp(){
@@ -274,20 +283,19 @@ const Rank = (() => {
     if (!online) { box.innerHTML = '<div class="rnote">O ranking online aparece quando o site está publicado com o Supabase configurado (veja o README do projeto).</div>'; return; }
     box.innerHTML = '<div class="rnote">Carregando ranking...</div>';
     try {
-      const [rows, mine] = await Promise.all([
-        api('pokehub_pvp_board?select=profile_id,nickname,avatar,rating,wins,losses,species,shiny,position&order=rating.desc,wins.desc&limit=100'),
-        myPvp()]);
+      const q = c => api(`pokehub_pvp_board?select=profile_id,nickname,avatar,rating,wins,losses,species,shiny,position${c}&order=rating.desc,wins.desc&limit=100`);
+      const [rows, mine] = await Promise.all([q(',title').catch(() => q('')), myPvp()]);
       const team = r => (r.species || []).map((id, i) => S.front[id] ? `<img src="${(r.shiny || [])[i] && S.shiny[id] ? S.shiny[id] : S.front[id]}" alt="${esc((S.byId.get(id) || [0, ''])[1])}" loading="lazy">` : '').join('');
       const you = !me ? '' : `<div class="rk-you">${avatarImg(me.avatar) || ''}<span><b>${esc(me.nickname)}</b><small>${mine && mine.position ? `${mine.position}º lugar · ${mine.wins} V / ${mine.losses} D` : 'Você ainda não duelou. Registre um time e desafie outro treinador.'}</small></span>
         <span class="rk-pts num">${mine ? mine.rating : '-'}<small>pontos</small></span><button class="btn primary" id="rkduel">Duelar</button></div>`;
       box.innerHTML = you + (rows.length ? `<ol class="rlist">${rows.map(r => `<li class="${me && r.profile_id === me.id ? 'me' : ''}${r.position <= 3 ? ' top' + r.position : ''}">
           <span class="rpos num">${r.position}</span>${avatarImg(r.avatar) || '<span></span>'}
-          <span class="rnick">${esc(r.nickname)}<small>${r.wins} V · ${r.losses} D</small></span><span class="rteam">${team(r)}</span><span class="rscore num">${r.rating}</span></li>`).join('')}</ol>`
+          <span class="rnick">${esc(r.nickname)}${r.title ? `<small class="rtitle">${esc(r.title)}</small>` : ''}<small>${r.wins} V · ${r.losses} D</small></span><span class="rteam">${team(r)}</span><span class="rscore num">${r.rating}</span></li>`).join('')}</ol>`
         : '<div class="rnote">Ninguém duelou ainda. Registre seu time em Batalha › Amigos e seja o primeiro do ranking!</div>');
       const d = $('#rkduel'); if (d) d.addEventListener('click', () => { location.hash = 'amigos'; });
     } catch (e) { box.innerHTML = '<div class="rnote">Não foi possível carregar o ranking agora. Tente de novo em instantes. Se você administra o site, confira se a migração 0017 foi rodada no Supabase.</div>'; }
   }
 
-  return { get me(){ return me; }, ask, drawChip, submit, sawPokemon, drawRanking, online, api, rpc, setAvatar, best, myPvp, openPanel, onProfile: f => hooks.push(f) };
+  return { get me(){ return me; }, ask, drawChip, submit, sawPokemon, drawRanking, online, api, rpc, setAvatar, best, myPvp, openPanel, setTitle, onProfile: f => hooks.push(f) };
 })();
 

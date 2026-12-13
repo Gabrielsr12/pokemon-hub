@@ -416,6 +416,8 @@ const World = (() => {
   const Q = new URLSearchParams(location.search);
   function env(){
     const now = new Date(); let h = now.getHours() + now.getMinutes() / 60;
+    const ceu = (() => { try { return localStorage.getItem('pokehub-ceu'); } catch (e) { return null; } })();   // escolha do botão "Céu" do mapa
+    if (ceu === 'dia') h = 12; else if (ceu === 'tarde') h = 18.5; else if (ceu === 'noite') h = 22;
     if (Q.get('hora') != null) h = +Q.get('hora') % 24;
     let a = KEY[0], b = KEY[1]; for (let i = 0; i < KEY.length - 1; i++) if (h >= KEY[i][0] && h <= KEY[i + 1][0]){ a = KEY[i]; b = KEY[i + 1]; break; }
     const k = (h - a[0]) / Math.max(.001, b[0] - a[0]), tint = a[1].map((v, i) => Math.round(v + (b[1][i] - v) * k)), night = a[2] + (b[2] - a[2]) * k;

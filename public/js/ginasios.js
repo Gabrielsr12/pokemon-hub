@@ -107,12 +107,12 @@ const Gym = (() => {
   }
 
   // ----- telas: partida livre x mapa
-  function tabs(){ $('#bmfree').setAttribute('aria-selected', Y.mode === 'free'); $('#bmgym').setAttribute('aria-selected', Y.mode === 'gym'); $('#bmduel').setAttribute('aria-selected', Y.mode === 'duel'); }
-  function showBt(){ $('#gymmap').hidden = true; $('#duelview').hidden = true; $('#battleview .bt').hidden = false; }
+  function tabs(){ $('#bmfree').setAttribute('aria-selected', Y.mode === 'free'); $('#bmgym').setAttribute('aria-selected', Y.mode === 'gym'); $('#bmduel').setAttribute('aria-selected', Y.mode === 'duel'); $('#bmtower').setAttribute('aria-selected', Y.mode === 'tower'); }
+  function showBt(){ $('#gymmap').hidden = true; $('#duelview').hidden = true; $('#towerview').hidden = true; $('#battleview .bt').hidden = false; }
   function showMap(){
     Y.mode = 'gym'; tabs();
     if (location.hash !== '#ginasios') { history.replaceState(null, '', '#ginasios'); }
-    $('#battleview .bt').hidden = true; $('#duelview').hidden = true; $('#gymmap').hidden = false;
+    $('#battleview .bt').hidden = true; $('#duelview').hidden = true; $('#towerview').hidden = true; $('#gymmap').hidden = false;
     if (!Y.sel || Y.sel > 9) Y.sel = Math.min(9, count() + 1);
     drawMap(); if (!Y.loaded) load();
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -128,13 +128,17 @@ const Gym = (() => {
       if (B.duel && playing) return;
       Duel.show(); return;
     }
+    if (Y.mode === 'tower') {
+      if (B.tower && playing) return;
+      Tower.show(); return;
+    }
     showBt();
-    if (!B.started || B.gym || B.league || B.duel) { await whenIdle(); if (Y.mode !== 'free') return; B.gym = null; B.league = null; B.duel = null; newMatch(); }
+    if (!B.started || B.gym || B.league || B.duel || B.tower) { await whenIdle(); if (Y.mode !== 'free') return; B.gym = null; B.league = null; B.duel = null; B.tower = null; newMatch(); }
   }
   async function challenge(n){
     if (!isOpen(n)) { Music.fx('nope'); return; }
     await whenIdle();
-    B.gym = n; B.league = null; B.duel = null; Y.mode = 'gym'; tabs(); showBt(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
+    B.gym = n; B.league = null; B.duel = null; B.tower = null; Y.mode = 'gym'; tabs(); showBt(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
     newMatch();
   }
   $('#bmfree').addEventListener('click', () => { if (location.hash === '#batalha') { Y.mode = 'free'; enter(); } else location.hash = 'batalha'; });

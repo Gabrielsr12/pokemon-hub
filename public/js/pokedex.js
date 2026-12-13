@@ -87,6 +87,9 @@ function route(){
   if (h === 'batalha') { Gym.mode = 'free'; setMode('battle'); return; }
   if (h === 'ginasios') { Gym.mode = 'gym'; setMode('battle'); return; }
   if (h === 'amigos') { Gym.mode = 'duel'; setMode('battle'); return; }
+  if (h === 'torre') { Gym.mode = 'tower'; setMode('battle'); return; }
+  if (h === 'missoes') { setMode('missions'); return; }
+  if (h === 'trocas') { setMode('trade'); return; }
   if (h === 'ovo') { setMode('egg'); return; }
   if (h === 'ranking') { setMode('ranking'); return; }
   if (h === 'captura') { setMode('safari'); return; }

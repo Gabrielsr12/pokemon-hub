@@ -1,5 +1,5 @@
 // ---------- battle
-const B = { started:false, busy:false, phase:'idle', you:[], cpu:[], ay:null, ac:null, back:{}, item:null, bagOpen:false, gym:null, league:null, duel:null };
+const B = { started:false, busy:false, phase:'idle', you:[], cpu:[], ay:null, ac:null, back:{}, item:null, bagOpen:false, gym:null, league:null, duel:null, tower:null };
 // oponentes da batalha livre: classe de treinador (sprite do Showdown) e cenário sorteados a cada partida
 const FOES = [
   { spr: 'youngster', name: 'Jovem Léo' }, { spr: 'lass', name: 'Moça Bia' }, { spr: 'hiker', name: 'Montanhista Beto' },
@@ -8,9 +8,9 @@ const FOES = [
   { spr: 'blackbelt', name: 'Faixa-preta Kenji' }, { spr: 'beauty', name: 'Beldade Luna' }, { spr: 'psychic', name: 'Médium Caio' },
   { spr: 'scientist', name: 'Cientista Otto' }, { spr: 'sailor', name: 'Marinheiro Gil' }, { spr: 'gentleman', name: 'Cavalheiro Hugo' },
   { spr: 'pokemaniac', name: 'Pokémaníaco Nico' }, { spr: 'psychicf', name: 'Médium Sol' }, { spr: 'scientistf', name: 'Cientista Vera' }];
-const foe = () => B.gym ? `Líder ${GYMS[B.gym - 1].leader}` : B.league ? League.who(B.league.stage) : B.duel ? B.duel.nickname : B.foeT ? B.foeT.name : 'A CPU';
-const foeShort = () => B.gym ? GYMS[B.gym - 1].leader : B.league ? LEAGUE[B.league.stage - 1].name : B.duel ? B.duel.nickname : B.foeT ? B.foeT.name.split(' ').pop() : 'CPU';
-const foeSpr = () => B.gym ? GYMS[B.gym - 1].spr : B.league ? LEAGUE[B.league.stage - 1].spr : B.foeT ? B.foeT.spr : 'unknown';
+const foe = () => B.gym ? `Líder ${GYMS[B.gym - 1].leader}` : B.league ? League.who(B.league.stage) : B.duel ? B.duel.nickname : B.tower ? Tower.foeName() : B.foeT ? B.foeT.name : 'A CPU';
+const foeShort = () => B.gym ? GYMS[B.gym - 1].leader : B.league ? LEAGUE[B.league.stage - 1].name : B.duel ? B.duel.nickname : B.tower ? Tower.foeName().split(' ').pop() : B.foeT ? B.foeT.name.split(' ').pop() : 'CPU';
+const foeSpr = () => B.gym ? GYMS[B.gym - 1].spr : B.league ? LEAGUE[B.league.stage - 1].spr : B.tower ? Tower.foeSprite() : B.foeT ? B.foeT.spr : 'unknown';
 // imagem do oponente: sprite de treinador, ou o avatar do amigo no duelo
 const foeImg = cls => B.duel ? (avatarImg(B.duel.avatar, cls) || SPR.trainerImg('unknown', { cls })) : SPR.trainerImg(foeSpr(), { cls });
 const whenIdle = async () => { while (B.busy) await new Promise(r => setTimeout(r, 120)); };
@@ -154,17 +154,21 @@ async function newMatch(){
   B.started = true; B.busy = true; B.phase = 'idle'; B.ay = B.ac = null; B.item = null; B.bagOpen = false;
   ['#bmc', '#bmy', '#bhc', '#bhy'].forEach(s => $(s).hidden = true);
   $('#bfinal').hidden = true; $('#blog').innerHTML = ''; $('#bmoves').innerHTML = ''; say('Embaralhando as cartas…');
-  const g = B.gym ? GYMS[B.gym - 1] : null, L = B.league ? LEAGUE[B.league.stage - 1] : null, D = B.duel;
-  B.foeT = g || L || D ? null : FOES[Math.floor(Math.random() * FOES.length)];
+  const g = B.gym ? GYMS[B.gym - 1] : null, L = B.league ? LEAGUE[B.league.stage - 1] : null, D = B.duel, TW = B.tower;
+  B.foeT = g || L || D || TW ? null : FOES[Math.floor(Math.random() * FOES.length)];
   $('#bfoe').innerHTML = foeImg('foespr') + `<span>${esc(pixTxt(foeShort()))}</span>`;
-  SPR.setBg($('#bfield'), g ? 'assets/pixellab/fundo-ginasio.png' : L ? 'assets/pixellab/fundo-liga.png' : D ? 'assets/pixellab/fundo-captura.png' : 'assets/pixellab/fundo-batalha.png');
-  $('#bnew').textContent = g ? 'Mapa dos ginásios' : L ? 'Desistir da Liga' : D ? 'Voltar aos amigos' : 'Nova partida'; delete $('#bnew').dataset.armed;
+  SPR.setBg($('#bfield'), g ? 'assets/pixellab/fundo-ginasio.png' : L || (TW && Tower.boss(TW.floor)) ? 'assets/pixellab/fundo-liga.png' : D ? 'assets/pixellab/fundo-captura.png' : TW ? 'assets/pixellab/fundo-ginasio.png' : 'assets/pixellab/fundo-batalha.png');
+  $('#bnew').textContent = g ? 'Mapa dos ginásios' : L ? 'Desistir da Liga' : D ? 'Voltar aos amigos' : TW ? 'Desistir da Torre' : 'Nova partida'; delete $('#bnew').dataset.armed;
   let you, cpu, back;
   if (L) {
     // Liga: as mesmas 5 cartas nas 5 lutas, sem curar (a vida e os desmaios continuam)
     if (!B.league.you) B.league.you = await Promise.all(B.league.hand.map(id => fighter(id, League.YOU_LV)));
     const ci = League.team(B.league.stage, new Set(B.league.hand));
     [cpu, back] = await Promise.all([Promise.all(ci.map(id => fighter(id, L.lv))), getBack()]); you = B.league.you;
+  } else if (TW) {
+    // Torre: o time de batalha (curado a cada andar) contra a CPU do andar
+    const ex = new Set(TW.team.map(c => c.species)), ci = Tower.team(TW.floor, ex);
+    [you, cpu, back] = await Promise.all([Tower.fighters(), Promise.all(ci.map(id => fighter(id, Tower.cpuLv(TW.floor)))), getBack()]);
   } else if (D) {
     [you, cpu, back] = await Promise.all([Promise.all(D.my.map(id => fighter(id))), Promise.all(D.their.map(id => fighter(id))), getBack()]);
   } else {
@@ -172,11 +176,11 @@ async function newMatch(){
     [you, cpu, back] = await Promise.all([Promise.all(yi.map(id => fighter(id))), Promise.all(ci.map(id => fighter(id, cpuLv))), getBack()]);
   }
   B.you = you; B.cpu = cpu; B.back = back;
-  if (g) Gym.serverStart(B.gym); else if (L) League.stageStart(); else if (D) Duel.stageStart(); else Market.battleStart();
-  say(g ? `Ginásio ${B.gym}: o ${foe()} quer batalhar!` : L ? `${foe()} quer batalhar!` : D ? `Duelo: ${D.nickname} quer batalhar!` : 'Uma batalha vai começar!');
-  if (!reduced) await FX.intro({ cpu: foeImg('itr'), cpuName: g ? g.leader : L ? `${L.title} ${L.name}` : D ? D.nickname : B.foeT.name, you: Rank.me ? avatarImg(Rank.me.avatar, 'itr') : '', youName: Rank.me ? Rank.me.nickname : 'Você' });
+  if (g) Gym.serverStart(B.gym); else if (L) League.stageStart(); else if (D) Duel.stageStart(); else if (TW) Tower.stageStart(); else Market.battleStart();
+  say(g ? `Ginásio ${B.gym}: o ${foe()} quer batalhar!` : L ? `${foe()} quer batalhar!` : D ? `Duelo: ${D.nickname} quer batalhar!` : TW ? `Torre, andar ${TW.floor}: ${foe()} quer batalhar!` : 'Uma batalha vai começar!');
+  if (!reduced) await FX.intro({ cpu: foeImg('itr'), cpuName: g ? g.leader : L ? `${L.title} ${L.name}` : D ? D.nickname : TW ? foe() : B.foeT.name, you: Rank.me ? avatarImg(Rank.me.avatar, 'itr') : '', youName: Rank.me ? Rank.me.nickname : 'Você' });
   B.ac = B.cpu[Math.floor(Math.random() * B.cpu.length)]; say(`${foe()} mandou ${B.ac.name}!`); await sendOut('cpu', B.ac);
-  log(`<strong>${g ? `Ginásio ${B.gym} · ${esc(g.city)}!` : L ? `Liga Pokémon · luta ${B.league.stage} de 5!` : D ? `Duelo contra o time de ${esc(D.nickname)}!` : 'Nova partida!'}</strong> ${esc(foe())} mandou ${esc(B.ac.name)} para o campo.`);
+  log(`<strong>${g ? `Ginásio ${B.gym} · ${esc(g.city)}!` : L ? `Liga Pokémon · luta ${B.league.stage} de 5!` : D ? `Duelo contra o time de ${esc(D.nickname)}!` : TW ? `Torre de Batalha · andar ${TW.floor}${Tower.boss(TW.floor) ? ' · CHEFE' : ''}!` : 'Nova partida!'}</strong> ${esc(foe())} mandou ${esc(B.ac.name)} para o campo.`);
   if (L && B.league.stage > 1) log(`Seus Pokémon continuam com a vida da luta anterior: ${B.you.map(f => `${esc(f.name)} ${Math.max(0, f.hp)}/${f.max}`).join(' · ')}.`);
   say(`${foe()} mandou ${B.ac.name}! Escolha o seu Pokémon.`);
   B.busy = false; B.phase = 'pick'; drawAll();
@@ -188,6 +192,11 @@ $('#bnew').addEventListener('click', () => {
     const b = $('#bnew');
     if (B.phase !== 'over' && !b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Toque de novo para desistir'; setTimeout(() => { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = 'Desistir da Liga'; } }, 3500); return; }
     if (B.phase !== 'over') League.lost(); B.league = null; Gym.showMap();
+  }
+  else if (B.tower) {
+    const b = $('#bnew');
+    if (B.phase !== 'over' && !b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Toque de novo para desistir'; setTimeout(() => { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = 'Desistir da Torre'; } }, 3500); return; }
+    if (B.phase !== 'over') Tower.lost(); B.tower = null; Tower.show();
   }
   else if (B.duel) Duel.show();
   else newMatch();
@@ -261,6 +270,7 @@ function endMatch(won){
   const f = $('#bfinal'); f.hidden = false;
   if (B.league) return League.end(won, f);
   if (B.duel) return Duel.end(won, f);
+  if (B.tower) return Tower.end(won, f);
   const g = B.gym ? GYMS[B.gym - 1] : null, gi = B.gym;
   const msg = won ? [g ? `Você venceu o Líder ${g.leader}!` : 'Você venceu a partida!', 'var(--good)', `Você nocauteou os 5 Pokémon ${g ? 'do líder' : 'da CPU'} com ${alive(B.you).length} dos seus ainda de pé.`]
                   : [g ? `O Líder ${g.leader} venceu` : `${foe()} venceu a partida`, 'var(--bad)', `Todos os seus Pokémon desmaiaram. ${g ? 'O líder' : foe()} ainda tinha ${alive(B.cpu).length} de pé.`];

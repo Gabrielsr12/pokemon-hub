@@ -1,0 +1,134 @@
+// ---------- v11 (2026-12-13): Torre de Batalha (migração 0021)
+// Lutas seguidas contra a CPU com o time de batalha (o mesmo dos duelos e do Jardim). O time é curado entre os
+// andares; a CPU fica mais forte a cada um e a cada 10 andares vem um chefe. O banco confere a ordem e o tempo.
+const Tower = (() => {
+  const Q = { st: null, board: [], startAt: 0, loading: false };
+  const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
+  const ids = () => ({ p_profile: Rank.me.id, p_secret: Rank.me.secret });
+  const one = x => Array.isArray(x) ? x[0] : x;
+  const tot = r => r[4].reduce((a, b) => a + b, 0);
+  const nm = sid => (S.byId.get(sid) || [0, '#' + sid])[1];
+  // regras dos andares (iguais para todos; o banco só confere a ordem, o tempo e paga)
+  const size = f => f % 10 === 0 ? 5 : f < 5 ? 3 : f < 10 ? 4 : 5;
+  const cpuLv = f => Math.min(100, 44 + 2 * f);
+  const youLv = lv => 50 + Math.floor((lv || 5) / 4);
+  const boss = f => f % 10 === 0;
+  const coins = f => 10 + 2 * f;
+  const TFOES = FOES.concat([{ spr: 'veteran', name: 'Veterano Ivo' }, { spr: 'veteranf', name: 'Veterana Rita' }, { spr: 'cooltrainer', name: 'Ás Téo' }]);
+  const BOSSES = [{ spr: 'red', name: 'Mestre Rubro' }, { spr: 'blue', name: 'Mestre Azul' }, { spr: 'cynthia', name: 'Mestra Cíntia' }, { spr: 'steven', name: 'Mestre Pedro' }, { spr: 'lance', name: 'Mestre Lance' }];
+  const foeOf = f => boss(f) ? BOSSES[(f / 10 - 1) % BOSSES.length] : TFOES[(f * 7 + 3) % TFOES.length];
+  // time da CPU no andar f: atributos sobem com o andar; chefes usam lendários
+  function team(f, exclude){
+    const lo = Math.min(560, 280 + 12 * f), hi = lo + 140, B = boss(f);
+    const ok = r => !r[6].includes('F') && S.front[r[0]] && !exclude.has(r[0]) && (B || (!r[6].includes('L') && !r[6].includes('M')));
+    let pool = S.index.filter(r => ok(r) && tot(r) >= (B ? Math.max(500, lo) : lo) && tot(r) <= (B ? 720 : hi));
+    if (pool.length < 8) pool = S.index.filter(r => ok(r) && tot(r) >= 450);
+    const out = new Set();
+    for (let k = 0; out.size < size(f) && k < 400; k++) out.add(pool[Math.floor(Math.random() * pool.length)][0]);
+    return [...out];
+  }
+
+  // ----- tela da Torre (aba TORRE da Batalha)
+  async function load(){
+    if (!online()) return;
+    try { Q.st = one(await Rank.rpc('pokehub_tower_state', ids())); } catch (e) { Q.st = null; Q.err = e; }
+    try { Q.board = await Rank.api('pokehub_tower_board?select=profile_id,nickname,avatar,best,position,title&order=best.desc,best_at.asc&limit=30') || []; }
+    catch (e) { try { Q.board = await Rank.api('pokehub_tower_board?select=profile_id,nickname,avatar,best,position&order=best.desc&limit=30') || []; } catch (x) { Q.board = []; } }
+  }
+  async function show(){
+    Gym.mode = 'tower'; Gym.tabs();
+    if (location.hash !== '#torre') history.replaceState(null, '', '#torre');
+    $('#battleview .bt').hidden = true; $('#gymmap').hidden = true; $('#duelview').hidden = true; $('#towerview').hidden = false;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    const box = $('#tomy');
+    if (!online()) { box.innerHTML = '<div class="rnote">A Torre de Batalha precisa do servidor online (Supabase), porque usa o seu time de batalha salvo na conta.</div>'; $('#toboard').innerHTML = ''; return; }
+    box.innerHTML = '<div class="rnote">Carregando a Torre...</div>';
+    await Duel.loadTeam?.();
+    await load(); draw();
+  }
+  function draw(){
+    const box = $('#tomy'), st = Q.st;
+    if (!st) { box.innerHTML = `<div class="rnote">${/function|404|PGRST202/i.test(String(Q.err && Q.err.message)) ? 'O servidor ainda não tem a Torre (falta rodar a migração 0021 no Supabase).' : 'Sem conexão com o servidor.'}</div>`; return; }
+    const t = Duel.team, full = t && (t.catches || []).length === 5;
+    const lv = id => { const c = Safari.catches.find(k => k.id === id); return c && c.level != null ? c.level : null; };
+    const slots = full ? t.species.map((s, i) => { const L = lv(t.catches[i]); return `<span class="du-slot${t.shiny[i] ? ' sh' : ''}"><img src="${(t.shiny[i] && S.shiny[s]) || S.front[s] || ''}" alt="${esc(nm(s))}" title="${esc(nm(s))}">${L != null ? `<b class="to-lv">${youLv(L)}</b>` : ''}</span>`; }).join('')
+      : Array.from({ length: 5 }, () => '<span class="du-slot empty">?</span>').join('');
+    const open = st.floor > 0;
+    box.innerHTML = `<div class="du-card to-card"><div class="to-floors"><div><small>RECORDE</small><b class="num">${st.best}</b><small>andar${st.best === 1 ? '' : 'es'}</small></div>
+        <div><small>HOJE</small><b class="num">${st.coins_today}</b><small>de 600 moedas</small></div></div>
+      <div class="du-slots">${slots}</div>
+      <div class="to-go">${full ? `<button class="btn primary" id="tostart">${open ? `Continuar no andar ${st.floor}` : 'Começar no andar 1'}</button>${open ? '<button class="btn" id="torestart">Recomeçar do 1</button>' : ''}` : '<button class="btn primary" id="toteam">Montar o time</button>'}</div></div>
+      ${full ? '' : '<div class="rnote">A Torre usa o seu time de batalha. Monte um com 5 Pokémon do PC na aba AMIGOS.</div>'}
+      <p class="to-next">Próximo andar: ${size(st.floor || 1)} Pokémon da CPU no nível ${cpuLv(st.floor || 1)}${boss(st.floor || 1) ? ' · <b>CHEFE</b>' : ''}. Seus Pokémon lutam no nível 50 + nível do PC ÷ 4 (o número em cada um).</p>`;
+    const me = Rank.me && Rank.me.id;
+    $('#toboard').innerHTML = Q.board.length ? `<ol class="rlist to-board">${Q.board.map(r => `<li class="${r.profile_id === me ? 'me' : ''}${r.position <= 3 ? ' top' + r.position : ''}"><span class="rpos num">${r.position}</span>${avatarImg(r.avatar) || '<span></span>'}
+        <span class="rnick">${esc(r.nickname)}${r.title ? `<small class="rtitle">${esc(r.title)}</small>` : ''}</span><span class="rscore num">${r.best}<small> andar${r.best === 1 ? '' : 'es'}</small></span></li>`).join('')}</ol>`
+      : '<div class="rnote">Ninguém subiu a Torre ainda. Seja o primeiro!</div>';
+    const s = $('#tostart'); if (s) s.addEventListener('click', () => start(!open));
+    const r = $('#torestart'); if (r) r.addEventListener('click', () => start(true));
+    const tm = $('#toteam'); if (tm) tm.addEventListener('click', () => { location.hash = 'amigos'; });
+  }
+
+  // ----- partida
+  async function start(fresh){
+    await whenIdle();
+    let st = Q.st;
+    try { if (fresh || !st || st.floor <= 0) st = Q.st = one(await Rank.rpc('pokehub_tower_start', ids())); }
+    catch (e) { Music.fx('nope'); $('#tomy').insertAdjacentHTML('beforeend', `<div class="rnote">${/sem time/.test(e.message) ? 'Monte o seu time de 5 Pokémon na aba AMIGOS.' : 'Sem conexão com o servidor. Tente de novo.'}</div>`); return; }
+    if (!st.team || st.team.length !== 5) { Music.fx('nope'); return; }
+    B.gym = null; B.league = null; B.duel = null;
+    B.tower = { floor: st.floor, team: st.team, you: null };
+    Gym.mode = 'tower'; Gym.tabs(); Gym.showBt(); beep(660, .08); setTimeout(() => beep(990, .08), 90); setTimeout(() => beep(1320, .12), 180);
+    newMatch();
+  }
+  // lutadores do jogador (curados a cada andar)
+  async function fighters(){
+    if (!B.tower.you) B.tower.you = await Promise.all(B.tower.team.map(c => fighter(c.species, youLv(c.level))));
+    for (const f of B.tower.you) f.hp = f.max;
+    return B.tower.you;
+  }
+  function stageStart(){
+    Q.startAt = Date.now();
+    Rank.rpc('pokehub_tower_floor', { ...ids(), p_floor: B.tower.floor }).catch(e => console.warn('torre', e.message));
+  }
+  async function won(n){
+    const left = 21000 - (Date.now() - (Q.startAt || 0)); if (left > 0) await new Promise(z => setTimeout(z, left));
+    try { const r = one(await Rank.rpc('pokehub_tower_win', { ...ids(), p_floor: n })); Q.st = r; return r; }
+    catch (e) { console.warn('torre', e.message); return { err: true }; }
+  }
+  function lost(){ if (online()) Rank.rpc('pokehub_tower_lose', ids()).then(r => { Q.st = one(r); }).catch(e => console.warn('torre', e.message)); }
+  function end(won_, box){
+    const n = B.tower.floor, left = alive(B.you).length;
+    const title = won_ ? `Andar ${n} vencido!` : `A subida acabou no andar ${n}`;
+    const sub = won_ ? `${left} dos seus Pokémon de pé. No próximo andar o time volta curado, mas a CPU fica mais forte${boss(n + 1) ? ' e vem um CHEFE' : ''}.`
+      : `Todos os seus Pokémon desmaiaram. Seu recorde: ${Math.max(n - 1, Q.st ? Q.st.best : 0)} andares.`;
+    box.innerHTML = `<div class="final"><h2 style="color:${won_ ? 'var(--good)' : 'var(--bad)'}">${esc(title)}</h2><span>${sub}</span>
+      ${won_ ? '<div id="tores" class="gymrew">Registrando o andar...</div>' : ''}<span class="eggline" id="begg"></span><div class="fbtns" id="tobtns"></div></div>`;
+    const btns = $('#tobtns');
+    if (!won_) { lost(); btns.innerHTML = '<button class="btn primary" data-to="again">Subir de novo do andar 1</button><button class="btn" data-to="home">Voltar à Torre</button>'; }
+    else won(n).then(r => {
+      const el = $('#tores'); if (!el || !B.tower) return;
+      if (!r || r.err) { el.textContent = 'Sem conexão com o servidor. O andar não foi registrado e a subida acabou.'; btns.innerHTML = '<button class="btn primary" data-to="again">Subir de novo</button><button class="btn" data-to="home">Voltar à Torre</button>'; B.tower.dead = true; return; }
+      if (r.reason) { el.textContent = r.reason === 'rapido' ? 'Vitória rápida demais: o servidor anulou esta subida.' : 'Esta subida não está mais aberta no servidor.'; B.tower.dead = true;
+        btns.innerHTML = '<button class="btn primary" data-to="again">Subir de novo</button><button class="btn" data-to="home">Voltar à Torre</button>'; return; }
+      Market.credit(r.gained, r.coins);
+      el.innerHTML = `<b>ANDAR ${n}!</b><span>${r.gained ? `+${r.gained} PokéMoedas · ` : 'Limite de moedas de hoje atingido · '}+25 XP para o time${r.best === n && n > 1 ? ' · NOVO RECORDE!' : ''}</span>`;
+      btns.innerHTML = `<button class="btn primary" data-to="next">Andar ${n + 1}${boss(n + 1) ? ' (CHEFE)' : ''}</button><button class="btn" data-to="stop">Parar aqui</button>`;
+      try { Safari.load(); } catch (e) {}
+    });
+    btns.onclick = e => {
+      const b = e.target.closest('[data-to]'); if (!b || B.busy) return;
+      const a = b.dataset.to;
+      if (a === 'next') { B.tower.floor = n + 1; newMatch(); }
+      else if (a === 'again') { B.tower = null; start(true); }
+      else if (a === 'stop') { lost(); B.tower = null; show(); }
+      else { B.tower = null; show(); }
+    };
+    Music.fx(won_ ? 'catch' : 'escape');
+  }
+  // título e oponente na batalha
+  const foeName = () => foeOf(B.tower.floor).name;
+  const foeSprite = () => foeOf(B.tower.floor).spr;
+  $('#bmtower').addEventListener('click', () => { if (location.hash === '#torre') { Gym.mode = 'tower'; Gym.enter(); } else location.hash = 'torre'; });
+  return { show, start, team, fighters, stageStart, end, lost, cpuLv, foeName, foeSprite, boss };
+})();

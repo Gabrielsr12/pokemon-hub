@@ -1,8 +1,8 @@
 // ---------- game
 const G = { score:0, streak:0, answer:null, done:false };
-const VIEWS = { town:'#townview', dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview', egg:'#eggview', fuga:'#fugaview', luxo:'#luxoview' };
-const TITLES = { town:'MAPA DA CIDADE', dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKE MARKET', bag:'BAG', egg:'OVO DIARIO', fuga:'SAFARI FUJAO', luxo:'POKELUXO' };
-const TRACK = { town:'town', hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc', egg:'pc', fuga:'fuga', luxo:'pc' };
+const VIEWS = { town:'#townview', dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview', egg:'#eggview', fuga:'#fugaview', luxo:'#luxoview', missions:'#missionview', trade:'#tradeview' };
+const TITLES = { town:'MAPA DA CIDADE', dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKE MARKET', bag:'BAG', egg:'OVO DIARIO', fuga:'SAFARI FUJAO', luxo:'POKELUXO', missions:'MISSOES E CONQUISTAS', trade:'TROCAS' };
+const TRACK = { town:'town', hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc', egg:'pc', fuga:'fuga', luxo:'pc', missions:'pc', trade:'pc' };
 function setMode(m){
   if (m !== 'hub' && m !== 'ranking' && !Rank.me) { setMode('hub'); Rank.ask(() => setMode(m)); return; }
   const hub = m === 'hub';
@@ -14,7 +14,7 @@ function setMode(m){
   if (m !== 'town') Town.leave();
   if (m === 'hub') Town.from = false;
   $('#m-back').hidden = !(Town.from && m !== 'town' && m !== 'hub');
-  if (hub) { Market.leave(); Luxo.leave(); Bag.leave(); Egg.leave(); Fuga.leave(); closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
+  if (hub) { Market.leave(); Luxo.leave(); Bag.leave(); Egg.leave(); Fuga.leave(); Missions.leave(); Trade.leave(); closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
   $('#modeTitle').textContent = TITLES[m];
   $('#ctl').hidden = $('#typechips').hidden = m !== 'dex';
   if (m !== 'dex') closeDetail(true);
@@ -29,6 +29,8 @@ function setMode(m){
   if (m === 'egg') Egg.enter(); else Egg.leave();
   if (m === 'town') Town.enter();
   if (m === 'fuga') Fuga.enter(); else Fuga.leave();
+  if (m === 'missions') Missions.enter(); else Missions.leave();
+  if (m === 'trade') Trade.enter(); else Trade.leave();
 }
 
 // ---------- v3: telas de jogo em tela cheia + dicas no ícone "i"
@@ -61,7 +63,7 @@ document.addEventListener('click', e => {
   if (back) {
     if (back.id === 'btback') {
       if (B.gym && !B.busy) { Gym.showMap(); return; }
-      if (B.league || B.duel) { $('#bnew').click(); return; }
+      if (B.league || B.duel || B.tower) { $('#bnew').click(); return; }
     }
     if (!$('#m-back').hidden) $('#m-back').click(); else location.hash = 'menu';
     return;

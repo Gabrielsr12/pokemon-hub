@@ -26,7 +26,7 @@ public/            site publicado
                    (core → pokedex → navegacao → hub → ... → fuga → main, que chama boot())
   data/            dados da PokéAPI   assets/  cenários e arte do mapa (Kenney)
 scripts/           build-config.mjs gera public/config.js com a URL e a chave do Supabase
-supabase/          migrations/0001 a 0018, o banco inteiro (rode em ordem no SQL Editor)
+supabase/          migrations/0001 a 0023, o banco inteiro (rode em ordem no SQL Editor)
 vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 ```
 
@@ -34,7 +34,7 @@ vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 
 Projeto: **pokehub** (`wandbntqhewnuotujfet`, região São Paulo).
 
-Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql`, `0012_avatar_treinador.sql`, `0013_liga_amigos.sql`, `0014_mapa_cidade.sql`, `0015_safari_fujao.sql`, `0016_captura_batalha.sql`, `0017_ranking_batalha.sql` e `0018_drop_brilhante_luxo.sql` (cole e clique em **Run**).
+Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql`, `0012_avatar_treinador.sql`, `0013_liga_amigos.sql`, `0014_mapa_cidade.sql`, `0015_safari_fujao.sql`, `0016_captura_batalha.sql`, `0017_ranking_batalha.sql`, `0018_drop_brilhante_luxo.sql`, `0019_mapa_lateral_jardim.sql`, `0020_missoes_evolucao.sql`, `0021_torre_trocas.sql`, `0022_jardim_evento.sql` e `0023_metas_conquistas.sql` (cole e clique em **Run**).
 
 O 0002, o 0003 e o 0004 devem ser rodados uma vez só: o 0004 dá 15 bolas extras a quem já jogava, o 0002 dá erro se for rodado depois do 0005, e o 0003 recria uma versão antiga da Captura (o 0010 apaga essa versão se ela existir). Do 0005 em diante, todos podem ser rodados de novo sem problema.
 
@@ -193,7 +193,7 @@ O site usa imagens direto dos repositórios públicos, sem copiar milhares de ar
 | Poké, Great e Ultra Ball | Market, Bag, seletor e lançamento da Captura, lançamento na Batalha, ficha da Pokédex | idem (`poke-ball`, `great-ball`, `ultra-ball`) |
 | Insígnias dos 8 ginásios | mapa, estojo, prêmio, chip do perfil | `.../sprites/badges/1..8.png` (mesma ordem de tipos dos ginásios) |
 | Ícones de tipo | etiquetas de tipo na Pokédex e nas cartas | `.../sprites/types/generation-viii/sword-shield/small/` |
-| Treinadores | líderes de ginásio, oponentes da partida livre (18 classes), tela VS, 36 avatares de perfil | `play.pokemonshowdown.com/sprites/trainers/` (alguns com segunda opção no pokemythology.net) |
+| Treinadores | líderes de ginásio, Elite 4 e Campeã, oponentes da partida livre (18 classes), tela VS, 74 avatares de perfil, retrato de quem fala no mapa | sprites de `play.pokemonshowdown.com/sprites/trainers/` **guardados dentro do site** em `js/treinadores.js` (97 sprites, ~100 KB); só um nome que não esteja lá é buscado no Showdown |
 | Cenários da batalha | um por tipo de ginásio e 10 sorteados na partida livre | `play.pokemonshowdown.com/fx/bg-*.png/jpg` |
 | Pokémon animados (batalha, captura, ovo, PokéLuxo) | Só 2D (pixel art), nada de modelos 3D: PokeAPI Black/White animado (até #649), Showdown `gen5ani*`, Showdown `gen5*` parado (animado no código em passos de pixel), sprite parado. Sempre em escala inteira (pixelated), pés alinhados pela base. Moitas, chão, Poké Bola e estrelas da captura são desenhados no código (`js/captura-fx.js`) | `play.pokemonshowdown.com/sprites/` e `raw.githubusercontent.com/PokeAPI/sprites` |
 | Cenários próprios | batalha contra amigos: `assets/cenarios/arena-lago.jpg`; captura: `assets/cenarios/campo-lago.jpg` (imagens enviadas pelo dono do site) | `public/assets/cenarios/` |
@@ -294,3 +294,47 @@ O chão do mapa, as árvores, os arbustos, as pedras, os prédios da Vila Aurora
 - Fundos: `fundo-batalha.png` (CPU), `fundo-captura.png` (captura e batalha contra amigos), `fundo-ginasio.png`, `fundo-liga.png`. O Safari fujão monta o chão com os mesmos tiles.
 - Penhasco e cachoeira do Bosque, interiores das salas e personagens continuam como antes.
 - Para comparar com o visual antigo, abra o mapa com `?pl=0` na URL. Se algum PNG faltar, o mapa volta sozinho para o desenho antigo.
+
+## Personagens dos jogos guardados no site (2026-12-12, sem migração)
+
+Problema: em outro computador os treinadores do Showdown não apareciam ou davam 404. Causas: (1) o site buscava cada sprite no servidor do Showdown na hora, então rede de escola/trabalho que bloqueia sites de jogos, bloqueador de anúncios ou o Showdown fora do ar deixava tudo sem imagem (no seu computador funcionava pelo cache do navegador); (2) dois nomes não existem no Showdown e davam 404 em qualquer computador: `agatha` e `lorelei` (Elite 4). Agora são `agatha-gen3` e `lorelei-lgpe`.
+
+Correção: `js/treinadores.js` traz os 97 sprites usados pelo site embutidos (data URL), carregado antes de `js/core.js`. `SPR.trainer(nome)` usa a cópia local; se o nome não estiver lá, tenta o Showdown e depois a silhueta. Os nomes são os mesmos dos arquivos do Showdown (lista completa: `play.pokemonshowdown.com/sprites/trainers/`). O Showdown não tem uma API de imagens; os sprites são arquivos no servidor deles, por isso a cópia.
+
+Para acrescentar um personagem: baixe `https://play.pokemonshowdown.com/sprites/trainers/NOME.png`, converta para base64 e acrescente a linha `"NOME":"data:image/png;base64,..."` em `js/treinadores.js`.
+
+Novidades: 38 avatares novos (Brendan, May, Kris, Leaf, Calem, Serena, Elio, Selene, Victor, Gloria, Florian, Juliana, Barry, Hau, Hop, Marnie, Nemona, Iono, Leon, Diantha, Iris, Alder, Misty, Brock, Erika, Sabrina, Whitney, Jasmine, Elesa, Skyla, Raihan, Wally, Lillie, Gladion, Kieran, Yellow, Archie, Giovanni); no mapa, a caixa de fala mostra o retrato de quem está falando (Enfermeira, atendente do Market, Prof. Oak, mãe, professora, juiz, líderes, guarda da Liga, guarda-parque do bosque etc.).
+
+### Personagens andando no mapa (2026-12-12, sem migração)
+
+Jogador e pessoas do mapa agora são os treinadores do Showdown (antes eram os bonecos genéricos do Kenney). Como o Showdown só tem a pose de frente, `TRM` em `js/mapa.js` reduz o sprite para ~28 px de altura (média de área, contorno escuro) e anima no código: espelha para a direita, a perna da vez sobe 1 px a cada passo, o corpo sobe 1 px andando e "respira" parado. O visual do jogador: "Trocar visual" alterna entre o seu avatar de treinador (Red se o avatar for um Pokémon), Ethan, Lyra, Hilbert, Hilda e Calem; continua salvo no mesmo campo `skin` (0 a 5). Cada pessoa usa o personagem do campo `face`; se o sprite não carregar, volta o boneco antigo.
+
+### Grama alta do mapa vai direto para a captura (2026-12-12, sem migração)
+
+Pisou na grama alta e o sorteio caiu: o servidor (`pokehub_safari_encounter`, o mesmo das moitas) decide na hora. Se for item (Poké/Great/Ultra Ball, berry, potion, revive, doces), aparece um aviso no topo do mapa e você continua andando. Se for Pokémon, abre direto a tela de captura, sem passar pela tela das moitas; ao pegar, deixar fugir ou correr, volta sozinho para o mapa (`Safari.mapEncounter()` em `js/captura.js`, `encounter()`/`note()` em `js/mapa.js`). A grama alta do mapa agora é desenhada no código (`GRASS` em `js/mapa.js`): duas fileiras de tufos por tile, vento, abre quando você pisa, treme sozinha e esconde as pernas de quem está nela.
+
+### Personagens do PixelLab no mapa (2026-12-12, substitui os do Showdown no mapa, sem migração)
+
+O usuário achou os personagens do Showdown grandes demais para o mapa. Agora o mapa usa arte do PixelLab: `assets/pixellab/treinador.png` (jogador, 4 direções x parado + 4 quadros de andar, células 23x23, ~20 px de altura) e `assets/pixellab/moradores.png` (8 moradores de frente, células 16x18: rapaz de chapéu, senhor de terno, enfermeira, professor, moça de vestido, vovô de bengala, moça de avental, policial). "Trocar visual" gira as cores da roupa do jogador no código (6 combinações, mesmo campo `skin` 0 a 5). Cada pessoa do mapa usa o morador definido em `NPC_ART` (`js/mapa.js`) pelo nome do retrato. Os retratos na caixa de fala continuam sendo os do Showdown.
+
+## Mapa lateral e Jardim idle (2026-12-12, migração 0019)
+
+Rode `supabase/migrations/0019_mapa_lateral_jardim.sql` no SQL Editor depois do 0018.
+
+- **Mapa em side-scrolling** (`js/mapa.js`, reescrito): a Vila Aurora virou uma rua só, vista de lado. ◀ ▶ (ou A/D) andam, Shift/B corre, ▲/Enter/A entra nos prédios e fala. Ordem: Casa (Ovo), PC, Market, Laboratório (Dex), Escola (Quem é?), Arena (+ moça da Batalha contra amigos), Rua dos 8 Ginásios, Liga (8 insígnias), Rota 1 com grama alta (mesma captura de antes), guarda do Safari fujão, Centro Pokémon e o Jardim no fim. Só arte já existente do PixelLab (prédios, árvores, arbustos, treinador, moradores); céu, montanhas, chão, grama, luz e chuva são desenhados no código. Posição salva em `pokehub_town` com `y = 99` e `x` em pixels.
+- **Jardim**: hordas de 1 Pokémon selvagem por vez. O time de batalha da Batalha contra amigos (5 Pokémon) luta sozinho; vencendo, até 3 Poké Bolas automáticas (Poké → Great → Ultra) e o capturado vai para o PC. O evento dura 12 horas ou até as Poké Bolas acabarem. O HP do time fica salvo entre as hordas; se os 5 desmaiarem, cure no Centro Pokémon (que também pega o time atual) e volte.
+- **Tudo decidido no banco** (`pokehub_garden_state/start/wave/heal`): sorteio do Pokémon (mesmo peso da Captura, brilhante 1/256), batalha golpe a golpe (total de atributos + tabela de tipos oficial + crítico 1/16), bolas gastas, chance de captura (regra da Captura × bola × 1,5, máx. 95%, brilhante sempre pega), janela de 12 h e no mínimo 8 s entre hordas. O site só anima o registro que o banco devolve.
+- Arquivos: `js/mapa.js`, `css/jardim.css` (novo), `index.html` (link do CSS e textos do mapa), migração 0019. Prévias: `previas/v10-*.png`.
+
+## Missões, evolução, Torre, trocas e conquistas (2026-12-13, migrações 0020 a 0023)
+
+Rode no SQL Editor, nesta ordem e depois do 0019: `0020_missoes_evolucao.sql`, `0021_torre_trocas.sql`, `0022_jardim_evento.sql`, `0023_metas_conquistas.sql`. Todas podem ser rodadas de novo sem estragar nada.
+
+- **Níveis e evolução (0020):** todo Pokémon do PC tem nível (começa no 5) e XP. XP para subir do nível N: 4·N + 10. Ganha XP no Jardim (+3 por horda vencida), na Torre (+25 por andar) e nos duelos (+15 para o time de quem vence). No PC, botão **Evoluir**: de graça no nível da evolução (tabela `pokehub_evolutions`, gerada da Pokédex) ou pagando Doces (15 no 1º estágio, 30 no 2º). Pokémon com roupa da PokéLuxo não evolui.
+- **Missões (0020):** 3 diárias e 3 semanais por treinador (sorteio fixo por dia/semana), contadas por gatilhos no banco: captura, tipo, brilhante, batalha, quiz, Jardim, duelo, Safari fujão, Torre, evolução, troca e ginásio. Bônus de 100 (dia) e 500 (semana) ao completar as 3. Dá para trocar 1 missão por dia e 1 por semana. Tela `#missoes`, ícone no menu com bolinha quando há algo para resgatar.
+- **Torre de Batalha (0021):** aba TORRE da Batalha ou `#torre`. Usa o time de batalha (5 Pokémon). CPU no nível 44 + 2 por andar, 3 a 5 Pokémon, chefe a cada 10 andares. Cada andar vencido (mín. 20 s) paga 10 + 2·andar (até 600 por dia). Ranking próprio (`pokehub_tower_board`).
+- **Trocas (0021):** `#trocas` ou botão **Trocar** no PC. Proposta com o Pokémon do outro e o seu; o outro aceita ou recusa (as duas pontas confirmam). Até 5 propostas abertas, expiram em 3 dias. O banco confere os donos na hora de aceitar.
+- **Jardim (0022):** relatório "enquanto você estava fora" (o banco simula 1 horda a cada 45 s desde a última visita, até 400), poção automática (engrenagem no Jardim; limite 10 a 90%), Reviver automático se o time todo desmaiar, compra de Poké Bolas pela jardineira, evento de fim de semana (sábado e domingo, horário de Brasília: um Pokémon raro aparece em 1 a cada 5 hordas e brilhante 1 em 64).
+- **Metas da Pokédex e conquistas (0023):** metas por região, por tipo e gerais, contadas por espécie registrada (`pokehub_dex_caught`, vale mesmo depois de soltar ou trocar). 21 conquistas que pagam moedas e liberam títulos; o título escolhido aparece no perfil e nos rankings.
+- **Mapa:** NPCs novos (Missões, Trocas, Torre e um morador com dicas), botão **Céu** (automático, dia, tarde, noite) no menu ⋯ do mapa, mais uma camada de serra ao fundo e pássaros de dia.
+- Arquivos novos: `js/evolucao.js`, `js/missoes.js`, `js/torre.js`, `js/trocas.js`, `css/extras.css`. Alterados: `index.html`, `js/batalha.js`, `js/captura.js`, `js/pc.js`, `js/ginasios.js`, `js/amigos.js`, `js/liga.js`, `js/navegacao.js`, `js/pokedex.js`, `js/hub.js`, `js/perfil-ranking.js`, `js/mapa.js`, `js/mundo.js`, `css/jardim.css`.

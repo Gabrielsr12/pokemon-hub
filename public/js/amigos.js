@@ -35,7 +35,7 @@ const Duel = (() => {
   async function show(){
     Gym.mode = 'duel'; Gym.tabs();
     if (location.hash !== '#amigos') history.replaceState(null, '', '#amigos');
-    $('#battleview .bt').hidden = true; $('#gymmap').hidden = true; $('#duelview').hidden = false;
+    $('#battleview .bt').hidden = true; $('#gymmap').hidden = true; $('#towerview').hidden = true; $('#duelview').hidden = false;
     window.scrollTo({ top: 0, behavior: 'auto' });
     if (!online()) {
       $('#dumy').innerHTML = '<div class="rnote">A batalha contra amigos precisa do servidor online (Supabase). Publique o site com o banco configurado para registrar times e desafiar outros treinadores.</div>';
@@ -139,7 +139,7 @@ const Duel = (() => {
       $('#dulist').insertAdjacentHTML('afterbegin', `<div class="rnote">${msg}</div>`); return;
     }
     D.loading = false;
-    B.gym = null; B.league = null;
+    B.gym = null; B.league = null; B.tower = null;
     B.duel = { id: r.duel_id, opp, nickname: r.nickname, avatar: r.avatar, my: r.my_team, their: r.their_team };
     Gym.mode = 'duel'; Gym.tabs(); Gym.showBt(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
     newMatch();
@@ -169,6 +169,6 @@ const Duel = (() => {
     Egg.step('battle').then(r => { const el = $('#begg'); if (el && r) el.innerHTML = Egg.line(r, 'Duelo terminado'); });
     say(title);
   }
-  return { show, end, stageStart, challenge };
+  return { show, end, stageStart, challenge, loadTeam: loadMine, get team(){ return D.team; } };
 })();
 

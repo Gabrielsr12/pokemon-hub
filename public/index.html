@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="css/batalha-hud.css">
 <link rel="stylesheet" href="css/captura-fx.css">
 <link rel="stylesheet" href="css/jardim.css">
+<link rel="stylesheet" href="css/extras.css">
 </head>
 <body>
 
@@ -70,6 +71,20 @@
         <rect x="8" y="21" width="16" height="3" fill="#e0a91f"/><rect x="14" y="18" width="4" height="4" fill="#ef4a3f"/><rect x="15" y="19" width="1" height="1" fill="#fff"/>
         <rect x="5" y="26" width="22" height="4" fill="#1a1a1a"/><rect x="6" y="27" width="20" height="2" fill="#c99a1a"/>
       </svg></span></button>
+    <button class="mitem hb-ico" data-go="missoes" type="button" aria-label="Missões e conquistas" title="Missões"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="6" y="3" width="20" height="26" fill="#1a1a1a"/><rect x="7" y="4" width="18" height="24" fill="#f4e7c3"/><rect x="7" y="4" width="18" height="3" fill="#d9c48e"/>
+        <rect x="9" y="10" width="3" height="3" fill="#3f9a45"/><rect x="14" y="11" width="9" height="1" fill="#6b5a3a"/>
+        <rect x="9" y="16" width="3" height="3" fill="#3f9a45"/><rect x="14" y="17" width="9" height="1" fill="#6b5a3a"/>
+        <rect x="9" y="22" width="3" height="3" fill="#fff" stroke="#6b5a3a" stroke-width=".6"/><rect x="14" y="23" width="7" height="1" fill="#6b5a3a"/>
+        <rect x="20" y="19" width="9" height="9" fill="#1a1a1a"/><rect x="21" y="20" width="7" height="7" fill="#ffd34d"/><rect x="24" y="21" width="1" height="5" fill="#c99a1a"/><rect x="22" y="23" width="5" height="1" fill="#c99a1a"/>
+      </svg></span><b class="mstag" hidden></b></button>
+    <button class="mitem hb-ico" data-go="trocas" type="button" aria-label="Trocas com outros treinadores" title="Trocas"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="4" y="6" width="18" height="2" fill="#1a1a1a"/><rect x="18" y="3" width="2" height="8" fill="#1a1a1a"/><rect x="20" y="4" width="2" height="6" fill="#1a1a1a"/><rect x="22" y="5" width="2" height="4" fill="#1a1a1a"/><rect x="24" y="6" width="2" height="2" fill="#1a1a1a"/>
+        <rect x="4" y="7" width="15" height="1" fill="#2a8de0"/>
+        <rect x="10" y="24" width="18" height="2" fill="#1a1a1a"/><rect x="12" y="21" width="2" height="8" fill="#1a1a1a"/><rect x="10" y="22" width="2" height="6" fill="#1a1a1a"/><rect x="8" y="23" width="2" height="4" fill="#1a1a1a"/><rect x="6" y="24" width="2" height="2" fill="#1a1a1a"/>
+        <rect x="13" y="24" width="15" height="1" fill="#d6312b"/>
+        <rect x="11" y="12" width="10" height="8" fill="#1a1a1a"/><rect x="12" y="13" width="8" height="3" fill="#ef4a3f"/><rect x="12" y="16" width="8" height="3" fill="#f3f3f3"/><rect x="15" y="15" width="2" height="2" fill="#1a1a1a"/>
+      </svg></span><b class="trtag" hidden></b></button>
     <button class="mitem hb-ico" data-go="ranking" type="button" aria-label="Ranking" title="Ranking"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="8" y="4" width="16" height="2" fill="#1a1a1a"/><rect x="7" y="6" width="18" height="10" fill="#1a1a1a"/><rect x="8" y="6" width="16" height="9" fill="#ffd34d"/><rect x="10" y="7" width="3" height="6" fill="#fff3b0"/>
         <rect x="3" y="7" width="5" height="2" fill="#1a1a1a"/><rect x="3" y="9" width="2" height="4" fill="#1a1a1a"/><rect x="4" y="12" width="4" height="2" fill="#1a1a1a"/>
@@ -87,6 +102,12 @@
         <g transform="rotate(14 21 17)"><rect x="15" y="6" width="14" height="20" fill="#1a1a1a"/><rect x="16" y="7" width="12" height="18" fill="#d6312b"/><rect x="18" y="9" width="8" height="8" fill="#ffd1c9"/><rect x="18" y="19" width="8" height="1" fill="#fff"/><rect x="18" y="21" width="5" height="1" fill="#fff"/></g>
         <rect x="11" y="18" width="10" height="10" fill="#1a1a1a"/><rect x="12" y="19" width="8" height="4" fill="#ef4a3f"/><rect x="12" y="23" width="8" height="1" fill="#1a1a1a"/><rect x="12" y="24" width="8" height="3" fill="#f3f3f3"/><rect x="15" y="22" width="2" height="3" fill="#1a1a1a"/><rect x="15" y="23" width="2" height="1" fill="#fff"/>
       </svg></span><span class="lbl">Batalha de cartas<small>CPU, ginásios, Liga e duelos contra jogadores</small></span></button>
+    <button class="mitem hb-mode" data-go="torre" type="button"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="9" y="2" width="14" height="29" fill="#1a1a1a"/><rect x="10" y="3" width="12" height="27" fill="#8c7bb8"/><rect x="10" y="3" width="3" height="27" fill="#b3a5dc"/>
+        <rect x="7" y="9" width="18" height="2" fill="#1a1a1a"/><rect x="7" y="17" width="18" height="2" fill="#1a1a1a"/><rect x="7" y="25" width="18" height="2" fill="#1a1a1a"/>
+        <rect x="14" y="5" width="4" height="3" fill="#ffd34d"/><rect x="14" y="12" width="4" height="3" fill="#bfe6ff"/><rect x="14" y="20" width="4" height="3" fill="#bfe6ff"/>
+        <rect x="14" y="27" width="4" height="3" fill="#1a1a1a"/><rect x="15" y="0" width="2" height="2" fill="#d6312b"/>
+      </svg></span><span class="lbl">Torre de Batalha<small>Suba andares contra a CPU com o seu time</small></span></button>
     <button class="mitem hb-mode" data-go="captura" type="button"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="10" y="2" width="12" height="2" fill="#1a1a1a"/><rect x="8" y="4" width="16" height="2" fill="#1a1a1a"/><rect x="6" y="6" width="20" height="8" fill="#1a1a1a"/>
         <rect x="10" y="4" width="12" height="2" fill="#ef4a3f"/><rect x="8" y="6" width="16" height="6" fill="#ef4a3f"/><rect x="10" y="6" width="3" height="3" fill="#ffb3a8"/>
@@ -188,6 +209,7 @@
     <button role="tab" id="bmfree" aria-selected="true">PARTIDA LIVRE</button>
     <button role="tab" id="bmgym" aria-selected="false">GINASIOS <b id="bmgymn">0/8</b></button>
     <button role="tab" id="bmduel" aria-selected="false">AMIGOS</button>
+    <button role="tab" id="bmtower" aria-selected="false">TORRE</button>
   </div>
   <section class="gym" id="gymmap" hidden aria-label="Mapa dos ginásios">
     <div class="gym-head"><h2>JORNADA DOS GINASIOS</h2><p>Vença os 8 ginásios em ordem. Cada líder usa um time de um tipo só e dá uma insígnia.</p></div>
@@ -206,6 +228,12 @@
       <div class="du-list" id="dulist" aria-live="polite"></div></div>
     <div class="du-sec"><h3>ULTIMOS DUELOS</h3><div class="du-log" id="dulog"></div></div>
     <p class="note">O duelo é aberto no servidor, que entrega os dois times: o seu e o do adversário, exatamente como foram registrados. Vencer dá 50 PokéMoedas (até 5 vitórias pagas por dia, 1 por adversário por dia). Uma vitória em menos de 20 s não vale, e sair no meio de um duelo conta como derrota. O seu time ganha pontos de defesa quando alguém perde para ele. Soltar um Pokémon do time no PC deixa o time incompleto até você montar de novo.</p>
+  </section>
+  <section class="duel tower" id="towerview" hidden aria-label="Torre de Batalha">
+    <div class="gym-head"><h2>TORRE DE BATALHA</h2><p>Suba andar por andar contra times da CPU, cada vez mais fortes, usando o seu time de batalha. Seus Pokémon são curados a cada andar. Perdeu, a subida acaba.</p></div>
+    <div id="tomy"></div>
+    <div class="du-sec"><h3>RANKING DA TORRE</h3><div id="toboard"></div></div>
+    <p class="note">A cada 10 andares vem um CHEFE com 5 Pokémon, incluindo lendários. Cada andar vencido dá 10 + 2 por andar em PokéMoedas (até 600 por dia) e 25 XP para cada Pokémon do time. Uma vitória em menos de 20 s não vale. Você pode parar e continuar depois do andar em que parou.</p>
   </section>
   <div class="bt">
     <div class="gtop bt-top" data-tip-anchor>
@@ -268,6 +296,7 @@
       <span class="tw-stat" id="twstat"></span>
       <button class="gopt gm-btn" aria-label="Mais opções" aria-expanded="false"><span aria-hidden="true">⋯</span></button><div class="gm-box">
       <button class="btn" id="twskin" title="Trocar o visual do treinador">Trocar visual</button>
+      <button class="btn" id="twsky" title="Mudar a hora do dia no mapa">Céu: automático</button>
       <button class="btn" id="twhelp">Como jogar</button>
       </div>
     </div>
@@ -448,13 +477,36 @@
   <p class="note bg-note">Use os itens na Batalha de cartas: na sua vez, toque em BOLSA, escolha o item e depois a carta. Usar um item gasta o turno, como trocar de Pokémon. Você acha itens nas moitas da Captura e compra no Market com PokéMoedas.</p>
 </main>
 
+<main class="wrap" id="missionview" hidden>
+  <div class="ms">
+    <div class="bmodes" id="mstabs" role="tablist" aria-label="Missões, metas e conquistas">
+      <button role="tab" data-t="missoes" aria-selected="true">MISSÕES</button>
+      <button role="tab" data-t="metas" aria-selected="false">METAS DA DEX</button>
+      <button role="tab" data-t="conquistas" aria-selected="false">CONQUISTAS</button>
+    </div>
+    <div class="ms-msg" id="msmsg" aria-live="polite"></div>
+    <div id="msbody"></div>
+  </div>
+</main>
+
+<main class="wrap" id="tradeview" hidden>
+  <div class="tr">
+    <div class="gym-head"><h2>TROCAS</h2><p>Proponha uma troca a outro treinador: escolha o Pokémon dele que você quer e o seu que oferece. Ele precisa aceitar. Propostas abertas expiram em 3 dias.</p></div>
+    <button class="btn primary tr-new" id="trnew">Nova troca</button>
+    <div class="ms-msg" id="trmsg" hidden aria-live="polite"></div>
+    <div class="tr-build" id="trbuild" hidden></div>
+    <div id="trlists"></div>
+    <p class="note">O Pokémon trocado chega com o nível, o XP e o brilho que tinha. Se ele estava num time de batalha, sai do time. Pokémon que já está numa proposta sua aberta não pode ser oferecido de novo.</p>
+  </div>
+</main>
+
 <main class="wrap" id="pcview" hidden>
   <div class="pc">
     <div class="pc-main">
       <div class="pc-head"><button class="icon" id="pcprev" aria-label="Caixa anterior">◀</button><div class="pc-box" id="pcbox">CAIXA 1</div><button class="icon" id="pcnext" aria-label="Próxima caixa">▶</button></div>
       <div class="pc-grid" id="pcgrid" role="listbox" aria-label="Pokémon da caixa"></div>
       <div class="pc-tools"><span id="pccount">0 POKEMON</span>
-        <select id="pcsort" aria-label="Ordenar o PC"><option value="new">Mais recentes</option><option value="dex">Nº da Pokédex</option><option value="name">Nome</option><option value="fr">Amizade</option></select></div>
+        <select id="pcsort" aria-label="Ordenar o PC"><option value="new">Mais recentes</option><option value="dex">Nº da Pokédex</option><option value="name">Nome</option><option value="fr">Amizade</option><option value="lv">Nível</option></select></div>
     </div>
     <aside class="pc-side" id="pcside" aria-live="polite"></aside>
   </div>
@@ -485,12 +537,14 @@
 <script src="js/captura-fx.js"></script>
 <script src="js/captura.js"></script>
 <script src="js/pc.js"></script>
+<script src="js/evolucao.js"></script>
 <script src="js/itens-bolsa.js"></script>
 <script src="js/market.js"></script>
 <script src="js/luxo.js"></script>
 <script src="js/ginasios.js"></script>
 <script src="js/liga.js"></script>
 <script src="js/amigos.js"></script>
+<script src="js/torre.js"></script>
 <script src="js/ovo.js"></script>
 <script src="js/mundo.js"></script>
 <script src="js/pixel.js"></script>
@@ -498,6 +552,8 @@
 <script src="js/pixellab.js"></script>
 <script src="js/mapa.js"></script>
 <script src="js/fuga.js"></script>
+<script src="js/missoes.js"></script>
+<script src="js/trocas.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -36,10 +36,13 @@ const Safari = (() => {
     for (let off = 0; off < 100000; off += PAGE) {
       const q = cols => Rank.api(`pokehub_catches?select=${cols}&profile_id=eq.${pid}&order=caught_at.desc,id.desc&limit=${PAGE}&offset=${off}`);
       let rows;
-      // a coluna form (roupa da PokéLuxo) só existe depois da migração 0018
-      if (C.noForm) rows = await q('id,species,shiny,nickname,friendship,caught_at') || [];
-      else try { rows = await q('id,species,shiny,nickname,friendship,caught_at,form') || []; }
-      catch (e) { if (!/form/.test(String(e.message || ''))) throw e; C.noForm = true; rows = await q('id,species,shiny,nickname,friendship,caught_at') || []; }
+      // colunas novas: form (roupa da PokéLuxo, migração 0018) e level/xp (níveis, migração 0020). Sem elas, tenta sem.
+      const base = 'id,species,shiny,nickname,friendship,caught_at';
+      const tries = C.colsOk ? [C.colsOk] : [base + ',form,level,xp', base + ',form', base];
+      for (const cols of tries) {
+        try { rows = await q(cols) || []; C.colsOk = cols; break; }
+        catch (e) { if (!/form|level|xp|column/.test(String(e.message || '')) || cols === base) throw e; }
+      }
       out.push(...rows); if (rows.length < PAGE) break;
     }
     return out;
@@ -643,6 +646,9 @@ const Safari = (() => {
     const c = C.catches.find(k => k.id === id); if (c) c.form = form;
     render(); drawLast(); PC.refresh();
   }
-  return { mapEncounter, load, enter, leave, act, setForm, label, nameOf, applyBag, localBuy, bag, fmt, addCatch, localAdd, drawHud, setCandy, localCandy, CANDY_MAX, CANDY_SVG, has: sid => C.species.has(sid), get count(){ return C.species.size; }, get catches(){ return C.catches; }, get loaded(){ return C.loaded; } };
+  // evolução e troca: o banco já gravou; aqui só atualiza a lista do PC
+  function patchCatch(id, o){ const c = C.catches.find(k => k.id === id); if (c) Object.assign(c, o); syncSpecies(); render(); drawLast(); PC.refresh(); }
+  function dropCatch(id){ C.catches = C.catches.filter(k => k.id !== id); syncSpecies(); render(); drawLast(); PC.refresh(); }
+  return { mapEncounter, load, enter, leave, act, setForm, patchCatch, dropCatch, label, nameOf, applyBag, localBuy, bag, fmt, addCatch, localAdd, drawHud, setCandy, localCandy, CANDY_MAX, CANDY_SVG, has: sid => C.species.has(sid), get count(){ return C.species.size; }, get catches(){ return C.catches; }, get loaded(){ return C.loaded; } };
 })();
 

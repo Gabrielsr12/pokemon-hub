@@ -59,6 +59,9 @@ const Town = (() => {
     signs.push({ x: 66, lines: ['VILA AURORA', 'Siga para a direita: PC, Market, Laboratório, Escola, Arena, os 8 Ginásios, a Liga, a Rota com grama alta e, no fim da rua, o JARDIM.'] });
     b('casa', 106, { go: 'ovo', name: 'SUA CASA', face: 'mom-johto', lines: ['Sua casa. O ovo do dia fica aqui, no ninho.'], ask: 'Ver o ovo?', yes: 'ENTRAR' });
     lamps.push(156);
+    npc(3, 166, { face: 'scientistf', lines: ['Eu cuido do quadro de MISSÕES da vila!', 'Todo dia saem 3 missões novas e toda semana mais 3. Cada uma paga PokéMoedas, e completar as 3 dá um bônus.', 'Lá também ficam as metas da Pokédex e as conquistas, que dão títulos para o seu perfil.'], ask: 'Ver as missões?', yes: 'VER', go: 'missoes' });
+    npc(1, 262, { face: 'pokemaniac', lines: ['Psiu! Quer trocar Pokémon com outro treinador?', 'Você escolhe o Pokémon dele que quer e o seu que oferece. Ele precisa aceitar, e o nível vem junto.'], ask: 'Abrir as trocas?', yes: 'TROCAR', go: 'trocas' });
+    npc(2, 382 + 22, { face: 'youngster', tips: true });
     b('pc', 206, { go: 'pc', name: 'PC', plate: ['PC', '#d6312b'], face: 'nurse', lines: ['Aqui fica o PC com os Pokémon que você capturou.'], ask: 'Abrir o PC?', yes: 'ABRIR' });
     b('market', 318, { go: 'market', name: 'POKE MARKET', plate: ['M', '#3f9a45'], face: 'clerk', lines: ['Bem-vindo ao Market! PokéMoedas viram Poké Bolas, doces e itens de batalha.'], ask: 'Entrar no Market?', yes: 'ENTRAR' });
     tree('blossom', 382);
@@ -69,6 +72,7 @@ const Town = (() => {
     b('arena', 664, { go: 'batalha', name: 'ARENA', plate: ['VS', '#e0862f'], face: 'leaguestaff', lines: ['Eu sou o juiz da Arena. Aqui se joga a Batalha de cartas livre: 5 cartas contra a CPU.'], ask: 'Jogar uma partida livre?', yes: 'JOGAR' });
     npc(4, 726, { face: 'acetrainerf', lines: ['Aqui a gente desafia os times dos amigos!', 'O seu time de batalha também é o time que luta sozinho no JARDIM, lá no fim da rua.'], ask: 'Ir para a Batalha contra amigos?', go: 'amigos' });
     lamps.push(756);
+    npc(5, 808, { face: 'blackbelt', lines: ['Já ouviu falar da TORRE DE BATALHA?', 'Você sobe andar por andar contra times da CPU com o seu time de batalha. A cada 10 andares vem um chefe.', 'Cada andar paga moedas e dá XP para o time. Quanto mais alto, mais forte!'], ask: 'Ir para a Torre?', yes: 'SUBIR', go: 'torre' });
     signs.push({ x: 782, lines: ['RUA DOS GINÁSIOS', 'Os ginásios abrem em ordem: vença o 1 para liberar o 2, e assim por diante.'] });
     for (let n = 1; n <= 8; n++) {
       const x = 840 + (n - 1) * 100, gy = GYMS[n - 1];
@@ -213,6 +217,19 @@ const Town = (() => {
     l.globalAlpha = 1;
     // montanhas (duas camadas) e linha de árvores ao longe: paralaxe
     const far = mix(sk.bot, [92, 120, 160], .45), mid = mix(sk.bot, [70, 120, 92], .6 - E.night * .2), wood = mix([38, 92, 58], sk.top, E.night * .5);
+    // v11: serra bem ao longe (mais lenta e enevoada) atrás das montanhas, mais uma camada de paralaxe
+    const haze = mix(sk.bot, far, .4);
+    l.fillStyle = rgb(haze);
+    for (let x = 0; x < VW; x++) { const c0 = ridge(x + cx * .05 + 700, 7.7, 34); l.fillRect(x, Math.round(HZ - 40 - c0), 1, Math.round(c0) + 30); }
+    // bandos de pássaros de dia (andam com o vento e com a câmera devagar)
+    if (E.night < .4 && !E.rain) {
+      l.fillStyle = rgb(mix(sk.top, [30, 36, 60], .7));
+      for (let f = 0; f < 3; f++) {
+        const span = VW + 400, fx = ((H(f, 21) * span + wt * (9 + f * 3) - cx * .1) % span + span) % span - 200, fy = 14 + H(f, 23) * Math.max(10, HZ - 80);
+        for (let i = 0; i < 4 + f; i++) { const bx = Math.round(fx - i * 7 - (i % 2) * 3), by = Math.round(fy + (i % 2 ? 4 : 0) + i * 2 + Math.sin(wt * 3 + i) * 1.2), up = Math.sin(wt * 9 + i * 1.7 + f) > 0;
+          if (bx < -4 || bx > VW + 4) continue; l.fillRect(bx, by, 1, 1); l.fillRect(bx - 1, by - (up ? 1 : 0), 1, 1); l.fillRect(bx + 1, by - (up ? 1 : 0), 1, 1); l.fillRect(bx - 2, by - (up ? 2 : -1), 1, 1); l.fillRect(bx + 2, by - (up ? 2 : -1), 1, 1); }
+      }
+    }
     for (let x = 0; x < VW; x++) {
       const a = ridge(x + cx * .12, 1.3, 46), b2 = ridge(x + cx * .25 + 300, 4.2, 26);
       l.fillStyle = rgb(far); l.fillRect(x, Math.round(HZ - 14 - a), 1, Math.round(a) + 16);
@@ -380,6 +397,19 @@ const Town = (() => {
     }
   }
 
+  // dicas do morador curioso (uma nova a cada conversa)
+  const TIPS = [
+    'Os Pokémon do PC sobem de nível lutando no Jardim, na Torre de Batalha e nos duelos. No nível certo, a evolução é de graça!',
+    'Sem paciência para esperar o nível? No PC dá para evoluir pagando Doces: 15 no primeiro estágio e 30 no segundo.',
+    'O Jardim continua rodando mesmo com o site fechado. Quando você volta, aparece o relatório do que aconteceu.',
+    'Ligue a poção automática no Jardim (botão de engrenagem): o time usa frutas e poções da Bolsa sozinho.',
+    'Nos fins de semana o Jardim tem evento: um Pokémon raro aparece mais e os brilhantes ficam 4 vezes mais comuns.',
+    'Toda espécie que passa pelo seu PC conta para as metas da Pokédex, mesmo se você soltar ou trocar depois.',
+    'Não gostou de uma missão? Dá para trocar uma por dia e uma por semana.',
+    'Os títulos das conquistas aparecem no seu perfil e nos rankings. Escolha o seu em Missões › Conquistas.',
+    'Na Batalha de cartas, trocar de Pokémon ou usar item gasta o turno. Pense antes!',
+    'Você pode mudar o céu do mapa no botão ⋯ lá em cima: automático, dia, tarde ou noite.'
+  ];
   // ----- quem está perto (pessoa, porta ou placa)
   function target(){
     let best = null, bd = 99;
@@ -397,6 +427,7 @@ const Town = (() => {
       const n = tg.n; T.face = n.face;
       if (n.guard) { say(ligaOpen() ? ['Você tem as 8 insígnias! A porta da Liga está aberta. Boa sorte!'] : [`A Liga só abre para quem tem as 8 insígnias. Você tem ${Gym.count}.`, 'Mas a rua continua: lá no fim fica o JARDIM.']); return; }
       if (n.gardener) { G.talk(); return; }
+      if (n.tips) { T.tip = ((T.tip == null ? Math.floor(Math.random() * TIPS.length) : T.tip) + 1) % TIPS.length; say(['Sabia dessa?', TIPS[T.tip]]); return; }
       if (n.go) { say(n.lines, null, { q: n.ask, yes: n.yes, go: () => open(n.go) }); return; }
       say(n.lines); return;
     }
@@ -521,13 +552,19 @@ const Town = (() => {
       if (g.el) return g.el;
       const el = document.createElement('div'); el.className = 'gd'; el.id = 'twgd'; el.hidden = true;
       el.innerHTML = `<div class="gd-hud" aria-live="polite"><b class="gd-t">JARDIM</b><span class="gd-time"></span><span class="gd-balls"></span><span class="gd-info"></span>
-          <button class="gd-exit" type="button">◀ Sair</button></div>
+          <button class="gd-cfg" type="button" aria-label="Poção automática e itens" title="Poção automática">⚙</button><button class="gd-exit" type="button">◀ Sair</button></div>
+        <div class="gd-ev" hidden></div>
+        <div class="gd-panel" hidden role="dialog" aria-modal="false"></div>
         <div class="gd-team" aria-label="Seu time"></div>
         <div class="gd-mon gd-you"><div class="gd-bar"><i></i></div><div class="gd-body"><img alt=""></div></div>
         <div class="gd-mon gd-wild"><div class="gd-name"></div><div class="gd-bar"><i></i></div><div class="gd-body"><img alt=""></div></div>
         <div class="gd-fx"></div><div class="gd-log" aria-live="polite"></div>`;
       $('.tw-stage').appendChild(el);
       el.querySelector('.gd-exit').addEventListener('click', () => { leaveGarden(); });
+      el.querySelector('.gd-cfg').addEventListener('click', () => { const pn = q('.gd-panel'); if (!pn.hidden && pn.dataset.k === 'cfg') closePanel(); else settings(); });
+      el.querySelector('.gd-panel').addEventListener('click', panelClick);
+      el.querySelector('.gd-panel').addEventListener('input', e => { if (e.target.name === 'at') { const o = q('.gd-at b'); if (o) o.textContent = e.target.value + '%'; } });
+      el.querySelector('.gd-panel').addEventListener('change', e => { if (e.target.name === 'auto' || e.target.name === 'at') saveSettings(); });
       return (g.el = el);
     }
     const q = s => dom().querySelector(s);
@@ -540,8 +577,74 @@ const Town = (() => {
       q('.gd-info').textContent = `HORDA ${st.wave} · ${st.caught} CAPTURADO${st.caught === 1 ? '' : 'S'}`;
       const sp = st.species && st.species.length ? st.species : st.team_species || [];
       const hp = g.hp.length ? g.hp : st.hp && st.hp.length ? st.hp : sp.map(() => 100);
-      q('.gd-team').innerHTML = sp.map((id, i) => `<span class="gt${hp[i] <= 0 ? ' ko' : ''}${i === g.slot ? ' on' : ''}" title="${esc(nm(id))}: ${hp[i]}%"><img src="${(st.shiny && st.shiny[i] && S.shiny[id]) || S.front[id] || ''}" alt="${esc(nm(id))}"><b style="--hp:${hp[i]}%" class="${hp[i] < 25 ? 'red' : hp[i] < 50 ? 'yel' : ''}"></b></span>`).join('');
+      const lv = st.levels || [];
+      q('.gd-team').innerHTML = sp.map((id, i) => `<span class="gt${hp[i] <= 0 ? ' ko' : ''}${i === g.slot ? ' on' : ''}" title="${esc(nm(id))}${lv[i] != null ? ' · Nv. ' + lv[i] : ''}: ${hp[i]}%">${lv[i] != null ? `<em>${lv[i]}</em>` : ''}<img src="${(st.shiny && st.shiny[i] && S.shiny[id]) || S.front[id] || ''}" alt="${esc(nm(id))}"><b style="--hp:${hp[i]}%" class="${hp[i] < 25 ? 'red' : hp[i] < 50 ? 'yel' : ''}"></b></span>`).join('');
       el.classList.toggle('fainted', !!st.fainted);
+      const ev = st.event, eb = q('.gd-ev');
+      if (ev && ev.active && ev.species) { const sid = [].concat(ev.species)[0];
+        if (eb.dataset.sid !== String(sid)) { eb.dataset.sid = sid; eb.innerHTML = `<img src="${S.front[sid] || ''}" alt=""><span><b>EVENTO</b>${esc(nm(sid))} · brilho 1/${ev.shiny_in}</span>`; }
+        eb.hidden = false; } else eb.hidden = true;
+      q('.gd-cfg').classList.toggle('on', !!st.auto_potion);
+    }
+    // ---- painel: relatório de quando você estava fora e ajustes da poção automática
+    const ITN = { oran: 'Fruta Oran', sitrus: 'Fruta Sitrus', potion: 'Poção', superpotion: 'Superpoção', revive: 'Reviver' };
+    function openPanel(k, html){ const pn = q('.gd-panel'); pn.dataset.k = k; pn.innerHTML = html; pn.hidden = false; const f = pn.querySelector('button,input'); if (f && !matchMedia('(pointer:coarse)').matches) setTimeout(() => f.focus(), 30); }
+    function closePanel(){ const pn = g.el && q('.gd-panel'); if (pn) { pn.hidden = true; pn.innerHTML = ''; pn.dataset.k = ''; } }
+    function settings(){
+      const st = g.st; if (!st || !online()) { log('Entre com o seu perfil para usar a poção automática.'); return; }
+      const b = st.bag || {}, at = st.potion_at || 40;
+      Music.blip(880, .04);
+      openPanel('cfg', `<h3>POÇÃO AUTOMÁTICA</h3>
+        <label class="gd-sw"><input type="checkbox" name="auto"${st.auto_potion ? ' checked' : ''}><span>Usar itens da Bolsa sozinho</span></label>
+        <label class="gd-at">Curar quando o PS ficar abaixo de <b>${at}%</b><input type="range" name="at" min="10" max="90" step="5" value="${at}"></label>
+        <p>Antes de cada horda, o Pokémon mais ferido abaixo do limite usa o item mais fraco que tiver (Oran, Sitrus, Poção, Superpoção). Se o time todo desmaiar, um Reviver levanta o primeiro com metade do PS.</p>
+        <div class="gd-bag">${Object.keys(ITN).map(k => `<span><b>${b[k] || 0}</b>${ITN[k]}</span>`).join('')}</div>
+        <p class="gd-small">Itens usados neste evento: ${st.potions_used || 0}. Compre mais itens no Market.</p>
+        <div class="gd-pbtn"><button class="gd-btn" data-p="close">OK</button></div>`);
+    }
+    async function saveSettings(){
+      const pn = q('.gd-panel'), a = pn.querySelector('[name=auto]'), r = pn.querySelector('[name=at]'); if (!a || !r) return;
+      try { const st = one(await Rank.rpc('pokehub_garden_settings', { ...ids(), p_auto: a.checked, p_at: +r.value })); if (st) { g.st.auto_potion = st.auto_potion; g.st.potion_at = st.potion_at; } Music.blip(1320, .04); paint(); }
+      catch (e) { log(/function|404|PGRST202/i.test(e.message) ? 'O servidor ainda não tem a poção automática (migração 0022).' : 'Sem conexão. A configuração não foi salva.'); }
+    }
+    function away(a){
+      if (!a || !a.waves) return;
+      const mins = Math.max(1, Math.round((Date.parse(a.to) - Date.parse(a.from)) / 6e4)), dur = mins >= 60 ? `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m` : `${mins} min`;
+      const caught = a.caught || [], more = (a.n_caught || 0) - caught.length;
+      const end = a.fainted ? 'O time todo desmaiou. Cure no Centro Pokémon para continuar.' : a.ended === 'sem_bolas' ? 'As Poké Bolas acabaram e o evento terminou.' : a.ended ? 'O evento de 12 horas terminou.' : 'O evento continua!';
+      Music.fx('catch');
+      openPanel('away', `<h3>ENQUANTO VOCÊ ESTAVA FORA</h3><p class="gd-small">${dur} de Jardim no automático</p>
+        <div class="gd-stats"><span><b>${a.waves}</b>hordas</span><span><b>${a.wins}</b>vitórias</span><span><b>${a.n_caught || 0}</b>capturados</span><span><b>${a.balls}</b>bolas usadas</span><span><b>${a.potions}</b>itens usados</span><span><b>+${a.xp}</b>XP por Pokémon</span></div>
+        ${caught.length ? `<div class="gd-caught">${caught.map(c => `<img src="${(c.shiny && S.shiny[c.species]) || S.front[c.species] || ''}" alt="${esc(nm(c.species))}" title="${esc(nm(c.species))}${c.shiny ? ' ★' : ''}${c.new ? ' (novo!)' : ''}" class="${c.shiny ? 'sh' : ''}${c.new ? ' new' : ''}">`).join('')}${more > 0 ? `<i>+${more}</i>` : ''}</div>` : '<p>Nenhuma captura desta vez.</p>'}
+        <p>${end}</p><div class="gd-pbtn">${a.ended === 'sem_bolas' ? '<button class="gd-btn" data-p="buy">Comprar bolas</button>' : ''}<button class="gd-btn" data-p="close">OK</button></div>`);
+      for (const c of caught) if (c.id) { try { Safari.addCatch({ id: c.id, species: c.species, shiny: !!c.shiny, nickname: null, friendship: 0, caught_at: new Date().toISOString() }); } catch (e) {} }
+    }
+    function panelClick(e){
+      const b = e.target.closest('[data-p]'); if (!b) return;
+      const k = b.dataset.p, was = q('.gd-panel').dataset.k;
+      closePanel();
+      if (k === 'buy') offerBuy();
+      else if (was === 'away' && g.st && g.st.active && !g.st.fainted && !g.running) T.auto = GSPOT;
+      else if (was === 'away' && g.st && g.st.fainted) faintedMsg();
+      else if (was === 'away' && g.st && !g.st.active) talk();
+    }
+    // ---- comprar Poké Bolas com PokéMoedas sem sair do Jardim
+    function offerBuy(){
+      const st = g.st || {}, coins = st.coins != null ? st.coins : 0, room = Math.max(0, 30 - total(st)), qty = Math.min(10, room, Math.floor(coins / 20));
+      T.face = 'pokemonrangerf';
+      if (!room) { say(['A sua bolsa de Poké Bolas está cheia (30).']); return; }
+      if (qty <= 0) { say([`Você tem ${coins} PokéMoedas e cada Poké Bola custa 20. Ganhe moedas nas missões, na Batalha ou no Quem é esse Pokémon?.`]); return; }
+      say([`Posso te vender Poké Bolas aqui mesmo. Você tem ${coins} PokéMoedas.`], null, { q: `Comprar ${qty} Poké Bolas por ${qty * 20} moedas?`, yes: 'COMPRAR', go: () => buy(qty) });
+    }
+    async function buy(qty){
+      T.busy = true;
+      try {
+        const r = one(await Rank.rpc('pokehub_market_buy', { ...ids(), p_ball: 'poke', p_qty: qty }));
+        try { Safari.applyBag(r.balls, r.great, r.ultra, r.refill_at, r.server_now); Market.setCoins(r.coins); } catch (e) {}
+        Object.assign(g.st, { balls: r.balls, great: r.great, ultra: r.ultra, coins: r.coins }); paint();
+        T.busy = false; Music.fx('item');
+        say([`Pronto! Agora você tem ${total(g.st)} Poké Bolas.`], null, g.st.active ? null : { q: 'Começar um evento agora?', yes: 'COMECAR', go: start });
+      } catch (e) { T.busy = false; T.face = 'pokemonrangerf'; say([/insuficientes/.test(e.message) ? 'PokéMoedas insuficientes.' : /cheia|limite/.test(e.message) ? 'A sua bolsa está cheia.' : 'Sem conexão com o servidor. Nada foi cobrado.']); }
     }
     // posiciona os Pokémon do DOM no lugar certo do mundo (chamado a cada quadro)
     function place(){
@@ -577,12 +680,14 @@ const Town = (() => {
       await load();
       if (!g.inside) return;
       if (!g.st) { log('Sem conexão com o servidor.'); return; }
+      if (g.st.away && g.st.away.waves) return;                 // o relatório fica aberto; o OK decide o próximo passo
       if (g.st.active && !g.st.fainted) { T.auto = GSPOT; log('O evento continua! Indo para o gramado...'); return; }
       if (g.st.active && g.st.fainted) { faintedMsg(); return; }
       if (!g.told) { g.told = true; talk(); }
     }
     function paintOffline(){ g.st = { active: false, balls: 0, great: 0, ultra: 0, wave: 0, caught: 0, species: [], hp: [] }; paint(); }
     function leaveZone(){
+      closePanel();
       g.inside = false; g.cancel = true; g.told = false; document.body.classList.remove('in-garden');
       if (g.el) { g.el.hidden = true; setMon('.gd-you', 0); setMon('.gd-wild', 0); }
       g.ball = null; g.slot = -1;
@@ -599,7 +704,9 @@ const Town = (() => {
     function apply(st, fresh = true){
       if (!st) return; g.st = st; if (fresh) g.skew = Date.parse(st.server_now) - Date.now(); g.hp = (st.hp || []).slice();
       try { Safari.applyBag(st.balls, st.great, st.ultra, st.refill_at, st.server_now); } catch (e) {}
+      if (st.coins != null) { try { Market.setCoins(st.coins); } catch (e) {} }
       paint();
+      if (st.away && g.inside) away(st.away);
     }
     // ---- conversa com a jardineira (começar o evento)
     function talk(){
@@ -611,7 +718,9 @@ const Town = (() => {
       const intro = ['Bem-vindo ao JARDIM! Aqui aparecem hordas de Pokémon selvagens, um de cada vez.', 'O seu time de batalha luta sozinho. Vencendo, você lança até 3 Poké Bolas automaticamente e quem for pego vai para o PC.', 'O evento dura 12 horas ou até as suas Poké Bolas acabarem. Se o time todo desmaiar, cure no Centro Pokémon e volte.'];
       if (st.ended_at && st.wave) intro.unshift(`Último evento: ${st.wave} hordas, ${st.caught} capturado${st.caught === 1 ? '' : 's'} (${st.end_reason === 'sem_bolas' ? 'as Poké Bolas acabaram' : 'as 12 horas passaram'}).`);
       if (!st.has_team) { say([...intro, 'Mas você ainda não tem um time de batalha! Monte um com 5 Pokémon do seu PC na Batalha contra amigos.'], null, { q: 'Montar o time agora?', yes: 'MONTAR', go: () => open('amigos') }); return; }
-      if (total(st) <= 0) { say([...intro, st.refill_at ? `Suas Poké Bolas acabaram. Novas em ${Safari.fmt(Date.parse(st.refill_at) - now())}, ou compre no Market.` : 'Suas Poké Bolas acabaram. Compre mais no Market.']); return; }
+      const ev = st.event;
+      if (ev && ev.active && ev.species) intro.push(`É fim de semana: ${nm([].concat(ev.species)[0])} aparece no gramado e os brilhantes estão 4 vezes mais comuns!`);
+      if (total(st) <= 0) { say([...intro, st.refill_at ? `Suas Poké Bolas acabaram. Novas em ${Safari.fmt(Date.parse(st.refill_at) - now())}.` : 'Suas Poké Bolas acabaram.'], null, { q: 'Comprar Poké Bolas com PokéMoedas?', yes: 'COMPRAR', go: offerBuy }); return; }
       say(intro, null, { q: `Começar o evento? (${total(st)} bolas)`, yes: 'COMECAR', go: start });
     }
     async function start(){
@@ -671,7 +780,8 @@ const Town = (() => {
     }
     function ended(){
       const st = g.st || {}; T.face = 'pokemonrangerf'; Music.fx('item');
-      say([`Fim do evento! ${st.end_reason === 'sem_bolas' ? 'Suas Poké Bolas acabaram.' : 'As 12 horas passaram.'}`, `Hordas: ${st.wave || 0} · vitórias: ${st.wins || 0} · capturados: ${st.caught || 0}. Os capturados já estão no PC.`]);
+      say([`Fim do evento! ${st.end_reason === 'sem_bolas' ? 'Suas Poké Bolas acabaram.' : 'As 12 horas passaram.'}`, `Hordas: ${st.wave || 0} · vitórias: ${st.wins || 0} · capturados: ${st.caught || 0}. Os capturados já estão no PC.`],
+        null, st.end_reason === 'sem_bolas' ? { q: 'Comprar mais Poké Bolas com PokéMoedas?', yes: 'COMPRAR', go: offerBuy } : null);
     }
     // uma horda: o selvagem chega, a luta acontece golpe a golpe (registro do banco), depois as bolas
     async function play(r){
@@ -682,11 +792,18 @@ const Town = (() => {
       bar('.gd-you', g.hp[g.slot]); paint();
       q('.gd-wild .gd-name').textContent = `${wn}${w.shiny ? ' ★' : ''}`;
       bar('.gd-wild', 100); const wb = q('.gd-wild .gd-body'); wb.style.opacity = '0'; wb.style.transform = '';
+      for (const p of (r.potions || []).filter(p => !p.after)) {
+        if (!alive()) return;
+        if (p.s !== g.slot && g.hp[p.s] > 0) { g.slot = p.s; setMon('.gd-you', g.st.species[p.s], g.st.shiny[p.s]); }
+        g.hp[p.s] = p.hp; if (p.s === g.slot) bar('.gd-you', p.hp); paint();
+        Music.fx('item'); log(`${nm(g.st.species[p.s])} usou ${ITN[p.item] || p.item}!`); float(GYOU, `+PS`, 'heal'); burst(GYOU, '#7cf09a', 6);
+        await sleep(ms(700));
+      }
       setMon('.gd-wild', w.species, w.shiny);
       await Promise.race([PokeAnim.ready(q('.gd-wild img')), wait(3000)]);
       const ent = anim('.gd-wild', [{ transform: `translateX(${px(70)})`, opacity: 0 }, { transform: 'none', opacity: 1 }], ms(700));
       wb.style.opacity = '';
-      Music.fx('rustle'); log(`Um ${wn}${w.shiny ? ' BRILHANTE' : ''} selvagem apareceu!`); if (w.shiny) { Music.fx('shiny'); burst(GWILD, '#ffe27a', 14); }
+      Music.fx('rustle'); log(`Um ${wn}${w.shiny ? ' BRILHANTE' : ''} selvagem apareceu!${w.event ? ' (EVENTO)' : ''}`); if (w.shiny) { Music.fx('shiny'); burst(GWILD, '#ffe27a', 14); }
       await ent; if (!alive()) return;
       await sleep(ms(350));
       for (const e of r.log) {
@@ -704,7 +821,7 @@ const Town = (() => {
         if (!(await sleep(ms(520)))) return;
       }
       if (r.won) {
-        log(`${wn} foi derrotado!`);
+        log(`${wn} foi derrotado!${r.xp ? ` +${r.xp} XP para o time` : ''}`);
         await anim('.gd-wild', [{ transform: 'none' }, { transform: `translateY(${px(3)}) scaleY(.9)` }], ms(300)); q('.gd-wild .gd-body').style.transform = `translateY(${px(3)}) scaleY(.9)`;
         if (!r.tries.length) { log('Sem Poké Bolas para lançar...'); await sleep(ms(700)); }
         for (const tr of r.tries) { if (!alive()) return; await throwBall(tr, w, wn); if (tr.ok) break; }
@@ -714,6 +831,8 @@ const Town = (() => {
         log(`${wn} cansou da luta e fugiu!`); await anim('.gd-wild', [{ transform: 'none', opacity: 1 }, { transform: `translateX(${px(90)})`, opacity: 0 }], ms(600));
       } else {
         log(`${wn} venceu o seu time...`); await anim('.gd-wild', [{ transform: 'none' }, { transform: `translateY(${px(-6)})` }, { transform: 'none' }], ms(400));
+        const rv = (r.potions || []).find(p => p.after);
+        if (rv && alive()) { await sleep(ms(500)); Music.fx('item'); log(`Reviver! ${nm(g.st.species[rv.s])} voltou com metade do PS.`); burst(GYOU, '#ffd34d', 10); await sleep(ms(900)); }
       }
       setMon('.gd-wild', 0);
     }
@@ -865,6 +984,15 @@ const Town = (() => {
   $('#twcv').addEventListener('click', () => { if (T.dlg && !T.dlg.ask) next(); });
   $('#twskin').addEventListener('click', () => { T.skin = (T.skin + 1) % SKINS; Music.blip(880, .05); save(); });
   $('#twhelp').addEventListener('click', intro);
+  // céu do mapa: automático (relógio) ou fixo em dia, tarde ou noite; vale para o mundo todo (World.env)
+  const SKY_OPT = ['auto', 'dia', 'tarde', 'noite'], SKY_TXT = { auto: 'automático', dia: 'dia', tarde: 'tarde', noite: 'noite' };
+  const skyBtn = () => { let v = 'auto'; try { v = localStorage.getItem('pokehub-ceu') || 'auto'; } catch (e) {} $('#twsky').textContent = 'Céu: ' + (SKY_TXT[v] || 'automático'); return v; };
+  skyBtn();
+  $('#twsky').addEventListener('click', () => {
+    const v = SKY_OPT[(SKY_OPT.indexOf(skyBtn()) + 1) % SKY_OPT.length];
+    try { if (v === 'auto') localStorage.removeItem('pokehub-ceu'); else localStorage.setItem('pokehub-ceu', v); } catch (e) {}
+    skyBtn(); World.refreshEnv(); Music.blip(990, .05); pop('Céu: ' + SKY_TXT[v]);
+  });
   function intro(){ say(['Bem-vindo à VILA AURORA!', 'A cidade agora é uma rua só: ande para a direita (▶) para seguir e para a esquerda (◀) para voltar. Segure Shift ou B para correr.', 'Pare na frente de uma porta ou de uma pessoa e aperte ▲, A, Enter ou Espaço para entrar ou falar.', 'Na grama alta da Rota 1 aparecem Pokémon selvagens. No fim da rua fica o JARDIM: o seu time de batalha luta sozinho e captura Pokémon para você.']); }
 
   async function enter(){
