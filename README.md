@@ -26,7 +26,7 @@ public/            site publicado
                    (core → pokedex → navegacao → hub → ... → fuga → main, que chama boot())
   data/            dados da PokéAPI   assets/  cenários e arte do mapa (Kenney)
 scripts/           build-config.mjs gera public/config.js com a URL e a chave do Supabase
-supabase/          migrations/0001 a 0023, o banco inteiro (rode em ordem no SQL Editor)
+supabase/          migrations/0001 a 0024, o banco inteiro (rode em ordem no SQL Editor)
 vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 ```
 
@@ -34,7 +34,7 @@ vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 
 Projeto: **pokehub** (`wandbntqhewnuotujfet`, região São Paulo).
 
-Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql`, `0012_avatar_treinador.sql`, `0013_liga_amigos.sql`, `0014_mapa_cidade.sql`, `0015_safari_fujao.sql`, `0016_captura_batalha.sql`, `0017_ranking_batalha.sql`, `0018_drop_brilhante_luxo.sql`, `0019_mapa_lateral_jardim.sql`, `0020_missoes_evolucao.sql`, `0021_torre_trocas.sql`, `0022_jardim_evento.sql` e `0023_metas_conquistas.sql` (cole e clique em **Run**).
+Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql`, `0012_avatar_treinador.sql`, `0013_liga_amigos.sql`, `0014_mapa_cidade.sql`, `0015_safari_fujao.sql`, `0016_captura_batalha.sql`, `0017_ranking_batalha.sql`, `0018_drop_brilhante_luxo.sql`, `0019_mapa_lateral_jardim.sql`, `0020_missoes_evolucao.sql`, `0021_torre_trocas.sql`, `0022_jardim_evento.sql`, `0023_metas_conquistas.sql` e `0024_torre_exige_liga.sql` (cole e clique em **Run**).
 
 O 0002, o 0003 e o 0004 devem ser rodados uma vez só: o 0004 dá 15 bolas extras a quem já jogava, o 0002 dá erro se for rodado depois do 0005, e o 0003 recria uma versão antiga da Captura (o 0010 apaga essa versão se ela existir). Do 0005 em diante, todos podem ser rodados de novo sem problema.
 
@@ -363,3 +363,9 @@ Na tela de batalha (todas as modalidades: partida livre, ginásios, Liga, amigos
 - Os links antigos continuam iguais: `#batalha` (partida livre direto, usado pela Arena do mapa), `#ginasios`, `#amigos`, `#torre`.
 - Toque duplo num cartão abre o modo só uma vez (trava de 600 ms), somado à proteção da v12.1 contra partida dupla.
 - Arquivos novos: `js/arena.js`, `css/arena.css`. Alterados: `index.html`, `js/ginasios.js`, `js/navegacao.js`, `js/pokedex.js`, `js/hub.js`, `js/torre.js`, `js/amigos.js`. Entrega: `entregas/v13-menu-batalha.zip`. Prévias: `previas/v13-menu-batalha-*.png`.
+
+### Bloqueios da Liga e da Torre (2026-12-14, sem migração)
+
+- Liga Pokémon: bloqueada até as 8 insígnias. No menu da Batalha o cartão não abre, treme e mostra quantas insígnias faltam. No mapa dos Ginásios ela já era bloqueada, e o servidor (`pokehub_league_start`) também exige as 8.
+- Torre de Batalha: bloqueada até vencer a Liga pelo menos uma vez (`League.titles >= 1`, contado no Hall da Fama). O cartão do menu mostra "VENCA A LIGA 1 VEZ". Quem entra por `#torre`, pelo menu principal ou pelo NPC do mapa vê a tela da Torre com o aviso e o botão "Ir para a Liga" em vez de "Começar". O servidor também trava (migração `0024_torre_exige_liga.sql`, rode no SQL Editor depois do 0023): `pokehub_tower_start` recusa com o erro `sem liga` quem não tem título no Hall da Fama, e subidas já abertas sem título são encerradas (o recorde fica).
+- Arquivos: `js/arena.js`, `css/arena.css`, `js/torre.js`, `js/liga.js`, `supabase/migrations/0024_torre_exige_liga.sql`. Entrega: `entregas/v13-menu-batalha.zip` (atualizado). Prévias: `previas/v13-1-*.png`.

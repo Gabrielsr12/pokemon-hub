@@ -42,6 +42,7 @@ const Arena = (() => {
     }
     if (k === 'tower') {
       if (!online()) return { t: 'PRECISA DO SERVIDOR', lock: true };
+      if (!League.titles) return { t: 'BLOQUEADA', lock: true };   // abre depois de vencer a Liga 1 vez
       return { t: towerBest ? `RECORDE: ANDAR ${towerBest}` : 'SUBA O PRIMEIRO ANDAR' };
     }
     return { t: '' };
@@ -79,6 +80,14 @@ const Arena = (() => {
   }
   function hide(){ el().hidden = true; }
 
+  // modo bloqueado: não abre, treme e diz o que falta (Liga: 8 insígnias; Torre: vencer a Liga 1 vez)
+  const WHY = { league: () => `FALTAM ${8 - Gym.count} INSIGNIAS`, tower: () => 'VENCA A LIGA 1 VEZ', duel: () => 'PRECISA DO SERVIDOR' };
+  function deny(b, k){
+    Music.fx('nope'); lock = 0;
+    const st = b.querySelector('.am-st'), why = WHY[k] && WHY[k]();
+    if (why && st) { st.textContent = why; clearTimeout(b._t); b._t = setTimeout(() => { if (!el().hidden) paint(); }, 2200); }
+    b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope');
+  }
   el().addEventListener('click', e => {
     const b = e.target.closest('[data-am]'); if (!b) return;
     if (performance.now() < lock) return;
@@ -87,9 +96,9 @@ const Arena = (() => {
     if (k === 'rank') { location.hash = 'ranking'; return; }
     if (k === 'team') { location.hash = 'amigos'; return; }
     const m = MODES.find(x => x.k === k); if (!m) return;
-    if (b.classList.contains('lock') && k !== 'league') { Music.fx('nope'); lock = 0; return; }
+    if (b.classList.contains('lock')) { deny(b, k); return; }
     beep(880, .08); setTimeout(() => beep(1320, .1), 90);
-    if (k === 'league') Gym.select(9);
+    if (k === 'league') Gym.select(9);   // só chega aqui com as 8 insígnias
     else if (k === 'gym') Gym.select(Math.min(9, Gym.count + 1));
     location.hash = m.go;
   });

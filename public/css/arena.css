@@ -78,3 +78,7 @@
   .am-hero .am-txt b{font-size:15px}
   .am-go{display:none}
 }
+/* v13.1: modo bloqueado treme ao tocar */
+.am-card.nope{animation:amNope .35s ease}
+@keyframes amNope{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.am-card.lock .am-st{max-width:100%}

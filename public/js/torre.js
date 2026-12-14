@@ -14,6 +14,7 @@ const Tower = (() => {
   const youLv = lv => 50 + Math.floor((lv || 5) / 4);
   const boss = f => f % 10 === 0;
   const coins = f => 10 + 2 * f;
+  const locked = () => !League.titles;   // v13.1: precisa de 1 título da Liga
   const TFOES = FOES.concat([{ spr: 'veteran', name: 'Veterano Ivo' }, { spr: 'veteranf', name: 'Veterana Rita' }, { spr: 'cooltrainer', name: 'Ás Téo' }]);
   const BOSSES = [{ spr: 'red', name: 'Mestre Rubro' }, { spr: 'blue', name: 'Mestre Azul' }, { spr: 'cynthia', name: 'Mestra Cíntia' }, { spr: 'steven', name: 'Mestre Pedro' }, { spr: 'lance', name: 'Mestre Lance' }];
   const foeOf = f => boss(f) ? BOSSES[(f / 10 - 1) % BOSSES.length] : TFOES[(f * 7 + 3) % TFOES.length];
@@ -43,7 +44,8 @@ const Tower = (() => {
     const box = $('#tomy');
     if (!online()) { box.innerHTML = '<div class="rnote">A Torre de Batalha precisa do servidor online (Supabase), porque usa o seu time de batalha salvo na conta.</div>'; $('#toboard').innerHTML = ''; return; }
     box.innerHTML = '<div class="rnote">Carregando a Torre...</div>';
-    await Duel.loadTeam?.();
+    // v13.1: a Torre só abre depois de vencer a Liga Pokémon pelo menos 1 vez
+    await Promise.all([Duel.loadTeam?.(), League.loaded ? null : League.load()]);
     await load(); draw();
   }
   function draw(){
@@ -57,8 +59,8 @@ const Tower = (() => {
     box.innerHTML = `<div class="du-card to-card"><div class="to-floors"><div><small>RECORDE</small><b class="num">${st.best}</b><small>andar${st.best === 1 ? '' : 'es'}</small></div>
         <div><small>HOJE</small><b class="num">${st.coins_today}</b><small>de 600 moedas</small></div></div>
       <div class="du-slots">${slots}</div>
-      <div class="to-go">${full ? `<button class="btn primary" id="tostart">${open ? `Continuar no andar ${st.floor}` : 'Começar no andar 1'}</button>${open ? '<button class="btn" id="torestart">Recomeçar do 1</button>' : ''}` : '<button class="btn primary" id="toteam">Montar o time</button>'}</div></div>
-      ${full ? '' : '<div class="rnote">A Torre usa o seu time de batalha. Monte um com 5 Pokémon do PC na aba AMIGOS.</div>'}
+      ${locked() ? `<div class="to-go"><button class="btn primary" id="toleague">Ir para a Liga</button></div><div class="rnote to-lock">🔒 A Torre de Batalha abre depois que você vencer a Liga Pokémon pelo menos uma vez. Faça as 8 insígnias dos Ginásios e vença a Elite 4 e a Campeã.</div>` : `<div class="to-go">${full ? `<button class="btn primary" id="tostart">${open ? `Continuar no andar ${st.floor}` : 'Começar no andar 1'}</button>${open ? '<button class="btn" id="torestart">Recomeçar do 1</button>' : ''}` : '<button class="btn primary" id="toteam">Montar o time</button>'}</div></div>
+      ${full ? '' : '<div class="rnote">A Torre usa o seu time de batalha. Monte um com 5 Pokémon do PC na aba AMIGOS.</div>'}`}
       <p class="to-next">Próximo andar: ${size(st.floor || 1)} Pokémon da CPU no nível ${cpuLv(st.floor || 1)}${boss(st.floor || 1) ? ' · <b>CHEFE</b>' : ''}. Seus Pokémon lutam no nível 50 + nível do PC ÷ 4 (o número em cada um).</p>`;
     const me = Rank.me && Rank.me.id;
     $('#toboard').innerHTML = Q.board.length ? `<ol class="rlist to-board">${Q.board.map(r => `<li class="${r.profile_id === me ? 'me' : ''}${r.position <= 3 ? ' top' + r.position : ''}"><span class="rpos num">${r.position}</span>${avatarImg(r.avatar) || '<span></span>'}
@@ -66,15 +68,17 @@ const Tower = (() => {
       : '<div class="rnote">Ninguém subiu a Torre ainda. Seja o primeiro!</div>';
     const s = $('#tostart'); if (s) s.addEventListener('click', () => start(!open));
     const r = $('#torestart'); if (r) r.addEventListener('click', () => start(true));
+    const lg = $('#toleague'); if (lg) lg.addEventListener('click', () => { Gym.select(9); location.hash = 'ginasios'; });
     const tm = $('#toteam'); if (tm) tm.addEventListener('click', () => { location.hash = 'amigos'; });
   }
 
   // ----- partida
   async function start(fresh){
+    if (locked()) { Music.fx('nope'); return; }
     await whenIdle();
     let st = Q.st;
     try { if (fresh || !st || st.floor <= 0) st = Q.st = one(await Rank.rpc('pokehub_tower_start', ids())); }
-    catch (e) { Music.fx('nope'); $('#tomy').insertAdjacentHTML('beforeend', `<div class="rnote">${/sem time/.test(e.message) ? 'Monte o seu time de 5 Pokémon na aba AMIGOS.' : 'Sem conexão com o servidor. Tente de novo.'}</div>`); return; }
+    catch (e) { Music.fx('nope'); $('#tomy').insertAdjacentHTML('beforeend', `<div class="rnote">${/sem liga/.test(e.message) ? '🔒 Vença a Liga Pokémon pelo menos uma vez para abrir a Torre.' : /sem time/.test(e.message) ? 'Monte o seu time de 5 Pokémon na aba AMIGOS.' : 'Sem conexão com o servidor. Tente de novo.'}</div>`); return; }
     if (!st.team || st.team.length !== 5) { Music.fx('nope'); return; }
     B.gym = null; B.league = null; B.duel = null;
     B.tower = { floor: st.floor, team: st.team, you: null };

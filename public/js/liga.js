@@ -174,6 +174,6 @@ const League = (() => {
 
   Rank.onProfile(() => { load(); });
   if (Rank.me) setTimeout(load, 900);
-  return { YOU_LV, who, hand, team, start, stageStart, lost, end, info, mini, hallHtml, load, get titles(){ return Q.titles; } };
+  return { YOU_LV, who, hand, team, start, stageStart, lost, end, info, mini, hallHtml, load, get titles(){ return Q.titles; }, get loaded(){ return Q.loaded; } };
 })();
 
