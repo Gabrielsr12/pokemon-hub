@@ -1,8 +1,8 @@
-// ---------- menu principal (#menu): foto do treinador, atalhos em ícone e a lista de jogos
+// ---------- menu principal (#menu): tela de título com minigames, POKE HUB e JOGAR (mapa)
 // Setas/WASD movem a seleção (pela posição na tela), Enter ou clique abre.
 let hubSel = 0;
 const items = () => [...document.querySelectorAll('#hubview .mitem')];
-hubSel = Math.max(0, items().findIndex(x => x.dataset.go === 'arena'));
+hubSel = Math.max(0, items().findIndex(x => x.dataset.go === 'mapa'));
 function beep(f = 660, d = 0.06){ Music.blip(f, d); }
 function hubSelect(i, sound = true){
   const it = items(); i = (i + it.length) % it.length;
@@ -31,3 +31,17 @@ function hubEnter(){
   const ids = S.index.filter(r => !r[6].includes('F') && S.front[r[0]]);
   if (ids.length) $('#hubsil').src = S.front[ids[Math.floor(Math.random() * ids.length)][0]];
 }
+
+// fundo animado da tela de título: formas geométricas subindo devagar e faíscas piscando
+(function hubFx(){
+  const fx = $('#hubview .hb-fx'); if (!fx) return;
+  const R = (a, b) => a + Math.random() * (b - a), cols = ['#5b7bff', '#ffd34d', '#ef4a3f', '#7fe0ff', '#b48cff'];
+  let h = '';
+  for (let i = 0; i < 16; i++) {
+    const k = 'qdtc'[i % 4];
+    h += `<i class="${k}" style="--x:${R(2, 96).toFixed(1)}%;--y:${R(8, 92).toFixed(1)}%;--s:${R(10, 30) | 0}px;--c:${cols[i % cols.length]};--o:${R(.12, .3).toFixed(2)};--r:${R(-200, 200) | 0}deg;--d:${R(14, 26).toFixed(1)}s;--w:${(-R(0, 26)).toFixed(1)}s"></i>`;
+  }
+  for (let i = 0; i < 14; i++)
+    h += `<b style="--x:${R(3, 97).toFixed(1)}%;--y:${R(4, 96).toFixed(1)}%;--s:${R(6, 14) | 0}px;--d:${R(2.5, 5).toFixed(1)}s;--w:${(-R(0, 5)).toFixed(1)}s"></b>`;
+  fx.innerHTML = h;
+})();

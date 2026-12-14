@@ -369,3 +369,12 @@ Na tela de batalha (todas as modalidades: partida livre, ginásios, Liga, amigos
 - Liga Pokémon: bloqueada até as 8 insígnias. No menu da Batalha o cartão não abre, treme e mostra quantas insígnias faltam. No mapa dos Ginásios ela já era bloqueada, e o servidor (`pokehub_league_start`) também exige as 8.
 - Torre de Batalha: bloqueada até vencer a Liga pelo menos uma vez (`League.titles >= 1`, contado no Hall da Fama). O cartão do menu mostra "VENCA A LIGA 1 VEZ". Quem entra por `#torre`, pelo menu principal ou pelo NPC do mapa vê a tela da Torre com o aviso e o botão "Ir para a Liga" em vez de "Começar". O servidor também trava (migração `0024_torre_exige_liga.sql`, rode no SQL Editor depois do 0023): `pokehub_tower_start` recusa com o erro `sem liga` quem não tem título no Hall da Fama, e subidas já abertas sem título são encerradas (o recorde fica).
 - Arquivos: `js/arena.js`, `css/arena.css`, `js/torre.js`, `js/liga.js`, `supabase/migrations/0024_torre_exige_liga.sql`. Entrega: `entregas/v13-menu-batalha.zip` (atualizado). Prévias: `previas/v13-1-*.png`.
+
+### Menu principal estilo tela de título (v14, 2026-12-14, sem migração)
+
+- O menu principal (`#menu`) virou uma tela de título de jogo: foto do treinador no topo à esquerda, atalhos em ícone à direita (PC, Ovo, Bolsa, Mercado, **Pokédex**, PokéLuxo, Missões, Trocas, Ranking), a fila de minigames (Batalha, Safari fujão, Captura, Quem é?) acima do título **POKE HUB** e o botão grande **JOGAR**, que leva ao mapa (`#mapa`).
+- JOGAR já vem selecionado: Enter começa direto. Setas/WASD continuam navegando pela posição na tela.
+- A Pokédex saiu da lista de jogos e virou ícone ao lado do Mercado. A Torre continua no menu da Batalha (`#arena`), que não mudou.
+- Fundo animado leve: raios girando devagar, brilho dourado pulsando, formas geométricas subindo e faíscas piscando (spans criados em `js/hub.js`, dentro de `.hb-fx`). Com "reduzir movimento" ligado tudo fica parado.
+- Mais compacto no PC (tudo centralizado em ~760 px) e cabe numa tela de celular de 360 px sem rolagem.
+- Arquivos alterados: `index.html`, `css/menu.css`, `css/extras.css`, `js/hub.js`. Entrega: `entregas/v14-menu-titulo.zip`. Prévias: `previas/v14-menu-titulo-*.png`.
