@@ -2,7 +2,7 @@
 // Setas/WASD movem a seleção (pela posição na tela), Enter ou clique abre.
 let hubSel = 0;
 const items = () => [...document.querySelectorAll('#hubview .mitem')];
-hubSel = Math.max(0, items().findIndex(x => x.dataset.go === 'batalha'));
+hubSel = Math.max(0, items().findIndex(x => x.dataset.go === 'arena'));
 function beep(f = 660, d = 0.06){ Music.blip(f, d); }
 function hubSelect(i, sound = true){
   const it = items(); i = (i + it.length) % it.length;

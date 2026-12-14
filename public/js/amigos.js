@@ -35,7 +35,7 @@ const Duel = (() => {
   async function show(){
     Gym.mode = 'duel'; Gym.tabs();
     if (location.hash !== '#amigos') history.replaceState(null, '', '#amigos');
-    $('#battleview .bt').hidden = true; $('#gymmap').hidden = true; $('#towerview').hidden = true; $('#duelview').hidden = false;
+    $('#arenamenu').hidden = true; $('#battleview .bt').hidden = true; $('#gymmap').hidden = true; $('#towerview').hidden = true; $('#duelview').hidden = false;
     window.scrollTo({ top: 0, behavior: 'auto' });
     if (!online()) {
       $('#dumy').innerHTML = '<div class="rnote">A batalha contra amigos precisa do servidor online (Supabase). Publique o site com o banco configurado para registrar times e desafiar outros treinadores.</div>';

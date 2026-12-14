@@ -35,7 +35,7 @@ function setMode(m){
 
 // ---------- v3: telas de jogo em tela cheia + dicas no ícone "i"
 // Batalha, Captura, Mapa e Safari fujão ocupam a tela inteira (classe .gfs no contêiner, body.gfull).
-const GFS_SEL = ['#battleview .bt', '#safariview .sf', '#townview .tw', '#fugaview .fg'];
+const GFS_SEL = ['#battleview .bt', '#battleview .amenu', '#safariview .sf', '#townview .tw', '#fugaview .fg'];
 function gfsSync(){
   let on = null;
   for (const sel of GFS_SEL) {
@@ -64,6 +64,8 @@ document.addEventListener('click', e => {
     if (back.id === 'btback') {
       if (B.gym && !B.busy) { Gym.showMap(); return; }
       if (B.league || B.duel || B.tower) { $('#bnew').click(); return; }
+      // v13: sair da partida livre volta para o menu da Batalha (quem veio do mapa volta ao mapa)
+      if ($('#m-back').hidden) { location.hash = 'arena'; return; }
     }
     if (!$('#m-back').hidden) $('#m-back').click(); else location.hash = 'menu';
     return;

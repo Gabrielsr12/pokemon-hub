@@ -38,7 +38,7 @@ const Tower = (() => {
   async function show(){
     Gym.mode = 'tower'; Gym.tabs();
     if (location.hash !== '#torre') history.replaceState(null, '', '#torre');
-    $('#battleview .bt').hidden = true; $('#gymmap').hidden = true; $('#duelview').hidden = true; $('#towerview').hidden = false;
+    $('#arenamenu').hidden = true; $('#battleview .bt').hidden = true; $('#gymmap').hidden = true; $('#duelview').hidden = true; $('#towerview').hidden = false;
     window.scrollTo({ top: 0, behavior: 'auto' });
     const box = $('#tomy');
     if (!online()) { box.innerHTML = '<div class="rnote">A Torre de Batalha precisa do servidor online (Supabase), porque usa o seu time de batalha salvo na conta.</div>'; $('#toboard').innerHTML = ''; return; }
@@ -130,5 +130,7 @@ const Tower = (() => {
   const foeName = () => foeOf(B.tower.floor).name;
   const foeSprite = () => foeOf(B.tower.floor).spr;
   $('#bmtower').addEventListener('click', () => { if (location.hash === '#torre') { Gym.mode = 'tower'; Gym.enter(); } else location.hash = 'torre'; });
-  return { show, start, team, fighters, stageStart, end, lost, cpuLv, foeName, foeSprite, boss };
+  // v13: só o recorde/andar atual, para o menu da Batalha (#arena)
+  async function peek(){ if (!online()) return null; try { Q.st = one(await Rank.rpc('pokehub_tower_state', ids())); } catch (e) {} return Q.st; }
+  return { peek, show, start, team, fighters, stageStart, end, lost, cpuLv, foeName, foeSprite, boss };
 })();

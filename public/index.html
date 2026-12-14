@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="css/jardim.css">
 <link rel="stylesheet" href="css/extras.css">
 <link rel="stylesheet" href="css/disco-duelo.css">
+<link rel="stylesheet" href="css/arena.css">
 </head>
 <body>
 
@@ -98,7 +99,7 @@
   <div class="hb-main">
     <h1 class="hb-logo">POKE HUB</h1>
     <nav class="hb-modes" id="menu" aria-label="Jogos">
-    <button class="mitem hb-mode hb-hero sel" data-go="batalha" type="button"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+    <button class="mitem hb-mode hb-hero sel" data-go="arena" type="button"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <g transform="rotate(-14 11 17)"><rect x="3" y="6" width="14" height="20" fill="#1a1a1a"/><rect x="4" y="7" width="12" height="18" fill="#2a8de0"/><rect x="6" y="9" width="8" height="8" fill="#bfe6ff"/><rect x="6" y="19" width="8" height="1" fill="#fff"/><rect x="6" y="21" width="5" height="1" fill="#fff"/></g>
         <g transform="rotate(14 21 17)"><rect x="15" y="6" width="14" height="20" fill="#1a1a1a"/><rect x="16" y="7" width="12" height="18" fill="#d6312b"/><rect x="18" y="9" width="8" height="8" fill="#ffd1c9"/><rect x="18" y="19" width="8" height="1" fill="#fff"/><rect x="18" y="21" width="5" height="1" fill="#fff"/></g>
         <rect x="11" y="18" width="10" height="10" fill="#1a1a1a"/><rect x="12" y="19" width="8" height="4" fill="#ef4a3f"/><rect x="12" y="23" width="8" height="1" fill="#1a1a1a"/><rect x="12" y="24" width="8" height="3" fill="#f3f3f3"/><rect x="15" y="22" width="2" height="3" fill="#1a1a1a"/><rect x="15" y="23" width="2" height="1" fill="#fff"/>
@@ -206,7 +207,20 @@
 
 
 <main class="wrap" id="battleview" hidden>
+  <section class="amenu" id="arenamenu" hidden aria-label="Modos da Batalha de cartas">
+    <div class="gtop am-top"><button class="gback" id="amback" aria-label="Voltar ao menu principal"><span aria-hidden="true">←</span> Menu</button><span class="gsp"></span></div>
+    <div class="am-main">
+      <h2 class="am-title">BATALHA DE CARTAS</h2>
+      <p class="am-sub">Escolha um modo de batalha</p>
+      <div class="am-grid" id="amgrid"></div>
+      <div class="am-links">
+        <button class="am-link" data-am="rank" type="button"><span class="am-ico sm"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="16" width="9" height="14" fill="#1a1a1a"/><rect x="3" y="17" width="7" height="12" fill="#bfc8d8"/><rect x="11" y="9" width="10" height="21" fill="#1a1a1a"/><rect x="12" y="10" width="8" height="19" fill="#ffd34d"/><rect x="21" y="20" width="9" height="10" fill="#1a1a1a"/><rect x="22" y="21" width="7" height="8" fill="#e0862f"/></svg></span>Ranking de batalha</button>
+        <button class="am-link" data-am="team" type="button"><span class="am-ico sm"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="13" fill="#1a1a1a"/><rect x="5" y="5" width="22" height="10" fill="#ef4a3f"/><rect x="5" y="17" width="22" height="10" fill="#f3f3f3"/><rect x="12" y="12" width="8" height="8" fill="#1a1a1a"/><rect x="14" y="14" width="4" height="4" fill="#fff"/></svg></span>Meu time de batalha</button>
+      </div>
+    </div>
+  </section>
   <div class="bmodes" role="tablist" aria-label="Modo da batalha">
+    <button role="tab" id="bmenu" aria-selected="false" title="Todos os modos de batalha">☰ MODOS</button>
     <button role="tab" id="bmfree" aria-selected="true">PARTIDA LIVRE</button>
     <button role="tab" id="bmgym" aria-selected="false">GINASIOS <b id="bmgymn">0/8</b></button>
     <button role="tab" id="bmduel" aria-selected="false">AMIGOS</button>
@@ -437,7 +451,7 @@
       <div class="eg-how">
         <b>COMO DAR PASSOS</b>
         <button data-go="captura"><span>CAPTURA</span><i>+1 por bola lançada</i></button>
-        <button data-go="batalha"><span>BATALHA</span><i>+5 por partida terminada</i></button>
+        <button data-go="arena"><span>BATALHA</span><i>+5 por partida terminada</i></button>
         <button data-go="jogo"><span>QUEM E?</span><i>+1 por acerto</i></button>
         <button data-go="mapa"><span>MAPA</span><i>+1 a cada 25 passos</i></button>
       </div>
@@ -556,6 +570,7 @@
 <script src="js/missoes.js"></script>
 <script src="js/trocas.js"></script>
 <script src="js/disco-duelo.js"></script>
+<script src="js/arena.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

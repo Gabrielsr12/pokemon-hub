@@ -84,6 +84,7 @@ function route(){
   const h = location.hash.slice(1);
   if (h === 'mapa') { setMode('town'); return; }
   if (h === 'jogo') { setMode('game'); return; }
+  if (h === 'arena') { Gym.mode = 'menu'; setMode('battle'); return; }
   if (h === 'batalha') { Gym.mode = 'free'; setMode('battle'); return; }
   if (h === 'ginasios') { Gym.mode = 'gym'; setMode('battle'); return; }
   if (h === 'amigos') { Gym.mode = 'duel'; setMode('battle'); return; }

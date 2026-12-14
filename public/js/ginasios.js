@@ -107,12 +107,12 @@ const Gym = (() => {
   }
 
   // ----- telas: partida livre x mapa
-  function tabs(){ $('#bmfree').setAttribute('aria-selected', Y.mode === 'free'); $('#bmgym').setAttribute('aria-selected', Y.mode === 'gym'); $('#bmduel').setAttribute('aria-selected', Y.mode === 'duel'); $('#bmtower').setAttribute('aria-selected', Y.mode === 'tower'); }
-  function showBt(){ $('#gymmap').hidden = true; $('#duelview').hidden = true; $('#towerview').hidden = true; $('#battleview .bt').hidden = false; }
+  function tabs(){ $('#bmenu').setAttribute('aria-selected', Y.mode === 'menu'); $('#bmfree').setAttribute('aria-selected', Y.mode === 'free'); $('#bmgym').setAttribute('aria-selected', Y.mode === 'gym'); $('#bmduel').setAttribute('aria-selected', Y.mode === 'duel'); $('#bmtower').setAttribute('aria-selected', Y.mode === 'tower'); }
+  function showBt(){ $('#arenamenu').hidden = true; $('#gymmap').hidden = true; $('#duelview').hidden = true; $('#towerview').hidden = true; $('#battleview .bt').hidden = false; }
   function showMap(){
     Y.mode = 'gym'; tabs();
     if (location.hash !== '#ginasios') { history.replaceState(null, '', '#ginasios'); }
-    $('#battleview .bt').hidden = true; $('#duelview').hidden = true; $('#towerview').hidden = true; $('#gymmap').hidden = false;
+    $('#arenamenu').hidden = true; $('#battleview .bt').hidden = true; $('#duelview').hidden = true; $('#towerview').hidden = true; $('#gymmap').hidden = false;
     if (!Y.sel || Y.sel > 9) Y.sel = Math.min(9, count() + 1);
     drawMap(); if (!Y.loaded) load();
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -120,6 +120,8 @@ const Gym = (() => {
   async function enter(){
     tabs();
     const playing = B.started && B.phase !== 'over' && !$('#battleview .bt').hidden;
+    // v13: #arena abre o menu com todos os modos (a partida em andamento continua guardada em B)
+    if (Y.mode === 'menu') { Arena.show(); return; }
     if (Y.mode === 'gym') {
       if ((B.gym || B.league) && playing) return;
       showMap(); return;
@@ -143,6 +145,7 @@ const Gym = (() => {
     B.gym = n; B.league = null; B.duel = null; B.tower = null; Y.mode = 'gym'; tabs(); showBt(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
     newMatch();
   }
+  $('#bmenu').addEventListener('click', () => { if (location.hash === '#arena') { Y.mode = 'menu'; enter(); } else location.hash = 'arena'; });
   $('#bmfree').addEventListener('click', () => { if (location.hash === '#batalha') { Y.mode = 'free'; enter(); } else location.hash = 'batalha'; });
   $('#bmgym').addEventListener('click', () => { if (location.hash === '#ginasios') { Y.mode = 'gym'; enter(); } else location.hash = 'ginasios'; });
   $('#bmduel').addEventListener('click', () => { if (location.hash === '#amigos') { Y.mode = 'duel'; enter(); } else location.hash = 'amigos'; });

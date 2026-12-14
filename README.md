@@ -338,3 +338,28 @@ Rode no SQL Editor, nesta ordem e depois do 0019: `0020_missoes_evolucao.sql`, `
 - **Metas da Pokédex e conquistas (0023):** metas por região, por tipo e gerais, contadas por espécie registrada (`pokehub_dex_caught`, vale mesmo depois de soltar ou trocar). 21 conquistas que pagam moedas e liberam títulos; o título escolhido aparece no perfil e nos rankings.
 - **Mapa:** NPCs novos (Missões, Trocas, Torre e um morador com dicas), botão **Céu** (automático, dia, tarde, noite) no menu ⋯ do mapa, mais uma camada de serra ao fundo e pássaros de dia.
 - Arquivos novos: `js/evolucao.js`, `js/missoes.js`, `js/torre.js`, `js/trocas.js`, `css/extras.css`. Alterados: `index.html`, `js/batalha.js`, `js/captura.js`, `js/pc.js`, `js/ginasios.js`, `js/amigos.js`, `js/liga.js`, `js/navegacao.js`, `js/pokedex.js`, `js/hub.js`, `js/perfil-ranking.js`, `js/mapa.js`, `js/mundo.js`, `css/jardim.css`.
+
+## HUD Disco de Duelo na batalha (2026-12-13, sem migração)
+
+Na tela de batalha (todas as modalidades: partida livre, ginásios, Liga, amigos e Torre) aparece um "Disco de Duelo" na parte de baixo: módulo redondo com o avatar do treinador, contador de PokéMoedas e 6 espaços com a equipe da partida.
+
+- **Só exibe dados que já existem:** equipe e PS vêm de `B.you` (os mesmos lutadores da batalha), o avatar de `Rank.me.avatar` via `avatarImg` (treinadores embutidos em `js/treinadores.js` ou Pokémon), as moedas do `Market` (classe `.coinval`, que o `Market.paint()` já atualiza sozinho). Nada da batalha, da captura ou da economia mudou.
+- **Sprites:** mesma cadeia do `PokeAnim` (PokeAPI B/W animado → Showdown gen5ani → Showdown gen5 → sprite do site), pedida por `PokeAnim.preload` e guardada por espécie; mudar PS ou turno não baixa a imagem de novo. Falhou a fonte externa: cai para o sprite do site; sem nenhum, o espaço mostra a silhueta. Escala inteira com `pixSize`.
+- **Estados:** em campo (brilho e seta), PS baixo (barra vermelha piscando), nocauteado (cinza + selo KO), espaço vazio (tracejado com silhueta de Poké Bola). Os times têm 5 Pokémon, então o 6º espaço fica vazio; uma equipe de 6 ocupa todos.
+- **Layout:** no PC a vida do seu Pokémon sobe para o canto de cima à esquerda e o Pokémon em campo sobe junto com a altura do disco; no celular em pé o disco ocupa a largura toda e o menu e a vida ficam logo acima (o disco some enquanto um painel de golpes/bolsa/Pokémon está aberto); deitado, o disco fica menor no canto.
+- Arquivos novos: `js/disco-duelo.js`, `css/disco-duelo.css`. Alterado: `index.html` (1 `<link>` e 1 `<script>`). Prévias: `previas/v12-*.png`.
+
+### Escolha pelo Disco de Duelo e partida que entrava duas vezes (2026-12-14, sem migração)
+
+- O disco tem um espaço por Pokémon do time (5), sem o 6º vazio.
+- As cartinhas saíram da tela: para mandar ao campo, trocar (menu **Pokémon**) ou usar um item da Bolsa, toque no Pokémon no disco. Os espaços que podem ser escolhidos ficam dourados e pulsando; o painel "Pokémon" virou só o título com **Voltar**. Usa as mesmas funções das cartas (`chooseCard`/`useItem`).
+- Bug corrigido: dois toques seguidos (ou trocar de aba durante a abertura de um ginásio) podiam iniciar duas partidas ao mesmo tempo, e a batalha "entrava duas vezes". `newMatch` agora tem um número por partida e a de trás para; `Gym.enter` confere de novo depois de esperar.
+- Arquivos: `js/disco-duelo.js`, `css/disco-duelo.css`, `js/batalha.js`, `js/ginasios.js`, `js/navegacao.js` (e `index.html` da v12). Prévias: `previas/v12-1-*.png`.
+
+## Menu da Batalha de cartas (2026-12-14, sem migração)
+
+- "Batalha de cartas" no menu principal agora abre `#arena`, uma tela com todos os modos em vez de começar uma partida na hora: **Partida livre** (em destaque), **Ginásios** (x/8 insígnias), **Liga Pokémon** (bloqueada até as 8 insígnias, mostra os títulos), **Contra amigos** (pontos do seu time) e **Torre de Batalha** (recorde de andar). Embaixo, atalhos para o Ranking de batalha e o seu time.
+- "Sair" de uma partida livre volta para esse menu (quem veio do mapa continua voltando ao mapa). A partida em andamento fica guardada e o cartão mostra "PARTIDA EM ANDAMENTO". As abas da batalha ganharam "☰ MODOS" para voltar ao menu de dentro dos Ginásios, Amigos, Torre ou das opções da partida. O Ovo também manda para o menu.
+- Os links antigos continuam iguais: `#batalha` (partida livre direto, usado pela Arena do mapa), `#ginasios`, `#amigos`, `#torre`.
+- Toque duplo num cartão abre o modo só uma vez (trava de 600 ms), somado à proteção da v12.1 contra partida dupla.
+- Arquivos novos: `js/arena.js`, `css/arena.css`. Alterados: `index.html`, `js/ginasios.js`, `js/navegacao.js`, `js/pokedex.js`, `js/hub.js`, `js/torre.js`, `js/amigos.js`. Entrega: `entregas/v13-menu-batalha.zip`. Prévias: `previas/v13-menu-batalha-*.png`.
