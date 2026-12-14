@@ -95,7 +95,7 @@ function drawItems(){
   if (B.phase !== 'move' || !B.ay || !B.ac || (B.busy && !B.item)) { box.innerHTML = ''; return; }
   if (B.item) {
     const it = ITEMS[B.item];
-    box.innerHTML = `<div class="ipick"><span class="iico" aria-hidden="true">${it.icon}</span><span>${esc(it.pix)}: ESCOLHA A CARTA</span><button class="btn" data-icancel>Cancelar</button></div>`;
+    box.innerHTML = `<div class="ipick"><span class="iico" aria-hidden="true">${it.icon}</span><span>${esc(it.pix)}: ESCOLHA O POKEMON NO DISCO</span><button class="btn" data-icancel>Cancelar</button></div>`;
     return;
   }
   if (!B.bagOpen) {
@@ -151,6 +151,8 @@ function showMon(side, f){
 async function sendOut(side, f){ showMon(side, f); if (!reduced) await FX.throwBall(side, side === 'you' ? $('#bmy') : $('#bmc')); }
 async function newMatch(){
   if (!S.dict) return;
+  // v12: cada partida tem um número; se outra começar no meio (duas entradas seguidas), esta para e não entra duas vezes
+  const run = B.run = (B.run || 0) + 1, stale = () => run !== B.run;
   B.started = true; B.busy = true; B.phase = 'idle'; B.ay = B.ac = null; B.item = null; B.bagOpen = false;
   ['#bmc', '#bmy', '#bhc', '#bhy'].forEach(s => $(s).hidden = true);
   $('#bfinal').hidden = true; $('#blog').innerHTML = ''; $('#bmoves').innerHTML = ''; say('Embaralhando as cartas…');
@@ -175,11 +177,14 @@ async function newMatch(){
     const yi = g ? Gym.hand(g) : randomHand(5, new Set()), ci = g ? Gym.team(B.gym, new Set(yi)) : randomHand(5, new Set(yi)), cpuLv = g ? Gym.level(B.gym) : 50;
     [you, cpu, back] = await Promise.all([Promise.all(yi.map(id => fighter(id))), Promise.all(ci.map(id => fighter(id, cpuLv))), getBack()]);
   }
+  if (stale()) return;
   B.you = you; B.cpu = cpu; B.back = back;
   if (g) Gym.serverStart(B.gym); else if (L) League.stageStart(); else if (D) Duel.stageStart(); else if (TW) Tower.stageStart(); else Market.battleStart();
   say(g ? `Ginásio ${B.gym}: o ${foe()} quer batalhar!` : L ? `${foe()} quer batalhar!` : D ? `Duelo: ${D.nickname} quer batalhar!` : TW ? `Torre, andar ${TW.floor}: ${foe()} quer batalhar!` : 'Uma batalha vai começar!');
   if (!reduced) await FX.intro({ cpu: foeImg('itr'), cpuName: g ? g.leader : L ? `${L.title} ${L.name}` : D ? D.nickname : TW ? foe() : B.foeT.name, you: Rank.me ? avatarImg(Rank.me.avatar, 'itr') : '', youName: Rank.me ? Rank.me.nickname : 'Você' });
+  if (stale()) return;
   B.ac = B.cpu[Math.floor(Math.random() * B.cpu.length)]; say(`${foe()} mandou ${B.ac.name}!`); await sendOut('cpu', B.ac);
+  if (stale()) return;
   log(`<strong>${g ? `Ginásio ${B.gym} · ${esc(g.city)}!` : L ? `Liga Pokémon · luta ${B.league.stage} de 5!` : D ? `Duelo contra o time de ${esc(D.nickname)}!` : TW ? `Torre de Batalha · andar ${TW.floor}${Tower.boss(TW.floor) ? ' · CHEFE' : ''}!` : 'Nova partida!'}</strong> ${esc(foe())} mandou ${esc(B.ac.name)} para o campo.`);
   if (L && B.league.stage > 1) log(`Seus Pokémon continuam com a vida da luta anterior: ${B.you.map(f => `${esc(f.name)} ${Math.max(0, f.hp)}/${f.max}`).join(' · ')}.`);
   say(`${foe()} mandou ${B.ac.name}! Escolha o seu Pokémon.`);
@@ -239,7 +244,7 @@ async function afterTurn(){
   }
   if (B.ay.hp <= 0) {
     if (!alive(B.you).length) return endMatch(false);
-    B.phase = 'pick'; B.busy = false; say(`${B.ay.name} desmaiou. Escolha a próxima carta.`); drawAll(); return;
+    B.phase = 'pick'; B.busy = false; say(`${B.ay.name} desmaiou. Escolha o próximo no Disco de Duelo.`); drawAll(); return;
   }
   B.phase = 'move'; B.busy = false; say(`O que ${B.ay.name} vai fazer?`); drawAll();
 }

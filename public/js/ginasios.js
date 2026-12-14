@@ -133,7 +133,9 @@ const Gym = (() => {
       Tower.show(); return;
     }
     showBt();
-    if (!B.started || B.gym || B.league || B.duel || B.tower) { await whenIdle(); if (Y.mode !== 'free') return; B.gym = null; B.league = null; B.duel = null; B.tower = null; newMatch(); }
+    const stale = () => !B.started || B.gym || B.league || B.duel || B.tower;
+    // v12: confere de novo depois de esperar (dois toques seguidos iniciavam duas partidas ao mesmo tempo)
+    if (stale()) { await whenIdle(); if (Y.mode !== 'free' || !stale()) return; B.gym = null; B.league = null; B.duel = null; B.tower = null; newMatch(); }
   }
   async function challenge(n){
     if (!isOpen(n)) { Music.fx('nope'); return; }

@@ -96,7 +96,7 @@ function btUi(){
   }
   bt.dataset.ui = ui;
   const t = { fight: 'GOLPES', bag: 'BOLSA',
-    mon: B.item ? `${ITEMS[B.item] ? ITEMS[B.item].pix : 'ITEM'}: EM QUAL POKEMON?` : B.phase === 'pick' ? (B.ay ? 'SEU POKEMON DESMAIOU: ESCOLHA OUTRO' : 'ESCOLHA SEU POKEMON') : 'TROCAR DE POKEMON (GASTA O TURNO)' }[ui] || '';
+    mon: B.item ? `${ITEMS[B.item] ? ITEMS[B.item].pix : 'ITEM'}: EM QUAL POKEMON?` : B.phase === 'pick' ? (B.ay ? 'SEU POKEMON DESMAIOU: ESCOLHA OUTRO NO DISCO' : 'ESCOLHA SEU POKEMON NO DISCO') : 'TROCAR: TOQUE NO DISCO (GASTA O TURNO)' }[ui] || '';
   $('#bsheett').textContent = t;
   $('#bsheetback').hidden = !(ui === 'fight' || ui === 'bag' || (ui === 'mon' && B.phase === 'move' && !B.item));
   const n = bt.querySelector('.bt-menu .bagn'); if (n) try { n.textContent = Bag.total(); } catch (e) {}
