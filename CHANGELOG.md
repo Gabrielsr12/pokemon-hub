@@ -1,0 +1,49 @@
+# Histórico de versões do POKE HUB
+
+A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `public/js/versao.js`.
+
+## Como versionar
+
+- Cada atualização entregue ganha o próximo número: v26, v27, v28... (com ou sem migração nova).
+- Correção pequena logo depois, sem mudança de recurso: v25.1, v25.2...
+- Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
+- Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
+
+## v25 · 2026-12-14 · Limpeza e logo novo
+
+- Logo novo na tela de título, paisagem da Vila Aurora no fundo do menu, ícone da Poké Bola amarela como favicon, ícone de app e na Pokédex, imagem de compartilhamento.
+- Versão visível no menu e na Pokédex.
+- Removidos arquivos e código sem uso: tilesets do Kenney, 2 fotos de cenário antigas, 3 PNGs do PixelLab do mapa visto de cima, o desenho antigo do mapa em `mundo.js` e `pixellab.js`, regras `.sfball` do CSS.
+- Voltaram ao repositório: migração 0019, `.gitignore` e `.env.example`.
+- Sem migração nova.
+
+## v1 a v24 · contadas pelas migrações do banco
+
+As versões anteriores são contadas pelas migrações, uma por atualização. Também houve entregas só de visual entre elas (tela cheia, arquivos separados, arte do PixelLab, Disco de Duelo, menu da Batalha, menu de título); essas entregas usavam rótulos antigos (v3 a v14) que não seguem esta numeração.
+
+| Versão | Migração | O que trouxe |
+|---|---|---|
+| v1 | `0001_pokehub.sql` | Base do POKE HUB: perfis e recordes |
+| v2 | `0002_captura.sql` | Captura com PC |
+| v3 | `0003_chance_captura.sql` | Chance de captura |
+| v4 | `0004_30_pokebolas.sql` | 30 Poké Bolas |
+| v5 | `0005_itens_na_grama.sql` | Itens na grama |
+| v6 | `0006_pokemoedas_market.sql` | PokéMoedas e Market |
+| v7 | `0007_chave_login.sql` | Login com apelido e chave |
+| v8 | `0008_bolsa_itens.sql` | Bag com itens de batalha |
+| v9 | `0009_ranking_correto.sql` | Ranking correto (recordes por conta) |
+| v10 | `0010_revisao_geral.sql` | Revisão geral e correções |
+| v11 | `0011_ovo_ginasios.sql` | Ovo diário e Ginásios |
+| v12 | `0012_avatar_treinador.sql` | Avatares de treinador |
+| v13 | `0013_liga_amigos.sql` | Liga Pokémon e batalha contra amigos |
+| v14 | `0014_mapa_cidade.sql` | Mapa da cidade (visto de cima) |
+| v15 | `0015_safari_fujao.sql` | Safari fujão |
+| v16 | `0016_captura_batalha.sql` | Captura em tela de batalha |
+| v17 | `0017_ranking_batalha.sql` | Ranking da batalha (PvP) |
+| v18 | `0018_drop_brilhante_luxo.sql` | Drop na captura, brilhante e PokéLuxo |
+| v19 | `0019_mapa_lateral_jardim.sql` | Mapa lateral e Jardim |
+| v20 | `0020_missoes_evolucao.sql` | Missões, níveis e evolução |
+| v21 | `0021_torre_trocas.sql` | Torre de Batalha e trocas |
+| v22 | `0022_jardim_evento.sql` | Jardim offline e eventos |
+| v23 | `0023_metas_conquistas.sql` | Metas e conquistas |
+| v24 | `0024_torre_exige_liga.sql` | Torre exige vencer a Liga |

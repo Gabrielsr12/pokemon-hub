@@ -1,8 +1,12 @@
 # POKE HUB
 
+![POKE HUB · Vila Aurora](docs/faixa-titulo.jpg)
+
+**Versão atual: v25** (2026-12-14). Histórico e regra de versão em [CHANGELOG.md](CHANGELOG.md).
+
 Hub de jogos Pokémon em estilo console retrô:
 
-- **Mapa da cidade**: um personagem andando pela Vila Aurora, vista de cima como nos jogos antigos. Grama alta com Pokémon selvagens, prédios que abrem os outros modos (PC, Market, Pokédex, Batalha, Quem é?, Ovo, os 8 Ginásios e a Liga) e passos para o ovo.
+- **Mapa da cidade**: um personagem andando pela Vila Aurora, visto de lado (anda para frente e para trás). Grama alta com Pokémon selvagens, prédios que abrem os outros modos (PC, Market, Pokédex, Batalha, Quem é?, Ovo, os 8 Ginásios e a Liga) e passos para o ovo.
 - **Pokédex**: os 1.025 Pokémon e 326 formas, com status, tipos, fraquezas, habilidades, evoluções, golpes e entradas da Pokédex.
 - **Quem é esse Pokémon?**: adivinhe pela silhueta.
 - **Batalha de cartas**: 5 cartas contra a CPU, com escolha de golpes, efeitos e música. Tem o modo **Ginásios**: 8 líderes em sequência num mapa, cada um de um tipo, que dão insígnias. Depois deles vem a **Liga Pokémon** (Elite 4 + Campeã, com Hall da Fama). E o modo **Amigos**: você registra um time do seu PC e luta contra os times de outros treinadores.
@@ -24,7 +28,10 @@ public/            site publicado
   css/             estilos separados por tela (base, tema, menu, perfil-ranking, batalha, mapa...)
   js/              scripts separados por módulo, carregados em ordem pelo index.html
                    (core → pokedex → navegacao → hub → ... → fuga → main, que chama boot())
-  data/            dados da PokéAPI   assets/  cenários e arte do mapa (Kenney)
+  data/            dados da PokéAPI
+  assets/          cenarios/ (fotos de fundo), pixellab/ (arte do mapa e fundos), marca/ (logo, ícones, favicon, paisagem do menu)
+  favicon.ico, manifest.webmanifest   ícone da aba e do "adicionar à tela inicial"
+docs/              imagens só do README
 scripts/           build-config.mjs gera public/config.js com a URL e a chave do Supabase
 supabase/          migrations/0001 a 0024, o banco inteiro (rode em ordem no SQL Editor)
 vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
@@ -196,7 +203,6 @@ O site usa imagens direto dos repositórios públicos, sem copiar milhares de ar
 | Treinadores | líderes de ginásio, Elite 4 e Campeã, oponentes da partida livre (18 classes), tela VS, 74 avatares de perfil, retrato de quem fala no mapa | sprites de `play.pokemonshowdown.com/sprites/trainers/` **guardados dentro do site** em `js/treinadores.js` (97 sprites, ~100 KB); só um nome que não esteja lá é buscado no Showdown |
 | Cenários da batalha | um por tipo de ginásio e 10 sorteados na partida livre | `play.pokemonshowdown.com/fx/bg-*.png/jpg` |
 | Pokémon animados (batalha, captura, ovo, PokéLuxo) | Só 2D (pixel art), nada de modelos 3D: PokeAPI Black/White animado (até #649), Showdown `gen5ani*`, Showdown `gen5*` parado (animado no código em passos de pixel), sprite parado. Sempre em escala inteira (pixelated), pés alinhados pela base. Moitas, chão, Poké Bola e estrelas da captura são desenhados no código (`js/captura-fx.js`) | `play.pokemonshowdown.com/sprites/` e `raw.githubusercontent.com/PokeAPI/sprites` |
-| Cenários próprios | batalha contra amigos: `assets/cenarios/arena-lago.jpg`; captura: `assets/cenarios/campo-lago.jpg` (imagens enviadas pelo dono do site) | `public/assets/cenarios/` |
 
 Se alguma imagem não carregar, o site volta sozinho para o desenho antigo (SVG/CSS) daquele item, insígnia ou cenário, e para uma silhueta pixelada no lugar do treinador. Nada trava.
 
@@ -247,7 +253,7 @@ Na Liga e nos duelos, o banco controla tudo o que dá para controlar sem rodar a
 - **Grama alta**: cada passo nela tem 10% de chance de um Pokémon selvagem aparecer; aí o jogo vai direto para a Captura.
 - **Ovo**: a cada 25 passos no mapa o ovo ganha 1 passo (no máximo 1 a cada 5 s e 10 por dia, controlado no banco).
 - **Salvo na conta**: a posição, a direção e o visual do treinador (`pokehub_town`). Ao sair de um prédio, ele aparece na porta, do lado de fora.
-- **Arte**: [Tiny City](https://kenney.nl/assets/tiny-city) (prédios, calçadas, árvores, postes e pessoas), [Tiny Town](https://kenney.nl/assets/tiny-town) (grama, cerca, placas) [RPG Urban Pack](https://kenney.nl/assets/rpg-urban-pack) (o treinador andando nas 4 direções), [Roguelike RPG Pack](https://kenney.nl/assets/roguelike-rpg-pack) (pisos, paredes, estantes, estátuas, tapetes) e [Roguelike Indoors](https://kenney.nl/assets/roguelike-indoors) (balcões, computadores, plantas, quadros, piano), todos de Kenney, licença CC0 (domínio público). Os arquivos ficam em `public/assets/kenney/`. O Tiny City não tem grama nem personagem com animação de andar, por isso os outros dois pacotes. A grama alta é desenhada pelo próprio jogo.
+- **Arte**: este mapa visto de cima usava tilesets do Kenney; foi substituído pelo mapa lateral (v10) e os arquivos do Kenney saíram na limpeza da v25.
 
 ## Safari fujão
 
@@ -290,10 +296,10 @@ Na Liga e nos duelos, o banco controla tudo o que dá para controlar sem rodar a
 
 O chão do mapa, as árvores, os arbustos, as pedras, os prédios da Vila Aurora e os fundos da batalha e da captura foram gerados uma vez no [PixelLab](https://www.pixellab.ai) e ficam como PNG em `public/assets/pixellab/`. O site **não chama a API** e não precisa de chave nenhuma.
 
-- `js/pixellab.js` (módulo `PL`, carregado antes de `mapa.js`): monta o chão com tiles Wang 16 px (água, terra, calçada, grama alta e chão de mata, todos ligados à mesma grama), desenha árvores (carvalho e cerejeira com 9 quadros de vento), arbustos, pedras, tronco e os prédios por cima do lugar dos prédios antigos. Os 8 ginásios usam o mesmo prédio com o telhado tingido na cor do tipo.
+- `js/pixellab.js` (módulo `PL`, carregado antes de `mapa.js`): desenha as árvores (carvalho e cerejeira com quadros de vento), os arbustos e os prédios do mapa lateral, e monta o chão do Safari fujão com tiles Wang 16 px (água, terra e grama alta). Desde a v25 os tiles de calçada e de mata e o tronco, que só serviam ao mapa visto de cima, foram removidos.
 - Fundos: `fundo-batalha.png` (CPU), `fundo-captura.png` (captura e batalha contra amigos), `fundo-ginasio.png`, `fundo-liga.png`. O Safari fujão monta o chão com os mesmos tiles.
 - Penhasco e cachoeira do Bosque, interiores das salas e personagens continuam como antes.
-- Para comparar com o visual antigo, abra o mapa com `?pl=0` na URL. Se algum PNG faltar, o mapa volta sozinho para o desenho antigo.
+- `?pl=0` na URL faz o Safari fujão usar o chão desenhado no código. Se algum PNG faltar, ele faz o mesmo sozinho.
 
 ## Personagens dos jogos guardados no site (2026-12-12, sem migração)
 
@@ -378,3 +384,10 @@ Na tela de batalha (todas as modalidades: partida livre, ginásios, Liga, amigos
 - Fundo animado leve: raios girando devagar, brilho dourado pulsando, formas geométricas subindo e faíscas piscando (spans criados em `js/hub.js`, dentro de `.hb-fx`). Com "reduzir movimento" ligado tudo fica parado.
 - Mais compacto no PC (tudo centralizado em ~760 px) e cabe numa tela de celular de 360 px sem rolagem.
 - Arquivos alterados: `index.html`, `css/menu.css`, `css/extras.css`, `js/hub.js`. Entrega: `entregas/v14-menu-titulo.zip`. Prévias: `previas/v14-menu-titulo-*.png`.
+
+### Limpeza, logo novo e versão (v25, 2026-12-14, sem migração)
+
+- Logo novo na tela de título (`assets/marca/logo.webp`), paisagem da Vila Aurora no pé do menu (`vila-panorama.jpg`), ícone da Poké Bola amarela como favicon (`public/favicon.ico`, `favicon-32.png`), ícone de app (`icone-180/192/512.png` + `manifest.webmanifest`) e na Pokédex, imagem de compartilhamento (`compartilhar.jpg`).
+- Versão do jogo no canto do menu e no topo da Pokédex, lida de `js/versao.js`. A cada atualização: some 1 em `VERSAO.n`, em `package.json` e escreva o que mudou em `CHANGELOG.md`.
+- Removidos por não serem usados: `assets/kenney/`, `assets/cenarios/campo-lago.jpg` e `arena-lago.jpg`, `assets/pixellab/chao-pedra-grama.png`, `chao-floresta-grama.png` e `tronco.png`; o desenho do mapa visto de cima em `js/mundo.js` (de 53 KB para 2,6 KB: ficou só relógio, dia/noite e chuva) e em `js/pixellab.js`; regras `.sfball` no CSS.
+- Voltaram ao repositório: `supabase/migrations/0019_mapa_lateral_jardim.sql`, `.gitignore` e `.env.example`.
