@@ -175,7 +175,7 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
 .tuft svg{width:100%;height:100%;display:block;transform-origin:50% 100%;image-rendering:pixelated}
 .tuft.rustle svg{animation:rustle .18s steps(2) infinite}
 @keyframes rustle{0%{transform:rotate(-11deg) skewX(-8deg) translateY(1px)}100%{transform:rotate(11deg) skewX(8deg) translateY(-3px)}}
-.sfball,.sf-balls .ball,.card .mark .ball,.capt .ball,.sf-pick .ball,.sf-item{--accent:#ef4a3f}
+.sf-balls .ball,.card .mark .ball,.capt .ball,.sf-pick .ball,.sf-item{--accent:#ef4a3f}
 .ball.great{background:radial-gradient(circle at 16% 34%,#ef4a3f 0 11%,transparent 12%),radial-gradient(circle at 84% 34%,#ef4a3f 0 11%,transparent 12%),linear-gradient(180deg,#2f74e8 0 46%,#222 46% 54%,#f3f3f3 54%)}
 .ball.ultra{background:linear-gradient(90deg,transparent 0 20%,#ffd34d 20% 34%,transparent 34% 66%,#ffd34d 66% 80%,transparent 80%) 0 0/100% 44% no-repeat,linear-gradient(180deg,#2b2b2b 0 46%,#111 46% 54%,#f3f3f3 54%)}
 .sf-pick{display:flex;gap:6px;flex-wrap:wrap}
@@ -188,7 +188,7 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
 .sf-item{position:absolute;left:0;top:0;width:34px;height:34px;pointer-events:none;z-index:32}
 .tuft:focus-visible{outline:3px dashed #ffd34d;outline-offset:2px}
-.sfball{position:absolute;left:0;top:0;width:22px;height:22px;pointer-events:none;z-index:30}
+
 .sf-p{position:absolute;left:0;top:0;width:6px;height:6px;pointer-events:none;z-index:31}
 .sf-heart{position:absolute;pointer-events:none;z-index:31;color:#ff6fa8;font-size:22px;text-shadow:2px 2px 0 #000}
 .sf-field .fieldmsg{z-index:40}
@@ -213,7 +213,7 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
 .ce-target .ce-pulse{position:absolute;inset:6px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.45);transform:scale(var(--s,1))}
 .ce-target:focus-visible{outline:3px dashed #ffd34d;outline-offset:4px}
 @keyframes cein{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
-.ce .sfball{width:30px;height:30px;z-index:14}.ce .sfball .bspr{inset:-85%;width:270%;height:270%}
+
 .ce-q{position:absolute;z-index:16;pointer-events:none;font-family:var(--f-pix);font-size:12px;color:#fff;text-shadow:2px 2px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000;white-space:nowrap;transform:translate(-50%,-50%)}
 .ce-q.ex{color:#ffd34d}.ce-q.gr{color:#9ff0cc}.ce-q.heart-p{color:#ff5c93;font-size:18px}
 .ce-fly{position:absolute;left:0;top:0;width:30px;height:30px;z-index:15;pointer-events:none}

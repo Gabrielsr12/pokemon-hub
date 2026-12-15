@@ -43,5 +43,5 @@ function hubEnter(){
   }
   for (let i = 0; i < 14; i++)
     h += `<b style="--x:${R(3, 97).toFixed(1)}%;--y:${R(4, 96).toFixed(1)}%;--s:${R(6, 14) | 0}px;--d:${R(2.5, 5).toFixed(1)}s;--w:${(-R(0, 5)).toFixed(1)}s"></b>`;
-  fx.innerHTML = h;
+  fx.insertAdjacentHTML("beforeend", h);
 })();

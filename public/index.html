@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="POKE HUB: Pokédex, Quem é esse Pokémon?, Batalha de cartas, Captura com PC e ranking.">
 <title>POKE HUB</title>
+<meta name="theme-color" content="#0b1a44">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/marca/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/marca/icone-192.png">
+<link rel="apple-touch-icon" href="assets/marca/icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:title" content="POKE HUB · Vila Aurora">
+<meta property="og:description" content="Pokédex, batalhas de cartas, captura, ginásios, Liga e Safari fujão.">
+<meta property="og:image" content="assets/marca/compartilhar.jpg">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;600;700&family=VT323&display=swap">
 <link rel="stylesheet" href="css/base.css">
@@ -105,7 +115,7 @@
       </svg></span></button>
     </nav>
   </header>
-  <div class="hb-fx" aria-hidden="true"></div>
+  <div class="hb-fx" aria-hidden="true"><div class="hb-land"></div></div>
   <div class="hb-main">
     <nav class="hb-games" aria-label="Minigames">
     <button class="mitem hb-game" data-go="arena" type="button" aria-label="Batalha: Cartas, ginásios e Liga"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
@@ -134,19 +144,20 @@
       </svg></span><span class="lbl">Captura</span></button>
     <button class="mitem hb-game" data-go="jogo" type="button" aria-label="Quem é?: Adivinhe a silhueta"><span class="ico"><span class="silwrap"><img id="hubsil" alt=""><b>?</b></span></span><span class="lbl">Quem é?</span></button>
     </nav>
-    <h1 class="hb-logo"><span class="hb-l1">POKE</span> <span class="hb-l2">HUB</span><small class="hb-sub">Vila Aurora</small></h1>
+    <h1 class="hb-logo"><img src="assets/marca/logo.webp" width="800" height="533" alt="POKE HUB, Vila Aurora" decoding="async" fetchpriority="high"></h1>
     <button class="mitem hb-play sel" id="hbplay" data-go="mapa" type="button" aria-label="Jogar: ir para o mapa"><span class="hb-play-txt">JOGAR</span><span class="hb-play-arr" aria-hidden="true">&#9654;</span></button>
     <p class="hb-hint" aria-hidden="true"><span class="hb-k">ENTER</span> para começar</p>
+    <span class="hb-ver" data-versao>v25</span>
   </div>
 </section>
 <header class="top">
   <div class="progress" id="prog"><i></i></div>
   <div class="wrap">
     <div class="brand">
-      <div class="lens" aria-hidden="true"></div>
+      <img class="lens" src="assets/marca/icone-192.png" alt="" aria-hidden="true">
       <div>
         <h1 id="modeTitle">POKEDEX</h1>
-        <div class="src">POKE HUB · DADOS POKEAPI V2</div>
+        <div class="src">POKE HUB <span data-versao>v25</span> · DADOS POKEAPI V2</div>
       </div>
       <div class="sp"></div>
       <div class="tabsel" role="group" aria-label="Modo">
@@ -560,6 +571,7 @@
 <script src="js/trocas.js"></script>
 <script src="js/disco-duelo.js"></script>
 <script src="js/arena.js"></script>
+<script src="js/versao.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
