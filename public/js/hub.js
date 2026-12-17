@@ -20,7 +20,7 @@ $('#hubview').addEventListener('mouseover', e => { const it = e.target.closest('
 $('#hubview').addEventListener('focusin', e => { const it = e.target.closest('.mitem'); if (it) hubSelect(items().indexOf(it), false); });
 $('#hubview').addEventListener('click', e => { const it = e.target.closest('.mitem'); if (it) hubGo(items().indexOf(it)); });
 document.addEventListener('keydown', e => {
-  if ($('#hubview').hidden || e.target.closest('.ppanel, .pmodal')) return;
+  if ($('#hubview').hidden || document.querySelector('.rwmodal') || e.target.closest('.ppanel, .pmodal')) return;
   const dir = { ArrowDown: [0, 1], s: [0, 1], ArrowUp: [0, -1], w: [0, -1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] }[e.key];
   if (dir) { e.preventDefault(); hubMove(...dir); }
   else if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('button')) { e.preventDefault(); hubGo(hubSel); }
@@ -28,6 +28,7 @@ document.addEventListener('keydown', e => {
 function hubEnter(){
   Rank.drawChip(); hubSelect(hubSel, false);
   try { Missions.check(); Trade.check(); } catch (e) {}
+  try { Side.enter(); } catch (e) {}
   const ids = S.index.filter(r => !r[6].includes('F') && S.front[r[0]]);
   if (ids.length) $('#hubsil').src = S.front[ids[Math.floor(Math.random() * ids.length)][0]];
 }

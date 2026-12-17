@@ -9,6 +9,15 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v26 · 2026-12-17 · Login diário, Passe de Batalha e Promoções
+
+- Ícones flutuando do lado esquerdo do menu: Diário, Passe, Promo, Missões e Ranking (Missões e Ranking saíram do topo).
+- Login diário de 30 dias com prêmios cada vez melhores; dia 30 dá um inicial brilhante. Abre sozinho uma vez por dia.
+- Passe de Batalha mensal (30 níveis): trilha grátis com um Pikachu de roupa no nível 30 e trilha Premium paga no Pix (R$ 9,90) com prêmios melhores, 2 brilhantes e um Pikachu de boné raro.
+- Pix pelo Mercado Pago: funções `api/pix.js` e `api/pix-webhook.js` na Vercel (precisam de `MP_ACCESS_TOKEN` e `SUPABASE_SECRET_KEY`).
+- Promoções: 3 ofertas por dia em PokéMoedas e atalho para o Passe Premium.
+- Migração nova: `0025_login_passe_promocoes.sql`.
+
 ## v25 · 2026-12-14 · Limpeza e logo novo
 
 - Logo novo na tela de título, paisagem da Vila Aurora no fundo do menu, ícone da Poké Bola amarela como favicon, ícone de app e na Pokédex, imagem de compartilhamento.

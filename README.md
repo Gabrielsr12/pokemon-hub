@@ -31,9 +31,10 @@ public/            site publicado
   data/            dados da PokéAPI
   assets/          cenarios/ (fotos de fundo), pixellab/ (arte do mapa e fundos), marca/ (logo, ícones, favicon, paisagem do menu)
   favicon.ico, manifest.webmanifest   ícone da aba e do "adicionar à tela inicial"
+api/               funções do Vercel para o Pix do Passe Premium (pix.js cria o QR Code, pix-webhook.js recebe o aviso do Mercado Pago)
 docs/              imagens só do README
 scripts/           build-config.mjs gera public/config.js com a URL e a chave do Supabase
-supabase/          migrations/0001 a 0024, o banco inteiro (rode em ordem no SQL Editor)
+supabase/          migrations/0001 a 0025, o banco inteiro (rode em ordem no SQL Editor)
 vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 ```
 
@@ -41,7 +42,7 @@ vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 
 Projeto: **pokehub** (`wandbntqhewnuotujfet`, região São Paulo).
 
-Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql`, `0012_avatar_treinador.sql`, `0013_liga_amigos.sql`, `0014_mapa_cidade.sql`, `0015_safari_fujao.sql`, `0016_captura_batalha.sql`, `0017_ranking_batalha.sql`, `0018_drop_brilhante_luxo.sql`, `0019_mapa_lateral_jardim.sql`, `0020_missoes_evolucao.sql`, `0021_torre_trocas.sql`, `0022_jardim_evento.sql`, `0023_metas_conquistas.sql` e `0024_torre_exige_liga.sql` (cole e clique em **Run**).
+Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql`, `0012_avatar_treinador.sql`, `0013_liga_amigos.sql`, `0014_mapa_cidade.sql`, `0015_safari_fujao.sql`, `0016_captura_batalha.sql`, `0017_ranking_batalha.sql`, `0018_drop_brilhante_luxo.sql`, `0019_mapa_lateral_jardim.sql`, `0020_missoes_evolucao.sql`, `0021_torre_trocas.sql`, `0022_jardim_evento.sql`, `0023_metas_conquistas.sql`, `0024_torre_exige_liga.sql` e `0025_login_passe_promocoes.sql` (cole e clique em **Run**).
 
 O 0002, o 0003 e o 0004 devem ser rodados uma vez só: o 0004 dá 15 bolas extras a quem já jogava, o 0002 dá erro se for rodado depois do 0005, e o 0003 recria uma versão antiga da Captura (o 0010 apaga essa versão se ela existir). Do 0005 em diante, todos podem ser rodados de novo sem problema.
 
@@ -391,3 +392,26 @@ Na tela de batalha (todas as modalidades: partida livre, ginásios, Liga, amigos
 - Versão do jogo no canto do menu e no topo da Pokédex, lida de `js/versao.js`. A cada atualização: some 1 em `VERSAO.n`, em `package.json` e escreva o que mudou em `CHANGELOG.md`.
 - Removidos por não serem usados: `assets/kenney/`, `assets/cenarios/campo-lago.jpg` e `arena-lago.jpg`, `assets/pixellab/chao-pedra-grama.png`, `chao-floresta-grama.png` e `tronco.png`; o desenho do mapa visto de cima em `js/mundo.js` (de 53 KB para 2,6 KB: ficou só relógio, dia/noite e chuva) e em `js/pixellab.js`; regras `.sfball` no CSS.
 - Voltaram ao repositório: `supabase/migrations/0019_mapa_lateral_jardim.sql`, `.gitignore` e `.env.example`.
+
+## Login diário, Passe de Batalha, Promoções e Pix (2026-12-17, v26, migração 0025)
+
+No menu, cinco ícones flutuam do lado esquerdo (só no menu): **Diário**, **Passe**, **Promo**, **Missões** e **Ranking**. Missões e Ranking saíram da fila de ícones do topo. Diário e Promoções abrem uma janela por cima do menu (`#diario`, `#promocoes`); Passe, Missões e Ranking abrem a página completa (`#passe`, `#missoes`, `#ranking`).
+
+- **Login diário**: 1 prêmio por dia (dia de Brasília), 30 dias, cada um melhor que o anterior. Dias 7, 14, 21 e 28 são especiais; o dia 30 dá 3.000 PokéMoedas e um inicial **brilhante** surpresa no PC. Perder um dia não zera. Depois do dia 30 o calendário recomeça. A janela abre sozinha uma vez por dia quando há prêmio. Tabela `pokehub_login`, RPCs `pokehub_login_state` e `pokehub_login_claim`.
+- **Passe de Batalha**: uma temporada por mês (dezembro de 2026 = temporada 1), 30 níveis de 500 XP. XP: login +150, missão diária +100, semanal +250, bônus do dia +150, bônus da semana +400, captura +10 (até 200 por dia), Turbo nas Promoções. Trilha **grátis** com moedas, bolas, doces e itens, e no nível 30 um Pikachu novo com roupa (Pikachu cosplay, muda a cada mês). Trilha **Premium** com prêmios melhores, 2 iniciais brilhantes (níveis 10 e 20) e no nível 30 um Pikachu de boné raro (Boné Mundial na temporada 1). Prêmio que não cabe na Bolsa vira PokéMoedas. Tabela `pokehub_pass`, RPCs `pokehub_pass_state` e `pokehub_pass_claim` (nível 0 = resgatar tudo). Prêmios em `pokehub_pass_rewards()`, roupas em `pokehub_pass_skin()`, preço em `pokehub_pass_price()` (R$ 9,90).
+- **Promoções**: 3 ofertas por dia em PokéMoedas com desconto, 1 compra de cada por dia (o Turbo do Passe aparece todo sábado), e um atalho para o Passe Premium. Se não couber na Bolsa, a compra é recusada sem cobrar. RPCs `pokehub_promos` e `pokehub_promo_buy`.
+
+### Ligar o Pix do Passe Premium (Mercado Pago)
+
+O jogo funciona sem isso; o botão de compra só avisa que o Pix não está ligado. Para receber de verdade:
+
+1. Crie uma conta no Mercado Pago e uma aplicação em **Suas integrações** (tipo pagamentos online, Checkout Transparente/API). Cadastre uma chave Pix na conta.
+2. Copie o **Access Token** de produção (ou o de teste, para experimentar).
+3. No Supabase, em **Project Settings > API Keys**, copie uma **chave secreta** (`sb_secret_...`).
+4. Na Vercel, em **Settings > Environment Variables**, adicione `MP_ACCESS_TOKEN` e `SUPABASE_SECRET_KEY` (nunca coloque essas duas no código nem no GitHub). Opcional: `PIX_PAYER_EMAIL` (e-mail enviado como pagador) e `SITE_URL` (endereço público do site).
+5. O **Root Directory** do projeto na Vercel precisa ser a raiz do repositório (não `public`), para a pasta `api/` virar funções. Faça um novo deploy.
+6. No Mercado Pago, em **Webhooks**, cadastre `https://<seu-site>/api/pix-webhook` com o evento **Pagamentos**.
+
+Como funciona: o jogador clica em Liberar Premium, o banco cria o pedido com o valor certo (`pokehub_pix_order_new`), `api/pix.js` pede o QR Code ao Mercado Pago (vale 30 minutos) e a tela mostra o QR e o "copia e cola". Quando o pagamento é aprovado, o Mercado Pago avisa `api/pix-webhook.js`; a função confere o pagamento direto no Mercado Pago com o token e só então marca o pedido como pago (`pokehub_pix_paid`, que só a chave secreta consegue chamar) e libera o Premium da temporada. Se o aviso atrasar, a própria tela pergunta a cada 15 segundos (`GET /api/pix?order=...`). Pedidos ficam em `pokehub_pix_order`.
+
+Testar sem dinheiro: use o Access Token de teste do Mercado Pago e as contas de teste dele. Para liberar o Premium de alguém à mão (por exemplo, depois de um reembolso negado ou um teste), rode no SQL Editor: `select public.pokehub_pix_paid('<id do pedido>', null, 9.90);`
