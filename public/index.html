@@ -39,6 +39,7 @@
 <link rel="stylesheet" href="css/disco-duelo.css">
 <link rel="stylesheet" href="css/arena.css">
 <link rel="stylesheet" href="css/passe.css">
+<link rel="stylesheet" href="css/loja.css">
 </head>
 <body>
 
@@ -86,7 +87,7 @@
         <rect x="10" y="16" width="5" height="1" fill="#2d6b52"/><rect x="10" y="18" width="9" height="1" fill="#2d6b52"/><rect x="10" y="20" width="7" height="1" fill="#2d6b52"/>
         <rect x="7" y="26" width="3" height="2" fill="#1a1a1a"/><rect x="21" y="26" width="4" height="1" fill="#1a1a1a"/><rect x="21" y="28" width="4" height="1" fill="#1a1a1a"/>
       </svg></span></button>
-    <button class="mitem hb-ico" data-go="luxo" type="button" aria-label="PokéLuxo: roupas para seus Pokémon" title="PokéLuxo"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+    <button class="mitem hb-ico" data-go="loja" type="button" aria-label="Loja: skins, visual, nome, moedas e Passe Premium" title="Loja"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="3" y="8" width="4" height="4" fill="#1a1a1a"/><rect x="14" y="4" width="4" height="4" fill="#1a1a1a"/><rect x="25" y="8" width="4" height="4" fill="#1a1a1a"/>
         <rect x="4" y="9" width="2" height="2" fill="#ff8ac8"/><rect x="15" y="5" width="2" height="2" fill="#9ff0cc"/><rect x="26" y="9" width="2" height="2" fill="#ff8ac8"/>
         <polygon points="4,12 10,18 16,8 22,18 28,12 26,26 6,26" fill="#1a1a1a"/><polygon points="6,15 10,20 16,11 22,20 26,15 24.5,24 7.5,24" fill="#ffd34d"/>
@@ -169,7 +170,7 @@
     <h1 class="hb-logo"><img src="assets/marca/logo.webp" width="800" height="533" alt="POKE HUB, Vila Aurora" decoding="async" fetchpriority="high"></h1>
     <button class="mitem hb-play sel" id="hbplay" data-go="mapa" type="button" aria-label="Jogar: ir para o mapa"><span class="hb-play-txt">JOGAR</span><span class="hb-play-arr" aria-hidden="true">&#9654;</span></button>
     <p class="hb-hint" aria-hidden="true"><span class="hb-k">ENTER</span> para começar</p>
-    <span class="hb-ver" data-versao>v26</span>
+    <span class="hb-ver" data-versao>v27</span>
   </div>
 </section>
 <header class="top">
@@ -179,7 +180,7 @@
       <img class="lens" src="assets/marca/icone-192.png" alt="" aria-hidden="true">
       <div>
         <h1 id="modeTitle">POKEDEX</h1>
-        <div class="src">POKE HUB <span data-versao>v26</span> · DADOS POKEAPI V2</div>
+        <div class="src">POKE HUB <span data-versao>v27</span> · DADOS POKEAPI V2</div>
       </div>
       <div class="sp"></div>
       <div class="tabsel" role="group" aria-label="Modo">
@@ -412,7 +413,7 @@
     <div class="mk-msg" id="mkmsg" aria-live="polite">Bem-vindo ao Market! Escolha o item e a quantidade.</div>
     <div class="mk-store"><div class="mk-awning"></div><div class="mk-sign">POKE MARKET</div><div class="mk-shelf" id="mkshelf"></div></div>
     <div class="mk-store"><div class="mk-awning green"></div><div class="mk-sign">ITENS DE BATALHA</div><div class="mk-shelf items" id="mkitems"></div></div>
-    <a class="lx-banner" href="#luxo"><b>POKELUXO</b><span>Roupas para Pikachu e Furfrou: troque um do PC + PokéMoedas.</span><i aria-hidden="true">→</i></a>
+    <a class="lx-banner" href="#loja"><b>LOJA</b><span>Skins de Pokémon, visual do treinador, nome e PokéMoedas no Pix.</span><i aria-hidden="true">→</i></a>
     <div class="mk-how"><h3>COMO GANHAR POKEMOEDAS</h3>
       <ul>
         <li><b>QUEM E ESSE POKEMON?</b><span class="g">+5 por acerto</span><span>Até 300 moedas por dia.</span></li>
@@ -427,15 +428,14 @@
 </main>
 
 <main class="wrap" id="luxoview" hidden>
-  <div class="lx">
-    <div class="lx-top">
-      <div class="mk-wallet"><i class="coin big" aria-hidden="true"></i><div><small>SUAS POKEMOEDAS</small><b class="num coinval">...</b></div></div>
-      <div class="lx-intro"><b>POKELUXO</b><span>Boutique de roupas. Troque um Pokémon do seu PC + PokéMoedas pela versão com roupa da mesma espécie.</span></div>
+  <div class="lj">
+    <div class="lj-top">
+      <div class="lj-intro"><b>LOJA POKE HUB</b><span>Skins de Pokémon, visual do treinador, nome personalizado e PokéMoedas. Pagamento no <b>Pix</b>, liberado na hora.</span></div>
+      <div class="lj-wallet"><span><i class="coin" aria-hidden="true"></i><b class="num coinval">...</b><small>PokéMoedas</small></span><span><b class="num" id="ljcred">-</b><small>trocas de nome</small></span></div>
     </div>
-    <div class="mk-msg" id="lxmsg" aria-live="polite">Bem-vindo à PokéLuxo!</div>
-    <div class="lx-trade" id="lxtrade" hidden></div>
-    <div class="lx-store"><div class="lx-awning"></div><div class="mk-sign lx-sign">POKELUXO</div><div id="lxshop"></div></div>
-    <p class="note">Como funciona: escolha uma roupa, depois o Pokémon do PC que vai vestir (precisa ser da mesma espécie e não pode ser brilhante). Você paga em PokéMoedas e o Pokémon continua seu, com o mesmo apelido, amizade e lugar no time, agora com a roupa. Os preços e a troca são conferidos no servidor. Sprites: PokeAPI.</p>
+    <div class="ms-msg" id="ljmsg" aria-live="polite"></div>
+    <div id="ljbody"></div>
+    <p class="note">Tudo aqui é pago uma vez no Pix pelo Mercado Pago e fica na sua conta. Skins: comprar libera a skin para sempre e já entrega um Pokémon novo vestindo ela; no Guarda-roupa você pode vestir a skin em outro Pokémon da mesma espécie. Sprites: PokeAPI e Pokémon Showdown. Faixas e cartões: pokesprite.</p>
   </div>
 </main>
 
@@ -567,6 +567,7 @@
 <script src="config.js"></script>
 <script src="js/treinadores.js"></script>
 <script src="js/core.js"></script>
+<script src="js/cosmeticos.js"></script>
 <script src="js/pokedex.js"></script>
 <script src="js/navegacao.js"></script>
 <script src="js/hub.js"></script>
@@ -598,6 +599,7 @@
 <script src="js/disco-duelo.js"></script>
 <script src="js/arena.js"></script>
 <script src="js/recompensas.js"></script>
+<script src="js/pix.js"></script>
 <script src="js/passe.js"></script>
 <script src="js/versao.js"></script>
 <script src="js/main.js"></script>

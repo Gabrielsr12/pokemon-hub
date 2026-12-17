@@ -33,7 +33,7 @@ export default async function handler(req, res){
       method: 'POST', headers: { 'X-Idempotency-Key': randomUUID() },
       body: JSON.stringify({
         transaction_amount: Number(o.amount),
-        description: `POKE HUB - Passe Premium (temporada ${o.season})`,
+        description: `POKE HUB - ${o.item_name || `Passe Premium (temporada ${o.season})`}`,
         payment_method_id: 'pix',
         external_reference: o.id,
         notification_url: site + '/api/pix-webhook',

@@ -43,7 +43,7 @@ const Pass = (() => {
       <div class="ps-show">
         <div class="ps-prize free"><img src="${LUXO_PNG(LF)}" alt=""><div><small>GRÁTIS · NÍVEL 30</small><b>${esc(LF.name)}</b><span>Um Pikachu novo com a roupa, direto no seu PC.</span></div></div>
         <div class="ps-prize prem${d.premium ? ' own' : ''}"><img src="${LUXO_PNG(LP)}" alt=""><div><small>PREMIUM · NÍVEL 30</small><b>${esc(LP.name)}</b>
-          <span>${d.premium ? 'Premium ativo nesta temporada. Obrigado!' : 'Prêmios melhores em todos os níveis, 2 iniciais brilhantes e este Pikachu.'}</span></div>
+          <span>${d.premium ? 'Premium ativo nesta temporada: +25% de XP e +200 moedas por login. Obrigado!' : 'Prêmios melhores, 2 brilhantes, este Pikachu, +25% de XP, +200 moedas por login, moldura, cor de nome e faixa exclusivas.'}</span></div>
           ${d.premium ? '<span class="ps-own">PREMIUM ATIVO</span>' : `<button class="btn primary ps-buy" data-ps="buy">Liberar Premium · ${brl(d.price)} no Pix</button>`}</div>
       </div>
       <div class="rw-msg ps-msg" aria-live="polite">${msg || ''}</div>
@@ -99,72 +99,12 @@ const Pass = (() => {
     Pop.el.addEventListener('click', e => { if (e.target.closest('[data-go-pc]')) { Pop.close(true); location.hash = 'pc'; } else if (e.target.closest('[data-close]')) Pop.close(); });
   }
 
-  // ----- Pix: pedido no banco -> QR Code no Mercado Pago (api/pix.js) -> confirmação automática
-  const P = { order: null, poll: 0, apiPoll: 0, clock: 0, exp: 0 };
-  function pixHtml(st, o){
-    const head = `<h2 class="rw-h">PASSE PREMIUM</h2><p class="rw-sub">Temporada ${X.data.num} · pagamento único de <b>${brl(X.data.price)}</b> no Pix. Libera na hora em que o pagamento for confirmado.</p>`;
-    if (st === 'wait') return head + '<div class="rnote">Gerando o QR Code do Pix...</div>';
-    if (st === 'off') return head + '<div class="rnote">O pagamento por Pix ainda não foi ligado neste servidor. Avise o dono do jogo.</div>';
-    if (st === 'err') return head + `<div class="rnote">${o || 'Não deu para gerar o Pix agora. Tente de novo em alguns minutos.'}</div><div class="rw-row"><button class="btn primary" data-pix="retry">Tentar de novo</button></div>`;
-    if (st === 'paid') return `<h2 class="rw-h">PREMIUM LIBERADO!</h2><div class="pix-ok"><img src="${LUXO_PNG(LUXO_BY.get(X.data.skin_prem))}" alt=""><p>Pagamento confirmado. A trilha Premium já está aberta: resgate os prêmios dos níveis que você já alcançou.</p></div>
-      <div class="rw-row"><button class="btn primary" data-pix="done">Ver meus prêmios</button></div>`;
-    return head + `<div class="pix-box">
-        ${o.qr_base64 ? `<img class="pix-qr" src="data:image/png;base64,${o.qr_base64}" alt="QR Code do Pix" width="220" height="220">` : ''}
-        <div class="pix-side"><ol><li>Abra o app do seu banco e escolha <b>Pix</b>.</li><li>Leia o QR Code ou use o <b>Pix copia e cola</b>.</li><li>Pague <b>${brl(o.amount || X.data.price)}</b>. Esta tela atualiza sozinha.</li></ol>
-          <label class="pix-code"><span>Pix copia e cola</span><textarea readonly rows="3">${esc(o.qr_code || '')}</textarea></label>
-          <div class="rw-row"><button class="btn primary" data-pix="copy">Copiar código</button>${o.ticket_url ? `<a class="btn" href="${esc(o.ticket_url)}" target="_blank" rel="noopener">Abrir no Mercado Pago</a>` : ''}</div></div></div>
-      <p class="pix-status"><span class="pix-dot" aria-hidden="true"></span><span aria-live="polite">Aguardando o pagamento...</span> <small>O código vence em <b data-pix-left>${rwLeft(P.exp - Date.now())}</b>.</small></p>
-      <p class="rw-foot">O pagamento é processado pelo Mercado Pago. O POKE HUB não vê nem guarda dados do seu banco.</p>`;
-  }
-  function pixDraw(st, o){ const m = Pop.el; if (m && m.id === 'pixpop') m.querySelector('.rwin').innerHTML = pixHtml(st, o); }
-  function pixStop(){ clearInterval(P.poll); clearInterval(P.apiPoll); clearInterval(P.clock); P.poll = P.apiPoll = P.clock = 0; }
-  async function buy(){
-    if (!rwOnline()) return;
-    Pop.open('pixpop', pixHtml('wait'), 'Pagamento Pix do Passe Premium');
-    Pop.onClose.pixpop = pixStop;
-    Pop.el.addEventListener('click', async e => {
-      const b = e.target.closest('[data-pix]'); if (!b) return;
-      const a = b.dataset.pix;
-      if (a === 'copy') { const ta = Pop.el.querySelector('.pix-code textarea'); try { await navigator.clipboard.writeText(ta.value); } catch (er) { ta.select(); document.execCommand('copy'); } b.textContent = 'Copiado!'; setTimeout(() => { if (b.isConnected) b.textContent = 'Copiar código'; }, 1800); }
-      if (a === 'retry') buy();
-      if (a === 'done') Pop.close();
-    });
-    try {
-      const o = rwOne(await Rank.rpc('pokehub_pix_order_new', rwIds())); P.order = o.id;
-      const r = await fetch('api/pix', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: o.id }) });
-      if (r.status === 503 || r.status === 404) { pixDraw('off'); return; }
-      const j = await r.json().catch(() => ({}));
-      if (j.status === 'paid') { paid(); return; }
-      if (!r.ok || !j.qr_code) { pixDraw('err'); return; }
-      P.exp = Date.parse(j.expires_at) || Date.now() + 30 * 60e3;
-      pixDraw('qr', j); watch();
-    } catch (e) {
-      const m = String(e.message || '');
-      if (/ja premium/.test(m)) { paid(); return; }
-      pixDraw('err', /muitos/.test(m) ? 'Muitos pedidos de Pix hoje. Tente de novo amanhã.' : rwErr(e));
-    }
-  }
-  function watch(){
-    pixStop();
-    P.poll = setInterval(async () => {
-      if (!Pop.el || Pop.el.id !== 'pixpop') { pixStop(); return; }
-      try { const s = rwOne(await Rank.rpc('pokehub_pix_order_get', { ...rwIds(), p_order: P.order })); if (s.status === 'paid') paid(); } catch (e) {}
-    }, 4000);
-    // se o aviso automático do Mercado Pago atrasar, o próprio site pergunta de tempos em tempos
-    P.apiPoll = setInterval(async () => {
-      try { const j = await (await fetch('api/pix?order=' + encodeURIComponent(P.order))).json(); if (j.status === 'paid') paid(); } catch (e) {}
-    }, 15000);
-    P.clock = setInterval(() => {
-      const el = Pop.el && Pop.el.querySelector('[data-pix-left]'); if (!el) return;
-      const left = P.exp - Date.now(); el.textContent = rwLeft(left);
-      if (left <= 0) { pixStop(); pixDraw('err', 'O código Pix venceu. Gere outro.'); }
-    }, 1000);
-  }
-  async function paid(){
-    pixStop(); Music.fx('catch');
-    try { await load(); } catch (e) {}
-    if (Pop.el && Pop.el.id === 'pixpop') pixDraw('paid');
-    if (X.active) draw('Premium liberado! Resgate os prêmios da trilha Premium.');
+  // ----- Premium: pagamento no Pix (js/pix.js)
+  function buy(){
+    Pix.buy({ code: 'pass_premium', name: `Passe Premium · temporada ${X.data.num}`, price: X.data.price,
+      art: LUXO_PNG(LUXO_BY.get(X.data.skin_prem)),
+      paidText: 'Pagamento confirmado. A trilha Premium já está aberta: resgate os prêmios dos níveis que você já alcançou.',
+      onPaid: async () => { try { await load(); } catch (e) {} if (X.active) draw('Premium liberado! Resgate os prêmios da trilha Premium.'); } });
   }
 
   document.addEventListener('click', e => {

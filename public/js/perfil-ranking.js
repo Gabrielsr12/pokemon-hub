@@ -145,7 +145,7 @@ const Rank = (() => {
       finish();
     } catch (err) {
       console.warn('perfil', err && err.message);
-      $('#perr').textContent = err.code === '23505' ? 'Esse apelido já está em uso. Se a conta é sua, toque em "Já tenho conta" abaixo.' : err.code === '23514' && isTrainerAv(pick) ? 'O servidor ainda não aceita avatares de treinador (falta rodar a migração 0012). Escolha um Pokémon por enquanto.' : 'Não foi possível salvar o perfil agora. Verifique a conexão e tente de novo.';
+      $('#perr').textContent = /sem troca de nome/.test(err.message || '') ? 'Trocar o apelido gasta 1 troca de nome. Você não tem nenhuma agora: compre na Loja (aba NOME). O avatar pode mudar à vontade.' : err.code === '23505' ? 'Esse apelido já está em uso. Se a conta é sua, toque em "Já tenho conta" abaixo.' : err.code === '23514' && isTrainerAv(pick) ? 'O servidor ainda não aceita avatares de treinador (falta rodar a migração 0012). Escolha um Pokémon por enquanto.' : 'Não foi possível salvar o perfil agora. Verifique a conexão e tente de novo.';
     } finally { $('#pok').disabled = false; }
   });
   // perfis antigos: descobre se já têm chave (para o botão "Criar chave" aparecer)
@@ -156,8 +156,18 @@ const Rank = (() => {
   setTimeout(checkKey, 800);
 
   // ----- foto do treinador no canto do menu: abre o painel do perfil
+  // v27: cosméticos do próprio treinador (moldura, cor do nome, faixa, cartão)
+  let myCos = {}, cosAsked = false;
+  function loadCos(){
+    if (cosAsked || !online || !me || !me.id || me.id === 'local') return; cosAsked = true;
+    api(`pokehub_profiles?select=frame,name_color,ribbon,card&id=eq.${me.id}`).then(r => { if (r && r[0]) setCos(r[0]); }).catch(() => {});
+  }
+  function setCos(c){ myCos = { ...c }; if (me) Cosm.set(me.id, myCos); drawChip(); }
   function drawChip(){
     const c = $('#pchip'); if (!c) return;
+    loadCos();
+    [...c.classList].filter(k => k.startsWith('cf-')).forEach(k => c.classList.remove(k));
+    if (me && Cosm.has('frame', myCos.frame)) c.classList.add('cf-' + myCos.frame);
     const needKey = online && me && me.hasKey === false;
     c.innerHTML = me ? (avatarImg(me.avatar) || '<b>?</b>') + (needKey ? '<i class="hb-dot" title="Crie sua chave de segurança"></i>' : '') : '<b>?</b>';
     c.classList.toggle('nome', !me);
@@ -201,7 +211,7 @@ const Rank = (() => {
     const badges = GYMS.map((g, i) => { const on = safe(() => Gym.has(i + 1)); return `<span class="pp-badge${on ? ' on' : ''}" title="Insígnia ${esc(g.badge)} (${esc(g.leader)})">${badgeArt(i + 1, on)}<small>${esc(g.badge)}</small></span>`; }).join('');
     const titles = safe(() => League.titles);
     const pc = safe(() => Safari.catches.length), species = safe(() => Safari.count);
-    b.innerHTML = `<div class="pp-hero"><span class="pp-av">${avatarImg(me.avatar) || ''}</span><div><small>TREINADOR</small><h2>${esc(me.nickname)}</h2>${me.title ? `<span class="pp-title">${esc(me.title)}</span>` : ''}
+    b.innerHTML = `<div class="pp-hero${myCos.card ? ' has-card' : ''}" style="${Cosm.card(myCos.card)}"><span class="pp-av">${Cosm.av(avatarImg(me.avatar) || '', myCos.frame)}</span><div><small>TREINADOR</small><h2>${Cosm.name(me.nickname, myCos.name_color, myCos.ribbon)}</h2>${me.title ? `<span class="pp-title">${esc(me.title)}</span>` : ''}
         <button class="btn${needKey ? ' primary' : ''}" id="pedit">${needKey ? 'Criar chave de segurança' : 'Editar perfil'}</button></div></div>
       <div class="pp-stats pp-top">${stat('<i class="coin" aria-hidden="true"></i><span class="coinval">...</span>', 'PokéMoedas')}<span id="pppvp">${stat('...', 'Pontos de batalha')}${stat('-', 'Posição')}${stat('-', 'Vitórias / derrotas')}</span></div>
       ${sec(`INSÍGNIAS <span>${safe(() => Gym.count)}/8</span>`, `<div class="pp-badges">${badges}</div>`)}
@@ -285,17 +295,18 @@ const Rank = (() => {
     try {
       const q = c => api(`pokehub_pvp_board?select=profile_id,nickname,avatar,rating,wins,losses,species,shiny,position${c}&order=rating.desc,wins.desc&limit=100`);
       const [rows, mine] = await Promise.all([q(',title').catch(() => q('')), myPvp()]);
+      const cos = await Cosm.many(rows.map(r => r.profile_id));
       const team = r => (r.species || []).map((id, i) => S.front[id] ? `<img src="${(r.shiny || [])[i] && S.shiny[id] ? S.shiny[id] : S.front[id]}" alt="${esc((S.byId.get(id) || [0, ''])[1])}" loading="lazy">` : '').join('');
-      const you = !me ? '' : `<div class="rk-you">${avatarImg(me.avatar) || ''}<span><b>${esc(me.nickname)}</b><small>${mine && mine.position ? `${mine.position}º lugar · ${mine.wins} V / ${mine.losses} D` : 'Você ainda não duelou. Registre um time e desafie outro treinador.'}</small></span>
+      const you = !me ? '' : `<div class="rk-you${myCos.card ? ' has-card' : ''}" style="${Cosm.card(myCos.card)}">${Cosm.av(avatarImg(me.avatar) || '', myCos.frame)}<span><b>${Cosm.name(me.nickname, myCos.name_color, myCos.ribbon)}</b><small>${mine && mine.position ? `${mine.position}º lugar · ${mine.wins} V / ${mine.losses} D` : 'Você ainda não duelou. Registre um time e desafie outro treinador.'}</small></span>
         <span class="rk-pts num">${mine ? mine.rating : '-'}<small>pontos</small></span><button class="btn primary" id="rkduel">Duelar</button></div>`;
       box.innerHTML = you + (rows.length ? `<ol class="rlist">${rows.map(r => `<li class="${me && r.profile_id === me.id ? 'me' : ''}${r.position <= 3 ? ' top' + r.position : ''}">
-          <span class="rpos num">${r.position}</span>${avatarImg(r.avatar) || '<span></span>'}
-          <span class="rnick">${esc(r.nickname)}${r.title ? `<small class="rtitle">${esc(r.title)}</small>` : ''}<small>${r.wins} V · ${r.losses} D</small></span><span class="rteam">${team(r)}</span><span class="rscore num">${r.rating}</span></li>`).join('')}</ol>`
+          <span class="rpos num">${r.position}</span>${Cosm.av(avatarImg(r.avatar) || '<span></span>', cos(r.profile_id).frame)}
+          <span class="rnick">${Cosm.name(r.nickname, cos(r.profile_id).name_color, cos(r.profile_id).ribbon)}${r.title ? `<small class="rtitle">${esc(r.title)}</small>` : ''}<small>${r.wins} V · ${r.losses} D</small></span><span class="rteam">${team(r)}</span><span class="rscore num">${r.rating}</span></li>`).join('')}</ol>`
         : '<div class="rnote">Ninguém duelou ainda. Registre seu time em Batalha › Amigos e seja o primeiro do ranking!</div>');
       const d = $('#rkduel'); if (d) d.addEventListener('click', () => { location.hash = 'amigos'; });
     } catch (e) { box.innerHTML = '<div class="rnote">Não foi possível carregar o ranking agora. Tente de novo em instantes. Se você administra o site, confira se a migração 0017 foi rodada no Supabase.</div>'; }
   }
 
-  return { get me(){ return me; }, ask, drawChip, submit, sawPokemon, drawRanking, online, api, rpc, setAvatar, best, myPvp, openPanel, setTitle, onProfile: f => hooks.push(f) };
+  return { setCos, get cos(){ return myCos; }, get me(){ return me; }, ask, drawChip, submit, sawPokemon, drawRanking, online, api, rpc, setAvatar, best, myPvp, openPanel, setTitle, onProfile: f => hooks.push(f) };
 })();
 

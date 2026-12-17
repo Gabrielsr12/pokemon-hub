@@ -9,6 +9,15 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v27 · 2026-12-17 · Loja completa no Pix
+
+- A PokéLuxo virou a Loja, toda paga no Pix: skins (a partir de R$ 30), molduras, cor do nome, faixas, cartões de treinador, troca de nome, pacotes de PokéMoedas e o Passe Premium.
+- Skins novas: Vivillon (8 padrões), Sawsbuck (3 estações) e Floette (3 flores). Guarda-roupa para passar a skin para outro Pokémon da mesma espécie.
+- Cosméticos aparecem no menu, no perfil e no ranking.
+- Trocar o apelido agora gasta uma troca de nome (todo mundo começa com 1).
+- Passe Premium ganhou +25% de XP, +200 PokéMoedas por login, cosméticos exclusivos e 1 troca de nome.
+- Migração nova: `0026_loja_pix_cosmeticos.sql`.
+
 ## v26 · 2026-12-17 · Login diário, Passe de Batalha e Promoções
 
 - Ícones flutuando do lado esquerdo do menu: Diário, Passe, Promo, Missões e Ranking (Missões e Ranking saíram do topo).
