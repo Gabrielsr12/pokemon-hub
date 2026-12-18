@@ -1,13 +1,13 @@
 /* Liga Pokémon */
 .ptrophy{display:inline-flex;align-items:center;gap:2px;margin-left:4px;vertical-align:middle}
 .ptrophy svg{width:13px;height:13px}
-.ptrophy b{font-size:8px;color:#ffd34d}
+.ptrophy b{font-size:12px;color:#ffd34d;font-family:var(--f-small);font-weight:600}
 .pbadges + .ptrophy{margin-top:3px}
 .lg-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:4px 0}
 .lg-foe{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;min-width:0;padding:4px 2px;background:#fff;border:2px solid #1a1a1a;border-top:5px solid var(--c)}
 .lg-foe .trspr,.lg-foe img{width:44px;height:44px}
 .lg-foe small{font-size:11px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.lg-foe small .type{font-size:6px}
+.lg-foe small .type{font-size:12px;font-family:var(--f-small);font-weight:600}
 .lg-foe.lock .trspr,.lg-foe.lock img{filter:brightness(0) opacity(.45)}
 .lg-msg{color:var(--bad);font-size:14px}
 .lg-msg:empty{display:none}
@@ -37,7 +37,7 @@
 .du-who{display:flex;align-items:center;gap:8px;min-width:0}
 .du-who img,.du-who svg{width:44px;height:44px;flex:none;image-rendering:pixelated}
 .du-who span{display:flex;flex-direction:column;min-width:0}
-.du-who b{font-family:var(--f-pix);font-size:9px;line-height:1.6;font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.du-who b{font-family:var(--f-pix);font-size:10px;line-height:1.6;font-weight:400;overflow:hidden;text-overflow:ellipsis}
 .du-who small{font-size:14px;color:inherit;opacity:.8}
 .du-slots{display:flex;gap:4px}
 .du-slot{display:grid;place-items:center;width:52px;height:52px;padding:0;background:#fff;border:3px solid #1a1a1a;border-radius:50%;font-family:var(--f-pix);font-size:12px;color:#8a93ad}
@@ -83,6 +83,6 @@ button.du-slot{cursor:pointer}
   .hall-team img{width:min(44px,16vw);height:min(44px,16vw)}
   .hall li{padding:6px 8px}
   .lg-steps i{width:38px;height:38px}
-  .bmodes button{font-size:8px;padding:10px 4px}
+  .bmodes button{font-size:12px;padding:10px 4px;font-family:var(--f-small);font-weight:600}
 }
 

@@ -1,15 +1,15 @@
 /* ---------- v11 (2026-12-13): níveis/evolução no PC, Missões/Metas/Conquistas, Torre de Batalha, Trocas, títulos */
 
 /* menu: 8 atalhos cabem no celular */
-.hb-ico .mstag,.hb-ico .trtag{position:absolute;top:-7px;right:-6px;min-width:18px;padding:3px 4px 2px;font-family:var(--f-pix);font-size:7px;font-weight:400;line-height:1.3;color:#fff;background:var(--red);border:2px solid #1a1a1a;box-shadow:2px 2px 0 #000;text-align:center;animation:tagpulse .8s steps(2) infinite}
+.hb-ico .mstag,.hb-ico .trtag{position:absolute;top:-7px;right:-6px;min-width:18px;padding:3px 4px 2px;font-family:var(--f-small);font-size:12px;font-weight:400;line-height:1.3;color:#fff;background:var(--red);border:2px solid #1a1a1a;box-shadow:2px 2px 0 #000;text-align:center;animation:tagpulse .8s steps(2) infinite}
 @media (max-width:480px){.hb-icons{gap:2px}.hb-ico{width:32px;height:32px;border-radius:9px}.hb-ico .ico{width:20px;height:20px}}
 @media (max-width:360px){.hb-icons{gap:2px}.hb-ico{width:29px;height:29px}.hb-ico .ico{width:18px;height:18px}}
 
 /* ---------- PC: nível, XP e evolução */
-.lvtag{position:absolute;left:2px;bottom:2px;padding:1px 3px 0;font-family:var(--f-pix);font-size:6px;line-height:1.4;color:#fff;background:rgba(20,26,51,.85);border-radius:3px;pointer-events:none}
+.lvtag{position:absolute;left:2px;bottom:2px;padding:1px 3px 0;font-family:var(--f-small);font-size:12px;line-height:1.4;color:#fff;background:rgba(20,26,51,.85);border-radius:3px;pointer-events:none;font-weight:600}
 .pc-slot{position:relative}
 .pc-lv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin:4px 0 2px}
-.pc-lv b{font-family:var(--f-pix);font-size:9px;color:var(--accent)}
+.pc-lv b{font-family:var(--f-pix);font-size:10px;color:var(--accent)}
 .pc-lv small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .pc-xp,.ms-bar{position:relative;display:block;height:8px;background:rgba(0,0,0,.35);border:2px solid #1a1a1a;overflow:hidden}
 .pc-xp i,.ms-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#5ab0ff,#9ff0cc)}
@@ -17,7 +17,7 @@
 .evo-opt img{width:48px;height:48px;image-rendering:pixelated;object-fit:contain}
 .evo-opt b{display:block;font-size:15px}
 .evo-opt small{display:block;color:var(--muted);font-size:12px}
-.evo-opt .btn{font-size:8px;padding:8px 10px;white-space:nowrap}
+.evo-opt .btn{font-size:12px;padding:8px 10px;white-space:nowrap;font-family:var(--f-small);font-weight:600}
 .evo-opt .btn.armed{background:var(--red);color:#fff}
 
 /* ---------- Missões / Metas / Conquistas */
@@ -28,7 +28,7 @@
 @keyframes msin{from{transform:translateY(-4px);opacity:0}}
 .ms-sec{margin:0 0 18px}
 .ms-sec h3{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-family:var(--f-pix);font-size:10px;line-height:1.6;color:var(--accent);margin:0 0 8px}
-.ms-sec h3 small{font-family:inherit;font-size:7px;color:var(--muted)}
+.ms-sec h3 small{font-family:var(--f-small);font-size:12px;color:var(--muted);font-weight:600}
 .ms-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;margin:0 0 8px;background:var(--panel);border:3px solid var(--line);box-shadow:3px 3px 0 #000}
 .ms-card.ready{border-color:var(--good);box-shadow:3px 3px 0 #000,0 0 0 2px var(--good) inset}
 .ms-card.done{opacity:.6}
@@ -37,18 +37,18 @@
 .ms-txt b{font-size:15px;font-weight:600}
 .ms-txt small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .ms-act{display:flex;align-items:center;gap:8px}
-.ms-act .btn{font-size:8px;padding:8px 10px}
+.ms-act .btn{font-size:12px;padding:8px 10px;font-family:var(--f-small);font-weight:600}
 .ms-swap.armed{background:var(--red);color:#fff}
-.ms-coin{display:inline-flex;align-items:center;gap:4px;font-family:var(--f-pix);font-size:9px;color:var(--accent);white-space:nowrap}
+.ms-coin{display:inline-flex;align-items:center;gap:4px;font-family:var(--f-pix);font-size:10px;color:var(--accent);white-space:nowrap}
 .ms-coin .coin{width:14px;height:14px}
-.ms-ok{font-family:var(--f-pix);font-size:7px;font-style:normal;color:var(--good)}
+.ms-ok{font-family:var(--f-small);font-size:12px;font-style:normal;color:var(--good);font-weight:600}
 .ms-foot{color:var(--muted);font-size:14px;margin:4px 0 14px}
 .ms-event{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;margin:0 0 16px;background:#20294a;color:#dfe8ff;border:3px solid #1a1a1a;box-shadow:4px 4px 0 #000}
 .ms-event.on{background:linear-gradient(100deg,#5a2a7a,#2a3f8a);border-color:var(--accent)}
 .ms-event img{width:64px;height:64px;image-rendering:pixelated;object-fit:contain}
-.ms-event b{display:block;font-family:var(--f-pix);font-size:9px;line-height:1.6;color:#ffd34d}
+.ms-event b{display:block;font-family:var(--f-pix);font-size:10px;line-height:1.6;color:#ffd34d}
 .ms-event small{font-size:14px;line-height:1.4}
-.ms-event .btn{font-size:8px;padding:9px 10px}
+.ms-event .btn{font-size:12px;padding:9px 10px;font-family:var(--f-small);font-weight:600}
 
 .mg-head{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,1fr);gap:14px;align-items:center;margin:0 0 12px}
 .mg-head p{margin:0;color:var(--muted);font-size:14px}
@@ -57,28 +57,28 @@
 .mg-total .num{font-family:var(--f-pix);font-size:20px;color:var(--accent)}
 .mg-total small{color:var(--muted);font-size:12px}
 .mg-filter{display:flex;gap:6px;margin:0 0 12px}
-.mg-f{font-family:var(--f-pix);font-size:8px;padding:8px 12px;color:var(--muted);background:var(--panel);border:3px solid var(--line);cursor:pointer}
+.mg-f{font-family:var(--f-small);font-size:12px;padding:8px 12px;color:var(--muted);background:var(--panel);border:3px solid var(--line);cursor:pointer;font-weight:600}
 .mg-f.on{color:#141a33;background:var(--accent);border-color:#1a1a1a}
 .mg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .mg-card{padding:10px 12px;background:var(--panel);border:3px solid var(--line);box-shadow:3px 3px 0 #000}
 .mg-card.wide{grid-column:1/-1}
-.mg-card h4{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-family:var(--f-pix);font-size:9px;line-height:1.5;color:var(--accent)}
-.mg-card h4 small{font-size:7px;color:var(--muted)}
+.mg-card h4{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-family:var(--f-pix);font-size:10px;line-height:1.5;color:var(--accent)}
+.mg-card h4 small{font-size:12px;color:var(--muted);font-family:var(--f-small);font-weight:600}
 .mg-card .tico{height:16px;width:auto}
 .mg-tier{display:grid;grid-template-columns:44px minmax(0,1fr) 54px 70px;align-items:center;gap:8px;padding:4px 0;font-size:13px}
-.mg-tier>span{font-family:var(--f-pix);font-size:8px;color:var(--muted)}
+.mg-tier>span{font-family:var(--f-small);font-size:12px;color:var(--muted);font-weight:600}
 .mg-tier small{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
 .mg-tier em,.mg-tier .btn,.mg-tier .ms-ok{justify-self:end;font-style:normal}
-.mg-tier .btn{font-size:7px;padding:6px 8px}
+.mg-tier .btn{font-size:12px;padding:6px 8px;font-family:var(--f-small);font-weight:600}
 .mg-tier.ready>span{color:var(--good)}
 .mg-tier.done{opacity:.55}
 
 .ac-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 12px;background:var(--panel);border:3px solid var(--line);box-shadow:3px 3px 0 #000}
 .ac-head div{display:grid;gap:3px;flex:1;min-width:160px}
-.ac-head small{font-family:var(--f-pix);font-size:7px;color:var(--muted)}
+.ac-head small{font-family:var(--f-small);font-size:12px;color:var(--muted);font-weight:600}
 .ac-head b{font-family:var(--f-pix);font-size:12px;line-height:1.5;color:var(--accent)}
 .ac-head span{color:var(--muted);font-size:14px}
-.ac-head .btn{font-size:8px;padding:8px 10px}
+.ac-head .btn{font-size:12px;padding:8px 10px;font-family:var(--f-small);font-weight:600}
 .ac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .ac-card{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px;background:var(--panel);border:3px solid var(--line);opacity:.75}
 .ac-card.on{opacity:1;border-color:#c99a1a}
@@ -89,23 +89,23 @@
 .ac-medal{display:grid;place-items:center;width:34px;height:34px;font-size:20px;color:#8a93ad;background:rgba(0,0,0,.25);border:2px solid #1a1a1a;border-radius:50%}
 .ac-card.on .ac-medal{color:#1a1a1a;background:#ffd34d}
 .ac-act{display:grid!important;justify-items:end;gap:6px}
-.ac-act .btn{font-size:7px;padding:7px 8px;white-space:nowrap}
+.ac-act .btn{font-size:12px;padding:7px 8px;white-space:nowrap;font-family:var(--f-small);font-weight:600}
 
 /* títulos */
-.rtitle{display:block;font-family:var(--f-pix);font-size:6px!important;line-height:1.6;color:var(--accent)!important;text-transform:uppercase}
-.pp-title{display:inline-block;margin:0 0 6px;padding:3px 6px 2px;font-family:var(--f-pix);font-size:7px;line-height:1.5;color:#141a33;background:#ffd34d;border:2px solid #1a1a1a}
+.rtitle{display:block;font-family:var(--f-small);font-size:12px!important;line-height:1.6;color:var(--accent)!important;text-transform:uppercase;font-weight:600}
+.pp-title{display:inline-block;margin:0 0 6px;padding:3px 6px 2px;font-family:var(--f-small);font-size:12px;line-height:1.5;color:#141a33;background:#ffd34d;border:2px solid #1a1a1a;font-weight:600}
 .pp-cup{font-size:22px;color:#ffd34d}
 
 /* ---------- Torre de Batalha */
 .to-card{grid-template-columns:auto minmax(0,1fr) auto}
 .to-floors{display:flex;gap:16px}
 .to-floors div{display:grid;justify-items:center;gap:2px}
-.to-floors small{font-family:var(--f-pix);font-size:6px;color:#5a6178}
+.to-floors small{font-family:var(--f-small);font-size:12px;color:#5a6178;font-weight:600}
 .to-floors b{font-family:var(--f-pix);font-size:18px;color:#1a1a1a}
 .to-go{display:grid;gap:6px}
-.to-go .btn{font-size:8px;padding:10px 12px}
+.to-go .btn{font-size:12px;padding:10px 12px;font-family:var(--f-small);font-weight:600}
 .du-slot{position:relative}
-.to-lv{position:absolute;right:-6px;bottom:-6px;min-width:22px;padding:2px 3px 1px;font-family:var(--f-pix);font-size:7px;font-weight:400;line-height:1.3;color:#fff;background:#5a3fa0;border:2px solid #1a1a1a;border-radius:6px;text-align:center}
+.to-lv{position:absolute;right:-6px;bottom:-6px;min-width:22px;padding:2px 3px 1px;font-family:var(--f-small);font-size:12px;font-weight:400;line-height:1.3;color:#fff;background:#5a3fa0;border:2px solid #1a1a1a;border-radius:6px;text-align:center}
 .to-next{margin:10px 0 16px;color:var(--muted);font-size:14px}
 .to-next b{color:var(--red)}
 .to-board .rscore small{font-size:10px;color:var(--muted)}
@@ -122,12 +122,12 @@
 .tr-mon b{font-size:14px;line-height:1.2}
 .tr-mon small{font-size:11px;color:var(--muted)}
 .tr-btns{display:flex;gap:6px}
-.tr-btns .btn{font-size:8px;padding:8px 10px}
+.tr-btns .btn{font-size:12px;padding:8px 10px;font-family:var(--f-small);font-weight:600}
 .tr-btns .btn.armed{background:var(--red);color:#fff}
-.tr-n{font-size:8px;color:var(--muted)}
+.tr-n{font-size:12px;color:var(--muted);font-family:var(--f-small);font-weight:600}
 .tr-build{margin:0 0 14px;padding:12px;background:var(--panel);border:3px solid var(--accent);box-shadow:4px 4px 0 #000}
 .tr-steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.tr-steps span{font-family:var(--f-pix);font-size:7px;line-height:1.5;padding:5px 7px 4px;color:var(--muted);border:2px solid var(--line)}
+.tr-steps span{font-family:var(--f-small);font-size:12px;line-height:1.5;padding:5px 7px 4px;color:var(--muted);border:2px solid var(--line);font-weight:600}
 .tr-steps span.on{color:#141a33;background:var(--accent);border-color:#1a1a1a}
 .tr-steps span.ok{color:var(--good);border-color:var(--good)}
 .tr-q{margin:0 0 10px;font-size:15px}
@@ -140,10 +140,10 @@
 .tr-grid .pc-slot.on{outline:3px solid var(--accent);outline-offset:-3px}
 .tr-confirm{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px;margin:4px 0 12px}
 .tr-confirm>div{display:grid;gap:6px;justify-items:center;padding:10px;background:rgba(0,0,0,.2);border:2px solid var(--line)}
-.tr-confirm small{font-family:var(--f-pix);font-size:7px;color:var(--muted)}
+.tr-confirm small{font-family:var(--f-small);font-size:12px;color:var(--muted);font-weight:600}
 #trsend.armed{background:var(--red);color:#fff}
 .tr-nav{display:flex;gap:8px;margin:12px 0 0}
-.tr-nav .btn{font-size:8px;padding:8px 12px}
+.tr-nav .btn{font-size:12px;padding:8px 12px;font-family:var(--f-small);font-weight:600}
 
 @media (max-width:620px){
   .ms-card{grid-template-columns:minmax(0,1fr)}

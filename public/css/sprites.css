@@ -22,7 +22,7 @@ img.bdg.off{filter:brightness(0) opacity(.45)}
 svg.trspr,svg.sprfb.trspr{display:block}
 .rlist img.avtr,.rlist svg.trspr{height:42px;width:42px}
 .pav{grid-auto-rows:auto}
-.pavh{grid-column:1/-1;font-family:var(--f-pix);font-size:8px;color:#93a9da;margin-top:4px}
+.pavh{grid-column:1/-1;font-family:var(--f-small);font-size:12px;color:#93a9da;margin-top:4px;font-weight:600}
 .pav button img.avtr,.pav button svg.trspr{width:100%;height:100%}
 .gme img,.gme svg{width:100%;height:100%;image-rendering:pixelated;display:block}
 .gi-leader{width:72px;height:72px;flex:none;display:grid;place-items:center;background:radial-gradient(circle at 50% 70%,color-mix(in srgb,var(--c) 55%,transparent) 0 45%,transparent 70%);border-radius:50%}

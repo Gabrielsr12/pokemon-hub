@@ -9,6 +9,13 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v29 · 2026-12-18 · Fontes pequenas legíveis
+
+- As fontes continuam as mesmas, mas nenhum texto fica mais minúsculo. Os textos em Press Start 2P que eram de 5 a 8 px (etiquetas do menu, tipos, contadores, legendas) passaram para a Pixelify Sans de 12 a 13 px, que ocupa quase a mesma largura e é bem mais fácil de ler. Títulos e botões continuam na Press Start 2P, agora com no mínimo 10 px.
+- Números em VT323 (como o #0001 da Pokédex e o HP da batalha) ficaram com no mínimo 14 px, e textos normais com no mínimo 12 px.
+- No Safari fujão, os textos do jogo e o balão do treinador ficaram um pouco maiores.
+- Variável nova no CSS: `--f-small` (em `css/tema.css`). Sem migração nova.
+
 ## v28 · 2026-12-18 · Diamantes no lugar do dinheiro
 
 - Moeda nova: **Diamante**. 800 PokéMoedas = 1 Diamante, trocando no Market ou na Loja de Luxo. O login diário também dá Diamantes (dias 7, 14, 21 e 30).

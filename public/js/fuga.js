@@ -448,7 +448,7 @@ const Fuga = (() => {
 
   // ----- desenho
   function txt(s, x, y, o = {}){
-    c.font = `${o.size || 8}px "Press Start 2P", monospace`; c.textAlign = o.align || 'left'; c.textBaseline = 'top';
+    c.font = `${Math.max(7, o.size || 8)}px "Press Start 2P", monospace`; c.textAlign = o.align || 'left'; c.textBaseline = 'top';
     c.fillStyle = '#1a1a1a'; c.fillText(s, x + 1, y + 1); c.fillStyle = o.col || '#fff'; c.fillText(s, x, y);
   }
   function heart(x, y, on){
@@ -475,8 +475,8 @@ const Fuga = (() => {
       if (T.img) { c.save(); c.translate(Math.round(T.x), Math.round(T.y)); if (T.stun > 0) c.rotate(Math.sin(F.t * 18) * .12); if (T.arm > 0) c.translate(0, -2); pixDraw(c, T.img, 0, 0, 56); c.restore(); }
       if (T.stun > 0) for (let i = 0; i < 3; i++) { const a = F.t * 5 + i * 2.1; c.fillStyle = '#ffd34d'; c.fillRect(Math.round(T.x + Math.cos(a) * 14) - 1, Math.round(T.y - 26 + Math.sin(a) * 4) - 1, 3, 3); }
       if (F.state === 'play' || F.state === 'pause' || F.state === 'caught') { c.fillStyle = '#1a1a1a'; c.fillRect(T.x - 16, T.y + 28, 32, 4); c.fillStyle = T.stun > 0 ? '#ffd34d' : T.calm > 0 ? '#6a6a7a' : '#c060d0'; c.fillRect(T.x - 15, T.y + 29, Math.round(30 * (T.stun > 0 ? T.stun / 2.2 : T.dizzy)), 2); }
-      if (T.say) { c.font = '6px "Press Start 2P", monospace'; const w = c.measureText(T.say.txt).width + 8, bx = clamp(T.x + 18, 2, W - w - 2), by = T.y - 34;
-        c.fillStyle = '#1a1a1a'; c.fillRect(bx - 1, by - 1, w + 2, 13); c.fillStyle = '#fff'; c.fillRect(bx, by, w, 11); c.fillStyle = '#1a1a1a'; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(T.say.txt, bx + 4, by + 3); }
+      if (T.say) { c.font = '7px "Press Start 2P", monospace'; const w = c.measureText(T.say.txt).width + 8, bx = clamp(T.x + 18, 2, W - w - 2), by = T.y - 35;
+        c.fillStyle = '#1a1a1a'; c.fillRect(bx - 1, by - 1, w + 2, 14); c.fillStyle = '#fff'; c.fillRect(bx, by, w, 12); c.fillStyle = '#1a1a1a'; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(T.say.txt, bx + 4, by + 3); }
     }
     // tiros
     for (const s of F.shots) drawShot(s);

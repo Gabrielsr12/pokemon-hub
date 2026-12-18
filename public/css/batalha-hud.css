@@ -56,7 +56,7 @@ html body.gfull #battleview .bt:is([data-ui="fight"],[data-ui="bag"],[data-ui="m
 html body.gfull #battleview .bt[data-ui="mon"] .bt-sheet{left:50%;right:auto;transform:translateX(-50%);width:min(880px,calc(100% - 28px))}
 .bt-sheethd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
 .bt-sheethd b{font-family:var(--f-pix);font-size:10px;line-height:1.5;color:#ffd34d;font-weight:400}
-.bt-back{flex:none;height:34px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-family:var(--f-pix);font-size:9px;cursor:pointer}
+.bt-back{flex:none;height:34px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-family:var(--f-pix);font-size:10px;cursor:pointer}
 .bt-back:hover{background:rgba(255,255,255,.18)}
 html body.gfull #battleview .bt-sheet .prompt{display:none}
 html body.gfull #battleview .bt-sheet > .moves,html body.gfull #battleview .bt-sheet > .bitems,html body.gfull #battleview .bt-sheet > .hand{display:none}
@@ -73,7 +73,7 @@ html body.gfull #battleview .bt-sheet .mbtn{min-height:64px}
   html body.gfull #battleview #bfield .hud .row{font-size:14px}
   html body.gfull #battleview #bfield .hud .row .num,html body.gfull #battleview #bfield .hud .hpn{font-size:12px}
   html body.gfull #battleview #bfield .fieldmsg{top:calc(150px + env(safe-area-inset-top,0px));width:calc(100% - 24px);min-width:0}
-  .bt-menu button{width:min(42vw,190px);height:44px;padding:0 12px 0 46px;font-size:9px}
+  .bt-menu button{width:min(42vw,190px);height:44px;padding:0 12px 0 46px;font-size:10px}
   .bt-menu .ai{width:46px;height:46px;left:-4px}
   html body.gfull #battleview .bt-menu{gap:8px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
   html body.gfull #battleview .bt-sheet,html body.gfull #battleview .bt[data-ui="mon"] .bt-sheet{left:8px;right:8px;transform:none;width:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:calc(100% - 120px);padding:10px}
@@ -101,7 +101,7 @@ html body.gfull #battleview .bt-sheet .mbtn{min-height:64px}
   html body.gfull #battleview #bfield .pad.cpu{right:17%;bottom:39%;width:26%;height:7%}
   html body.gfull #battleview #bfield .mon.you{left:6%;bottom:22%;height:46%}
   html body.gfull #battleview #bfield .pad.you{left:2%;bottom:19%;width:32%;height:8%}
-  .bt-menu button{width:min(30vw,170px);height:38px;padding:0 10px 0 40px;font-size:8px}
+  .bt-menu button{width:min(30vw,170px);height:38px;padding:0 10px 0 40px;font-size:12px;font-family:var(--f-small);font-weight:600}
   .bt-menu .ai{width:40px;height:40px}
   html body.gfull #battleview .bt-menu{gap:6px;bottom:8px;right:10px}
   html body.gfull #battleview .bt-sheet,html body.gfull #battleview .bt[data-ui="mon"] .bt-sheet{left:auto;right:8px;transform:none;top:auto;bottom:8px;width:min(480px,62vw);max-height:calc(100% - 60px)}

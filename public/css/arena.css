@@ -25,8 +25,8 @@
 .am-txt{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
 .am-txt b{font-family:var(--f-body);font-size:18px;font-weight:600;line-height:1.15;color:#f3f6ff}
 .am-txt small{font-size:13px;line-height:1.3;color:#9fb3df}
-.am-st{align-self:flex-start;margin-top:2px;font-style:normal;font-family:var(--f-pix);font-size:8px;line-height:1.5;letter-spacing:.02em;
-  padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:#cfe0ff;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.am-st{align-self:flex-start;margin-top:2px;font-style:normal;font-family:var(--f-small);font-size:12px;line-height:1.5;letter-spacing:.02em;
+  padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:#cfe0ff;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .am-st.hot{background:rgba(255,211,77,.16);color:var(--ag)}
 .am-card:focus-visible b{color:var(--ag)}
 .am-card.lock{opacity:.62}
@@ -56,7 +56,7 @@
   .am-card .am-txt{align-items:center}
   .am-card .am-txt b{font-size:15px}
   .am-card .am-txt small{display:none}
-  .am-card .am-st{align-self:center;font-size:7px}
+  .am-card .am-st{align-self:center;font-size:12px;font-family:var(--f-small);font-weight:600}
   .am-hero{flex-direction:row;text-align:left;padding:14px;gap:12px}
   .am-hero .am-txt{align-items:flex-start}
   .am-hero .am-ico{width:56px;height:56px}

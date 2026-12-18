@@ -11,7 +11,7 @@ body::after,.screen::after,.field::after,.sf-field::after,.silwrap::after,.gym-m
 .meta .tipi{margin-left:auto}
 .tippop{position:fixed;left:0;top:0;z-index:300;width:max-content;max-width:min(400px,calc(100vw - 20px));max-height:min(70vh,520px);overflow:auto;overscroll-behavior:contain;padding:14px 18px 14px;border-radius:16px;background:rgba(13,22,52,.98);border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 60px rgba(0,0,0,.55);color:#dbe6ff;font-family:var(--f-body);font-size:15px;line-height:1.55;text-align:left;animation:tipin .16s ease-out}
 @keyframes tipin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-.tippop .tiphd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;font-family:var(--f-pix);font-size:9px;letter-spacing:.06em;color:#ffd34d}
+.tippop .tiphd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;font-family:var(--f-pix);font-size:10px;letter-spacing:.06em;color:#ffd34d}
 .tippop .tipx{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font:400 20px/1 system-ui,sans-serif;cursor:pointer}
 .tippop .tipx:hover{background:rgba(255,255,255,.2)}
 .tippop p{margin:0 0 10px}.tippop p:last-child{margin-bottom:0}
@@ -30,7 +30,7 @@ body.gfull .sndbtn svg{width:20px;height:20px}
 .gfs{position:fixed!important;inset:0;z-index:45;margin:0!important;max-width:none!important;width:auto!important;display:flex!important;flex-direction:column;gap:0!important;overflow:hidden;background:#0a1228}
 .gfs > .gtop{position:relative;z-index:30;flex:none;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;width:auto;margin:0;padding:calc(8px + env(safe-area-inset-top,0px)) 58px 8px calc(10px + env(safe-area-inset-left,0px));min-height:54px;
   background:linear-gradient(180deg,rgba(9,16,40,.97),rgba(9,16,40,.9));border:0;border-bottom:1px solid rgba(255,255,255,.08);border-radius:0;box-shadow:0 6px 20px rgba(0,0,0,.25)}
-.gfs .gback{display:inline-flex;align-items:center;gap:6px;flex:none;height:38px;padding:0 14px 0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-family:var(--f-pix);font-size:9px;line-height:1;cursor:pointer}
+.gfs .gback{display:inline-flex;align-items:center;gap:6px;flex:none;height:38px;padding:0 14px 0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-family:var(--f-pix);font-size:10px;line-height:1;cursor:pointer}
 .gfs .gback span{font:700 17px/1 system-ui,sans-serif}
 .gfs .gback:hover{background:rgba(255,255,255,.16)}
 .gsp{flex:1 1 0;min-width:0}
@@ -51,7 +51,7 @@ body.gfull .sndbtn svg{width:20px;height:20px}
   .gfs .gm-btn{display:inline-grid}
   .gfs .gm-box{display:none;position:absolute;top:calc(100% + 6px);right:10px;z-index:40;flex-direction:column;align-items:stretch;gap:8px;width:min(260px,calc(100vw - 20px));padding:12px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:#111d44;box-shadow:0 18px 50px rgba(0,0,0,.5)}
   .gfs .gtop.mopen .gm-box{display:flex}
-  .gfs .gm-box .btn{width:100%;justify-content:center;font-size:9px!important;padding:12px!important}
+  .gfs .gm-box .btn{width:100%;justify-content:center;font-size:10px!important;padding:12px!important}
 }
 /* batalha */
 body.gfull #battleview .bt{background:radial-gradient(120% 80% at 50% 100%,#13224d,#0a1228 70%)}
@@ -59,11 +59,11 @@ body.gfull #battleview .bt{background:radial-gradient(120% 80% at 50% 100%,#1322
 .bt-slot{margin-right:auto;min-width:0}
 .bt-top .gsp{display:none}
 body.gfull #battleview .bmodes{margin:0;gap:2px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:3px}
-body.gfull #battleview .bmodes button{flex:none;border:0;box-shadow:none;border-radius:999px;background:transparent;color:#b9c7ea;padding:10px 14px;font-size:8px}
+body.gfull #battleview .bmodes button{flex:none;border:0;box-shadow:none;border-radius:999px;background:transparent;color:#b9c7ea;padding:10px 14px;font-size:12px;font-family:var(--f-small);font-weight:600}
 body.gfull #battleview .bmodes button:hover{color:#fff}
 body.gfull #battleview .bmodes button[aria-selected="true"]{background:#ffd34d;color:#141a33;box-shadow:none}
 body.gfull #battleview .bt-score{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:6px 16px;background:rgba(9,16,40,.75);border-bottom:1px solid rgba(255,255,255,.06)}
-body.gfull #battleview #bround{grid-column:2;grid-row:1;font-size:8px;color:#9fb0d8;text-align:center;line-height:1.6}
+body.gfull #battleview #bround{grid-column:2;grid-row:1;font-size:12px;color:#9fb0d8;text-align:center;line-height:1.6;font-family:var(--f-small);font-weight:600}
 body.gfull #battleview .bt-score .pts{grid-row:1;font-size:10px;gap:10px}
 body.gfull #battleview .bt-score .pts:first-of-type{grid-column:1}
 body.gfull #battleview .bt-score .pts:last-of-type{grid-column:3;justify-self:end}
@@ -125,7 +125,7 @@ body.gfull #battleview #bfield[data-bg$="ginasio.png"].own-scene .mon.you{left:1
   .gfs .gback span{font-size:18px}
   body.gfull #battleview .bt-score{grid-template-columns:1fr 1fr;padding:5px 10px}
   body.gfull #battleview #bround{display:none}
-  body.gfull #battleview .bt-score .pts{font-size:9px;gap:6px}
+  body.gfull #battleview .bt-score .pts{font-size:10px;gap:6px}
   body.gfull #battleview .bt-score .pts:last-of-type{grid-column:2}
   body.gfull #battleview .bt-dock{grid-template-columns:minmax(0,1fr);gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px))}
   body.gfull #battleview .hand{grid-column:1;grid-row:2;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -167,7 +167,7 @@ body.gfull #battleview #bfield[data-bg$="ginasio.png"].own-scene .mon.you{left:1
   body.gfull #battleview .pcard .st{display:none}
   body.gfull #battleview .mon.cpu,body.gfull #battleview #bfield.own-scene .mon.cpu{height:40%;bottom:42%}
   body.gfull #battleview .mon.you{height:54%}
-  body.gfull #battleview .pcard .nm{font-size:9px}
+  body.gfull #battleview .pcard .nm{font-size:12px}
   body.gfull #battleview .moves{gap:6px}
   body.gfull #battleview .mbtn{min-height:0;padding:5px 8px 5px 13px;gap:2px}
   body.gfull #battleview .mbtn strong{font-size:13px}
@@ -179,7 +179,7 @@ body.gfull #battleview #bfield[data-bg$="ginasio.png"].own-scene .mon.you{left:1
 /* captura (moitas e tela de captura) */
 body.gfull #safariview .sf-top{flex-wrap:wrap;row-gap:6px}
 body.gfull #safariview .sf-balls{display:none}
-body.gfull #safariview .sf-info{font-size:8px;color:#ffd34d;margin-right:auto}
+body.gfull #safariview .sf-info{font-size:12px;color:#ffd34d;margin-right:auto;font-family:var(--f-small);font-weight:600}
 body.gfull #safariview .sf-pick button,body.gfull #safariview .sf-candy{border-radius:999px;border-width:1px;box-shadow:none;background:rgba(255,255,255,.06);padding:8px 11px}
 body.gfull #safariview .sf-pick button[aria-pressed="true"]{border-color:#ffd34d;background:rgba(255,211,77,.16)}
 body.gfull #safariview .sf-candy{border-style:dashed}
@@ -205,10 +205,10 @@ body.gfull #safariview .sf:has(#sfenc:not([hidden])) .sf-top .sf-pick{display:no
   body.gfull #safariview .sf-info{flex:1 1 0;min-width:0;margin:0}
   body.gfull #safariview .sf-info #sfleft{white-space:normal}
   body.gfull #safariview .sf-info #sftimer{display:none}
-  body.gfull #safariview .sf-top .btn{padding:9px 10px;font-size:8px}
+  body.gfull #safariview .sf-top .btn{padding:9px 10px;font-size:12px;font-family:var(--f-small);font-weight:600}
   body.gfull #safariview .sf-pick{order:5;flex:1 1 100%;justify-content:center}
   body.gfull #safariview .sf-pick{flex-wrap:nowrap;gap:4px}
-  body.gfull #safariview .sf-pick button,body.gfull #safariview .sf-candy{padding:7px 6px;gap:4px;font-size:7px;white-space:nowrap}
+  body.gfull #safariview .sf-pick button,body.gfull #safariview .sf-candy{padding:7px 6px;gap:4px;font-size:12px;white-space:nowrap;font-family:var(--f-small);font-weight:600}
   body.gfull #safariview .sf-pick .cico{width:16px;height:16px}
   body.gfull #safariview .sf.showlast .sf-last:not([hidden]){left:10px;right:10px;width:auto}
 }
@@ -223,14 +223,14 @@ body.gfull #townview #twcv{position:absolute;inset:0;width:100%;height:100%}
 body.gfull #townview .tw-pad{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:25;padding:0 16px;pointer-events:none}
 body.gfull #townview .tw-pad > *{pointer-events:auto;opacity:.88}
 @media (max-width:760px){
-  body.gfull #townview .tw-place{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:9px}
+  body.gfull #townview .tw-place{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:10px}
   body.gfull #fugaview .fg-who{display:none}
-  body.gfull #fugaview .fg-best{margin-left:auto;white-space:nowrap;font-size:8px}
+  body.gfull #fugaview .fg-best{margin-left:auto;white-space:nowrap;font-size:12px;font-family:var(--f-small);font-weight:600}
 }
 @media (pointer:coarse),(max-width:760px){
   body.gfull #townview .tw-msg{bottom:auto;top:12px}
   body.gfull #townview .tw-stat{display:none}
-  body.gfull #townview .tw-top .btn{padding:9px 10px;font-size:8px}
+  body.gfull #townview .tw-top .btn{padding:9px 10px;font-size:12px;font-family:var(--f-small);font-weight:600}
 }
 
 /* Safari fujão */
@@ -243,8 +243,8 @@ body.gfull #fugaview .fg-msg{margin-bottom:auto}
 body.gfull #fugaview .fg-stage{margin-top:auto;border:0;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
 body.gfull #fugaview .fg-msg{color:#e9f5ea;padding:8px 12px}
 @media (max-width:760px){
-  body.gfull #fugaview .fg-who{font-size:7px}
-  body.gfull #fugaview .fg-top .btn{padding:9px 10px;font-size:8px}
+  body.gfull #fugaview .fg-who{font-size:12px;font-family:var(--f-small);font-weight:600}
+  body.gfull #fugaview .fg-top .btn{padding:9px 10px;font-size:12px;font-family:var(--f-small);font-weight:600}
   body.gfull #fugaview .fg-stage{border-radius:12px}
 }
 

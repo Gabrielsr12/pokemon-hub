@@ -1,7 +1,7 @@
 /* ===== PokéMoedas + Market ===== */
 .coin{display:inline-block;width:16px;height:16px;flex:none;border-radius:50%;vertical-align:-3px;position:relative;
   background:radial-gradient(circle at 34% 32%,#fff6c4 0 16%,transparent 18%),radial-gradient(circle,#ffd34d 0 56%,#e0a91f 58% 100%);border:2px solid #1a1a1a;box-shadow:inset -2px -2px 0 rgba(0,0,0,.18)}
-.coin::after{content:"P";position:absolute;inset:0;display:grid;place-items:center;font-family:"Press Start 2P",monospace;font-size:7px;line-height:1;color:#7a5200;padding-top:1px}
+.coin::after{content:"P";position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-small);font-size:12px;line-height:1;color:#7a5200;padding-top:1px;font-weight:600}
 .coin.big{width:34px;height:34px;border-width:3px}.coin.big::after{font-size:14px}
 .cointoast{position:fixed;left:50%;top:86px;z-index:76;display:flex;align-items:center;gap:8px;padding:9px 14px;background:#0b1530;border:3px solid #ffd34d;border-radius:10px;
   box-shadow:4px 4px 0 #000;font-family:"Press Start 2P",monospace;font-size:10px;line-height:1.4;color:#ffd34d;pointer-events:none;white-space:nowrap}
@@ -10,12 +10,12 @@
 .mk-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px}
 .mk-wallet,.mk-bag{background:var(--panel);border:3px solid var(--line);box-shadow:4px 4px 0 #000;padding:12px 14px;border-radius:10px;min-width:0}
 .mk-wallet{display:flex;align-items:center;gap:12px}
-.mk-wallet small,.mk-bag small{display:block;font-family:var(--f-pix);font-size:8px;line-height:1.6;color:var(--muted)}
+.mk-wallet small,.mk-bag small{display:block;font-family:var(--f-small);font-size:12px;line-height:1.6;color:var(--muted);font-weight:600}
 .mk-wallet b{font-size:34px;line-height:1;color:var(--accent)}
 .mk-bag{display:flex;flex-direction:column;gap:6px}
 .mk-bag .sf-balls{flex:none}
 .mk-bag .sf-balls .ball{width:14px;height:14px}
-.mk-baginfo{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--f-pix);font-size:8px;line-height:1.7;color:var(--accent)}
+.mk-baginfo{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--f-small);font-size:12px;line-height:1.7;color:var(--accent);font-weight:600}
 .mk-baginfo #mktimer{color:var(--muted)}
 .mk-store{position:relative;background:var(--panel);border:4px solid #000;box-shadow:0 0 0 4px var(--line),8px 8px 0 4px #000;border-radius:14px;overflow:hidden}
 .mk-awning{height:34px;background:repeating-linear-gradient(90deg,#ef4a3f 0 34px,#f3f3f3 34px 68px);border-bottom:4px solid #000;position:relative}
@@ -30,13 +30,13 @@
 .mk-item h3{font-family:var(--f-pix);font-size:10px;line-height:1.5;color:var(--fg);margin:4px 0 0}
 .mk-item p{margin:0;color:var(--muted);font-size:14px;line-height:1.35;min-height:2.7em}
 .mk-price{display:flex;align-items:center;gap:6px;font-family:var(--f-pix);font-size:10px;color:var(--accent)}
-.mk-price small{font-size:7px;color:var(--muted)}
-.mk-own{font-family:var(--f-pix);font-size:7px;line-height:1.6;color:var(--muted)}
+.mk-price small{font-size:12px;color:var(--muted);font-family:var(--f-small);font-weight:600}
+.mk-own{font-family:var(--f-small);font-size:12px;line-height:1.6;color:var(--muted);font-weight:600}
 .mk-qty{display:flex;align-items:center;gap:6px}
 .mk-qty button{width:34px;height:34px;padding:0;font-family:var(--f-pix);font-size:12px;background:var(--panel);color:var(--fg);border:3px solid var(--line);border-radius:8px;box-shadow:2px 2px 0 #000;cursor:pointer}
 .mk-qty button:disabled{opacity:.35;cursor:not-allowed}
 .mk-qty .n{min-width:40px;font-size:24px;color:var(--fg)}
-.mk-qty .max{width:auto;padding:0 8px;font-size:8px}
+.mk-qty .max{width:auto;padding:0 8px;font-size:12px;font-family:var(--f-small);font-weight:600}
 .mk-buy{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
 .mk-buy:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 .mk-item.bump{animation:bump .5s steps(4)}
@@ -45,9 +45,9 @@
 .mk-how h3{font-family:var(--f-pix);font-size:10px;color:var(--accent);margin:0 0 8px;line-height:1.5}
 .mk-how ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .mk-how li{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted);line-height:1.35}
-.mk-how li b{font-family:var(--f-pix);font-size:8px;line-height:1.6;color:var(--fg);font-weight:400}
-.mk-how li span.g{font-family:var(--f-pix);font-size:9px;color:var(--accent)}
-.mk-today{margin-top:10px;font-family:var(--f-pix);font-size:7px;line-height:1.7;color:var(--muted)}
+.mk-how li b{font-family:var(--f-small);font-size:12px;line-height:1.6;color:var(--fg);font-weight:400}
+.mk-how li span.g{font-family:var(--f-pix);font-size:10px;color:var(--accent)}
+.mk-today{margin-top:10px;font-family:var(--f-small);font-size:12px;line-height:1.7;color:var(--muted);font-weight:600}
 @media (max-width:760px){
   .mk-top{grid-template-columns:1fr}
   .mk-shelf{grid-template-columns:1fr;padding-top:28px}
