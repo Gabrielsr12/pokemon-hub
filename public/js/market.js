@@ -151,6 +151,8 @@ const Market = (() => {
         <button class="btn primary mk-buy" data-buy="${k}" ${canBuy ? '' : 'disabled'}>${room ? `Comprar por <i class="coin" aria-hidden="true"></i>${fmtN(cost)}` : 'Bag cheia (10)'}</button>
       </div>`; }).join('');
     $('#mktoday').textContent = `HOJE: ${M.quiz}/${RULE.quiz.cap} MOEDAS NO QUIZ · ${M.battle}/${RULE.battle.cap} NA BATALHA`;
+    // v28: troca por Diamantes (só com o servidor online)
+    const gx = $('#mkgems'); if (gx) { const on = typeof rwOnline === 'function' && rwOnline(); gx.closest('.mk-store').hidden = !on; if (on) { gx.innerHTML = Gem.exchange(M.coins); Gem.ensure(); } }
   }
   function drawTimer(){
     const bag = Safari.bag(), tot = bag.balls + bag.great + bag.ultra;
@@ -265,7 +267,8 @@ const Market = (() => {
     if (coins == null) { const d = lload(); d.coins += gained; lsave(d); M.coins = d.coins; } else M.coins = coins;
     paint(); if (gained) setTimeout(() => toast(gained), 1200);
   }
-  // PokéLuxo: online o banco devolve o saldo; sem servidor cobra aqui
+  // Loja de Luxo e Diamantes: online o banco devolve o saldo
+  document.addEventListener('pokehub-gems', e => { if (!M.active) return; draw(); if (e.detail.msg) msg(e.detail.msg); });
   function setCoins(n){ M.coins = n; paint(); }
   function spend(cost){ const d = lload(); if (d.coins < cost) throw new Error('moedas insuficientes'); d.coins -= cost; lsave(d); M.coins = d.coins; paint(); }
   return { load, win, battleStart, caught, catchGain, why, paint, enter, leave, credit, toast, setCoins, spend, get coins(){ return M.coins; } };

@@ -1,6 +1,6 @@
-// ---------- Skins de Pokémon (antiga PokéLuxo) e a LOJA do POKE HUB (v27, 2026-12-17, migração 0026)
-// Tudo na Loja é pago no Pix (Mercado Pago): skins (a partir de R$ 30), cosméticos do treinador, troca de nome,
-// pacotes de PokéMoedas e o Passe Premium. Preços e nomes vêm do catálogo no banco (pokehub_shop_item).
+// ---------- Skins de Pokémon e a LOJA DE LUXO do POKE HUB (v27/v28, migrações 0026 e 0027)
+// Tudo na Loja de Luxo é comprado com Diamantes (800 PokéMoedas = 1): skins, cosméticos do treinador, troca de nome
+// e o Passe Premium. Preços e nomes vêm do catálogo no banco (pokehub_shop_item, preço em Diamantes).
 // Sprites das skins, só 2D: Showdown gen5ani (animada) → Showdown gen5 → PokeAPI pokemon/<spr>.png.
 const LUXO_GROUPS = [
   { g: 'cap', name: 'PIKACHU DE BONÉ', desc: 'Pikachu com os bonés de cada jornada.' },
@@ -64,8 +64,7 @@ const luxoName = c => { const L = c && c.form && LUXO_BY.get(c.form); return L ?
 
 const Loja = (() => {
   const X = { active: false, busy: false, tab: 'skins', data: null };
-  const TABS = [['skins', 'SKINS'], ['visual', 'VISUAL'], ['nome', 'NOME'], ['moedas', 'MOEDAS'], ['passe', 'PASSE']];
-  const brl = v => 'R$ ' + Number(v).toFixed(2).replace('.', ',');
+  const TABS = [['skins', 'SKINS'], ['visual', 'VISUAL'], ['nome', 'NOME'], ['diamantes', 'DIAMANTES'], ['passe', 'PASSE']];
   const body = () => $('#ljbody');
   const msg = t => { const el = $('#ljmsg'); if (el) { el.textContent = t || ''; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); } };
   const owned = c => X.data && X.data.owned.includes(c);
@@ -73,11 +72,11 @@ const Loja = (() => {
   const item = code => X.data.items.find(i => i.code === code);
   const spImg = L => SPR.img(LUXO_GIF(L), { alt2: LUXO_PIX(L), fb: `<img class="spr" src="${LUXO_PNG(L)}" alt="">`, cls: 'lx-spr', alt: L.name, lazy: true });
 
-  async function load(){ X.data = rwOne(await Rank.rpc('pokehub_shop_state', rwIds())); if (X.data.coins != null) Market.setCoins(X.data.coins); syncMe(); return X.data; }
+  async function load(){ X.data = rwOne(await Rank.rpc('pokehub_shop_state', rwIds())); if (X.data.coins != null) Market.setCoins(X.data.coins); Gem.set(X.data.diamonds); syncMe(); return X.data; }
   function syncMe(){ const e = X.data && X.data.equip; if (e) Rank.setCos(e); }
 
   const tabs = () => `<div class="bmodes lj-tabs" role="tablist" aria-label="Seções da loja">${TABS.map(([k, l]) => `<button role="tab" data-lt="${k}" aria-selected="${X.tab === k}">${l}</button>`).join('')}</div>`;
-  const buyBtn = (it, extra) => `<button class="btn primary lj-buy" data-buy="${esc(it.code)}" ${X.busy ? 'disabled' : ''}>${extra || 'Comprar'} · ${brl(it.price)}</button>`;
+  const buyBtn = (it, extra) => `<button class="btn primary lj-buy" data-buy="${esc(it.code)}" ${X.busy ? 'disabled' : ''}>${extra || 'Comprar'} · ${Gem.n(it.price)}</button>`;
 
   // ----- skins de Pokémon
   function drawSkins(){
@@ -128,11 +127,9 @@ const Loja = (() => {
       <p class="rw-foot">Quer o nome colorido ou com faixa? Veja a aba VISUAL. O Passe Premium também dá 1 troca de nome.</p></section>`;
   }
 
-  // ----- PokéMoedas
-  function drawMoedas(){
-    return `<section class="lj-sec"><h3>POKÉMOEDAS<small>Para comprar bolas, doces e itens no Market, nas Promoções e no Jardim.</small></h3><div class="lj-grid">${items('coins').map((it, i) =>
-      `<div class="lj-card coins"><div class="lj-pic"><span class="lj-coins">${'<i class="coin" aria-hidden="true"></i>'.repeat(Math.min(5, i + 2))}</span></div>
-        <h4>${esc(it.name)}</h4><p class="lj-big num">${Reward.fmtN(it.qty)}</p><p>${esc(it.descr)}</p>${buyBtn(it)}</div>`).join('')}</div></section>`;
+  // ----- Diamantes: troca de PokéMoedas (o mesmo quadro aparece no Market)
+  function drawDiamantes(){
+    return `<section class="lj-sec"><h3>DIAMANTES<small>A moeda da Loja de Luxo. Ganhe no login diário (dias 7, 14, 21 e 30) ou troque suas PokéMoedas.</small></h3>${Gem.exchange(X.data.coins, X.data.rate, X.busy)}</section>`;
   }
 
   // ----- Passe Premium
@@ -146,7 +143,7 @@ const Loja = (() => {
 
   function draw(){
     if (!body() || !X.data) return;
-    const inner = X.tab === 'visual' ? drawVisual() : X.tab === 'nome' ? drawNome() : X.tab === 'moedas' ? drawMoedas() : X.tab === 'passe' ? drawPasse() : drawSkins();
+    const inner = X.tab === 'visual' ? drawVisual() : X.tab === 'nome' ? drawNome() : X.tab === 'diamantes' ? drawDiamantes() : X.tab === 'passe' ? drawPasse() : drawSkins();
     body().innerHTML = tabs() + inner;
     const c = $('#ljcred'); if (c) c.textContent = X.data.rename_credits;
   }
@@ -155,24 +152,52 @@ const Loja = (() => {
     X.active = true;
     if (!rwOnline()) { body().innerHTML = '<div class="rnote">A Loja precisa do servidor online (Supabase). Entre com o seu perfil na versão publicada.</div>'; return; }
     if (!X.data) body().innerHTML = '<div class="rnote">Abrindo a loja...</div>';
-    try { await Promise.all([load(), Pass.data ? null : Pass.check(true)]); draw(); } catch (e) { body().innerHTML = `<div class="rnote">${rwErr(e, '0026')}</div>`; }
+    try { await Promise.all([load(), Pass.data ? null : Pass.check(true)]); draw(); } catch (e) { body().innerHTML = `<div class="rnote">${rwErr(e, '0027')}</div>`; }
   }
   function leave(){ X.active = false; }
   function paint(){}
 
-  function buy(code){
+  // ----- comprar com Diamantes (confirmação em popup; também usado pelo Passe e pelas Promoções)
+  async function buy(code, onDone){
+    if (!X.data) { try { await load(); } catch (e) { msg(rwErr(e, '0027')); return; } }
     const it = item(code); if (!it) return;
     const L = it.cat === 'skin' && LUXO_BY.get(code.slice(5));
     const art = L ? LUXO_PNG(L) : it.cat === 'ribbon' ? Cosm.ribbonSrc(code.slice(7)) : it.cat === 'pass' && Pass.data ? LUXO_PNG(LUXO_BY.get(Pass.data.skin_prem)) : '';
-    Pix.buy({ code, name: it.name, price: it.price, art,
-      paidText: it.cat === 'skin' ? `${it.name} é sua! Um ${Safari.nameOf(L.sp)} novo vestindo a skin já está no seu PC.` : it.cat === 'coins' ? `${Reward.fmtN(it.qty)} PokéMoedas já estão na sua conta.`
-        : it.cat === 'rename' ? 'Troca de nome liberada. Use na aba NOME da Loja.' : it.cat === 'pass' ? 'Premium liberado! Resgate os prêmios na tela do Passe.' : `${it.name} é seu. Toque em Usar para colocar no perfil.`,
-      onPaid: async () => { try { await load(); } catch (e) {} Reward.refresh(X.data && X.data.coins); try { Pass.check(true); } catch (e) {} if (X.active) draw(); } });
+    const have = X.data.diamonds || 0, falta = it.price - have;
+    Pop.open('ljbuy', `<h2 class="rw-h">LOJA DE LUXO</h2><div class="pix-item">${art ? `<img src="${art}" alt="">` : `<span class="lj-bigem">${Gem.ICON}</span>`}<span><b>${esc(it.name)}</b><small>${esc(it.descr)}</small></span></div>
+      <div class="lj-cost"><span>Preço <b>${Gem.n(it.price)}</b></span><span>Você tem <b>${Gem.n(have)}</b></span></div>
+      ${falta > 0 ? `<div class="rnote">Faltam ${Gem.n(falta)} (${Reward.fmtN(falta * (X.data.rate || 800))} PokéMoedas na troca). Ganhe Diamantes no login diário ou troque PokéMoedas.</div>` : ''}
+      <div class="rw-row">${falta > 0 ? '<button class="btn primary" data-gem-go>Conseguir Diamantes</button>' : `<button class="btn primary" data-ok>Comprar por ${Gem.n(it.price)}</button>`}<button class="btn" data-close>Cancelar</button></div>`, 'Comprar');
+    Pop.el.addEventListener('click', async e => {
+      if (e.target.closest('[data-close]')) { Pop.close(); return; }
+      if (e.target.closest('[data-gem-go]')) { Pop.close(true); X.tab = 'diamantes'; if (location.hash.slice(1) === 'loja' && X.active) draw(); else location.hash = 'loja'; return; }
+      const ok = e.target.closest('[data-ok]'); if (!ok || X.busy) return;
+      X.busy = true; ok.disabled = true;
+      try {
+        X.data = rwOne(await Rank.rpc('pokehub_shop_buy', { ...rwIds(), p_item: code })); Gem.set(X.data.diamonds); syncMe();
+        X.busy = false; Pop.close(true); try { Music.fx('catch'); } catch (er) {}
+        msg(it.cat === 'skin' ? `${it.name} é sua! Um ${Safari.nameOf(L.sp)} novo vestindo a skin já está no seu PC.`
+          : it.cat === 'rename' ? 'Troca de nome liberada. Use na aba NOME.' : it.cat === 'pass' ? 'Premium liberado! Resgate os prêmios na tela do Passe.' : `${it.name} é seu. Toque em Usar para colocar no perfil.`);
+        if (it.cat === 'skin') { try { await Safari.load(); } catch (er) {} }
+        try { await Pass.check(true); } catch (er) {}
+        if (X.active) { draw(); }
+        if (onDone) onDone();
+      } catch (er) {
+        X.busy = false; Pop.close(true); try { Music.fx('nope'); } catch (e2) {}
+        const m = String(er.message || '');
+        msg(/sem diamantes/.test(m) ? 'Diamantes insuficientes.' : /ja tem/.test(m) ? 'Você já tem este item.' : /ja premium/.test(m) ? 'O Premium desta temporada já está ativo.' : rwErr(er, '0027'));
+        if (onDone) onDone(m);
+      }
+    });
   }
+  document.addEventListener('pokehub-gems', e => {
+    const d = e.detail.d; if (X.data && d) { X.data.coins = d.coins; X.data.diamonds = d.diamonds; }
+    if (X.active && X.tab === 'diamantes') { draw(); if (e.detail.msg) msg(e.detail.msg); }
+  });
   async function equip(slot, k){
     if (X.busy) return; X.busy = true;
     try { X.data = rwOne(await Rank.rpc('pokehub_cosmetic_equip', { ...rwIds(), p_slot: slot, p_code: k || null })); syncMe(); Music.blip(990, .06); X.busy = false; draw(); msg(k ? 'Pronto! Já aparece no seu perfil e no ranking.' : 'Tirado.'); }
-    catch (e) { X.busy = false; Music.fx('nope'); draw(); msg(/nao tem/.test(e.message) ? 'Você ainda não tem este item.' : rwErr(e, '0026')); }
+    catch (e) { X.busy = false; Music.fx('nope'); draw(); msg(/nao tem/.test(e.message) ? 'Você ainda não tem este item.' : rwErr(e, '0027')); }
   }
   async function rename(nick){
     nick = String(nick || '').trim();
@@ -184,7 +209,7 @@ const Loja = (() => {
       await load(); Music.fx('catch'); X.busy = false; draw(); msg(`Agora você é ${nick}!`);
     } catch (e) {
       X.busy = false; Music.fx('nope'); draw(); const m = String(e.message || '');
-      msg(/sem troca/.test(m) ? 'Você não tem trocas de nome. Compre uma aqui.' : e.code === '23505' || /duplicate|unique/.test(m) ? 'Esse apelido já está em uso.' : /check|violates/.test(m) ? 'Use só letras, números, espaço, ponto, traço ou _.' : rwErr(e, '0026'));
+      msg(/sem troca/.test(m) ? 'Você não tem trocas de nome. Compre uma aqui.' : e.code === '23505' || /duplicate|unique/.test(m) ? 'Esse apelido já está em uso.' : /check|violates/.test(m) ? 'Use só letras, números, espaço, ponto, traço ou _.' : rwErr(e, '0027'));
     }
   }
 

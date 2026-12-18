@@ -1,10 +1,9 @@
 // ---------- v26 (2026-12-17): Passe de Batalha (#passe). Uma temporada por mês, 30 níveis de 500 XP.
-// Trilha grátis com prêmios bons e um Pikachu com roupa no nível 30; trilha Premium paga uma vez no Pix (Mercado Pago).
-// Valores e prêmios vêm do banco (migração 0025); o Pix passa por api/pix.js (Vercel), que só libera depois de confirmado.
+// Trilha grátis com prêmios bons e um Pikachu com roupa no nível 30; trilha Premium liberada com Diamantes (v28).
+// Valores e prêmios vêm do banco (migrações 0025 a 0027).
 const Pass = (() => {
-  const X = { data: null, busy: false, active: false, clock: 0, skew: 0, pix: null };
+  const X = { data: null, busy: false, active: false, clock: 0, skew: 0 };
   const body = () => $('#psbody');
-  const brl = v => 'R$ ' + Number(v).toFixed(2).replace('.', ',');
   const skin = f => ({ kind: 'skin', qty: 1, form: f });
 
   async function load(){ X.data = rwOne(await Rank.rpc('pokehub_pass_state', rwIds())); X.skew = Date.parse(X.data.server_now) - Date.now(); badge(); return X.data; }
@@ -44,7 +43,7 @@ const Pass = (() => {
         <div class="ps-prize free"><img src="${LUXO_PNG(LF)}" alt=""><div><small>GRÁTIS · NÍVEL 30</small><b>${esc(LF.name)}</b><span>Um Pikachu novo com a roupa, direto no seu PC.</span></div></div>
         <div class="ps-prize prem${d.premium ? ' own' : ''}"><img src="${LUXO_PNG(LP)}" alt=""><div><small>PREMIUM · NÍVEL 30</small><b>${esc(LP.name)}</b>
           <span>${d.premium ? 'Premium ativo nesta temporada: +25% de XP e +200 moedas por login. Obrigado!' : 'Prêmios melhores, 2 brilhantes, este Pikachu, +25% de XP, +200 moedas por login, moldura, cor de nome e faixa exclusivas.'}</span></div>
-          ${d.premium ? '<span class="ps-own">PREMIUM ATIVO</span>' : `<button class="btn primary ps-buy" data-ps="buy">Liberar Premium · ${brl(d.price)} no Pix</button>`}</div>
+          ${d.premium ? '<span class="ps-own">PREMIUM ATIVO</span>' : `<button class="btn primary ps-buy" data-ps="buy">Liberar Premium · ${Gem.n(d.price)}</button>`}</div>
       </div>
       <div class="rw-msg ps-msg" aria-live="polite">${msg || ''}</div>
       <div class="ps-bar"><span class="ps-lbl"><b class="p">PREMIUM</b><b class="f">GRÁTIS</b></span>
@@ -68,7 +67,6 @@ const Pass = (() => {
     try { await load(); draw(); scrollToTier(); } catch (e) { body().innerHTML = `<div class="rnote">${rwErr(e)}</div>`; return; }
     clearInterval(X.clock);
     X.clock = setInterval(() => { const el = document.querySelector('[data-ps-left]'); if (el && X.data) el.textContent = rwLeft(Date.parse(X.data.ends) - Date.now() - X.skew); }, 1000);
-    if (X.data.pending_order && !X.data.premium) X.pix = X.data.pending_order;
   }
   function leave(){ X.active = false; clearInterval(X.clock); }
   function scrollToTier(){
@@ -99,12 +97,9 @@ const Pass = (() => {
     Pop.el.addEventListener('click', e => { if (e.target.closest('[data-go-pc]')) { Pop.close(true); location.hash = 'pc'; } else if (e.target.closest('[data-close]')) Pop.close(); });
   }
 
-  // ----- Premium: pagamento no Pix (js/pix.js)
+  // ----- Premium: compra com Diamantes pela Loja de Luxo
   function buy(){
-    Pix.buy({ code: 'pass_premium', name: `Passe Premium · temporada ${X.data.num}`, price: X.data.price,
-      art: LUXO_PNG(LUXO_BY.get(X.data.skin_prem)),
-      paidText: 'Pagamento confirmado. A trilha Premium já está aberta: resgate os prêmios dos níveis que você já alcançou.',
-      onPaid: async () => { try { await load(); } catch (e) {} if (X.active) draw('Premium liberado! Resgate os prêmios da trilha Premium.'); } });
+    Loja.buy('pass_premium', async err => { if (err) return; try { await load(); } catch (e) {} if (X.active) draw('Premium liberado! Resgate os prêmios da trilha Premium.'); });
   }
 
   document.addEventListener('click', e => {

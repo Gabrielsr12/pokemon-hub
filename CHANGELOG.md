@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v28 · 2026-12-18 · Diamantes no lugar do dinheiro
+
+- Moeda nova: **Diamante**. 800 PokéMoedas = 1 Diamante, trocando no Market ou na Loja de Luxo. O login diário também dá Diamantes (dias 7, 14, 21 e 30).
+- A Loja de Luxo (skins, visual, troca de nome e Passe Premium) agora cobra em Diamantes. Pacotes de PokéMoedas saíram.
+- Todo pagamento com dinheiro de verdade foi removido: Pix, Mercado Pago, `api/pix.js`, `api/pix-webhook.js`, `api/_pix.js` e `js/pix.js`.
+- Loja de Luxo ganhou o ícone **Luxo** (coroa com o saldo de Diamantes) no topo da coluna da esquerda do menu e uma faixa no topo do Market.
+- Migração nova: `0027_diamantes.sql`.
+
 ## v27 · 2026-12-17 · Loja completa no Pix
 
 - A PokéLuxo virou a Loja, toda paga no Pix: skins (a partir de R$ 30), molduras, cor do nome, faixas, cartões de treinador, troca de nome, pacotes de PokéMoedas e o Passe Premium.

@@ -11,6 +11,7 @@ const Reward = (() => {
   function name(r){
     const k = r.kind, q = r.qty;
     if (k === 'coins') return `${fmtN(q)} PokéMoedas`;
+    if (k === 'diamonds') return `${q} ${q > 1 ? 'Diamantes' : 'Diamante'}`;
     if (BALL[k]) return `${q} ${BALL[k]}${q > 1 ? 's' : ''}`;
     if (k === 'candy') return `${q} Doces`;
     if (k === 'xp') return `+${fmtN(q)} XP do passe`;
@@ -22,6 +23,7 @@ const Reward = (() => {
   function icon(r){
     const k = r.kind;
     if (k === 'coins') return '<i class="coin rw-coin" aria-hidden="true"></i>';
+    if (k === 'diamonds') return '<i class="gem rw-gem" aria-hidden="true"></i>';
     if (BALL[k]) return SPR.img(SPR.item(k + '-ball'), { cls: 'rw-spr', fb: ballSvg(k) });
     if (k === 'candy') return `<span class="rw-svg">${Safari.CANDY_SVG}</span>`;
     if (k === 'xp') return '<b class="rw-xp">XP</b>';
@@ -124,6 +126,7 @@ const Daily = (() => {
     try {
       const r = rwOne(await Rank.rpc('pokehub_login_claim', rwIds()));
       D.data = r; Music.fx('catch'); Reward.refresh(r.coins);
+      const dg = (r.got || []).filter(g => g.kind === 'diamonds').reduce((t, g) => t + g.qty, 0); if (dg && Gem.v != null) Gem.set(Gem.v + dg);
       D.busy = false; draw(`Dia ${r.day}: ${esc(Reward.gotText(r.got))}! +150 XP no passe.`); badge();
       try { Pass.check(true); } catch (e) {}
       const cell = Pop.el && Pop.el.querySelector('.dl-day.got:nth-child(' + r.day + ')'); if (cell) cell.classList.add('pop');
@@ -153,7 +156,7 @@ const Promo = (() => {
     const d = P.data, coins = d.coins ?? Market.coins ?? 0, ps = Pass.data;
     const passCard = ps && ps.premium ? '' : `<div class="pr-pass"><div class="pr-pass-art">${ps ? `<img src="${LUXO_PNG(LUXO_BY.get(ps.skin_prem))}" alt="">` : ''}</div>
       <div><small>PASSE DE BATALHA PREMIUM</small><b>Prêmios em dobro, 2 brilhantes e ${ps ? esc(LUXO_BY.get(ps.skin_prem).name) : 'um Pikachu de boné raro'}</b>
-      <span>Pagamento único no Pix: <b>R$ ${Number(ps ? ps.price : 9.9).toFixed(2).replace('.', ',')}</b></span></div>
+      <span>Libere na Loja de Luxo por <b>${Gem.n(ps ? ps.price : 10)}</b></span></div>
       <button class="btn primary" data-pr="pass">Ver passe</button></div>`;
     const cards = d.list.map(o => {
       const off = o.old ? Math.round((1 - o.price / o.old) * 100) : 0, poor = coins < o.price;
@@ -206,5 +209,6 @@ const Side = {
     if (!Rank.me) return;
     Daily.check();
     try { Pass.check(); } catch (e) {}
+    try { Gem.ensure(); } catch (e) {}
   }
 };
