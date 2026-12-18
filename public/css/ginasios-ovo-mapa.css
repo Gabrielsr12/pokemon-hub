@@ -14,13 +14,13 @@
 .pbadges svg{width:100%;height:100%;display:block}
 /* abas da batalha */
 .bmodes{display:flex;gap:8px;margin:0 0 12px}
-.bmodes button{flex:1;font-family:var(--f-pix);font-size:10px;line-height:1.4;padding:11px 8px;color:var(--muted);background:var(--panel);border:3px solid var(--line);box-shadow:3px 3px 0 #000;cursor:pointer}
+.bmodes button{flex:1;font-family:var(--f-pix);font-size:12px;line-height:1.4;padding:11px 8px;color:var(--muted);background:var(--panel);border:3px solid var(--line);box-shadow:3px 3px 0 #000;cursor:pointer;font-weight:800}
 .bmodes button b{font-weight:400;color:var(--accent)}
 .bmodes button[aria-selected="true"]{color:#141a33;background:var(--accent);border-color:#1a1a1a;box-shadow:3px 3px 0 var(--red)}
 .bmodes button[aria-selected="true"] b{color:var(--red)}
 /* mapa */
 .gym{display:flex;flex-direction:column;gap:14px}
-.gym-head h2{font-family:var(--f-pix);font-size:clamp(12px,2.4vw,16px);line-height:1.5;color:var(--accent);text-shadow:3px 3px 0 #000}
+.gym-head h2{font-family:var(--f-pix);font-size:clamp(15px,2.4vw,20px);line-height:1.5;color:var(--accent);text-shadow:3px 3px 0 #000;font-weight:800}
 .gym-head p{color:var(--muted);margin-top:4px}
 .gym-map{position:relative;width:100%;min-height:300px;border:4px solid #1a1a1a;border-radius:10px;box-shadow:5px 5px 0 #000;overflow:hidden;
   background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 2px,transparent 2px 8px),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,transparent 2px 10px),#4f9a45}
@@ -51,11 +51,11 @@
 .gi-badge{width:64px;height:64px;display:grid;place-items:center;background:#fff;border:3px solid #1a1a1a;border-radius:50%;padding:8px}
 .gi-badge svg{width:100%;height:100%;image-rendering:pixelated}
 .gi-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
-.gi-txt b{font-family:var(--f-pix);font-size:10px;line-height:1.6;font-weight:400}
+.gi-txt b{font-family:var(--f-pix);font-size:12px;line-height:1.6;font-weight:400}
 .gi-txt span{font-size:15px;line-height:1.35}
 .gi-txt .type{font-size:12px;vertical-align:1px;font-family:var(--f-small);font-weight:600}
 .gym-info .btn:disabled{opacity:.5}
-.gym-case h3{font-family:var(--f-pix);font-size:10px;line-height:1.6;color:var(--accent);margin-bottom:8px}
+.gym-case h3{font-family:var(--f-pix);font-size:12px;line-height:1.6;color:var(--accent);margin-bottom:8px;font-weight:800}
 .gym-case h3 span{color:#fff}
 .gym-badges{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;padding:12px;background:linear-gradient(180deg,#3a1d14,#2a140d);border:4px solid #1a1a1a;box-shadow:inset 0 0 0 3px #6a3a22,5px 5px 0 #000}
 .gbadge{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px;background:#1b0d08;border:2px solid #6a3a22;cursor:pointer;color:#93a9da;min-width:0}
@@ -65,7 +65,7 @@
 .gbadge.on svg{filter:drop-shadow(0 0 4px rgba(255,255,255,.35));animation:shine 2.4s steps(3) infinite}
 @keyframes shine{0%,80%{filter:drop-shadow(0 0 2px rgba(255,255,255,.2))}90%{filter:drop-shadow(0 0 8px #fff) brightness(1.3)}}
 .gymrew{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:16px;line-height:1.4;max-width:460px}
-.gymrew b{font-family:var(--f-pix);font-size:12px;color:var(--accent);font-weight:400;line-height:1.5}
+.gymrew b{font-family:var(--f-pix);font-size:15px;color:var(--accent);font-weight:400;line-height:1.5}
 .gymrew-badge{width:84px;height:84px;display:block;animation:bwin 1.2s ease-out}
 .gymrew-badge svg{width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(255,211,77,.8))}
 @keyframes bwin{0%{transform:scale(.1) rotate(-200deg);opacity:0}70%{transform:scale(1.2) rotate(10deg);opacity:1}100%{transform:scale(1) rotate(0)}}
@@ -95,14 +95,14 @@
 .eg-flash{position:absolute;inset:0;background:#fff;z-index:8;pointer-events:none}
 .eg-stage .fieldmsg{position:absolute;left:0;right:0;bottom:0;z-index:7;min-height:58px}
 .eg-side{display:flex;flex-direction:column;gap:12px;background:var(--panel);border:4px solid var(--line);box-shadow:5px 5px 0 #000;padding:14px}
-.eg-side h3{font-family:var(--f-pix);font-size:11px;color:var(--accent);line-height:1.5}
+.eg-side h3{font-family:var(--f-pix);font-size:14px;color:var(--accent);line-height:1.5;font-weight:800}
 .eg-steps{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
 .eg-steps i{aspect-ratio:1;background:#0a1330;border:2px solid #2f4486}
 .eg-steps i.on{background:#9ff0cc;border-color:#1a1a1a;box-shadow:inset -3px -3px 0 #4fb38a}
-.eg-count{font-family:var(--f-pix);font-size:10px;line-height:1.6;color:#fff}
-.eg-hatch{font-size:12px;padding:14px;animation:tagpulse 1s steps(2) infinite}
+.eg-count{font-family:var(--f-pix);font-size:12px;line-height:1.6;color:#fff;font-weight:800}
+.eg-hatch{font-size:15px;padding:14px;animation:tagpulse 1s steps(2) infinite}
 .eg-hatch:disabled{animation:none;opacity:.6}
-.eg-next{font-family:var(--f-pix);font-size:10px;line-height:1.6;color:#9ff0cc}
+.eg-next{font-family:var(--f-pix);font-size:12px;line-height:1.6;color:#9ff0cc;font-weight:800}
 .eg-next:empty{display:none}
 .eg-how{display:flex;flex-direction:column;gap:6px}
 .eg-how b{font-family:var(--f-small);font-size:12px;color:var(--muted);font-weight:400;line-height:1.6}

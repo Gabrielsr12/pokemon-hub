@@ -9,6 +9,13 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v30 · 2026-12-18 · Fonte simples e legível
+
+- Todo o texto do jogo agora usa uma fonte só, a **Nunito**: arredondada, simples e fácil de ler em qualquer tamanho. As fontes pixeladas (Press Start 2P, Pixelify Sans e VT323) saíram dos textos. O logo continua sendo a arte de antes.
+- Os tamanhos foram ajustados para a fonte nova, e nenhum texto fica abaixo de 12 px. Os números usam algarismos de largura igual.
+- O Safari fujão também desenha os textos do jogo em Nunito.
+- O `index.html` agora carrega só a Nunito e a Chakra Petch (usada nas moedas da batalha). Sem migração nova.
+
 ## v29 · 2026-12-18 · Fontes pequenas legíveis
 
 - As fontes continuam as mesmas, mas nenhum texto fica mais minúsculo. Os textos em Press Start 2P que eram de 5 a 8 px (etiquetas do menu, tipos, contadores, legendas) passaram para a Pixelify Sans de 12 a 13 px, que ocupa quase a mesma largura e é bem mais fácil de ler. Títulos e botões continuam na Press Start 2P, agora com no mínimo 10 px.

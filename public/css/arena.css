@@ -9,7 +9,7 @@
 .amenu > *{position:relative}
 .am-main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;width:min(760px,100%);margin:0 auto;box-sizing:border-box;
   display:flex;flex-direction:column;gap:14px;padding:clamp(14px,4vh,40px) max(14px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
-.am-title{margin:0;text-align:center;font-family:var(--f-pix);font-weight:400;font-size:clamp(16px,3.6vw,24px);letter-spacing:.05em;color:var(--ag);text-shadow:3px 3px 0 #a82a22}
+.am-title{margin:0;text-align:center;font-family:var(--f-pix);font-weight:400;font-size:clamp(20px,3.6vw,30px);letter-spacing:.05em;color:var(--ag);text-shadow:3px 3px 0 #a82a22}
 .am-sub{margin:-6px 0 4px;text-align:center;color:#9fb3df;font-size:15px}
 .am-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 

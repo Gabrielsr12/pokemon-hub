@@ -1,15 +1,15 @@
 /* v10 (2026-12-12): Jardim no fim do mapa lateral (captura idle). Os Pokémon são <img> com GIF 2D do PokeAnim
    por cima do canvas, posicionados a cada quadro pelo js/mapa.js (G.place). */
-.gd{position:absolute;inset:0;pointer-events:none;z-index:6;font-family:var(--f-pix)}
+.gd{position:absolute;inset:0;pointer-events:none;z-index:6;font-family:var(--f-pix);font-weight:800}
 .gd-hud{position:absolute;left:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;max-width:calc(100% - 16px);
-  padding:6px 8px 6px 10px;border-radius:10px;background:rgba(8,14,34,.84);border:1px solid rgba(124,207,106,.55);color:#e9f1ff;font-size:10px;line-height:1.4;pointer-events:auto}
+  padding:6px 8px 6px 10px;border-radius:10px;background:rgba(8,14,34,.84);border:1px solid rgba(124,207,106,.55);color:#e9f1ff;font-size:12px;line-height:1.4;pointer-events:auto}
 .gd-t{color:#7ccf6a;font-weight:400}
 .gd-time{color:#ffd34d}
 .gd-balls{display:flex;align-items:center;gap:3px}
 .gb{display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid #151515;background:linear-gradient(#e83a30 0 45%,#151515 45% 58%,#f4f4f4 58%)}
 .gb.great{background:linear-gradient(#2f74e8 0 45%,#151515 45% 58%,#f4f4f4 58%)}
 .gb.ultra{background:linear-gradient(#2e2e2e 0 45%,#151515 45% 58%,#f4f4f4 58%)}
-.gd-exit{font-family:inherit;font-size:10px;padding:5px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:#2b2f3a;color:#fff;cursor:pointer}
+.gd-exit{font-family:inherit;font-size:12px;padding:5px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:#2b2f3a;color:#fff;cursor:pointer}
 .gd-exit:hover{background:#4a5580}
 .gd.fainted .gd-hud{border-color:rgba(255,122,106,.8)}
 .gd-team{position:absolute;left:8px;top:48px;display:flex;gap:4px}
@@ -36,7 +36,7 @@
 .gd-pop.crit{color:#ff8a7a}.gd-pop.sup{color:#ffd34d}.gd-pop.weak{color:#c9d6e8}
 @keyframes gdpop{0%{opacity:0;translate:0 6px}15%{opacity:1;translate:0 0}75%{opacity:1}100%{opacity:0;translate:0 -18px}}
 .gd-log{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);max-width:calc(100% - 24px);padding:7px 14px;border-radius:999px;background:rgba(8,14,34,.86);
-  border:1px solid rgba(255,255,255,.2);color:#fff;font-size:10px;line-height:1.5;text-align:center;opacity:0;transition:opacity .2s}
+  border:1px solid rgba(255,255,255,.2);color:#fff;font-size:12px;line-height:1.5;text-align:center;opacity:0;transition:opacity .2s}
 .gd-log.show{opacity:1}
 .gd-log:empty{display:none}
 @media (max-width:560px){.gd-hud{font-size:12px;gap:4px 8px;font-family:var(--f-small);font-weight:600}.gd-team{top:62px}.gt{width:30px;height:34px}.gt img{width:28px;height:28px;left:1px}}
@@ -54,11 +54,11 @@
 .gd-ev b{display:block;color:#ffd34d;font-weight:400}
 .gd-pop.heal{color:#7cf09a}
 .gd-panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;width:min(400px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;
-  padding:14px;border-radius:12px;background:rgba(8,14,34,.95);border:2px solid #7ccf6a;box-shadow:0 8px 0 rgba(0,0,0,.4);color:#e9f1ff;pointer-events:auto;font-size:10px;line-height:1.6}
-.gd-panel h3{margin:0 0 8px;font-size:11px;font-weight:400;color:#7ccf6a}
+  padding:14px;border-radius:12px;background:rgba(8,14,34,.95);border:2px solid #7ccf6a;box-shadow:0 8px 0 rgba(0,0,0,.4);color:#e9f1ff;pointer-events:auto;font-size:12px;line-height:1.6}
+.gd-panel h3{margin:0 0 8px;font-size:12px;font-weight:400;color:#7ccf6a}
 .gd-panel p{margin:8px 0;font-family:var(--f-ui,system-ui),sans-serif;font-size:13px;line-height:1.45}
 .gd-panel .gd-small{font-size:12px;color:#a9b6d6}
-.gd-sw{display:flex;align-items:center;gap:8px;font-size:10px;cursor:pointer}
+.gd-sw{display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer}
 .gd-sw input{width:20px;height:20px;accent-color:#7ccf6a}
 .gd-at{display:grid;gap:6px;margin:10px 0 0;font-size:12px;font-family:var(--f-small);font-weight:600}
 .gd-at b{color:#ffd34d;font-weight:400}
@@ -70,9 +70,9 @@
 .gd-caught img{width:40px;height:40px;image-rendering:pixelated;object-fit:contain;border-radius:6px;background:rgba(255,255,255,.05)}
 .gd-caught img.sh{background:rgba(255,211,77,.25)}
 .gd-caught img.new{box-shadow:0 0 0 1px #7cf09a inset}
-.gd-caught i{font-style:normal;font-size:10px;color:#a9b6d6;padding:0 6px}
+.gd-caught i{font-style:normal;font-size:12px;color:#a9b6d6;padding:0 6px}
 .gd-pbtn{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
-.gd-btn{font-family:inherit;font-size:10px;padding:8px 14px;border-radius:999px;border:2px solid #1a1a1a;background:#ffd34d;color:#141a33;cursor:pointer}
+.gd-btn{font-family:inherit;font-size:12px;padding:8px 14px;border-radius:999px;border:2px solid #1a1a1a;background:#ffd34d;color:#141a33;cursor:pointer}
 .gd-btn:hover{filter:brightness(1.08)}
 @media (max-width:560px){.gd-ev{top:62px;right:8px;max-width:calc(100% - 196px);padding:2px 6px 2px 2px;font-size:12px;font-family:var(--f-small);font-weight:600}.gd-ev img{width:26px;height:26px}.gd-ev span{overflow:hidden}.gd-ev span>b{white-space:normal}.gd-bag,.gd-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (pointer:coarse),(max-width:760px){body.gfull.in-garden #townview .tw-msg{top:118px}}

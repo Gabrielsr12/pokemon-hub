@@ -9,7 +9,7 @@
 .pp-hero{display:flex;align-items:center;gap:16px;padding-right:40px}
 .pp-av{width:84px;height:84px;flex:none;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#16275a;border:2px solid #ffd34d}
 .pp-av img.avtr,.pp-av svg.trspr{width:70px;height:70px;image-rendering:pixelated;object-fit:contain}
-.pp-av.nome{border-style:dashed}.pp-av.nome b{font-family:var(--f-pix);color:#ffd34d;font-size:22px}
+.pp-av.nome{border-style:dashed}.pp-av.nome b{font-family:var(--f-pix);color:#ffd34d;font-size:28px;font-weight:800}
 .pp-hero small{font-family:var(--f-small);font-size:12px;color:#8fa6d8;letter-spacing:.08em;font-weight:600}
 .pp-hero h2{margin:4px 0 8px;font-family:var(--f-body);font-size:26px;font-weight:700;color:#fff;line-height:1.1;word-break:break-word}
 .pp-hero p{margin:4px 0 0;color:#9fb3df;font-size:15px}
@@ -21,7 +21,7 @@
 .pp-stat b{display:flex;align-items:center;gap:6px;font-family:var(--f-body);font-size:22px;font-weight:700;color:#ffd34d;line-height:1}
 .pp-stat small{font-size:12px;color:#9fb3df;line-height:1.2}
 .pp-sec{display:flex;flex-direction:column;gap:10px}
-.pp-sec h3{margin:0;display:flex;justify-content:space-between;font-family:var(--f-pix);font-weight:400;font-size:10px;letter-spacing:.1em;color:#8fa6d8}
+.pp-sec h3{margin:0;display:flex;justify-content:space-between;font-family:var(--f-pix);font-weight:400;font-size:12px;letter-spacing:.1em;color:#8fa6d8}
 .pp-sec h3 span{color:#ffd34d}
 .pp-badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .pp-badge{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(143,176,255,.12);opacity:.45}
@@ -37,7 +37,7 @@
 
 /* ===== ranking único: Batalha de cartas contra jogadores ===== */
 .rk-head{display:flex;flex-direction:column;gap:6px}
-.rk-head h2{margin:0;font-family:var(--f-pix);font-weight:400;font-size:14px;color:#ffd34d;text-shadow:3px 3px 0 #a82a22}
+.rk-head h2{margin:0;font-family:var(--f-pix);font-weight:400;font-size:18px;color:#ffd34d;text-shadow:3px 3px 0 #a82a22}
 .rk-you{display:grid;grid-template-columns:48px minmax(0,1fr) auto auto;align-items:center;gap:12px;margin-bottom:12px;padding:12px 14px;border-radius:14px;
   background:linear-gradient(135deg,rgba(214,49,43,.2),rgba(47,68,134,.3));border:1px solid rgba(255,211,77,.35)}
 .rk-you img.avtr,.rk-you svg.trspr{width:48px;height:48px;image-rendering:pixelated}
