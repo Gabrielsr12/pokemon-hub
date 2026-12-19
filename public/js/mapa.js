@@ -315,6 +315,8 @@ const Town = (() => {
     if (GRASS1 > cx && GRASS0 < cx + VW) tallGrass(l, cx, BY, wt, 0);
     // pessoas
     for (const n of W.npcs) if (vis(n.x, 10)) { shadow(l, n.x - cx, BY); drawNpc(l, n.art, n.x - cx, BY, wt, n.ph, T.x - cx); }
+    // v36: Equipe Eclipse (trio de vilões) e o voo deles depois da derrota
+    if (typeof Vil !== 'undefined' && !G.inside) Vil.draw(l, cx, BY, wt, T.x);
     // v34: parceiro (atrás do treinador; some dentro do Jardim)
     if (typeof Partner !== 'undefined' && !G.inside) Partner.draw(l, cx, BY, wt);
     // treinador
@@ -455,6 +457,7 @@ const Town = (() => {
   function interact(){
     if (T.busy) return;
     if (T.dlg) { next(); return; }
+    if (typeof Vil !== 'undefined' && !G.inside && Vil.near(T.x)) { T.face = 'rocketgruntf'; say(Vil.lines(), null, { q: 'Batalhar contra a Equipe Eclipse?', yes: 'BATALHAR', go: () => open(() => Vil.fight()) }); return; }
     const tg = target();
     if (!tg) { const pl = typeof Partner !== 'undefined' && !G.inside && Partner.talk(pzone(T.x)); if (pl) { T.face = null; say(pl); } return; }
     if (tg.sg) { say(tg.sg.lines); return; }
@@ -1040,6 +1043,7 @@ const Town = (() => {
     try { await loadImgs(); } catch (e) { showMsg('Não foi possível carregar a arte do mapa. Recarregue a página.'); return; }
     if (!T.loaded) await load();
     if (typeof Partner !== 'undefined') Partner.load();
+    if (typeof Vil !== 'undefined') Vil.load().then(() => Vil.onMap());
     if (!T.active) return;
     T.cool = 3; hud();
     cancelAnimationFrame(T.raf); T.lastT = 0; T.raf = requestAnimationFrame(frame);

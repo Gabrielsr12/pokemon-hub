@@ -9,6 +9,16 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v36 · 2026-12-19 · Equipe Eclipse
+
+- **Trio de vilões no mapa (inspirado no anime):** Vera, Dante e o Purrloin falante Bigode aparecem em algum ponto da rua da vila com um saco de coisas roubadas. Chegue perto (aparece um "!") e fale com eles para batalhar.
+- **3 rounds por dia**, cada um mais forte, com times de Pokémon Venenosos e Sombrios (nível 48, 52 e 56). O último Pokémon é sempre o do Bigode.
+- **Prêmios:** 1º round 150 PokéMoedas + 3 Great Balls; 2º round 250 + 2 Ultra Balls; 3º round 400 + 1 Revive + 1 Diamante. Se a bolsa estiver cheia, o item vira PokéMoedas.
+- Ao vencer, você volta ao mapa e vê o trio **sair voando pelos ares** até virar uma estrelinha. Eles reaparecem em outro ponto 90 minutos depois.
+- Perder não custa nada: eles continuam no mesmo lugar para a revanche.
+- **Correção:** o fundo dos cartões de perfil (cosméticos) não carregava porque o endereço da imagem era lido a partir da pasta `css/`.
+- Migração nova: `0032_viloes.sql` (e `supabase/desfazer/0032_viloes_desfazer.sql`). Arquivo novo: `js/viloes.js`.
+
 ## v35 · 2026-12-19 · Fotógrafo do Bosque
 
 - **Passeio de fotos (inspirado no Pokémon Snap):** um carrinho anda sozinho pelo Bosque Aurora e você **toca nos Pokémon para fotografar**. São 12 fotos por passeio. Entrada pelo botão **Fotos** do menu principal ou pelo fotógrafo do mapa, perto do Jardim.

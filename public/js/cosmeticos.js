@@ -11,7 +11,8 @@ const Cosm = (() => {
     snow: ['#1c3346', '#6fa3c8'], heart: ['#4a0f22', '#c24168'], dream: ['#24123f', '#7a4fc4'], steel: ['#1f2630', '#5d6f84'] };
   const ok = (set, c) => c && Object.prototype.hasOwnProperty.call(set, c);
   const ribbonSrc = c => `assets/cosmeticos/faixas/${c}.png`;
-  const cardSrc = c => `assets/cosmeticos/cartoes/${c}.png`;
+  // endereço completo: dentro de var(--ccimg) um caminho relativo seria lido a partir de css/ (404 em css/assets/...)
+  const cardSrc = c => new URL(`assets/cosmeticos/cartoes/${c}.png`, document.baseURI).href;
   // avatar com moldura
   const av = (html, frame) => ok(FRAMES, frame) ? `<span class="cfr cf-${frame}">${html}</span>` : html;
   // nome colorido + faixa

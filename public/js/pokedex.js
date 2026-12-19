@@ -89,6 +89,7 @@ function route(){
   if (h === 'ginasios') { Gym.mode = 'gym'; setMode('battle'); return; }
   if (h === 'amigos') { Gym.mode = 'duel'; setMode('battle'); return; }
   if (h === 'torre') { Gym.mode = 'tower'; setMode('battle'); return; }
+  if (h === 'viloes') { Gym.mode = 'villain'; setMode('battle'); return; }
   if (h === 'missoes') { setMode('missions'); return; }
   if (h === 'passe') { setMode('pass'); return; }
   if (h === 'diario') { if ($('#hubview').hidden) setMode('hub'); Daily.open(); return; }

@@ -27,7 +27,7 @@ const Arena = (() => {
 
   // texto de status de cada modo (só com o que já está carregado; o resto chega depois e repinta)
   function status(k){
-    const inFree = B.started && B.phase !== 'over' && !B.gym && !B.league && !B.duel && !B.tower;
+    const inFree = B.started && B.phase !== 'over' && !B.gym && !B.league && !B.duel && !B.tower && !B.vil;
     if (k === 'free') return inFree ? { t: 'PARTIDA EM ANDAMENTO', hot: true } : { t: 'JOGAR AGORA' };
     if (k === 'gym') { const n = Gym.count; return { t: n >= 8 ? '8/8 INSIGNIAS' : `${n}/8 INSIGNIAS`, hot: n < 8 }; }
     if (k === 'league') {

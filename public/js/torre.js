@@ -80,7 +80,7 @@ const Tower = (() => {
     try { if (fresh || !st || st.floor <= 0) st = Q.st = one(await Rank.rpc('pokehub_tower_start', ids())); }
     catch (e) { Music.fx('nope'); $('#tomy').insertAdjacentHTML('beforeend', `<div class="rnote">${/sem liga/.test(e.message) ? '🔒 Vença a Liga Pokémon pelo menos uma vez para abrir a Torre.' : /sem time/.test(e.message) ? 'Monte o seu time de 5 Pokémon na aba AMIGOS.' : 'Sem conexão com o servidor. Tente de novo.'}</div>`); return; }
     if (!st.team || st.team.length !== 5) { Music.fx('nope'); return; }
-    B.gym = null; B.league = null; B.duel = null;
+    B.gym = null; B.league = null; B.duel = null; B.vil = null;
     B.tower = { floor: st.floor, team: st.team, you: null };
     Gym.mode = 'tower'; Gym.tabs(); Gym.showBt(); beep(660, .08); setTimeout(() => beep(990, .08), 90); setTimeout(() => beep(1320, .12), 180);
     newMatch();

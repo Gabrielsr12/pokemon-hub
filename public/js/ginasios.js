@@ -130,19 +130,23 @@ const Gym = (() => {
       if (B.duel && playing) return;
       Duel.show(); return;
     }
+    if (Y.mode === 'villain') {
+      if (B.vil && playing) return;
+      location.hash = 'mapa'; return;
+    }
     if (Y.mode === 'tower') {
       if (B.tower && playing) return;
       Tower.show(); return;
     }
     showBt();
-    const stale = () => !B.started || B.gym || B.league || B.duel || B.tower;
+    const stale = () => !B.started || B.gym || B.league || B.duel || B.tower || B.vil;
     // v12: confere de novo depois de esperar (dois toques seguidos iniciavam duas partidas ao mesmo tempo)
-    if (stale()) { await whenIdle(); if (Y.mode !== 'free' || !stale()) return; B.gym = null; B.league = null; B.duel = null; B.tower = null; newMatch(); }
+    if (stale()) { await whenIdle(); if (Y.mode !== 'free' || !stale()) return; B.gym = null; B.league = null; B.duel = null; B.tower = null; B.vil = null; newMatch(); }
   }
   async function challenge(n){
     if (!isOpen(n)) { Music.fx('nope'); return; }
     await whenIdle();
-    B.gym = n; B.league = null; B.duel = null; B.tower = null; Y.mode = 'gym'; tabs(); showBt(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
+    B.gym = n; B.league = null; B.duel = null; B.tower = null; B.vil = null; Y.mode = 'gym'; tabs(); showBt(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
     newMatch();
   }
   $('#bmenu').addEventListener('click', () => { if (location.hash === '#arena') { Y.mode = 'menu'; enter(); } else location.hash = 'arena'; });
