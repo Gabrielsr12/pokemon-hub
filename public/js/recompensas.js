@@ -88,7 +88,9 @@ const rwLeft = ms => { ms = Math.max(0, ms); const d = Math.floor(ms / 864e5), h
 const Daily = (() => {
   const D = { data: null, busy: false, clock: 0, skew: 0 };
   const SPECIAL = new Set([7, 14, 21, 28, 30]);
-  async function load(){ D.data = rwOne(await Rank.rpc('pokehub_login_state', rwIds())); D.skew = Date.parse(D.data.server_now) - Date.now(); return D.data; }
+  async function load(){ D.data = rwOne(await Rank.rpc('pokehub_login_state', rwIds())); D.skew = Date.parse(D.data.server_now) - Date.now(); D.at = Date.now(); D.pid = Rank.me.id; return D.data; }
+  // v46.1: o menu reaproveita a resposta por 5 min (antes chamava o servidor a cada volta ao menu); a virada do dia força uma consulta nova
+  const fresh = () => D.data && D.pid === Rank.me.id && Date.now() - D.at < 5 * 6e4 && !(D.data.today_done && Date.now() + D.skew >= Date.parse(D.data.next_at));
   function byDay(){ const m = new Map(); for (const r of D.data.rewards) { if (!m.has(r.day)) m.set(r.day, []); m.get(r.day).push(r); } return m; }
   function html(msg){
     const d = D.data, days = byDay(), today = d.today_done ? d.claimed : d.next_day;
@@ -136,7 +138,7 @@ const Daily = (() => {
   // no menu: confere se há prêmio e abre sozinho uma vez por dia
   async function check(){
     if (!rwOnline()) { badge(); return; }
-    try { await load(); } catch (e) { return; }
+    if (!fresh()) { try { await load(); } catch (e) { return; } }
     if (badge() && !$('#hubview').hidden && !Pop.el) {
       const k = 'pokehub-dl-auto', day = new Date(Date.now() + D.skew - 3 * 36e5).toISOString().slice(0, 10) + ':' + Rank.me.id;
       if (store.get(k) !== day) { store.set(k, day); open(); }
