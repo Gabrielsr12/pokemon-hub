@@ -9,6 +9,15 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v43 · 2026-12-19 · Escavação e fósseis
+
+- **Escavação** (`#escavacao`): o cientista dos fósseis, entre o Market e o Laboratório, leva você para a caverna da vila. Cada parede (12 x 8 casas) esconde 3 ou 4 achados.
+- Duas ferramentas: **Pincel** (tira 1 camada, abala pouco) e **Martelo** (tira 2 camadas da casa e 1 das vizinhas, abala mais). Pedra escura é mais dura. Se a barra da parede acabar, ela desaba e você leva só o que já estava totalmente à mostra.
+- Achados: **fósseis** (11 tipos, de Omanyte a Amaura), **pedras de evolução** (vão para a bolsa e servem no PC para evoluir) e **tesouros** que viram PokéMoedas (Pepita 150, Osso Raro 120, Pérola Grande 100, Pedaço de Estrela 60, Pérola 40, Pó Estelar 30, Escama Coração 25).
+- **Laboratório de fósseis**: o fóssil revive como Pokémon de nível 20 no PC (1 em 64 brilhante). No PC, a origem aparece como "Revivido de um fóssil".
+- 3 escavações por dia, contadas quando a escavação começa.
+- Migração `0037_escavacao.sql` (desfazer: `supabase/desfazer/0037_escavacao_desfazer.sql`). A v42 ficou para os personagens completos (outra conversa).
+
 ## v42 · 2026-12-19 · Personagens completos
 
 - **Os 10 personagens das fotos de perfil agora são completos** (artes do Gabriel): cada `avatar_01` a `avatar_10` ganhou corpo inteiro, rosto para os diálogos e um personagem para andar no mapa.

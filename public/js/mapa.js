@@ -64,6 +64,8 @@ const Town = (() => {
     npc(2, 382 + 22, { face: 'youngster', tips: true });
     b('pc', 206, { go: 'pc', name: 'PC', plate: ['PC', '#d6312b'], face: 'nurse', lines: ['Aqui fica o PC com os Pokémon que você capturou.'], ask: 'Abrir o PC?', yes: 'ABRIR' });
     b('market', 318, { go: 'market', name: 'POKE MARKET', plate: ['M', '#3f9a45'], face: 'clerk', lines: ['Bem-vindo ao Market! PokéMoedas viram Poké Bolas, doces e itens de batalha.'], ask: 'Entrar no Market?', yes: 'ENTRAR' });
+    // v43: cientista dos fósseis (Escavação e Laboratório de fósseis)
+    npc(4, 372, { face: 'scientist', lines: ['Sou o cientista dos FÓSSEIS! Na caverna da vila tem fósseis, pedras de evolução e tesouros escondidos.', 'Escolha o Pincel ou o Martelo e cave com cuidado: se a parede desabar, a escavação acaba.', 'Traga os fósseis para mim e eu revivo o Pokémon antigo para o seu PC!'], ask: 'Ir escavar na caverna?', yes: 'ESCAVAR', go: 'escavacao' });
     tree('blossom', 382);
     b('lab', 440, { go: 'dex', name: 'LABORATORIO', plate: ['DEX', '#2a8de0'], face: 'oak', lines: ['Olá! No Laboratório fica a Pokédex com os 1.025 Pokémon.'], ask: 'Abrir a Pokédex?', yes: 'ABRIR' });
     lamps.push(494);

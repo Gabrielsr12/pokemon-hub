@@ -48,6 +48,7 @@
 <link rel="stylesheet" href="css/avatares.css">
 <link rel="stylesheet" href="css/concurso.css">
 <link rel="stylesheet" href="css/reide.css">
+<link rel="stylesheet" href="css/escavacao.css">
 </head>
 <body>
 
@@ -553,6 +554,19 @@
   </div>
 </main>
 
+<main class="wrap" id="digview" hidden>
+  <div class="dg">
+    <div class="dg-top gtop" data-tip-anchor>
+      <button class="gback" aria-label="Sair"><span aria-hidden="true">←</span> Sair</button>
+      <span class="dg-day" id="dgday">HOJE 0/3</span>
+      <button class="dg-tool2" id="dgfos" type="button">Fósseis <b>0</b></button>
+    </div>
+    <div class="dg-body" id="dgbody"></div>
+    <div class="dg-msg" id="dgmsg" aria-live="polite"></div>
+    <p class="note">Na caverna da vila, cada parede esconde 3 ou 4 achados: <b>fósseis</b>, <b>pedras de evolução</b> e <b>tesouros</b> (Pepita, Pérolas, Pedaço de Estrela, Osso Raro...). Toque nas pedras para cavar. O <b>Pincel</b> tira 1 camada de uma casa e abala pouco a parede; o <b>Martelo</b> tira 2 camadas da casa e 1 das vizinhas, mas abala mais. Pedra escura é mais dura. Quando a barra da parede acaba, ela <b>desaba</b> e você leva só o que já estava totalmente à mostra; dá também para parar quando quiser. Tesouros viram PokéMoedas, pedras vão para a bolsa (usadas no PC para evoluir) e fósseis ficam guardados até você levá-los ao <b>Laboratório de fósseis</b>, onde o Pokémon antigo revive no nível 20 (1 em 64 é brilhante). São 3 escavações por dia, contadas quando a escavação começa.</p>
+  </div>
+</main>
+
 <main class="wrap" id="eggview" hidden>
   <div class="eg">
     <div class="eg-stage" id="egstage">
@@ -700,6 +714,7 @@
 <script src="js/online.js"></script>
 <script src="js/concurso.js"></script>
 <script src="js/reide.js"></script>
+<script src="js/escavacao.js"></script>
 <script src="js/missoes.js"></script>
 <script src="js/trocas.js"></script>
 <script src="js/disco-duelo.js"></script>
