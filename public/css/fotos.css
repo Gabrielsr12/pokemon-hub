@@ -1,0 +1,42 @@
+/* v35 (2026-12-19): Fotógrafo do Bosque (#fotos, js/fotos.js). Tela cheia como a Pesca. */
+.ft{display:grid;gap:10px;justify-items:center}
+.ft-top{display:flex;align-items:center;gap:8px;width:100%}
+.ft-film{flex:none;font:800 12px/1 var(--f-body);color:#1a1a1a;background:#ffd34d;padding:8px 12px;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ft-tools{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap}
+.ft-tool{height:38px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font:800 13px/1 var(--f-body);cursor:pointer;white-space:nowrap}
+.ft-tool:hover{background:rgba(255,255,255,.16)}
+.ft-tool[aria-pressed="true"]{background:#9ff0cc;color:#1a1a1a;border-color:#9ff0cc}
+#ftfruit[aria-pressed="true"]{background:#ff8a7a;border-color:#ff8a7a}
+.ft-stage{position:relative;border-radius:16px;overflow:hidden;background:#3f8f37;box-shadow:0 20px 50px rgba(0,0,0,.45);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair;max-width:100%}
+#ftcv{display:block;image-rendering:pixelated;touch-action:none}
+.ft-over{position:absolute;inset:0;display:grid;place-items:center;padding:10px;background:rgba(5,15,25,.55);overflow:auto}
+.ft-pop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(5,15,25,.7);overflow:auto}
+.ft-pop .ft-card{max-width:720px;max-height:calc(100dvh - 32px)}
+.ft-over[hidden],.ft-pop[hidden]{display:none}
+.ft-card{background:#fffdf5;color:#1a1a1a;border-radius:14px;padding:14px 16px;max-width:560px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:14px;line-height:1.45;max-height:100%;overflow:auto;box-sizing:border-box}
+.ft-card h3{margin:0 0 6px;font:900 16px/1.2 var(--f-body);letter-spacing:.04em;color:#2c6b2a}
+.ft-card p{margin:0 0 10px}
+.ft-sum span{color:#8a4a20;font-size:13px}
+.ft-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.ft-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.ft-shot{margin:0;background:#fff;border:1px solid #e3dccb;border-radius:8px;padding:4px 4px 6px;box-shadow:0 2px 6px rgba(0,0,0,.12);transform:rotate(-1deg)}
+.ft-shot:nth-child(2n){transform:rotate(1.2deg)}
+.ft-shot img{display:block;width:100%;aspect-ratio:138/96;object-fit:cover;image-rendering:pixelated;border-radius:4px;background:#3f8f37}
+.ft-shot figcaption{display:grid;font-size:12px;line-height:1.3;margin-top:4px;text-align:center}
+.ft-shot figcaption b{font-size:13px}
+.ft-shot figcaption span{color:#555}
+.ft-shot figcaption em{font-style:normal;font-weight:900;font-size:12px;color:#c0392b}
+.ft-shot.empty{opacity:.7}
+.ft-alb{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.ft-ent{display:grid;justify-items:center;background:#f3efe2;border-radius:10px;padding:6px;font-size:12px;text-align:center}
+.ft-ent img{width:56px;height:56px;image-rendering:pixelated;object-fit:contain}
+.ft-ent b{font-size:13px}
+.ft-ent .st{color:#e0a81c;letter-spacing:1px}
+.ft-msg{font-size:15px;line-height:1.45;text-align:center;min-height:3em;max-width:640px;padding:8px 14px;color:#eafbe4}
+.ft-msg b{color:#ffd34d}
+body.gfull #fotoview .ft{align-items:center;background:radial-gradient(120% 90% at 50% 30%,#2c6b3a,#0b2414 75%)}
+body.gfull #fotoview .ft-top{align-self:stretch}
+body.gfull #fotoview .ft-stage{margin-top:auto}
+@media (max-width:560px) and (orientation:portrait){body.gfull #fotoview .ft-stage{margin-top:16px}}
+body.gfull #fotoview .ft-msg{margin-bottom:auto}
+@media (max-width:560px){.ft-top,.gfs > .ft-top{flex-wrap:wrap;row-gap:6px}.ft-tools{order:9;width:100%;justify-content:center;margin-left:0}.ft-tools .ft-tool{flex:1}.ft-over .ft-card p{font-size:13px}.ft-tool{padding:0 9px;font-size:12px}.ft-film{padding:8px 9px}.ft-msg{font-size:14px}.ft-card{padding:10px 12px;font-size:13px}.ft-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}}

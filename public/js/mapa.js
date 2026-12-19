@@ -93,6 +93,8 @@ const Town = (() => {
     npc(0, 2262, { face: 'backpacker', lines: ['Sou o guarda do Safari. Aqui os treinadores caçam Pokémon...', 'Quer ver como é do outro lado? No SAFARI FUJÃO você é o Pokémon e tem que escapar das bolas!'], ask: 'Jogar o Safari fujão?', yes: 'FUGIR', go: 'fuga' });
     b('centro', 2346, { centro: true, name: 'CENTRO POKEMON', plate: ['+', '#e8508a'] });
     lamps.push(2400);
+    // v35: fotógrafo do Bosque (passeio de fotos)
+    npc(2, 2424, { face: 'camper', lines: ['Sou o fotógrafo do Bosque Aurora! Estou montando um álbum com todos os Pokémon daqui.', 'Suba no carrinho e toque nos Pokémon para fotografar. Jogue uma fruta perto deles e eles fazem pose!', 'Foto grande, no centro e com pose vale mais. Dizem que um Pokémon rosa aparece às vezes...'], ask: 'Fazer um passeio de fotos?', yes: 'FOTOGRAFAR', go: 'fotos' });
     npc(4, GX0 + 14, { face: 'pokemonrangerf', gardener: true });
     for (const [k, x] of [['blossom', 2720], ['oak', 2790], ['pine', 2838], ['autumn', 2876]]) tree(k, x);
     fences.push([GX0 - 6, 2860]);

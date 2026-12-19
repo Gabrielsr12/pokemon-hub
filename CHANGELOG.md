@@ -9,6 +9,16 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v35 · 2026-12-19 · Fotógrafo do Bosque
+
+- **Passeio de fotos (inspirado no Pokémon Snap):** um carrinho anda sozinho pelo Bosque Aurora e você **toca nos Pokémon para fotografar**. São 12 fotos por passeio. Entrada pelo botão **Fotos** do menu principal ou pelo fotógrafo do mapa, perto do Jardim.
+- Os Pokémon **andam na grama, se escondem nos arbustos, voam e pulam dos lagos**. Quem aparece é sorteado no servidor a cada passeio, e um Pokémon rosa raro aparece às vezes.
+- **Frutas:** 10 por passeio. Jogue perto de um Pokémon e ele corre para comer e **faz pose**.
+- **Nota de cada foto (até 1.000):** tamanho no quadro, centro, pose, bônus para dois da mesma espécie juntos.
+- **Álbum do Bosque:** guarda a melhor foto de cada espécie (com estrelas).
+- **PokéMoedas:** 1 a cada 150 pontos, até 60 por passeio e 200 por dia.
+- Migração nova: `0031_fotos.sql` (e `supabase/desfazer/0031_fotos_desfazer.sql` para voltar atrás). Arquivos novos: `js/fotos.js` e `css/fotos.css`.
+
 ## v34 · 2026-12-19 · Parceiro que te segue
 
 - **Leve um Pokémon para passear:** no PC, toque em **Passear** e ele passa a andar atrás de você no mapa da vila (inspirado no Pikachu de Pokémon Yellow e no anime). "Guardar" devolve ao PC.
