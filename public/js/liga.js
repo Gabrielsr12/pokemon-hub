@@ -66,7 +66,7 @@ const League = (() => {
       try { await Rank.rpc('pokehub_league_start', { ...ids(), p_team: h }); }
       catch (e) { Music.fx('nope'); const el = $('#lgmsg'); if (el) el.textContent = /bloqueada/.test(e.message || '') ? 'O servidor ainda não registrou as suas 8 insígnias.' : 'Sem conexão com o servidor. Tente de novo.'; return; }
     } else { const d = lload(); d.run = { stage: 1, at: Date.now() }; lsave(d); }
-    B.gym = null; B.duel = null; B.tower = null; B.league = { stage: 1, hand: h, you: null };
+    B.gym = null; B.duel = null; B.tower = null; B.vil = null; B.league = { stage: 1, hand: h, you: null };
     Gym.mode = 'gym'; Gym.tabs(); Gym.showBt(); beep(660, .08); setTimeout(() => beep(990, .08), 90); setTimeout(() => beep(1320, .12), 180);
     newMatch();
   }

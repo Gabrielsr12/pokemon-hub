@@ -139,7 +139,7 @@ const Duel = (() => {
       $('#dulist').insertAdjacentHTML('afterbegin', `<div class="rnote">${msg}</div>`); return;
     }
     D.loading = false;
-    B.gym = null; B.league = null; B.tower = null;
+    B.gym = null; B.league = null; B.tower = null; B.vil = null;
     B.duel = { id: r.duel_id, opp, nickname: r.nickname, avatar: r.avatar, my: r.my_team, their: r.their_team };
     Gym.mode = 'duel'; Gym.tabs(); Gym.showBt(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
     newMatch();

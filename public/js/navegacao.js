@@ -67,7 +67,7 @@ document.addEventListener('click', e => {
   if (back) {
     if (back.id === 'btback') {
       if (B.gym && !B.busy) { Gym.showMap(); return; }
-      if (B.league || B.duel || B.tower) { $('#bnew').click(); return; }
+      if (B.league || B.duel || B.tower || B.vil) { $('#bnew').click(); return; }
       // v13: sair da partida livre volta para o menu da Batalha (quem veio do mapa volta ao mapa)
       if ($('#m-back').hidden) { location.hash = 'arena'; return; }
     }
