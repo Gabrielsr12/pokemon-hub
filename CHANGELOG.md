@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v34 · 2026-12-19 · Parceiro que te segue
+
+- **Leve um Pokémon para passear:** no PC, toque em **Passear** e ele passa a andar atrás de você no mapa da vila (inspirado no Pikachu de Pokémon Yellow e no anime). "Guardar" devolve ao PC.
+- O parceiro **reage ao lugar**: balão de "!" na grama alta, ondinhas perto do lago, "zzz" à noite, gota na chuva, coração e notinha musical quando está feliz.
+- **Ele acha coisas no chão** enquanto você anda: PokéMoedas (10 a 30), Oran ou Sitrus Berry, Poké Bolas, Great Ball ou doce. Até **6 achados por dia** (1 por minuto), e cada achado dá **+3 de amizade** ao parceiro.
+- **Fale com ele:** aperte A/Enter perto dele (longe de portas e pessoas) para ver como ele está e quantos achados faltam no dia.
+- Migração nova: `0030_parceiro.sql` (e `supabase/desfazer/0030_parceiro_desfazer.sql` para voltar atrás). Arquivo novo: `js/parceiro.js`.
+
 ## v33 · 2026-12-19 · Pesca no Lago
 
 - **Minigame novo: Pesca no Lago** (menu principal, ícone "Pesca", ou fale com o pescador no lago do mapa). Segure para lançar (a força decide a distância), espere a boia **afundar** e toque na hora. Depois, segure e solte para manter o Pokémon dentro da faixa verde até a barra encher. Puxar antes da hora espanta o Pokémon.
