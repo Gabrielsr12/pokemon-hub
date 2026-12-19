@@ -53,7 +53,7 @@ const PC = (() => {
   }
   // v31: dados de captura (bola, dia e hora, origem, treinador original, troca)
   const BALLN = { poke: 'Poké Bola', great: 'Great Ball', ultra: 'Ultra Ball' };
-  const ORIG = { captura: 'Capturado na grama', jardim: 'Capturado no Jardim', ovo: 'Chocou de um ovo', presente: 'Prêmio', loja: 'Veio da Loja de Luxo' };
+  const ORIG = { captura: 'Capturado na grama', jardim: 'Capturado no Jardim', ovo: 'Chocou de um ovo', presente: 'Prêmio', loja: 'Veio da Loja de Luxo', pesca: 'Pescado no lago' };
   const dt = t => { const d = new Date(t); return `${d.toLocaleDateString('pt-BR')} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`; };
   function captureInfo(c){
     const met = c.met_at || c.caught_at, me = Rank.me && Rank.me.nickname;

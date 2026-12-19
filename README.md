@@ -41,7 +41,7 @@ vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 
 Projeto: **pokehub** (`wandbntqhewnuotujfet`, região São Paulo).
 
-Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql`, `0012_avatar_treinador.sql`, `0013_liga_amigos.sql`, `0014_mapa_cidade.sql`, `0015_safari_fujao.sql`, `0016_captura_batalha.sql`, `0017_ranking_batalha.sql`, `0018_drop_brilhante_luxo.sql`, `0019_mapa_lateral_jardim.sql`, `0020_missoes_evolucao.sql`, `0021_torre_trocas.sql`, `0022_jardim_evento.sql`, `0023_metas_conquistas.sql`, `0024_torre_exige_liga.sql` `0025_login_passe_promocoes.sql` `0026_loja_pix_cosmeticos.sql` `0027_diamantes.sql` e `0028_evolucao_pedras_tms.sql` (cole e clique em **Run**).
+Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql`, `0012_avatar_treinador.sql`, `0013_liga_amigos.sql`, `0014_mapa_cidade.sql`, `0015_safari_fujao.sql`, `0016_captura_batalha.sql`, `0017_ranking_batalha.sql`, `0018_drop_brilhante_luxo.sql`, `0019_mapa_lateral_jardim.sql`, `0020_missoes_evolucao.sql`, `0021_torre_trocas.sql`, `0022_jardim_evento.sql`, `0023_metas_conquistas.sql`, `0024_torre_exige_liga.sql` `0025_login_passe_promocoes.sql` `0026_loja_pix_cosmeticos.sql` `0027_diamantes.sql`, `0028_evolucao_pedras_tms.sql` e `0029_pesca.sql` (cole e clique em **Run**).
 
 O 0002, o 0003 e o 0004 devem ser rodados uma vez só: o 0004 dá 15 bolas extras a quem já jogava, o 0002 dá erro se for rodado depois do 0005, e o 0003 recria uma versão antiga da Captura (o 0010 apaga essa versão se ela existir). Do 0005 em diante, todos podem ser rodados de novo sem problema.
 
@@ -423,3 +423,12 @@ No menu, cinco ícones flutuam do lado esquerdo (só no menu): **Diário**, **Pa
 - **Dados de captura:** colunas novas em `pokehub_catches`: `ball`, `origin`, `met_at`, `ot`, `traded_at` e `trade_evo_from`. Para não reescrever funções antigas, a migração renomeia `pokehub_safari_catch`, `pokehub_garden_sim`, `pokehub_egg_hatch`, `pokehub_give` e `pokehub_shop_grant` para `..._base` e cria por cima uma "capa" com o mesmo nome que só marca a origem.
 - **Moedas por captura:** o gatilho `pokehub_catch_coins` soma +300 para lendário e +500 para mítico (`pokehub_species.legendary` / `mythical`).
 - **Mega e Dynamax:** só no navegador (`js/batalha.js`), sem SQL. Usa as formas Mega, Primitiva e Gigantamax que já estão no pacote da Pokédex (`data/index.json`, sprites de frente e de costas). Um truque por batalha para cada lado.
+
+## Pesca no Lago (v33, 2026-12-19, migração 0029)
+
+- Tela `#pesca` (menu principal ou o pescador no lago do mapa), código em `public/js/pesca.js` e `public/css/pesca.css`.
+- Segure para lançar, espere a boia afundar, toque na hora e mantenha o Pokémon na faixa verde até a barra encher.
+- O servidor sorteia o Pokémon no lançamento (`pokehub_fish_cast`) e só entrega em `pokehub_fish_end` se a linha ficou pelo menos 3 s na água. Limite de 15 Pokémon por dia. Estado em `pokehub_fish_state`.
+- Varas: Vara Velha (todos), Vara Boa (`good-rod`, 1.500) e Super Vara (`super-rod`, 4.000) no catálogo `pokehub_item_catalog` (tipo `rod`, uma de cada, compra pelo `pokehub_item_buy`). Lago = Pokémon do tipo Água sem lendários/míticos, com limite de status base por vara (350, 480, todos) e Dratini/Dragonair nas varas Boa e Super.
+- Sem servidor, a pesca funciona só com a Vara Velha e guarda no navegador.
+

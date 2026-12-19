@@ -1,0 +1,24 @@
+/* v33 (2026-12-19): Pesca no Lago (#pesca, js/pesca.js). Tela cheia como o Safari fujão. */
+.fs{display:grid;gap:10px;justify-items:center}
+.fs-top{display:flex;align-items:center;gap:8px;width:100%}
+.fs-rods{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.fs-rods::-webkit-scrollbar{display:none}
+.fs-rod{display:inline-flex;align-items:center;gap:4px;flex:none;height:38px;padding:0 12px 0 6px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font:800 12px/1 var(--f-body);cursor:pointer;white-space:nowrap}
+.fs-rod img{width:24px;height:24px;image-rendering:pixelated}
+.fs-rod:hover{background:rgba(255,255,255,.16)}
+.fs-rod.on{background:#ffd34d;color:#1a1a1a;border-color:#ffd34d}
+.fs-rod[data-lock]{opacity:.6}
+.fs-rod[data-lock] img{filter:grayscale(1)}
+.fs-rod i{font-style:normal;font-size:12px}
+.fs-count{flex:none;font:800 12px/1 var(--f-body);color:#1a1a1a;background:#9ff0cc;padding:8px 12px;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fs-stage{position:relative;border-radius:16px;overflow:hidden;background:#2a74c8;box-shadow:0 20px 50px rgba(0,0,0,.45);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;max-width:100%}
+#fscv{display:block;image-rendering:pixelated;touch-action:none}
+.fs-msg{font-size:15px;line-height:1.45;text-align:center;min-height:3em;max-width:640px;padding:8px 14px;color:#e9f5ff}
+.fs-msg b{color:#ffd34d}
+.fs-msg a{color:#9ff0cc}
+.fs-again{display:block;font-size:13px;opacity:.8;margin-top:2px}
+body.gfull #fishview .fs{align-items:center;background:radial-gradient(120% 90% at 50% 30%,#1d4f86,#081a33 75%)}
+body.gfull #fishview .fs-top{align-self:stretch}
+body.gfull #fishview .fs-stage{margin-top:auto}
+body.gfull #fishview .fs-msg{margin-bottom:auto}
+@media (max-width:560px){.fs-rod span{display:none}.fs-rod{padding:0 8px}.fs-rod.on span{display:inline}.fs-msg{font-size:14px}}
