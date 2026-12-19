@@ -75,6 +75,8 @@ const Market = (() => {
     M.coins = r.coins; paint();
     if (r.gained) toast(r.gained);
     else if (r.reason === 'limite' && game === 'quiz' && !M.capWarned) { M.capWarned = true; toast(0, 'LIMITE DE HOJE NO QUIZ'); }
+    // v46.1: acerto a menos de 1,5 s do anterior não paga (regra do servidor); agora o jogo avisa
+    else if (r.reason === 'cooldown' && game === 'quiz') toast(0, 'RÁPIDO DEMAIS: ESTE ACERTO NÃO PAGOU');
     return r;
   }
   function battleStart(){
@@ -189,8 +191,21 @@ const Market = (() => {
     const bt = e.target.closest('[data-buy]'); if (!bt || bt.disabled) return;
     buyItem(k, M.qty[k]);
   });
+  // v46.1 (relatório do Jumento): compra acima de 50 PokéMoedas, ou que deixa o saldo abaixo de uma Poké Bola, pede um segundo toque
+  const CONFIRM_OVER = 50;
+  function confirmBuy(sel, cost, what){
+    const left = (M.coins || 0) - cost, low = M.coins != null && left < PRICE.poke;
+    if (cost <= CONFIRM_OVER && !low) { M.armed = null; return true; }
+    const key = sel + ':' + cost;
+    if (M.armed === key) { M.armed = null; return true; }
+    M.armed = key; Music.blip(520, .05);
+    const bt = document.querySelector(sel); if (bt) { bt.classList.add('armed'); bt.textContent = 'Confirmar compra'; }
+    msg(`Comprar ${what} por ${fmtN(cost)} PokéMoedas? Toque em "Confirmar compra" para fechar.${low ? ` Depois sobram ${fmtN(Math.max(0, left))}, menos que o preço de uma Poké Bola (${PRICE.poke}).` : ''}`);
+    return false;
+  }
   async function buyItem(k, qty){
     const it = ITEMS[k], cost = it.price * qty;
+    if (!confirmBuy(`#mkitems [data-k="${k}"] [data-buy]`, cost, `${qty} ${it.name}`)) return;
     M.busy = true; draw(); msg('Registrando a compra...');
     try {
       if (online()) M.coins = await Bag.buy(k, qty);
@@ -213,6 +228,7 @@ const Market = (() => {
   }
   async function buyCandy(qty){
     const cost = CANDY_PRICE * qty;
+    if (!confirmBuy('#mkshelf [data-i="candy"] [data-buy]', cost, `${qty} ${qty === 1 ? 'Doce' : 'Doces'}`)) return;
     M.busy = true; draw(); msg('Registrando a compra...');
     try {
       if (online()) { const r = one(await Rank.rpc('pokehub_market_candy', { ...ids(), p_qty: qty })); M.coins = r.coins; Safari.setCandy(r.candy); }
@@ -231,6 +247,7 @@ const Market = (() => {
   }
   async function buy(b, qty){
     const it = BALLS.find(x => x.b === b), cost = PRICE[b] * qty;
+    if (!confirmBuy(`#mkshelf [data-i="${b}"] [data-buy]`, cost, `${qty} ${qty === 1 ? it.one : it.plural}`)) return;
     M.busy = true; draw(); msg('Registrando a compra...');
     try {
       if (online()) {

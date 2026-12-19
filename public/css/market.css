@@ -60,3 +60,6 @@
 }
 @media (prefers-reduced-motion:reduce){.mk-item .ball{animation:none!important}}
 
+/* v46.1: segundo toque para confirmar compras grandes */
+.mk-buy.armed{background:var(--red);color:#fff;animation:mkarm .9s ease-in-out infinite}
+@keyframes mkarm{50%{filter:brightness(1.15)}}

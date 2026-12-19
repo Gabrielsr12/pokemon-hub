@@ -9,6 +9,12 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v46.1 · 2026-12-19 · Correções do relatório do Jumento
+
+- **Market:** compras acima de 50 PokéMoedas, ou que deixam o saldo abaixo do preço de uma Poké Bola (20), pedem um segundo toque em "Confirmar compra", com a quantidade e o preço na mensagem (vale para bolas, doces e itens de batalha).
+- **Quem é esse Pokémon?:** um acerto a menos de 1,5 s do anterior não paga PokéMoedas (regra do servidor). Agora aparece o aviso "Rápido demais: este acerto não pagou".
+- **Menu:** o login diário reaproveita a resposta do servidor por 5 minutos em vez de consultar a cada volta ao menu (a virada do dia força uma consulta nova). Sem migração.
+
 ## v46 · 2026-12-19 · Evento do mês
 
 - **Evento do mês** (`#evento`): a contadora de histórias, entre o Laboratório e a Escola no mapa, abre o cartaz do mês. Cada mês tem uma história própria inspirada nas aventuras dos filmes, um **Pokémon estrela** e 2 ou 3 **tipos em destaque**. Dezembro: *A Canção do Guardião dos Mares* (Lugia; Água, Voador e Psíquico).
