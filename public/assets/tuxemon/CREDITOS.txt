@@ -1,0 +1,10 @@
+Arte do mapa (v45): pacote do projeto Tuxemon (https://github.com/Tuxemon/Tuxemon), jogo livre feito pela comunidade.
+Licença da arte: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Os recortes deste diretório seguem a mesma licença.
+
+Origem dos recortes:
+- predio-*.png: mods/tuxemon/gfx/tilesets/core_buildings.png (prédios de Kelvin Shadewing, ArMM1998, Isaiah658, George e outros; ver ATTRIBUTIONS-tuxemon.md).
+- arvore-*.png, arbusto*.png, pedra.png: mods/tuxemon/gfx/tilesets/core_outdoor_nature.png (arvore-cerejeira = carvalho com a cor trocada).
+- moradores.png: mods/tuxemon/sprites/ adventurer, fashionista, childactor, scientist, heroine, miner, fisher, soldier
+  (Catch Challenger, Pboop, Sanglorian e outros; ver ATTRIBUTIONS-tuxemon.md). Cada morador = 48x128: 3 quadros 16x32 x 4 linhas (frente, esquerda, direita, costas).
+
+Lista completa de autores: ATTRIBUTIONS-tuxemon.md (cópia do arquivo do Tuxemon).
