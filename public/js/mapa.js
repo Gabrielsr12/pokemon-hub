@@ -313,6 +313,8 @@ const Town = (() => {
     if (GRASS1 > cx && GRASS0 < cx + VW) tallGrass(l, cx, BY, wt, 0);
     // pessoas
     for (const n of W.npcs) if (vis(n.x, 10)) { shadow(l, n.x - cx, BY); drawNpc(l, n.art, n.x - cx, BY, wt, n.ph, T.x - cx); }
+    // v34: parceiro (atrás do treinador; some dentro do Jardim)
+    if (typeof Partner !== 'undefined' && !G.inside) Partner.draw(l, cx, BY, wt);
     // treinador
     const fr = T.moving ? Math.floor(T.dist / (IMG.lpc ? 4.5 : 7)) % 8 : -1;
     shadow(l, T.x - cx, BY);
@@ -451,7 +453,8 @@ const Town = (() => {
   function interact(){
     if (T.busy) return;
     if (T.dlg) { next(); return; }
-    const tg = target(); if (!tg) return;
+    const tg = target();
+    if (!tg) { const pl = typeof Partner !== 'undefined' && !G.inside && Partner.talk(pzone(T.x)); if (pl) { T.face = null; say(pl); } return; }
     if (tg.sg) { say(tg.sg.lines); return; }
     if (tg.n) {
       const n = tg.n; T.face = n.face;
@@ -509,6 +512,7 @@ const Town = (() => {
   }
   function stepDone(){
     T.walked++; if (T.cool > 0) T.cool--;
+    if (typeof Partner !== 'undefined' && !G.inside) Partner.step(txt => note(txt, 'item'));
     if (T.walked % WALK_EGG === 0) Egg.step('walk').then(r => { if (r && r.gained) pop(`+1 PASSO NO OVO (${r.steps}/20)`); hud(); }).catch(() => {});
     if (inGrass(T.x)) { Music.blip(220 + Math.random() * 60, .03); G.rust = T.x >> 4; if (T.cool <= 0 && T.auto == null && Math.random() < .09) { encounter(); return; } }
     hud(); scheduleSave();
@@ -948,12 +952,15 @@ const Town = (() => {
     T.cam = T.x - 120; T.loaded = true;
   }
 
+  // v34: lugar onde o parceiro está (para as reações)
+  const pzone = x => inGrass(x) ? 'grass' : W.ponds.some(p => x > p.x0 - 30 && x < p.x1 + 30) ? 'lake' : zone(x);
   function frame(t){
     if (!T.active) return;
     T.raf = requestAnimationFrame(frame);
     const dt = Math.min(.05, Math.max(0, (t - (T.lastT || t)) / 1000)); T.lastT = t; T.dt = dt;
     try {
       update(dt, t);
+      if (typeof Partner !== 'undefined') Partner.update(dt, { x: T.x, dir: T.dir, run: T.run, zone: pzone(T.x) });
       if ((T.hudT = (T.hudT || 0) - dt) <= 0) { T.hudT = .5; hud(); }
       World.update(reduced ? dt * .5 : dt, { outdoor: false }, { x: 0, y: 0, w: 1, h: 1 });
       draw(t);
@@ -1030,6 +1037,7 @@ const Town = (() => {
     resize();
     try { await loadImgs(); } catch (e) { showMsg('Não foi possível carregar a arte do mapa. Recarregue a página.'); return; }
     if (!T.loaded) await load();
+    if (typeof Partner !== 'undefined') Partner.load();
     if (!T.active) return;
     T.cool = 3; hud();
     cancelAnimationFrame(T.raf); T.lastT = 0; T.raf = requestAnimationFrame(frame);

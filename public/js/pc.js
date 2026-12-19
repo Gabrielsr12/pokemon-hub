@@ -41,6 +41,7 @@ const PC = (() => {
       ${hearts(c.friendship)}
       <div class="pc-act" id="pcact">
         <button class="btn primary" data-a="pet">Afagar</button>
+        <button class="btn${Partner.is(c) ? ' on' : ''}" data-a="walk" title="O parceiro anda atrás de você no mapa e acha coisas no chão">${Partner.is(c) ? 'Guardar' : 'Passear'}</button>
         <button class="btn" data-a="rename">Apelido</button>
         <button class="btn${Evo.ready(c) ? ' primary evo-ready' : ''}" data-a="evolve">Evoluir</button>
         <button class="btn" data-a="moves">Golpes</button>
@@ -102,6 +103,11 @@ const PC = (() => {
         const v = $('#pcnick').value.trim();
         if (v && !/^[\p{L}\p{N}_ .-]{1,12}$/u.test(v)) { say('Use só letras, números, espaço, ponto, hífen ou _.'); return; }
         await Safari.act(c, 'rename', v); Music.blip(990, .06); draw(v ? `Agora ele se chama ${v}!` : `O apelido foi removido.`);
+      } else if (a === 'walk'){
+        const was = Partner.is(c);
+        try { await Partner.set(was ? null : c); } catch (err) { say('Sem conexão com o servidor. Tente de novo.'); return; }
+        Music.fx(was ? 'pc' : 'heart');
+        draw(was ? `${n} voltou para o PC.` : `${n} vai passear com você! Ele anda atrás de você no mapa e às vezes acha coisas no chão (até 6 por dia).`);
       } else if (a === 'cancel'){ draw();
       } else if (a === 'evolve'){
         await Evo.panel(c, $('#pcact'), say);
@@ -148,6 +154,7 @@ const PC = (() => {
   $('#pcsort').addEventListener('change', e => { P.sort = e.target.value; P.box = 0; drawGrid(); });
   async function enter(){
     if (!Safari.loaded) await Safari.load();
+    if (!Partner._p.loaded) await Partner.load();
     if (Safari.catches.some(c => c.shiny)) { try { await getShiny(); } catch (e) {} }
     if (!P.booted){ P.booted = true; Music.fx('pc'); }
     Evo.load().then(() => { if (!$('#pcview').hidden) drawGrid(); }).catch(() => {});
