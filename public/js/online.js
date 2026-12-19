@@ -8,10 +8,10 @@ const Online = (() => {
   const one = x => Array.isArray(x) ? x[0] : x;
   // lugar no jogo a partir do endereço (#mapa, #pesca...)
   const PLACE = { mapa: 'mapa', batalha: 'batalha', arena: 'batalha', ginasios: 'ginasio', amigos: 'duelo', torre: 'torre', viloes: 'viloes',
-    captura: 'captura', pesca: 'pesca', fotos: 'fotos', concurso: 'concurso', reide: 'reide', escavacao: 'escavacao', fuga: 'fuga', jogo: 'quiz', dex: 'pokedex', pc: 'pc', market: 'market', luxo: 'loja', loja: 'loja',
+    captura: 'captura', pesca: 'pesca', fotos: 'fotos', concurso: 'concurso', reide: 'reide', escavacao: 'escavacao', creche: 'creche', fuga: 'fuga', jogo: 'quiz', dex: 'pokedex', pc: 'pc', market: 'market', luxo: 'loja', loja: 'loja',
     bolsa: 'pc', ovo: 'ovo', trocas: 'trocas', missoes: 'missoes', passe: 'passe' };
   const LABEL = { menu: 'No menu', mapa: 'Andando pelo mapa', batalha: 'Batalhando', ginasio: 'Nos Ginásios', duelo: 'Duelando com amigos', torre: 'Na Torre de Batalha',
-    viloes: 'Enfrentando a Equipe Eclipse', captura: 'Capturando Pokémon', pesca: 'Pescando no lago', fotos: 'Fotografando no Bosque', concurso: 'Num Concurso Pokémon', reide: 'No Reide da semana', escavacao: 'Escavando na caverna', fuga: 'No Safari fujão',
+    viloes: 'Enfrentando a Equipe Eclipse', captura: 'Capturando Pokémon', pesca: 'Pescando no lago', fotos: 'Fotografando no Bosque', concurso: 'Num Concurso Pokémon', reide: 'No Reide da semana', escavacao: 'Escavando na caverna', creche: 'Na Creche Pokémon', fuga: 'No Safari fujão',
     quiz: 'Jogando Quem é?', pokedex: 'Vendo a Pokédex', pc: 'No PC', market: 'No Market', loja: 'Na Loja de Luxo', ovo: 'Cuidando do ovo', trocas: 'Nas trocas',
     missoes: 'Nas missões', passe: 'No Passe de Batalha' };
   const place = () => PLACE[(location.hash || '').replace('#', '')] || 'menu';

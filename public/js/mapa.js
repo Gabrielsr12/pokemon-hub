@@ -58,6 +58,8 @@ const Town = (() => {
     for (const [k, x] of [['pine', 8], ['oak', 34], ['pine', 52]]) tree(k, x);
     signs.push({ x: 66, lines: ['VILA AURORA', 'Siga para a direita: PC, Market, Laboratório, Escola, Arena, os 8 Ginásios, a Liga, a Rota com grama alta e, no fim da rua, o JARDIM.'] });
     b('casa', 106, { go: 'ovo', name: 'SUA CASA', face: 'mom-johto', lines: ['Sua casa. O ovo do dia fica aqui, no ninho.'], ask: 'Ver o ovo?', yes: 'ENTRAR' });
+    // v44: o vovô da Creche Pokémon (ovos de pais)
+    npc(5, 238, { face: 'gentleman', lines: ['Eu e minha esposa cuidamos da CRECHE POKÉMON da vila!', 'Deixe 2 Pokémon com a gente. Se eles se derem bem, aparece um OVO de vez em quando.', 'Do ovo nasce a primeira forma de um dos pais. E os pais ainda ganham 1 nível a cada ovo!'], ask: 'Deixar Pokémon na creche?', yes: 'ENTRAR', go: 'creche' });
     lamps.push(156);
     npc(3, 166, { face: 'scientistf', lines: ['Eu cuido do quadro de MISSÕES da vila!', 'Todo dia saem 3 missões novas e toda semana mais 3. Cada uma paga PokéMoedas, e completar as 3 dá um bônus.', 'Lá também ficam as metas da Pokédex e as conquistas, que dão títulos para o seu perfil.'], ask: 'Ver as missões?', yes: 'VER', go: 'missoes' });
     npc(1, 262, { face: 'pokemaniac', lines: ['Psiu! Quer trocar Pokémon com outro treinador?', 'Você escolhe o Pokémon dele que quer e o seu que oferece. Ele precisa aceitar, e o nível vem junto.'], ask: 'Abrir as trocas?', yes: 'TROCAR', go: 'trocas' });

@@ -9,6 +9,15 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v44 · 2026-12-19 · Creche Pokémon
+
+- **Creche Pokémon** (`#creche`): o vovô da creche, logo depois do PC no mapa, cuida de 2 Pokémon do seu PC.
+- Com o tempo os pais deixam um **ovo**, que choca na hora em que você o pega: nasce a primeira forma da espécie de um dos pais (Charizard dá Charmander, Pikachu dá Pichu), no nível 1 e gostando muito de você. O Ditto combina com qualquer um, mas nunca passa a própria espécie.
+- Tempo do ovo: **2 h** para pais da mesma família, **3 h** com um tipo em comum (ou com Ditto), **6 h** para os outros. Os corações na tela mostram como o par se dá. Só cabe 1 ovo esperando; até 3 ovos por dia. Trocar os pais recomeça o tempo.
+- A cada ovo, os dois pais ganham **1 nível**. Brilhante: 1 em 64, ou 1 em 24 se um dos pais for brilhante. Lendários e míticos não entram.
+- No PC, a origem aparece como "Nasceu na Creche". A lista de treinadores online mostra "Na Creche Pokémon".
+- Migração `0038_creche.sql` (desfazer: `supabase/desfazer/0038_creche_desfazer.sql`).
+
 ## v43 · 2026-12-19 · Escavação e fósseis
 
 - **Escavação** (`#escavacao`): o cientista dos fósseis, entre o Market e o Laboratório, leva você para a caverna da vila. Cada parede (12 x 8 casas) esconde 3 ou 4 achados.

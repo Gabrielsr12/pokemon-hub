@@ -49,6 +49,7 @@
 <link rel="stylesheet" href="css/concurso.css">
 <link rel="stylesheet" href="css/reide.css">
 <link rel="stylesheet" href="css/escavacao.css">
+<link rel="stylesheet" href="css/creche.css">
 </head>
 <body>
 
@@ -567,6 +568,19 @@
   </div>
 </main>
 
+<main class="wrap" id="dcview" hidden>
+  <div class="dc">
+    <div class="dc-top gtop" data-tip-anchor>
+      <button class="gback" aria-label="Sair"><span aria-hidden="true">←</span> Sair</button>
+      <span class="dc-day" id="dcday">OVOS HOJE 0/3</span>
+      <span class="dc-tot" id="dctot">Nascidos <b>0</b></span>
+    </div>
+    <div class="dc-body" id="dcbody"></div>
+    <div class="dc-msg" id="dcmsg" aria-live="polite"></div>
+    <p class="note">Deixe <b>2 Pokémon do seu PC</b> com o casal da creche. Com o tempo eles deixam um <b>ovo</b>, que choca quando você o pega: nasce a <b>primeira forma</b> da espécie de um dos pais, no nível 1 e gostando muito de você. Pais da mesma família fazem um ovo a cada <b>2 horas</b>; com um tipo em comum (ou com um Ditto) a cada <b>3 horas</b>; os outros a cada <b>6 horas</b>. Só cabe 1 ovo esperando por vez e são até <b>3 ovos por dia</b>. Trocar os pais recomeça o tempo. A cada ovo, os dois pais ganham <b>1 nível</b>. Lendários e míticos não ficam na creche, e o Ditto nunca passa a própria espécie. O ovo sai brilhante 1 vez em 64, ou 1 em 24 se um dos pais for brilhante.</p>
+  </div>
+</main>
+
 <main class="wrap" id="eggview" hidden>
   <div class="eg">
     <div class="eg-stage" id="egstage">
@@ -715,6 +729,7 @@
 <script src="js/concurso.js"></script>
 <script src="js/reide.js"></script>
 <script src="js/escavacao.js"></script>
+<script src="js/creche.js"></script>
 <script src="js/missoes.js"></script>
 <script src="js/trocas.js"></script>
 <script src="js/disco-duelo.js"></script>
