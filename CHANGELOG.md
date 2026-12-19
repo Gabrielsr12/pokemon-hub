@@ -18,6 +18,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Prêmio pela colocação (100/60/35/15 moedas, vezes 1, 1,5, 2 ou 3 pelo nível) e uma **Fita** para cada 1º lugar, guardada no perfil. Até 6 concursos por dia.
 - Migração `0035_concursos.sql` (desfazer: `supabase/desfazer/0035_concursos_desfazer.sql`). A v39 e a migração 0034 ficaram para as fotos de perfil.
 
+## v39 · 2026-12-19 · Fotos de perfil
+
+- **Fotos de perfil do jogador** (pedido do Gabriel): 10 retratos novos de treinador, `avatar_01` a `avatar_10`, todos em círculo (o círculo é o do jogo; o anel amarelo da arte original ficou de fora).
+- **avatar_01** (garoto de boné azul) é a foto padrão de todo jogador novo, mesmo se ele não escolher nada. Quem já tinha avatar continua com o dele.
+- **Trocar a qualquer momento:** o painel do perfil ganhou a seção *Foto de perfil* com as 10 fotos; um toque troca na hora (menu, ranking, online, duelos, Disco de Duelo). Em *Editar perfil* as fotos aparecem primeiro, antes dos Pokémon e treinadores.
+- Para acrescentar personagens no mesmo padrão: `python3 scripts/recortar-avatares.py folha.png 11` e o nome no fim de `PHOTO_AVATARS` em `js/core.js`.
+- Migração nova: `0034_fotos_perfil.sql` (aceita os números 3001 a 3099 e muda o padrão para 3001) e `supabase/desfazer/0034_fotos_perfil_desfazer.sql`. Arquivos novos: `assets/avatares/avatar_01.webp` a `avatar_10.webp`, `css/avatares.css`.
+
 ## v38 · 2026-12-19 · Vitrine alinhada
 
 - **Market:** todos os itens (bolas, doce, berries, poções, pedras, MTs e varas) agora aparecem do mesmo tamanho. O site corta a sobra transparente em volta de cada sprite antes de mostrar, então a Poké Bola não fica mais minúscula ao lado da berry.
