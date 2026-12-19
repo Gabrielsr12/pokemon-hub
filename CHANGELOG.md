@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v45 · 2026-12-19 · Mapa com arte estilo Pokémon
+
+- **Arte nova no mapa da vila**, mais limpa e fácil de enxergar, no traço das sprites da PokeAPI: prédios (Centro Pokémon com a cruz, Market azul, PC, Laboratório, Escola, Arena, Ginásios, Liga e sua casa), árvores, arbustos, pedras e os 8 moradores agora vêm do pacote livre do **Tuxemon**.
+- O seu personagem continua o da foto de perfil (v42). Os ginásios mantêm o telhado na cor do tipo; as placas ficam no alto do telhado, e o Centro Pokémon usa a própria cruz.
+- O Bosque das fotos e o Safari fujão também usam as árvores, arbustos e pedras novos.
+- Arte do Tuxemon com licença CC BY-SA 4.0: créditos em `assets/tuxemon/CREDITOS.txt` e `assets/tuxemon/ATTRIBUTIONS-tuxemon.md`. A arte do PixelLab continua como reserva (`?tx=0` na URL volta para ela).
+- Sem migração. Para desfazer, basta voltar os arquivos `js/mapa.js` e `js/pixellab.js` (ou apagar `assets/tuxemon/`).
+
 ## v44 · 2026-12-19 · Creche Pokémon
 
 - **Creche Pokémon** (`#creche`): o vovô da creche, logo depois do PC no mapa, cuida de 2 Pokémon do seu PC.

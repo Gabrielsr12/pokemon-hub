@@ -7,18 +7,25 @@ const PL = (() => {
     agua: 'chao-agua-grama', terra: 'chao-terra-grama', alta: 'chao-grama-gramaalta',
     carvalho: 'arvore-carvalho', pinheiro: 'arvore-pinheiro', outono: 'arvore-outono', cerejeira: 'arvore-cerejeira',
     arbusto: 'arbusto', arbustoF: 'arbusto-flores', rocha: 'pedra',
-    pc: 'predio-pc', market: 'predio-market', lab: 'predio-lab', casa: 'predio-casa', arena: 'predio-arena', escola: 'predio-escola', gym: 'predio-ginasio', liga: 'predio-liga',
+    pc: 'predio-pc', centro: 'predio-centro', market: 'predio-market', lab: 'predio-lab', casa: 'predio-casa', arena: 'predio-arena', escola: 'predio-escola', gym: 'predio-ginasio', liga: 'predio-liga',
   };
   const ANIM = { carvalho: 'anim-carvalho', cerejeira: 'anim-cerejeira', arbusto: 'anim-arbusto' };   // tiras horizontais de quadros
   const IMG = {}, FR = {}, META = new Map();
   let ready = null, ok = false;
+  // v45: arte do Tuxemon (assets/tuxemon/, CC BY-SA, créditos em CREDITOS.txt) vem primeiro; o PixelLab fica de reserva.
+  // ?tx=0 na URL volta para o PixelLab. Peças do Tuxemon não têm quadros animados (a árvore só balança 1 px).
+  const TX = new Set(['carvalho', 'pinheiro', 'outono', 'cerejeira', 'arbusto', 'arbustoF', 'rocha', 'pc', 'centro', 'market', 'lab', 'casa', 'arena', 'escola', 'gym', 'liga']);
+  const txOff = new URLSearchParams(location.search).get('tx') === '0', TXF = { arbustoF: 'arbusto-flores', rocha: 'pedra' };
+  const isTx = {};
   const cnv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   const off = new URLSearchParams(location.search).get('pl') === '0';
   function load(){
     if (ready) return ready;
     const get = (k, f, opt) => new Promise(res => { const im = new Image(); im.onload = () => { IMG[k] = im; res(true); }; im.onerror = () => res(!!opt); im.src = DIR + f + '.png'; });
-    ready = Promise.all([...Object.entries(FILES).map(([k, f]) => get(k, f)), ...Object.entries(ANIM).map(([k, f]) => get('A_' + k, f, true))])
-      .then(r => { ok = !off && r.every(Boolean); if (ok) for (const k in ANIM) if (IMG['A_' + k]) cutFrames(k); return ok; });
+    const getTx = (k, f) => new Promise(res => { const im = new Image(); im.onload = () => { IMG[k] = im; isTx[k] = true; res(true); }; im.onerror = () => (k === 'centro' ? res(true) : get(k, f).then(res)); im.src = 'assets/tuxemon/' + (TXF[k] || f) + '.png'; });
+    const one = ([k, f]) => !txOff && TX.has(k) ? getTx(k, f) : k === 'centro' ? Promise.resolve(true) : get(k, f);
+    ready = Promise.all([...Object.entries(FILES).map(one), ...Object.entries(ANIM).map(([k, f]) => isTx[k] || (!txOff && TX.has(k)) ? true : get('A_' + k, f, true))])
+      .then(r => { ok = !off && r.every(Boolean); if (ok) for (const k in ANIM) if (IMG['A_' + k] && !isTx[k]) cutFrames(k); return ok; });
     return ready;
   }
   function cutFrames(k){
@@ -74,5 +81,5 @@ const PL = (() => {
     for (let k = 0; k < 7; k++){ const y = 20 + k * (rows * TS - 40) / 7, side = k % 2 ? 1 : -1, x = mid(y / TS) * TS + side * (40 + H(k, 1, 2) * 30); put(k % 3 ? 'arbustoF' : 'rocha', x, y); }
     return cv;
   }
-  return { load, get ok(){ return ok; }, loopGround, drawTree, drawBush, IMG };
+  return { load, get ok(){ return ok; }, loopGround, drawTree, drawBush, IMG, isTx };
 })();

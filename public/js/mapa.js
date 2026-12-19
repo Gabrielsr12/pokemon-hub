@@ -23,7 +23,7 @@ const Town = (() => {
   function loadImgs(){
     if (T.imgP) return T.imgP;
     const get = (k, src) => new Promise(ok => { const im = new Image(); im.onload = () => { IMG[k] = im; ok(true); }; im.onerror = () => ok(false); im.src = src; });
-    T.imgP = Promise.all([PL.load(), get('tr', 'assets/pixellab/treinador.png'), get('np', 'assets/pixellab/moradores.png'), get('lpc', 'assets/lpc/personagens.png')]).then(r => { if (!IMG.tr) throw new Error('arte'); return r; });
+    T.imgP = Promise.all([PL.load(), get('tr', 'assets/pixellab/treinador.png'), get('np', 'assets/pixellab/moradores.png'), get('lpc', 'assets/lpc/personagens.png'), new URLSearchParams(location.search).get('tx') === '0' ? 0 : get('tx', 'assets/tuxemon/moradores.png')]).then(r => { if (!IMG.tr) throw new Error('arte'); return r; });
     T.imgP.catch(() => { T.imgP = null; });
     return T.imgP;
   }
@@ -108,7 +108,7 @@ const Town = (() => {
     fences.push([GX0 - 6, 2860]);
     return { blds, npcs, trees, bushes, lamps, signs, fences, ponds };
   })();
-  const imgOf = k => k === 'centro' ? PL.IMG.pc : k === 'gym' ? PL.IMG.gym : PL.IMG[k];
+  const imgOf = k => k === 'centro' ? PL.IMG.centro || PL.IMG.pc : k === 'gym' ? PL.IMG.gym : PL.IMG[k];
   const zone = x => x >= GX0 - 8 ? 'garden' : x >= 1760 ? 'route' : 'town';
   const inGrass = x => x >= GRASS0 && x <= GRASS1;
 
@@ -186,6 +186,10 @@ const Town = (() => {
   }
   // moradores.png: 8 moradores de frente, células 16x18 (pés na base)
   function drawNpc(l, i, x, y, t, ph, px){
+    if (IMG.tx) {   // v45: moradores do Tuxemon (48x128 cada: 3 quadros 16x32 x frente/esquerda/direita/costas), pés na linha 31
+      const d = px - x, row = Math.abs(d) < 44 && Math.abs(d) > 3 ? (d < 0 ? 1 : 2) : 0;
+      return l.drawImage(IMG.tx, 16, (i * 4 + row) * 32, 16, 32, Math.round(x) - 8, Math.round(y) - 31, 16, 32);
+    }
     if (IMG.lpc) {   // de frente; vira para o treinador quando ele chega perto
       const d = px - x, row = Math.abs(d) < 44 && Math.abs(d) > 3 ? (d < 0 ? 1 : 2) : 0;
       return drawLpc(l, LPC_NPC + i, x, y, row, 0);
@@ -299,10 +303,11 @@ const Town = (() => {
     for (const tr of W.trees) if (vis(tr.x, 40)) PL.drawTree(l, { k: tr.k, v: tr.v, px: tr.x, py: BY - 13 }, cx, 0, wt, false);
     for (const b of W.blds) {
       const im0 = imgOf(b.k); if (!im0 || !vis(b.x, im0.width)) continue;
-      const im = b.gym ? tint(im0, b.plate[1], .55, .5) : b.centro ? tint(im0, '#ff4f86', .5, .55) : im0, m = meta(im0);
+      const im = b.gym ? tint(im0, b.plate[1], .55, .5) : b.centro && !PL.IMG.centro ? tint(im0, '#ff4f86', .5, .55) : im0, m = meta(im0);
       const X = Math.round(b.x - m.ax - cx), Y = Math.round(BY - 10 - m.ay);
       l.drawImage(im, X, Y);
-      if (b.plate) plate(l, b.plate[0], b.plate[1], b.x - cx, Y + Math.max(2, m.top + Math.round((m.ay - m.top) * .32)));
+      const tx = PL.isTx[b.k === 'gym' ? 'gym' : b.k];   // v45: no Tuxemon a placa fica no alto do telhado; o Centro já tem a cruz
+      if (b.plate && !(tx && b.centro && PL.IMG.centro)) plate(l, b.plate[0], b.plate[1], b.x - cx, Y + (tx ? m.top + 5 : Math.max(2, m.top + Math.round((m.ay - m.top) * .32))));
       if (b.gym && Gym.has(b.gym)) { l.fillStyle = '#ffd34d'; l.fillRect(b.x - cx + 10, Y + m.top + 4, 3, 3); }
       b.doorY = BY - 14;
     }
