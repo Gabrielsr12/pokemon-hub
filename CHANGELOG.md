@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v46 · 2026-12-19 · Evento do mês
+
+- **Evento do mês** (`#evento`): a contadora de histórias, entre o Laboratório e a Escola no mapa, abre o cartaz do mês. Cada mês tem uma história própria inspirada nas aventuras dos filmes, um **Pokémon estrela** e 2 ou 3 **tipos em destaque**. Dezembro: *A Canção do Guardião dos Mares* (Lugia; Água, Voador e Psíquico).
+- Pontos: cada Pokémon dos tipos do mês que você consegue no mês (grama alta, Jardim, pesca, ovo, creche ou fóssil) vale 1 ponto; brilhante vale 3. Trocas e presentes não contam, e soltar um Pokémon não tira pontos.
+- Prêmios do mês: 10 pontos = 300 PokéMoedas, 25 = 3 Ultra Balls, 45 = 1 Diamante, 70 = o Pokémon estrela no nível 30 (origem "Prêmio do Evento do mês" no PC).
+- O cartaz mostra também quantos pontos a vila inteira já juntou. Os 12 temas se repetem todo ano: Mewtwo, Celebi, Latias, Jirachi, Darkrai, Manaphy, Shaymin, Victini, Ho-Oh, Diancie, Volcanion e Lugia.
+- Migração `0039_evento_mes.sql` (desfazer: `supabase/desfazer/0039_evento_mes_desfazer.sql`).
+
 ## v45 · 2026-12-19 · Mapa com arte estilo Pokémon
 
 - **Arte nova no mapa da vila**, mais limpa e fácil de enxergar, no traço das sprites da PokeAPI: prédios (Centro Pokémon com a cruz, Market azul, PC, Laboratório, Escola, Arena, Ginásios, Liga e sua casa), árvores, arbustos, pedras e os 8 moradores agora vêm do pacote livre do **Tuxemon**.

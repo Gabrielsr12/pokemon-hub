@@ -50,6 +50,7 @@
 <link rel="stylesheet" href="css/reide.css">
 <link rel="stylesheet" href="css/escavacao.css">
 <link rel="stylesheet" href="css/creche.css">
+<link rel="stylesheet" href="css/evento.css">
 </head>
 <body>
 
@@ -581,6 +582,19 @@
   </div>
 </main>
 
+<main class="wrap" id="evview" hidden>
+  <div class="ev">
+    <div class="ev-top gtop" data-tip-anchor>
+      <button class="gback" aria-label="Sair"><span aria-hidden="true">←</span> Sair</button>
+      <span class="ev-days" id="evdays">EVENTO DO MÊS</span>
+      <span class="ev-pts" id="evpts">Pontos <b>0</b></span>
+    </div>
+    <div class="ev-body" id="evbody"></div>
+    <div class="ev-msg" id="evmsg" aria-live="polite"></div>
+    <p class="note">Todo mês a vila ganha um <b>evento</b> inspirado nas aventuras dos filmes, com um <b>Pokémon estrela</b> e 2 ou 3 <b>tipos em destaque</b>. Cada Pokémon desses tipos que você consegue no mês (na grama alta, no Jardim, pescando, chocando ovos, na creche ou revivendo fósseis) vale <b>1 ponto</b>; brilhante vale 3. Trocas e presentes não contam. Com <b>10 pontos</b> você ganha 300 PokéMoedas, com <b>25</b> ganha 3 Ultra Balls, com <b>45</b> ganha 1 Diamante e com <b>70</b> o próprio <b>Pokémon estrela</b> vem para o seu PC no nível 30. Os pontos e os prêmios recomeçam no dia 1 de cada mês.</p>
+  </div>
+</main>
+
 <main class="wrap" id="eggview" hidden>
   <div class="eg">
     <div class="eg-stage" id="egstage">
@@ -730,6 +744,7 @@
 <script src="js/reide.js"></script>
 <script src="js/escavacao.js"></script>
 <script src="js/creche.js"></script>
+<script src="js/evento.js"></script>
 <script src="js/missoes.js"></script>
 <script src="js/trocas.js"></script>
 <script src="js/disco-duelo.js"></script>

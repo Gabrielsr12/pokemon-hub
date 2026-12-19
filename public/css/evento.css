@@ -1,0 +1,62 @@
+/* v46 (2026-12-19): Evento do mês (#evento, js/evento.js). Tela cheia como a Creche. */
+.ev{display:grid;gap:10px;justify-items:center}
+.ev-top{display:flex;align-items:center;gap:8px;width:100%}
+.ev-days{flex:none;font:800 12px/1 var(--f-body);color:#1a1a1a;background:#ffd34d;padding:8px 12px;border-radius:999px;white-space:nowrap}
+.ev-pts{margin-left:auto;font:800 13px/1 var(--f-body);padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+.ev-body{width:100%;max-width:880px;box-sizing:border-box;padding:0 8px}
+.ev-msg{font-size:15px;line-height:1.45;text-align:center;min-height:2.9em;max-width:680px;padding:6px 14px;color:#fff6e6}
+.ev-msg b{color:#ffd34d}
+.ev-off{margin:0;padding:18px;text-align:center;font-size:14px;line-height:1.5;border-radius:14px;background:rgba(255,255,255,.06)}
+.ev-home{display:grid;gap:12px;--ev1:#0e3a6b;--ev2:#061629;--evc:#7fd3ff}
+.ev-home.ev-pesadelo{--ev1:#2b1446;--ev2:#0c0614;--evc:#c79bff}
+.ev-home.ev-vitoria,.ev-home.ev-vulcao,.ev-home.ev-arcoiris{--ev1:#6b2a0e;--ev2:#1f0a03;--evc:#ffb36b}
+.ev-home.ev-bosque,.ev-home.ev-flores{--ev1:#1d5a2a;--ev2:#07190b;--evc:#9cf0a8}
+.ev-home.ev-estrela,.ev-home.ev-joia{--ev1:#4a3a7a;--ev2:#120c24;--evc:#ffe27a}
+.ev-home.ev-clone{--ev1:#3d2a5a;--ev2:#100a1a;--evc:#e2a8ff}
+.ev-poster{display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:center;padding:16px;border-radius:18px;
+  background:radial-gradient(90% 120% at 20% 40%,var(--ev1),var(--ev2) 80%);border:2px solid color-mix(in srgb,var(--evc) 55%,transparent);overflow:hidden;position:relative}
+.ev-poster::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 22px);pointer-events:none}
+.ev-art{position:relative;display:grid;place-items:center;height:220px;border-radius:14px;background:radial-gradient(circle at 50% 55%,color-mix(in srgb,var(--evc) 45%,transparent),transparent 65%)}
+.ev-art img{max-width:100%;max-height:210px;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5));animation:evfloat 4s ease-in-out infinite}
+@keyframes evfloat{0%,100%{translate:0 0}50%{translate:0 -8px}}
+.ev-txt{position:relative;display:grid;gap:8px}
+.ev-kick{font:900 12px/1 var(--f-body);letter-spacing:.12em;color:var(--evc)}
+.ev-txt h3{margin:0;font:900 26px/1.15 var(--f-body);color:#fff}
+.ev-txt p{margin:0;font-size:15px;line-height:1.5;opacity:.92}
+.ev-types{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ev-types>span{font-size:13px;font-weight:800;opacity:.85}
+.ev-track{display:grid;gap:12px;padding:14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.ev-trackh{display:grid;gap:2px}
+.ev-trackh h3{margin:0;font:900 15px/1.2 var(--f-body);letter-spacing:.04em;color:#ffd34d}
+.ev-trackh small{font-size:13px;opacity:.8}
+.ev-bar{position:relative;height:16px;margin:6px 10px 18px;border-radius:8px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15)}
+.ev-bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#ffd34d,#ff8a3d)}
+.ev-mark{position:absolute;top:100%;translate:-50% 4px;font:800 12px/1 var(--f-body);opacity:.6}
+.ev-mark.on{opacity:1;color:#ffd34d}
+.ev-mark::before{content:"";position:absolute;left:50%;bottom:calc(100% + 4px);width:2px;height:16px;translate:-50% 0;background:rgba(255,255,255,.4)}
+.ev-tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ev-tier{display:grid;justify-items:center;align-content:start;gap:4px;padding:12px 8px;border-radius:14px;background:rgba(0,0,0,.28);text-align:center;border:2px solid transparent}
+.ev-tier.ok{border-color:#ffd34d;background:rgba(255,211,77,.12)}
+.ev-tier.got{opacity:.7}
+.ev-tier.star{background:linear-gradient(180deg,color-mix(in srgb,var(--evc) 25%,transparent),rgba(0,0,0,.28))}
+.ev-ti{display:grid;place-items:center;height:56px}
+.ev-ti img{width:56px;height:56px;object-fit:contain;image-rendering:pixelated}
+.ev-coin{width:34px;height:34px}
+.ev-gem{width:34px;height:34px}
+.ev-tier b{font-size:14px;line-height:1.25}
+.ev-tier small{font-size:12px;opacity:.8}
+.ev-tier .btn{margin-top:4px;font-size:13px;padding:8px 14px}
+.ev-done{margin-top:6px;font:800 13px/1 var(--f-body);color:#7ee08a}
+.ev-town{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);font-size:14px}
+.ev-town b{color:#ffd34d}
+.ev-go{display:flex;gap:8px}.ev-go .btn{font-size:13px;padding:8px 14px;text-decoration:none}
+.ev-born{display:grid;place-items:center;height:150px}
+.ev-born img{width:140px;height:140px;object-fit:contain;image-rendering:pixelated;animation:evfloat 3s ease-in-out infinite}
+body.gfull #evview .ev{align-items:center;background:radial-gradient(120% 90% at 50% 20%,#1b2450,#070a1a 75%)}
+body.gfull #evview .ev-top{align-self:stretch}
+body.gfull #evview .ev-body{overflow:auto;max-height:calc(100dvh - 150px)}
+@media (max-width:700px){
+  .ev-poster{grid-template-columns:1fr}.ev-art{height:170px}.ev-art img{max-height:160px}
+  .ev-txt h3{font-size:22px}
+  .ev-tiers{grid-template-columns:1fr 1fr}
+}
