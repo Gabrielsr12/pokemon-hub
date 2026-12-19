@@ -9,6 +9,15 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v40 · 2026-12-19 · Concurso Pokémon
+
+- **Concurso Pokémon** (`#concurso`): fale com a organizadora no começo da cidade e inscreva um Pokémon do PC. Inspirado nos Concursos dos jogos e do anime, com regras próprias.
+- 5 categorias (Beleza, Fofura, Coragem, Esperteza e Estilo), cada uma ligada a um status; as estrelas mostram a aptidão de cada Pokémon.
+- 4 níveis (Normal, Super, Hiper e Mestre). Cada nível abre quando você vence o anterior na mesma categoria.
+- O show: primeira impressão e 5 apresentações contra 3 rivais. Golpe do tipo certo enche a plateia; plateia cheia dá bônus; repetir a mesma apresentação perde corações; Concentrar dobra a próxima; Rugido no palco assusta os rivais.
+- Prêmio pela colocação (100/60/35/15 moedas, vezes 1, 1,5, 2 ou 3 pelo nível) e uma **Fita** para cada 1º lugar, guardada no perfil. Até 6 concursos por dia.
+- Migração `0035_concursos.sql` (desfazer: `supabase/desfazer/0035_concursos_desfazer.sql`). A v39 e a migração 0034 ficaram para as fotos de perfil.
+
 ## v38 · 2026-12-19 · Vitrine alinhada
 
 - **Market:** todos os itens (bolas, doce, berries, poções, pedras, MTs e varas) agora aparecem do mesmo tamanho. O site corta a sobra transparente em volta de cada sprite antes de mostrar, então a Poké Bola não fica mais minúscula ao lado da berry.
