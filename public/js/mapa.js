@@ -1,6 +1,6 @@
 // ---------- Mapa da cidade em side-scrolling (v10, 2026-12-12): uma rua só, vista de lado. O treinador anda para a
 // direita (até o fim do mapa) ou para a esquerda (para voltar às casas). Arte do PixelLab já gerada (assets/pixellab:
-// prédios, árvores, arbustos, treinador e moradores); céu, montanhas, chão, grama, luz e chuva desenhados aqui.
+// prédios, árvores, arbustos; treinador e moradores LPC desde a v32 em assets/lpc); céu, montanhas, chão, grama, luz e chuva desenhados aqui.
 // Ordem da rua: Casa, PC, Market, Laboratório, Escola, Arena, Rua dos Ginásios (1 a 8), Liga, Rota com grama alta,
 // guarda do Safari, Centro Pokémon e, no fim, o JARDIM (captura idle, regras no banco: migração 0019).
 const Town = (() => {
@@ -23,7 +23,7 @@ const Town = (() => {
   function loadImgs(){
     if (T.imgP) return T.imgP;
     const get = (k, src) => new Promise(ok => { const im = new Image(); im.onload = () => { IMG[k] = im; ok(true); }; im.onerror = () => ok(false); im.src = src; });
-    T.imgP = Promise.all([PL.load(), get('tr', 'assets/pixellab/treinador.png'), get('np', 'assets/pixellab/moradores.png')]).then(r => { if (!IMG.tr) throw new Error('arte'); return r; });
+    T.imgP = Promise.all([PL.load(), get('tr', 'assets/pixellab/treinador.png'), get('np', 'assets/pixellab/moradores.png'), get('lpc', 'assets/lpc/personagens.png')]).then(r => { if (!IMG.tr) throw new Error('arte'); return r; });
     T.imgP.catch(() => { T.imgP = null; });
     return T.imgP;
   }
@@ -156,12 +156,24 @@ const Town = (() => {
     }
     c.putImageData(im, 0, 0); SKIN[k] = cv; return cv;
   }
+  // personagens.png (LPC, v32): 14 personagens (6 visuais do jogador e os moradores 0-7), 3 linhas cada (frente, esquerda,
+  // direita) x 9 quadros de 32x32 (0 = parado, 1-8 = andar), pés na linha 31. Créditos em assets/lpc/CREDITOS.txt.
+  const LPC_C = 32, LPC_FOOT = 31, LPC_NPC = 6;
+  function drawLpc(l, k, x, y, row, col){
+    l.drawImage(IMG.lpc, col * LPC_C, (k * 3 + row) * LPC_C, LPC_C, LPC_C, Math.round(x) - 16, Math.round(y) - LPC_FOOT, LPC_C, LPC_C);
+  }
   function drawPlayer(l, x, y, dir, fr){
+    if (IMG.lpc) return drawLpc(l, T.skin, x, y, dir === 2 ? 1 : dir === 3 ? 2 : 0, fr < 0 ? 0 : 1 + fr % 8);
+    fr = fr < 0 ? fr : fr % 4;
     const row = dir === 2 ? 1 : dir === 3 ? 2 : dir === 1 ? 3 : 0, col = fr < 0 ? 0 : 1 + fr;
     l.drawImage(skinImg(T.skin), col * 23, row * 23, 23, 23, x - 11, y - 20, 23, 23);
   }
   // moradores.png: 8 moradores de frente, células 16x18 (pés na base)
-  function drawNpc(l, i, x, y, t, ph){
+  function drawNpc(l, i, x, y, t, ph, px){
+    if (IMG.lpc) {   // de frente; vira para o treinador quando ele chega perto
+      const d = px - x, row = Math.abs(d) < 44 && Math.abs(d) > 3 ? (d < 0 ? 1 : 2) : 0;
+      return drawLpc(l, LPC_NPC + i, x, y, row, 0);
+    }
     if (!IMG.np) return;
     const up = Math.floor((t * 1000 + (ph || 0)) / 1100) % 3 === 0 ? 1 : 0;
     l.drawImage(IMG.np, i * 16, 0, 16, 14, x - 8, y - 18 + up, 16, 14);
@@ -282,9 +294,9 @@ const Town = (() => {
     // grama alta de trás (atrás das pernas)
     if (GRASS1 > cx && GRASS0 < cx + VW) tallGrass(l, cx, BY, wt, 0);
     // pessoas
-    for (const n of W.npcs) if (vis(n.x, 10)) { shadow(l, n.x - cx, BY); drawNpc(l, n.art, n.x - cx, BY, wt, n.ph); }
+    for (const n of W.npcs) if (vis(n.x, 10)) { shadow(l, n.x - cx, BY); drawNpc(l, n.art, n.x - cx, BY, wt, n.ph, T.x - cx); }
     // treinador
-    const fr = T.moving ? Math.floor(T.dist / 7) % 4 : -1;
+    const fr = T.moving ? Math.floor(T.dist / (IMG.lpc ? 4.5 : 7)) % 8 : -1;
     shadow(l, T.x - cx, BY);
     drawPlayer(l, Math.round(T.x - cx), BY - (T.throwT && t - T.throwT < 260 ? 1 : 0), G.inside && !T.moving && G.running ? 3 : T.dir, fr);
     // grama alta da frente (esconde as pernas)

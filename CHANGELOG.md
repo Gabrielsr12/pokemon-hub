@@ -9,6 +9,13 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v32 · 2026-12-19 · Personagens LPC no mapa
+
+- **Treinador e moradores novos no mapa da vila:** agora são personagens do Liberated Pixel Cup (LPC), com 8 quadros de caminhada para a esquerda e para a direita. Antes o andar tinha só 4 quadros.
+- **Trocar visual** continua com 6 opções, agora 6 personagens diferentes (3 meninos e 3 meninas, com cabelos, tons de pele e roupas variados).
+- Os moradores ficam de frente e **viram para o seu lado** quando você chega perto.
+- Arquivos novos: `assets/lpc/personagens.png` e `assets/lpc/CREDITOS.txt` (a licença do LPC pede os créditos dos autores). Se a imagem não carregar, o mapa volta para os personagens antigos do PixelLab. Sem migração nova.
+
 ## v31 · 2026-12-18 · Pedras de evolução, MTs/MOs, Mega e Dynamax
 
 - **Captura sem spoiler:** as PokéMoedas da captura (aviso e saldo) só aparecem depois do "Peguei!". Antes o aviso surgia enquanto a bola ainda balançava.
