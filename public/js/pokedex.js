@@ -94,6 +94,7 @@ function route(){
   if (h === 'passe') { setMode('pass'); return; }
   if (h === 'diario') { if ($('#hubview').hidden) setMode('hub'); Daily.open(); return; }
   if (h === 'promocoes') { if ($('#hubview').hidden) setMode('hub'); Promo.open(); return; }
+  if (h === 'online') { if ($('#hubview').hidden) setMode('hub'); Online.open(); return; }
   if (h === 'trocas') { setMode('trade'); return; }
   if (h === 'ovo') { setMode('egg'); return; }
   if (h === 'ranking') { setMode('ranking'); return; }
