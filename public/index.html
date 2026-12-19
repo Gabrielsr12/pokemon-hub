@@ -40,6 +40,7 @@
 <link rel="stylesheet" href="css/arena.css">
 <link rel="stylesheet" href="css/passe.css">
 <link rel="stylesheet" href="css/loja.css">
+<link rel="stylesheet" href="css/evolucao-itens.css">
 </head>
 <body>
 
@@ -315,7 +316,7 @@
     </div>
     <div id="bfinal" hidden></div>
     <div class="log" id="blog" aria-label="Registro da batalha"></div>
-    <p class="note">Cada lado tem 5 Pokémon aleatórios no nível 50, com até 4 golpes de ataque aprendidos por nível. A vida continua entre as trocas: você pode recolher um Pokémon e mandá-lo de volta depois, mas trocar gasta o seu turno. Um Pokémon que desmaia sai do jogo, a não ser que você use um Revive. Na sua vez, toque em BOLSA para usar Berries, Potions e Revives: escolha o item e depois a carta. Usar um item também gasta o turno. O dano segue a fórmula dos jogos, com status, bônus do mesmo tipo (1,5×), vantagem de tipo (até 4×), crítico e precisão.</p>
+    <p class="note">Cada lado tem 5 Pokémon aleatórios no nível 50, com até 4 golpes de ataque aprendidos por nível. A vida continua entre as trocas: você pode recolher um Pokémon e mandá-lo de volta depois, mas trocar gasta o seu turno. Um Pokémon que desmaia sai do jogo, a não ser que você use um Revive. Na sua vez, toque em BOLSA para usar Berries, Potions e Revives: escolha o item e depois a carta. Usar um item também gasta o turno. O dano segue a fórmula dos jogos, com status, bônus do mesmo tipo (1,5×), vantagem de tipo (até 4×), crítico e precisão. Uma vez por batalha, em LUTAR, você pode Mega Evoluir um Pokémon que tenha Mega Evolução ou usar o Dynamax (PS em dobro e Golpes Max por 3 turnos). O adversário também pode usar.</p>
   </div>
 </main>
 
@@ -414,13 +415,15 @@
     <a class="lx-banner" href="#loja"><span class="lx-crown" aria-hidden="true"></span><b>LOJA DE LUXO</b><span>Skins de Pokémon, molduras, cor do nome, troca de nome e Passe Premium. Tudo com Diamantes.</span><em class="gemv"><i class="gem" aria-hidden="true"></i><span class="gemval">0</span></em><i aria-hidden="true">→</i></a>
     <div class="mk-store"><div class="mk-awning"></div><div class="mk-sign">POKE MARKET</div><div class="mk-shelf" id="mkshelf"></div></div>
     <div class="mk-store"><div class="mk-awning green"></div><div class="mk-sign">ITENS DE BATALHA</div><div class="mk-shelf items" id="mkitems"></div></div>
+    <div class="mk-store"><div class="mk-awning purple"></div><div class="mk-sign">PEDRAS DE EVOLUÇÃO</div><div class="mk-shelf" id="mkstones"></div></div>
+    <div class="mk-store"><div class="mk-awning blue"></div><div class="mk-sign">MTs E MOs</div><div id="mktms"></div></div>
     <div class="mk-store" hidden><div class="mk-awning blue"></div><div class="mk-sign">TROCAR POR DIAMANTES</div><div id="mkgems"></div></div>
     <div class="mk-how"><h3>COMO GANHAR POKEMOEDAS</h3>
       <ul>
         <li><b>QUEM E ESSE POKEMON?</b><span class="g">+5 por acerto</span><span>Até 300 moedas por dia.</span></li>
         <li><b>BATALHA DE CARTAS</b><span class="g">+100 por vitória</span><span>Até 1.000 moedas por dia (10 vitórias).</span></li>
         <li><b>SAFARI FUJAO</b><span class="g">+1 a cada 50 pontos</span><span>Até 60 por fuga e 300 por dia.</span></li>
-        <li><b>CAPTURA</b><span class="g">+10 por captura</span><span>+15 se for uma espécie nova no PC e +50 se for brilhante.</span></li>
+        <li><b>CAPTURA</b><span class="g">+10 por captura</span><span>+15 se for uma espécie nova no PC, +50 se for brilhante, +300 se for lendário e +500 se for mítico.</span></li>
       </ul>
       <div class="mk-today" id="mktoday"></div>
     </div>
@@ -581,6 +584,7 @@
 <script src="js/captura.js"></script>
 <script src="js/pc.js"></script>
 <script src="js/evolucao.js"></script>
+<script src="js/evo-itens.js"></script>
 <script src="js/itens-bolsa.js"></script>
 <script src="js/market.js"></script>
 <script src="js/luxo.js"></script>

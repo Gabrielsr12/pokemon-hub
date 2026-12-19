@@ -18,7 +18,7 @@ const PC = (() => {
     $('#pccount').textContent = `${l.length} POKEMON · ${Safari.count} ESPECIES`;
     const page = l.slice(P.box * PER, P.box * PER + PER);
     $('#pcgrid').innerHTML = Array.from({ length: PER }, (_, k) => { const c = page[k];
-      return c ? `<button class="pc-slot" role="option" data-c="${c.id}" aria-selected="${c.id === P.sel}" aria-label="${esc(Safari.label(c))}" title="${esc(Safari.label(c))}"><img src="${sprite(c)}" alt=""${c.form ? ' class="lximg"' : ''}>${c.shiny ? '<span class="shiny"><i class="star">★</i></span>' : ''}${c.form ? '<span class="lxtag" aria-hidden="true">♛</span>' : ''}${c.level != null ? `<span class="lvtag" aria-hidden="true">${c.level}</span>` : ''}</button>`
+      return c ? `<button class="pc-slot" role="option" data-c="${c.id}" aria-selected="${c.id === P.sel}" aria-label="${esc(Safari.label(c))}" title="${esc(Safari.label(c))}"><img src="${sprite(c)}" alt=""${c.form ? ' class="lximg"' : ''}>${c.shiny ? '<span class="shiny"><i class="star">★</i></span>' : ''}${c.form ? '<span class="lxtag" aria-hidden="true">♛</span>' : ''}${c.level != null ? `<span class="lvtag" aria-hidden="true">${c.level}</span>` : ''}${Evo.ready(c) ? '<span class="evotag" title="Pode evoluir">EVO</span>' : ''}</button>`
                : '<div class="pc-slot empty" aria-hidden="true"></div>'; }).join('');
   }
   function hearts(f){ const n = Math.round(f / 51); return `<div class="hearts" aria-label="Amizade ${f} de 255">${Array.from({ length: 5 }, (_, k) => `<span class="${k < n ? '' : 'off'}">♥</span>`).join('')}<small>${f}/255</small></div>`; }
@@ -31,24 +31,40 @@ const PC = (() => {
     }
     if (!c){ side.innerHTML = `<h3>PC DE ${esc((Rank.me && Rank.me.nickname || '').toUpperCase())}</h3><p class="pc-msg" id="pcmsg">${esc(text || 'Escolha um Pokémon na caixa.')}</p>`; return; }
     const r = S.byId.get(c.species) || [c.species, '#' + c.species, c.species, []];
-    const when = new Date(c.caught_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const when = captureInfo(c);
     side.innerHTML = `
       <div class="screen"><span class="scn">${pad(c.species)}${c.shiny ? ' <i class="star">★</i>' : ''}</span><img id="pcimg" src="${sprite(c)}" alt="${esc(r[1])}"></div>
       <h2>${esc(Safari.label(c))}</h2>
       <div class="pc-sub">${c.nickname ? `<span>${esc(luxoName(c) || r[1])}</span>` : ''}${r[3].map(typeTag).join('')}${c.shiny ? '<span class="flag">Brilhante</span>' : ''}${c.form ? '<span class="flag luxo">PokéLuxo</span>' : ''}</div>
-      <div class="pc-sub">Capturado em ${when}</div>
+      ${when}
       ${Evo.lvHtml(c)}
       ${hearts(c.friendship)}
       <div class="pc-act" id="pcact">
         <button class="btn primary" data-a="pet">Afagar</button>
         <button class="btn" data-a="rename">Apelido</button>
-        <button class="btn" data-a="evolve">Evoluir</button>
+        <button class="btn${Evo.ready(c) ? ' primary evo-ready' : ''}" data-a="evolve">Evoluir</button>
+        <button class="btn" data-a="moves">Golpes</button>
         <button class="btn" data-a="trade">Trocar</button>
         <button class="btn" data-a="partner">Parceiro</button>
         <button class="btn" data-a="dex">Pokédex</button>
-        <button class="btn danger" data-a="release" style="grid-column:1/-1">Soltar</button>
+        <button class="btn danger" data-a="release">Soltar</button>
       </div>
       <p class="pc-msg" id="pcmsg">${esc(text || `${Safari.label(c)} está olhando para você.`)}</p>`;
+  }
+  // v31: dados de captura (bola, dia e hora, origem, treinador original, troca)
+  const BALLN = { poke: 'Poké Bola', great: 'Great Ball', ultra: 'Ultra Ball' };
+  const ORIG = { captura: 'Capturado na grama', jardim: 'Capturado no Jardim', ovo: 'Chocou de um ovo', presente: 'Prêmio', loja: 'Veio da Loja de Luxo' };
+  const dt = t => { const d = new Date(t); return `${d.toLocaleDateString('pt-BR')} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`; };
+  function captureInfo(c){
+    const met = c.met_at || c.caught_at, me = Rank.me && Rank.me.nickname;
+    const ball = c.ball && BALLN[c.ball] ? `<span class="ci-ball">${SPR.ballImg(c.ball)}</span>${BALLN[c.ball]}` : c.origin && c.origin !== 'captura' ? '' : c.origin ? 'Bola não registrada' : 'Bola não registrada (captura antiga)';
+    const rows = [
+      [c.origin === 'ovo' ? 'Chocou em' : 'Capturado em', met ? dt(met) : '—'],
+      ...(ball ? [['Poké Bola', ball]] : []),
+      ...(c.origin ? [['Origem', ORIG[c.origin] || c.origin]] : []),
+      ...(c.ot && c.ot !== me ? [['Treinador original', esc(c.ot)]] : []),
+      ...(c.traded_at ? [['Recebido em troca', dt(c.traded_at) + (c.trade_evo_from ? ` · evoluiu de ${esc(Safari.nameOf(c.trade_evo_from))}` : '')]] : [])];
+    return `<dl class="pc-cap">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   }
   function draw(text){ drawGrid(); drawSide(text); }
   // animação da evolução: pisca entre o antes e o depois e termina num brilho
@@ -90,15 +106,26 @@ const PC = (() => {
       } else if (a === 'evolve'){
         await Evo.panel(c, $('#pcact'), say);
       } else if (a === 'evo'){
-        const to = +b.dataset.to, candy = !!b.dataset.candy, toName = Safari.nameOf(to);
+        const to = +b.dataset.to, item = b.dataset.item || null, toName = Safari.nameOf(to);
         if (!b.classList.contains('armed')){ side.querySelectorAll('[data-a="evo"].armed').forEach(x => { x.classList.remove('armed'); x.textContent = x.dataset.txt; });
-          b.dataset.txt = b.textContent; b.classList.add('armed'); b.textContent = 'Confirmar?'; say(candy ? `Gastar ${b.dataset.txt} para evoluir ${n} em ${toName}? Toque de novo para confirmar.` : `Evoluir ${n} em ${toName}? Toque de novo para confirmar.`); return; }
+          b.dataset.txt = b.textContent; b.classList.add('armed'); b.textContent = 'Confirmar?'; say(item ? `Usar ${EvoItems.STONES[item] || item} para evoluir ${n} em ${toName}? Toque de novo para confirmar.` : `Evoluir ${n} em ${toName}? Toque de novo para confirmar.`); return; }
         side.querySelectorAll('button').forEach(x => x.disabled = true);
         const from = c.species;
-        try { await Evo.evolve(c, to, candy); }
+        try { await Evo.evolve(c, to, item); }
         catch (err) { say(Evo.why(err)); Music.fx('nope'); setTimeout(() => draw(Evo.why(err)), 1400); return; }
         await evoAnim(from, c);
         draw(`Que incrível! ${n} evoluiu para ${toName}!`);
+      } else if (a === 'moves'){
+        await Golpes.panel(c, $('#pcact'), say);
+      } else if (a === 'tmpick'){
+        Music.blip(880, .04); Golpes.pickSlot(c, b.dataset.tm, $('#pcact'), say);
+      } else if (a === 'tmteach'){
+        side.querySelectorAll('button').forEach(x => x.disabled = true);
+        try { const m = await Golpes.teach(c, +b.dataset.slot); Music.fx('item'); await Golpes.panel(c, $('#pcact'), say); say(`${n} aprendeu ${m ? m.n : 'o golpe'}!`); }
+        catch (err) { Music.fx('nope'); await Golpes.panel(c, $('#pcact'), say); say(Golpes.why(err)); }
+      } else if (a === 'tmforget'){
+        try { await Golpes.forget(c, +b.dataset.slot); Music.blip(440, .05); await Golpes.panel(c, $('#pcact'), say); say(`${n} voltou a usar o golpe de antes.`); }
+        catch (err) { Music.fx('nope'); say(Golpes.why(err)); }
       } else if (a === 'trade'){
         location.hash = 'trocas'; setTimeout(() => { try { Trade.offer(c.id); } catch (e) {} }, 60);
       } else if (a === 'partner'){
@@ -123,6 +150,7 @@ const PC = (() => {
     if (!Safari.loaded) await Safari.load();
     if (Safari.catches.some(c => c.shiny)) { try { await getShiny(); } catch (e) {} }
     if (!P.booted){ P.booted = true; Music.fx('pc'); }
+    Evo.load().then(() => { if (!$('#pcview').hidden) drawGrid(); }).catch(() => {});
     if (P.sel == null && Safari.catches[0]) P.sel = Safari.catches[0].id;
     const l = sorted(), i = l.findIndex(c => c.id === P.sel); if (i >= 0) P.box = Math.floor(i / PER);
     draw(P.sel != null && !P.text ? `${Rank.me ? Rank.me.nickname : 'Você'} ligou o PC. Escolha um Pokémon para interagir.` : undefined);

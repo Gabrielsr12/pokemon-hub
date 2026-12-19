@@ -38,10 +38,11 @@ const Safari = (() => {
       let rows;
       // colunas novas: form (roupa da PokéLuxo, migração 0018) e level/xp (níveis, migração 0020). Sem elas, tenta sem.
       const base = 'id,species,shiny,nickname,friendship,caught_at';
-      const tries = C.colsOk ? [C.colsOk] : [base + ',form,level,xp', base + ',form', base];
+      // v31 (0028): dados de captura (bola, origem, hora, treinador original, troca) e golpes de MT/MO
+      const tries = C.colsOk ? [C.colsOk] : [base + ',form,level,xp,ball,origin,met_at,ot,traded_at,trade_evo_from,moves', base + ',form,level,xp', base + ',form', base];
       for (const cols of tries) {
         try { rows = await q(cols) || []; C.colsOk = cols; break; }
-        catch (e) { if (!/form|level|xp|column/.test(String(e.message || '')) || cols === base) throw e; }
+        catch (e) { if (!/form|level|xp|ball|origin|met_at|moves|column/.test(String(e.message || '')) || cols === base) throw e; }
       }
       out.push(...rows); if (rows.length < PAGE) break;
     }
@@ -115,7 +116,8 @@ const Safari = (() => {
       const x = one(await Rank.rpc('pokehub_safari_catch', { p_profile: Rank.me.id, p_secret: Rank.me.secret, p_ball: ball, p_quality: q }));
       setState(x.balls, x.great, x.ultra, x.refill_at, x.server_now); if (x.candy != null) C.candy = x.candy;
       if (x.drop && ITEMS[x.drop]) Bag.found(x.drop, true);
-      if (x.caught) { Market.caught(x, true); C.catches.unshift({ id: x.catch_id, species: x.species, shiny: x.shiny, nickname: null, friendship: 0, caught_at: x.server_now, form: null }); C.species.add(x.species); }
+      // v31: as PokéMoedas só aparecem depois do "Peguei!" (throwBall chama Market.caught na hora certa)
+      if (x.caught) { C.catches.unshift({ id: x.catch_id, species: x.species, shiny: x.shiny, nickname: null, friendship: 0, caught_at: x.server_now, met_at: x.server_now, ball: x.used, origin: 'captura', ot: Rank.me.nickname, level: 5, xp: 0, form: null }); C.species.add(x.species); }
       if (x.caught || x.fled) C.enc = null;
       return x;
     }
@@ -140,11 +142,11 @@ const Safari = (() => {
     C.candy = d.candy;
     const is_new = caught && !d.catches.some(c => c.species === sp);
     let id = null;
-    if (caught){ id = d.seq++; d.catches.unshift({ id, species: sp, shiny, nickname: null, friendship: 0, caught_at: new Date().toISOString(), form: null }); }
+    if (caught){ const t = new Date().toISOString(); id = d.seq++; d.catches.unshift({ id, species: sp, shiny, nickname: null, friendship: 0, caught_at: t, met_at: t, ball: used, origin: 'captura', form: null }); }
     if (caught || fled) d.enc = null;
     lsave(d); setState(d.balls, d.great, d.ultra, d.refill); C.catches = d.catches; syncSpecies();
     if (caught || fled) C.enc = null;
-    if (caught) { Rank.submit('safari', C.species.size, true); Market.caught({ shiny, is_new }, false); }
+    if (caught) { Rank.submit('safari', C.species.size, true); C.paid = { species: sp, shiny, is_new }; }
     return { species: sp, shiny, caught, shakes, fled, balls: d.balls, great: d.great, ultra: d.ultra, catch_id: id, is_new, used, drop, candy: d.candy };
   }
   // 4) fugir
@@ -461,6 +463,8 @@ const Safari = (() => {
       PixFx.stars(stage, tx, gy - 4 * u, u); PixFx.ring(stage, tx, gy, u, '#ffd34d', 22 * u, 16);
       for (let k = 0; k < 6; k++) PixFx.twinkle(stage, tx + (Math.random() - .5) * 40 * u, gy - Math.random() * 26 * u, u, k % 2 ? '#ffd34d' : '#ffffff', 520, 200 + k * 110);
       await wait(D(250)); Music.fx('catch');
+      // agora sim: moedas da captura (antes estragava a surpresa)
+      if (online()) Market.caught(r, true, 0); else if (C.paid) { Market.caught(C.paid, false, 0); C.paid = null; }
       drawLast(); render(); PC.refresh(); drawHud();
       emsg(r.drop ? `Peguei! ${E.name} foi capturado e estava segurando ${dropName(r.drop)}!` : `Peguei! ${E.name} foi capturado!`);
       if (r.drop) { Music.fx('item'); popText(tx, gy - 40, 'ITEM!', 'gr'); }

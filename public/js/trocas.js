@@ -112,7 +112,13 @@ const Trade = (() => {
     T.busy = true;
     try {
       const r = one(await Rank.rpc('pokehub_trade_respond', { ...ids(), p_trade: id, p_accept: accept })); T.data = r; draw();
-      if (r.result === 'aceita') { Music.fx('catch'); msg('Troca feita! O novo Pokémon já está no seu PC.'); await Safari.load(); try { await Duel.loadTeam(); } catch (e) {} }
+      if (r.result === 'aceita') {
+        Music.fx('catch'); msg('Troca feita! O novo Pokémon já está no seu PC.'); await Safari.load(); try { await Duel.loadTeam(); } catch (e) {}
+        // v31: quem evolui por troca evolui na hora (o aviso aparece para os dois jogadores)
+        const got = Safari.catches.find(c => c.id === r.got);
+        if (got && got.trade_evo_from) msg(`Troca feita! ${Safari.nameOf(got.trade_evo_from)} chegou e evoluiu para ${Safari.nameOf(got.species)}!`);
+        try { EvoItems.check(true); } catch (e) {}
+      }
       else if (r.result === 'invalida') { Music.fx('nope'); msg('A troca não valeu: um dos Pokémon não está mais no PC.'); }
       else msg('Proposta recusada.');
     } catch (e) { Music.fx('nope'); msg(errTxt(e)); }

@@ -82,13 +82,15 @@ const Market = (() => {
     if (online()) Rank.rpc('pokehub_battle_start', ids()).catch(e => console.warn('moedas', e.message));
     else { const d = lload(); d.battleAt = Date.now(); lsave(d); }
   }
-  const catchGain = x => 10 + (x.is_new ? 15 : 0) + (x.shiny ? 50 : 0);
-  // captura: no servidor o gatilho já pagou; aqui só atualiza a tela
-  function caught(x, server){
+  // v31: lendário +300 e mítico +500 (igual ao gatilho da migração 0028)
+  const rare = sp => { const r = sp && S.byId && S.byId.get(sp), f = r ? r[6] : ''; return f.includes('M') ? 500 : f.includes('L') ? 300 : 0; };
+  const catchGain = x => 10 + (x.is_new ? 15 : 0) + (x.shiny ? 50 : 0) + rare(x.species);
+  // captura: no servidor o gatilho já pagou; aqui só atualiza a tela. Quem chama decide a hora (a captura chama só depois do "Peguei!").
+  function caught(x, server, delay = 2600){
     const g = catchGain(x);
     if (!server) { const d = lload(); d.coins += g; lsave(d); M.coins = d.coins; }
     else if (M.coins != null) M.coins += g;
-    paint(); setTimeout(() => toast(g), 2600);
+    if (delay) setTimeout(() => { paint(); toast(g); }, delay); else { paint(); toast(g); }
   }
   function why(reason){
     return { limite: 'Você já ganhou o máximo de PokéMoedas da Batalha hoje. Volte amanhã!', rapido: 'Vitória rápida demais: esta partida não paga PokéMoedas.',
@@ -152,6 +154,7 @@ const Market = (() => {
       </div>`; }).join('');
     $('#mktoday').textContent = `HOJE: ${M.quiz}/${RULE.quiz.cap} MOEDAS NO QUIZ · ${M.battle}/${RULE.battle.cap} NA BATALHA`;
     // v28: troca por Diamantes (só com o servidor online)
+    if (typeof EvoItems !== 'undefined') EvoItems.draw();
     const gx = $('#mkgems'); if (gx) { const on = typeof rwOnline === 'function' && rwOnline(); gx.closest('.mk-store').hidden = !on; if (on) { gx.innerHTML = Gem.exchange(M.coins); Gem.ensure(); } }
   }
   function drawTimer(){
@@ -256,6 +259,7 @@ const Market = (() => {
     msg('Bem-vindo ao Market! Escolha o item e a quantidade.');
     if (Rank.me) await Promise.all([Safari.load(), Bag.load()]);   // bolsa sempre atualizada ao abrir a loja
     await load();
+    if (typeof EvoItems !== 'undefined') EvoItems.enterMarket();
     clearInterval(M.clock); M.clock = setInterval(() => { if (M.active) { const b = Safari.bag(); if (!(b.balls + b.great + b.ultra) && b.refill && b.refill <= b.now && !M.reloading) { M.reloading = true; Safari.load().finally(() => { M.reloading = false; draw(); }); } drawTimer(); } }, 1000);
   }
   function leave(){ M.active = false; clearInterval(M.clock); }

@@ -87,7 +87,11 @@ const Tower = (() => {
   }
   // lutadores do jogador (curados a cada andar)
   async function fighters(){
-    if (!B.tower.you) B.tower.you = await Promise.all(B.tower.team.map(c => fighter(c.species, youLv(c.level))));
+    if (!B.tower.you) {
+      // v31: golpes ensinados com MT/MO (pelo id do Pokémon no PC)
+      const mv = new Map((await teamMoves(Rank.me && Rank.me.id)).map(x => [x.id, x.moves]));
+      B.tower.you = await Promise.all(B.tower.team.map(c => fighter(c.species, youLv(c.level), mv.get(c.id) || null)));
+    }
     for (const f of B.tower.you) f.hp = f.max;
     return B.tower.you;
   }

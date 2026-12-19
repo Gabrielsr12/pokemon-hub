@@ -9,6 +9,18 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v31 · 2026-12-18 · Pedras de evolução, MTs/MOs, Mega e Dynamax
+
+- **Captura sem spoiler:** as PokéMoedas da captura (aviso e saldo) só aparecem depois do "Peguei!". Antes o aviso surgia enquanto a bola ainda balançava.
+- **Lendários e míticos valem mais:** +300 PokéMoedas por lendário e +500 por mítico, somados aos +10 da captura, +15 da espécie nova e +50 do brilhante.
+- **Evolução como nos jogos:** por nível (de graça), por **pedra de evolução** (gasta a pedra) ou por **troca** com outro jogador (Kadabra, Machoke, Haunter, Graveler, Onix, Scyther... evoluem na hora em que chegam). O **Cabo de Ligação** evolui esses sem precisar trocar. Doces não evoluem mais.
+- **Aviso "É possível evoluir esse Pokémon!"** quando um Pokémon chega ao nível da evolução (uma vez por Pokémon), com botão para abrir no PC. No PC, o selo EVO marca quem já pode evoluir. Também avisa quando um Pokémon evoluiu numa troca.
+- **Dados de captura no PC:** dia e hora da captura, a Poké Bola usada, a origem (grama, Jardim, ovo, prêmio, loja), o treinador original e quando chegou por troca. Capturas antigas aparecem como "Bola não registrada".
+- **Market:** prateleira **PEDRAS DE EVOLUÇÃO** (10 pedras de 500 a 600 PokéMoedas e o Cabo de Ligação por 800) e prateleira **MTs E MOs** (30 MTs de 300 a 600, que somem ao usar, e 8 MOs de 1.000, que ficam para sempre).
+- **Golpes no PC:** ensine golpes com MT/MO aos seus Pokémon (só quem aprende aquele golpe nos jogos) e escolha qual golpe sai. "Esquecer" volta ao golpe de antes. Os golpes valem no time da Torre e dos duelos contra amigos.
+- **Mega Evolução e Dynamax nas batalhas:** uma vez por batalha, escolha Mega Evoluir (Pokémon com Mega, incluindo Mega X/Y e Reversão Primitiva) ou Dynamax (PS em dobro e Golpes Max por 3 turnos; quem tem forma Gigantamax usa o visual dela). A CPU, os líderes, a Liga, a Torre e os times dos amigos também usam.
+- Migração nova: `0028_evolucao_pedras_tms.sql`. Arquivos novos: `js/evo-itens.js` e `css/evolucao-itens.css`.
+
 ## v30 · 2026-12-18 · Fonte simples e legível
 
 - Todo o texto do jogo agora usa uma fonte só, a **Nunito**: arredondada, simples e fácil de ler em qualquer tamanho. As fontes pixeladas (Press Start 2P, Pixelify Sans e VT323) saíram dos textos. O logo continua sendo a arte de antes.

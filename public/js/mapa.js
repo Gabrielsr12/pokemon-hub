@@ -400,7 +400,7 @@ const Town = (() => {
   // dicas do morador curioso (uma nova a cada conversa)
   const TIPS = [
     'Os Pokémon do PC sobem de nível lutando no Jardim, na Torre de Batalha e nos duelos. No nível certo, a evolução é de graça!',
-    'Sem paciência para esperar o nível? No PC dá para evoluir pagando Doces: 15 no primeiro estágio e 30 no segundo.',
+    'Alguns Pokémon evoluem com pedras de evolução (compre no Market e use no PC) e outros só numa troca com outro jogador.',
     'O Jardim continua rodando mesmo com o site fechado. Quando você volta, aparece o relatório do que aconteceu.',
     'Ligue a poção automática no Jardim (botão de engrenagem): o time usa frutas e poções da Bolsa sozinho.',
     'Nos fins de semana o Jardim tem evento: um Pokémon raro aparece mais e os brilhantes ficam 4 vezes mais comuns.',

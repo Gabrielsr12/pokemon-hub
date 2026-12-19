@@ -23,14 +23,94 @@ function randomHand(n, exclude){
   const out = new Set(); while (out.size < n) out.add(pool[Math.floor(Math.random()*pool.length)][0]); return [...out];
 }
 const lvStat = (b, i, L = 50) => i === 0 ? Math.floor((2*b+31)*L/100) + L + 10 : Math.floor((2*b+31)*L/100) + 5;
-async function fighter(id, lv = 50){
-  const r = S.byId.get(id); const d = await getDetail(id);
+// golpes padrão: os 4 golpes de ataque mais recentes aprendidos por nível até o 50
+async function baseMoves(id){
+  const d = await getDetail(id);
   const set = (d.mvs.find(([, l]) => l.some(x => x[1] === 1)) || d.mvs[0] || ['', []])[1];
   const learned = set.filter(x => x[1] === 1 && x[2] <= 50).sort((a, b) => b[2] - a[2]).map(x => x[0]);
   const ids = []; for (const m of learned) { const mv = S.dict.moves[m]; if (mv && mv.p && mv.c !== 'status' && !ids.includes(m)) ids.push(m); if (ids.length >= 4) break; }
   if (!ids.length) ids.push(33);
+  return ids;
+}
+// v31: "over" são os golpes ensinados por MT/MO (4 posições, null = golpe padrão)
+function applyMoves(ids, over){
+  const out = ids.slice();
+  if (Array.isArray(over)) over.forEach((m, i) => { if (m && S.dict.moves[m] && !out.includes(m)) { if (i < out.length) out[i] = m; else out.push(m); } });
+  return out.slice(0, 4);
+}
+async function fighter(id, lv = 50, over = null){
+  const r = S.byId.get(id); const ids = applyMoves(await baseMoves(id), over);
   const st = r[4].map((b, i) => lvStat(b, i, lv));
-  return { id, lv, name: r[1], types: r[3], st, raw: r[4], hp: st[0], max: st[0], moves: ids.map(m => ({ id: m, ...S.dict.moves[m] })) };
+  return { id, base: id, lv, name: r[1], types: r[3], st, raw: r[4], hp: st[0], max: st[0], moves: ids.map(m => ({ id: m, ...S.dict.moves[m] })) };
+}
+// ----- v31: Mega Evolução e Dynamax (um dos dois por batalha, para cada lado)
+const MAXNAME = { normal: 'Max Strike', fire: 'Max Flare', water: 'Max Geyser', electric: 'Max Lightning', grass: 'Max Overgrowth', ice: 'Max Hailstorm',
+  fighting: 'Max Knuckle', poison: 'Max Ooze', ground: 'Max Quake', flying: 'Max Airstream', psychic: 'Max Mindstorm', bug: 'Max Flutterby',
+  rock: 'Max Rockfall', ghost: 'Max Phantasm', dragon: 'Max Wyrmwind', dark: 'Max Darkness', steel: 'Max Steelspike', fairy: 'Max Starfall' };
+function maxPower(p, t){
+  const weak = t === 'fighting' || t === 'poison', T = weak ? [70, 75, 80, 85, 90, 95, 100] : [90, 100, 110, 120, 130, 140, 150];
+  return p <= 40 ? T[0] : p <= 50 ? T[1] : p <= 60 ? T[2] : p <= 70 ? T[3] : p <= 100 ? T[4] : p <= 140 ? T[5] : T[6];
+}
+const maxMove = m => ({ ...m, n: MAXNAME[m.t] || 'Max Strike', p: maxPower(m.p || 50, m.t), a: null, max: true, orig: m.n });
+const megasOf = sp => (S.index || []).filter(r => r[2] === sp && r[0] !== sp && /-mega(-[xyz])?$|-primal$/.test(r[7]) && S.front[r[0]]);
+const gmaxOf = sp => (S.index || []).find(r => r[2] === sp && /-gmax$/.test(r[7]) && S.front[r[0]]);
+const megaLabel = r => /-primal$/.test(r[7]) ? 'REVERSÃO PRIMITIVA' : `MEGA EVOLUIR${/-mega-([xyz])$/.test(r[7]) ? ' ' + r[7].slice(-1).toUpperCase() : ''}`;
+const megaName = (f, r) => /-primal$/.test(r[7]) ? `${f.name} Primitivo` : `Mega ${f.name}${/-mega-([xyz])$/.test(r[7]) ? ' ' + r[7].slice(-1).toUpperCase() : ''}`;
+const sideEl = side => side === 'you' ? $('#bmy') : $('#bmc');
+async function gimmickFx(side, col){
+  const img = sideEl(side);
+  Music.fx('shiny'); FX.flash(col, .7);
+  if (!reduced) await img.animate([{ filter: 'brightness(1)' }, { filter: `brightness(0) invert(1) drop-shadow(0 0 18px ${col})`, offset: .4 }, { filter: `brightness(0) invert(1) drop-shadow(0 0 26px ${col})`, offset: .7 }, { filter: 'brightness(1)' }], { duration: 1100 }).finished.catch(() => {});
+}
+async function doMega(side, f, r){
+  B.gmk[side] = 'mega';
+  const old = f.name; if (!f.orig) f.orig = { name: f.name, types: f.types, st: f.st, raw: f.raw }; f.mega = r[0]; f.id = r[0]; f.name = megaName(f, r); f.types = r[3]; f.raw = r[4];
+  const st = r[4].map((b, i) => lvStat(b, i, f.lv)); st[0] = f.max; f.st = st;
+  say(`${side === 'cpu' ? `${foe()}: ` : ''}${old} está reagindo à Pedra-chave!`); log(`<strong>${esc(old)} Mega Evoluiu em ${esc(f.name)}!</strong>`);
+  await gimmickFx(side, '#ffd34d');
+  showMon(side, f); if (!reduced) PokeAnim.act(sideEl(side), 'win');
+  say(`${old} Mega Evoluiu em ${f.name}!`); drawAll(); await sleep(900);
+}
+async function doDmax(side, f){
+  B.gmk[side] = 'dmax';
+  const g = gmaxOf(f.base);
+  f.dmax = 3; f.gmax = g ? g[0] : 0; f.hp = f.hp * 2; f.max = f.max * 2;
+  say(`${side === 'cpu' ? `${foe()}: ` : ''}${f.name} vai ${g ? 'Gigantamax' : 'Dynamax'}izar!`); log(`<strong>${esc(f.name)} ${g ? 'Gigantamaxizou' : 'Dynamaxizou'}!</strong> PS em dobro e Golpes Max por 3 turnos.`);
+  await gimmickFx(side, '#ff3d6a');
+  if (g) { f.id = g[0]; showMon(side, f); }
+  sideEl(side).classList.add('dmax'); setHP(side, f); if (side === 'you') drawHand();
+  drawAll(); await sleep(700);
+}
+function endDmax(side, f, quiet){
+  if (!f || !f.dmax) return;
+  f.dmax = 0; f.max = Math.round(f.max / 2); f.hp = Math.min(f.max, Math.ceil(f.hp / 2));
+  if (f.gmax) { f.id = f.mega || f.base; f.gmax = 0; }
+  const img = sideEl(side); img.classList.remove('dmax');
+  if (!quiet) { if ((side === 'you' ? B.ay : B.ac) === f) { showMon(side, f); } log(`${esc(f.name)} voltou ao tamanho normal.`); }
+}
+// fim da partida: tudo volta ao normal (a Liga usa as mesmas cartas na luta seguinte)
+function resetGimmicks(){
+  for (const [side, team] of [['you', B.you], ['cpu', B.cpu]]) for (const f of team || []) {
+    if (f.dmax) endDmax(side, f, true);
+    if (f.orig) { Object.assign(f, f.orig); f.id = f.base; f.mega = 0; delete f.orig; }
+  }
+  ['#bmy', '#bmc'].forEach(s => $(s).classList.remove('dmax'));
+}
+// golpes ensinados com MT/MO no time de um treinador (duelo e Torre). Sem a migração 0028, vem vazio.
+const TMV = new Map();
+async function teamMoves(pid){
+  if (!pid || !Rank.online) return [];
+  if (TMV.has(pid) && Date.now() - TMV.get(pid).t < 30000) return TMV.get(pid).v;
+  let v = [];
+  try { const r = await Rank.rpc('pokehub_team_moves', { p_profile: pid }); v = Array.isArray(r) ? r : []; } catch (e) { v = []; }
+  TMV.set(pid, { t: Date.now(), v }); return v;
+}
+// a CPU usa o seu truque uma vez: Mega se o Pokémon tiver, senão Dynamax no último Pokémon
+async function cpuGimmick(){
+  if (B.gmk.cpu || !B.ac || B.ac.hp <= 0) return;
+  const m = megasOf(B.ac.base);
+  if (m.length) return doMega('cpu', B.ac, m[Math.floor(Math.random() * m.length)]);
+  if (alive(B.cpu).length === 1 && (B.gym || B.league || B.tower || B.duel || Math.random() < .6)) return doDmax('cpu', B.ac);
 }
 const eff = (mt, types) => types.reduce((m, t) => m * (S.dict.chart[mt]?.[t] ?? 1), 1);
 function damage(a, d, mv, roll = true){
@@ -81,7 +161,11 @@ function drawTeams(){
 function drawMoves(){
   const box = $('#bmoves');
   if (B.phase !== 'move' || !B.ay || !B.ac) { box.innerHTML = ''; return; }
-  box.innerHTML = B.ay.moves.map((m, i) => {
+  const gm = !B.gmk.you && !B.ay.dmax ? [...(B.ay.mega ? [] : megasOf(B.ay.base).map(r => `<button class="gbtn mega" data-g="mega" data-f="${r[0]}" ${B.busy ? 'disabled' : ''}><i aria-hidden="true"></i>${megaLabel(r)}</button>`)),
+    `<button class="gbtn dmax" data-g="dmax" ${B.busy ? 'disabled' : ''}><i aria-hidden="true"></i>${gmaxOf(B.ay.base) ? 'GIGANTAMAX' : 'DYNAMAX'}</button>`] : [];
+  const tag = B.ay.dmax ? `<div class="gmk on">${B.ay.gmax ? 'GIGANTAMAX' : 'DYNAMAX'}: ${B.ay.dmax} ${B.ay.dmax > 1 ? 'TURNOS' : 'TURNO'}</div>` : B.gmk.you ? '' : '';
+  box.innerHTML = (gm.length ? `<div class="gmk">${gm.join('')}</div>` : tag) + B.ay.moves.map((m0, i) => {
+    const m = B.ay.dmax ? maxMove(m0) : m0;
     const e = eff(m.t, B.ac.types); const stab = B.ay.types.includes(m.t);
     const hint = e === 0 ? ['Sem efeito', 'var(--muted)'] : e > 1 ? ['Super efetivo', 'var(--good)'] : e < 1 ? ['Pouco efetivo', 'var(--warn)'] : ['Normal', 'var(--muted)'];
     return `<button class="mbtn" data-m="${i}" style="--mt:${tcol(m.t)}" ${B.busy ? 'disabled' : ''}><strong>${esc(m.n)}</strong>
@@ -153,7 +237,8 @@ async function newMatch(){
   if (!S.dict) return;
   // v12: cada partida tem um número; se outra começar no meio (duas entradas seguidas), esta para e não entra duas vezes
   const run = B.run = (B.run || 0) + 1, stale = () => run !== B.run;
-  B.started = true; B.busy = true; B.phase = 'idle'; B.ay = B.ac = null; B.item = null; B.bagOpen = false;
+  B.started = true; B.busy = true; B.phase = 'idle'; B.ay = B.ac = null; B.item = null; B.bagOpen = false; B.gmk = { you: null, cpu: null };
+  ['#bmy', '#bmc'].forEach(s => $(s).classList.remove('dmax'));
   ['#bmc', '#bmy', '#bhc', '#bhy'].forEach(s => $(s).hidden = true);
   $('#bfinal').hidden = true; $('#blog').innerHTML = ''; $('#bmoves').innerHTML = ''; say('Embaralhando as cartas…');
   const g = B.gym ? GYMS[B.gym - 1] : null, L = B.league ? LEAGUE[B.league.stage - 1] : null, D = B.duel, TW = B.tower;
@@ -172,7 +257,9 @@ async function newMatch(){
     const ex = new Set(TW.team.map(c => c.species)), ci = Tower.team(TW.floor, ex);
     [you, cpu, back] = await Promise.all([Tower.fighters(), Promise.all(ci.map(id => fighter(id, Tower.cpuLv(TW.floor)))), getBack()]);
   } else if (D) {
-    [you, cpu, back] = await Promise.all([Promise.all(D.my.map(id => fighter(id))), Promise.all(D.their.map(id => fighter(id))), getBack()]);
+    const [mm, tm] = await Promise.all([teamMoves(Rank.me && Rank.me.id), teamMoves(D.opp)]);
+    const ov = (list, i, sp) => list[i] && list[i].species === sp ? list[i].moves : null;
+    [you, cpu, back] = await Promise.all([Promise.all(D.my.map((id, i) => fighter(id, 50, ov(mm, i, id)))), Promise.all(D.their.map((id, i) => fighter(id, 50, ov(tm, i, id)))), getBack()]);
   } else {
     const yi = g ? Gym.hand(g) : randomHand(5, new Set()), ci = g ? Gym.team(B.gym, new Set(yi)) : randomHand(5, new Set(yi)), cpuLv = g ? Gym.level(B.gym) : 50;
     [you, cpu, back] = await Promise.all([Promise.all(yi.map(id => fighter(id))), Promise.all(ci.map(id => fighter(id, cpuLv))), getBack()]);
@@ -208,7 +295,16 @@ $('#bnew').addEventListener('click', () => {
 });
 addEventListener('resize', () => { if (B.started && !$('#battleview').hidden) drawHand(); });
 $('#bhand').addEventListener('click', e => { const c = e.target.closest('[data-b]'); if (c && !c.disabled && !B.busy) { if (B.item) useItem(B.you[+c.dataset.b]); else chooseCard(B.you[+c.dataset.b]); } });
-$('#bmoves').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b && !b.disabled && !B.busy) { B.item = null; B.bagOpen = false; playTurn(B.ay.moves[+b.dataset.m]); } });
+$('#bmoves').addEventListener('click', async e => {
+  const g = e.target.closest('[data-g]');
+  if (g && !g.disabled && !B.busy && !B.gmk.you && B.phase === 'move') {
+    B.busy = true; drawAll();
+    if (g.dataset.g === 'mega') { const r = S.byId.get(+g.dataset.f); if (r) await doMega('you', B.ay, r); }
+    else await doDmax('you', B.ay);
+    B.busy = false; B.ui = 'fight'; drawAll(); say(`O que ${B.ay.name} vai fazer?`); return;
+  }
+  const b = e.target.closest('[data-m]'); if (b && !b.disabled && !B.busy) { B.item = null; B.bagOpen = false; playTurn(B.ay.moves[+b.dataset.m]); }
+});
 
 async function chooseCard(f){
   B.bagOpen = false;
@@ -219,6 +315,7 @@ async function chooseCard(f){
   } else if (B.phase === 'move') {
     B.busy = true; const old = B.ay;
     say(`Volte, ${old.name}! Vai, ${f.name}!`); log(`Você recolheu ${esc(old.name)} e mandou ${esc(f.name)}.`);
+    if (old.dmax) endDmax('you', old, true);
     if (!reduced) await FX.recall($('#bmy'));
     B.ay = f; drawAll(); await sendOut('you', f); await sleep(300);
     await attack(B.ac, B.ay, pickMove(B.ac, B.ay), 'cpu');
@@ -227,6 +324,7 @@ async function chooseCard(f){
 }
 async function playTurn(myMove){
   B.busy = true; drawAll();
+  await cpuGimmick();
   const Y = B.ay, C = B.ac, cm = pickMove(C, Y);
   const yp = myMove.pr || 0, cp = cm.pr || 0;
   const yFirst = yp !== cp ? yp > cp : Y.st[5] !== C.st[5] ? Y.st[5] > C.st[5] : Math.random() < .5;
@@ -234,7 +332,15 @@ async function playTurn(myMove){
   for (const [a, d, m, side] of order) { if (a.hp <= 0 || d.hp <= 0) break; await attack(a, d, m, side); }
   await afterTurn();
 }
+async function tickDmax(){
+  for (const [side, f] of [['you', B.ay], ['cpu', B.ac]]) {
+    if (!f || !f.dmax) continue;
+    if (f.hp <= 0) { endDmax(side, f, true); continue; }
+    if (--f.dmax <= 0) { f.dmax = 1; endDmax(side, f); setHP(side, f); say(`${f.name} voltou ao tamanho normal.`); await sleep(700); }
+  }
+}
 async function afterTurn(){
+  await tickDmax();
   if (B.ac.hp <= 0) {
     const next = alive(B.cpu);
     if (!next.length) return endMatch(true);
@@ -249,6 +355,7 @@ async function afterTurn(){
   B.phase = 'move'; B.busy = false; say(`O que ${B.ay.name} vai fazer?`); drawAll();
 }
 async function attack(a, d, m, side){
+  if (a.dmax && !m.max) m = maxMove(m);
   const me = side === 'you' ? $('#bmy') : $('#bmc'); const them = side === 'you' ? $('#bmc') : $('#bmy');
   const flip = me.dataset.flip ? ' scaleX(-1)' : '';
   say(`${side === 'cpu' ? `${a.name} da CPU` : a.name} usou ${m.n}!`);
@@ -270,6 +377,7 @@ async function attack(a, d, m, side){
   if (d.hp <= 0) { them.style.transform = ''; them.classList.add('faint'); log(`<span class="ko">${esc(d.name)} desmaiou!</span>`); say(`${d.name} desmaiou!`); drawTeams(); await sleep(1100); }
 }
 function endMatch(won){
+  resetGimmicks();
   if (won && !reduced) PokeAnim.act($('#bmy'), 'win');
   B.phase = 'over'; B.busy = false; drawAll();
   const f = $('#bfinal'); f.hidden = false;
