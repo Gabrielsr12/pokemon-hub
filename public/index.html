@@ -46,6 +46,7 @@
 <link rel="stylesheet" href="css/vitrine.css">
 <link rel="stylesheet" href="css/online.css">
 <link rel="stylesheet" href="css/avatares.css">
+<link rel="stylesheet" href="css/concurso.css">
 </head>
 <body>
 
@@ -525,6 +526,19 @@
   </div>
 </main>
 
+<main class="wrap" id="contestview" hidden>
+  <div class="ct">
+    <div class="ct-top gtop" data-tip-anchor>
+      <button class="gback" aria-label="Sair"><span aria-hidden="true">←</span> Sair</button>
+      <span class="ct-day" id="ctday">HOJE 0/6</span>
+      <button class="ct-tool" id="ctribbons" type="button">Fitas <b>0</b></button>
+    </div>
+    <div class="ct-body" id="ctbody"></div>
+    <div class="ct-msg" id="ctmsg" aria-live="polite"></div>
+    <p class="note">No Salão de Concursos da vila, o seu Pokémon se apresenta para três juízes e para a plateia, contra três rivais. Escolha a <b>categoria</b> (Beleza, Fofura, Coragem, Esperteza ou Estilo), o <b>nível</b> e um Pokémon do PC. Primeiro vem a <b>primeira impressão</b>: o status ligado à categoria, o tipo que combina, o nível e ser brilhante valem corações. Depois são <b>5 apresentações</b>: as da categoria do concurso valem mais e enchem a plateia; com a plateia cheia vem um bônus de 5 corações. Repetir a mesma apresentação seguida tira 2 corações. O <b>Rugido</b> assusta os rivais e o <b>Concentrar</b> dobra a próxima. Quem somar mais corações vence e ganha a <b>Fita</b> da categoria, que abre o nível seguinte (Normal, Super, Hiper e Mestre). Prêmio: 100, 60, 35 ou 15 PokéMoedas pela colocação, vezes 1, 1,5, 2 ou 3 conforme o nível. Até 6 concursos por dia.</p>
+  </div>
+</main>
+
 <main class="wrap" id="eggview" hidden>
   <div class="eg">
     <div class="eg-stage" id="egstage">
@@ -670,6 +684,7 @@
 <script src="js/fotos.js"></script>
 <script src="js/viloes.js"></script>
 <script src="js/online.js"></script>
+<script src="js/concurso.js"></script>
 <script src="js/missoes.js"></script>
 <script src="js/trocas.js"></script>
 <script src="js/disco-duelo.js"></script>

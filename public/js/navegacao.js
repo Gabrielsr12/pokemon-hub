@@ -1,8 +1,8 @@
 // ---------- game
 const G = { score:0, streak:0, answer:null, done:false };
-const VIEWS = { town:'#townview', dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview', egg:'#eggview', fuga:'#fugaview', luxo:'#luxoview', missions:'#missionview', trade:'#tradeview', pass:'#passview', fish:'#fishview', photo:'#fotoview' };
-const TITLES = { town:'MAPA DA CIDADE', dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKE MARKET', bag:'BAG', egg:'OVO DIARIO', fuga:'SAFARI FUJAO', luxo:'LOJA DE LUXO', missions:'MISSOES E CONQUISTAS', trade:'TROCAS', pass:'PASSE DE BATALHA', fish:'PESCA NO LAGO', photo:'FOTOGRAFO DO BOSQUE' };
-const TRACK = { town:'town', hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc', egg:'pc', fuga:'fuga', luxo:'pc', missions:'pc', trade:'pc', pass:'pc', fish:'town', photo:'town' };
+const VIEWS = { town:'#townview', dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview', egg:'#eggview', fuga:'#fugaview', luxo:'#luxoview', missions:'#missionview', trade:'#tradeview', pass:'#passview', fish:'#fishview', photo:'#fotoview', contest:'#contestview' };
+const TITLES = { town:'MAPA DA CIDADE', dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKE MARKET', bag:'BAG', egg:'OVO DIARIO', fuga:'SAFARI FUJAO', luxo:'LOJA DE LUXO', missions:'MISSOES E CONQUISTAS', trade:'TROCAS', pass:'PASSE DE BATALHA', fish:'PESCA NO LAGO', photo:'FOTOGRAFO DO BOSQUE', contest:'CONCURSO POKEMON' };
+const TRACK = { town:'town', hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc', egg:'pc', fuga:'fuga', luxo:'pc', missions:'pc', trade:'pc', pass:'pc', fish:'town', photo:'town', contest:'town' };
 function setMode(m){
   if (m !== 'hub' && m !== 'ranking' && !Rank.me) { setMode('hub'); Rank.ask(() => setMode(m)); return; }
   const hub = m === 'hub';
@@ -14,7 +14,7 @@ function setMode(m){
   if (m !== 'town') Town.leave();
   if (m === 'hub') Town.from = false;
   $('#m-back').hidden = !(Town.from && m !== 'town' && m !== 'hub');
-  if (hub) { Market.leave(); Luxo.leave(); Bag.leave(); Egg.leave(); Fuga.leave(); Missions.leave(); Trade.leave(); Pass.leave(); Fish.leave(); Photo.leave(); closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
+  if (hub) { Market.leave(); Luxo.leave(); Bag.leave(); Egg.leave(); Fuga.leave(); Missions.leave(); Trade.leave(); Pass.leave(); Fish.leave(); Photo.leave(); Contest.leave(); closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
   $('#modeTitle').textContent = TITLES[m];
   $('#ctl').hidden = $('#typechips').hidden = m !== 'dex';
   if (m !== 'dex') closeDetail(true);
@@ -34,12 +34,13 @@ function setMode(m){
   if (m === 'pass') Pass.enter(); else Pass.leave();
   if (m === 'fish') Fish.enter(); else Fish.leave();
   if (m === 'photo') Photo.enter(); else Photo.leave();
+  if (m === 'contest') Contest.enter(); else Contest.leave();
   if (typeof Pop !== 'undefined') Pop.close(true);
 }
 
 // ---------- v3: telas de jogo em tela cheia + dicas no ícone "i"
 // Batalha, Captura, Mapa e Safari fujão ocupam a tela inteira (classe .gfs no contêiner, body.gfull).
-const GFS_SEL = ['#battleview .bt', '#battleview .amenu', '#safariview .sf', '#townview .tw', '#fugaview .fg', '#fishview .fs', '#fotoview .ft'];
+const GFS_SEL = ['#battleview .bt', '#battleview .amenu', '#safariview .sf', '#townview .tw', '#fugaview .fg', '#fishview .fs', '#fotoview .ft', '#contestview .ct'];
 function gfsSync(){
   let on = null;
   for (const sel of GFS_SEL) {
@@ -132,7 +133,7 @@ function btUi(){
 // Dicas: os textos de ajuda saem da tela e ficam num balão que só abre no clique do "i".
 var Tips = (() => {
   const SEL = 'p.note:not(.keep), #hint, .gym-head > p, .mk-how';
-  const OWN = '.gym, .duel, .bt, .sf, .tw, .fg, .fs, .ft, .mk, .rank, .sec > div, main.wrap';
+  const OWN = '.gym, .duel, .bt, .sf, .tw, .fg, .fs, .ft, .ct, .mk, .rank, .sec > div, main.wrap';
   let pop = null, cur = null;
   const owner = el => el.closest(OWN) || el.parentElement;
   function scan(root){

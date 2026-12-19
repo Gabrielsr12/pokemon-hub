@@ -70,6 +70,8 @@ const Town = (() => {
     b('escola', 544, { go: 'jogo', name: 'ESCOLA', plate: ['?', '#8a5cc7'], face: 'teacher', lines: ['Bem-vindo à aula! Eu mostro a silhueta e você diz qual Pokémon é.'], ask: 'Começar o "Quem é esse Pokémon?"', yes: 'COMECAR' });
     tree('oak', 604);
     b('arena', 664, { go: 'batalha', name: 'ARENA', plate: ['VS', '#e0862f'], face: 'leaguestaff', lines: ['Eu sou o juiz da Arena. Aqui se joga a Batalha de cartas livre: 5 cartas contra a CPU.'], ask: 'Jogar uma partida livre?', yes: 'JOGAR' });
+    // v40: organizadora do Salão de Concursos
+    npc(1, 604, { face: 'beauty', lines: ['Bem-vindo ao SALÃO DE CONCURSOS da Vila Aurora!', 'Aqui o que conta não é a força: é o show! Beleza, Fofura, Coragem, Esperteza e Estilo.', 'Agrade os juízes e a plateia para ganhar a Fita. Cada fita abre um nível mais difícil.'], ask: 'Inscrever um Pokémon?', yes: 'INSCREVER', go: 'concurso' });
     npc(4, 726, { face: 'acetrainerf', lines: ['Aqui a gente desafia os times dos amigos!', 'O seu time de batalha também é o time que luta sozinho no JARDIM, lá no fim da rua.'], ask: 'Ir para a Batalha contra amigos?', go: 'amigos' });
     lamps.push(756);
     npc(5, 808, { face: 'blackbelt', lines: ['Já ouviu falar da TORRE DE BATALHA?', 'Você sobe andar por andar contra times da CPU com o seu time de batalha. A cada 10 andares vem um chefe.', 'Cada andar paga moedas e dá XP para o time. Quanto mais alto, mais forte!'], ask: 'Ir para a Torre?', yes: 'SUBIR', go: 'torre' });

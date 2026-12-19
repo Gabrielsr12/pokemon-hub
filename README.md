@@ -41,7 +41,7 @@ vercel.json        diz à Vercel para rodar o build e publicar a pasta public/
 
 Projeto: **pokehub** (`wandbntqhewnuotujfet`, região São Paulo).
 
-Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql`, `0012_avatar_treinador.sql`, `0013_liga_amigos.sql`, `0014_mapa_cidade.sql`, `0015_safari_fujao.sql`, `0016_captura_batalha.sql`, `0017_ranking_batalha.sql`, `0018_drop_brilhante_luxo.sql`, `0019_mapa_lateral_jardim.sql`, `0020_missoes_evolucao.sql`, `0021_torre_trocas.sql`, `0022_jardim_evento.sql`, `0023_metas_conquistas.sql`, `0024_torre_exige_liga.sql` `0025_login_passe_promocoes.sql` `0026_loja_pix_cosmeticos.sql` `0027_diamantes.sql`, `0028_evolucao_pedras_tms.sql`, `0029_pesca.sql`, `0030_parceiro.sql`, `0031_fotos.sql`, `0032_viloes.sql` e `0033_online.sql` (cole e clique em **Run**).
+Abra **SQL Editor** no painel do Supabase e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_pokehub.sql`, `0002_captura.sql`, `0003_chance_captura.sql`, `0004_30_pokebolas.sql`, `0005_itens_na_grama.sql`, `0006_pokemoedas_market.sql`, `0007_chave_login.sql`, `0008_bolsa_itens.sql`, `0009_ranking_correto.sql`, `0010_revisao_geral.sql`, `0011_ovo_ginasios.sql`, `0012_avatar_treinador.sql`, `0013_liga_amigos.sql`, `0014_mapa_cidade.sql`, `0015_safari_fujao.sql`, `0016_captura_batalha.sql`, `0017_ranking_batalha.sql`, `0018_drop_brilhante_luxo.sql`, `0019_mapa_lateral_jardim.sql`, `0020_missoes_evolucao.sql`, `0021_torre_trocas.sql`, `0022_jardim_evento.sql`, `0023_metas_conquistas.sql`, `0024_torre_exige_liga.sql` `0025_login_passe_promocoes.sql` `0026_loja_pix_cosmeticos.sql` `0027_diamantes.sql`, `0028_evolucao_pedras_tms.sql`, `0029_pesca.sql`, `0030_parceiro.sql`, `0031_fotos.sql`, `0032_viloes.sql`, `0033_online.sql`, `0034_fotos_perfil.sql` e `0035_concursos.sql` (cole e clique em **Run**).
 
 O 0002, o 0003 e o 0004 devem ser rodados uma vez só: o 0004 dá 15 bolas extras a quem já jogava, o 0002 dá erro se for rodado depois do 0005, e o 0003 recria uma versão antiga da Captura (o 0010 apaga essa versão se ela existir). Do 0005 em diante, todos podem ser rodados de novo sem problema.
 
@@ -455,3 +455,9 @@ No menu, cinco ícones flutuam do lado esquerdo (só no menu): **Diário**, **Pa
 - `public/js/online.js` chama `pokehub_presence_ping(perfil, chave, lugar)` ao abrir, a cada 60 s com a aba visível e ao mudar de tela; `pokehub_presence_bye` ao fechar a aba.
 - `pokehub_online()` (público) lista quem mandou sinal nos últimos 3 minutos, com apelido, avatar, título, lugar e se tem time de batalha (para o botão Desafiar).
 - A janela abre pelo botão Online do menu ou pelo endereço `#online`.
+
+## Concurso Pokémon (v40, 2026-12-19, migração 0035)
+
+- Tela `#concurso` (organizadora no mapa), código em `public/js/concurso.js` e `public/css/concurso.css`.
+- `pokehub_contest_start(perfil, chave, categoria, nível)` confere o limite de 6 por dia e se o nível está aberto; `pokehub_contest_end(perfil, chave, colocação)` exige 35 s de show, paga `[100,60,35,15][lugar] × [1;1,5;2;3][nível]` moedas via `pokehub_give` e soma uma fita em `pokehub_contest_ribbons` no 1º lugar. `pokehub_contest_state` devolve o dia e as fitas.
+- Sem servidor, o concurso funciona e as fitas ficam no navegador.
