@@ -41,18 +41,19 @@ const Rank = (() => {
       <div class="pkeyrow"><input id="pkey" type="password" maxlength="64" autocomplete="new-password" spellcheck="false" autocapitalize="off"><button type="button" class="btn" id="pshow" aria-pressed="false">Ver</button></div>
       <p class="phint" id="pkeyhint"></p>
     </div>
-    <div id="pavwrap"><div class="plabel">Escolha seu parceiro</div><div class="pav" id="pav"></div></div>
+    <div id="pavwrap"><div class="plabel">Foto de perfil</div><div class="pav" id="pav"></div></div>
     <div class="perr" id="perr" role="alert"></div>
     <div class="pact"><button class="btn" id="pcancel">Voltar</button><button class="btn primary" id="pok">Começar</button></div>
     <button type="button" class="plink" id="pswitch"></button>
     <button type="button" class="plink pout" id="pout">Sair desta conta neste navegador</button>
   </div>`;
   document.body.appendChild(modal);
-  let pick = AVATARS[0], after = null, editing = false, mode = 'new', outArmed = false;
+  let pick = AVATAR_PADRAO, after = null, editing = false, mode = 'new', outArmed = false;
   const saveMe = () => store.set('pokehub-profile', JSON.stringify(me));
   function drawAv(){
-    const btn = (a, label) => `<button class="${a === pick ? 'on' : ''}${isTrainerAv(a) ? ' tr' : ''}" type="button" data-av="${a}" aria-label="${esc(label)}" aria-pressed="${a === pick}">${avatarImg(a) || a}</button>`;
-    $('#pav').innerHTML = `<span class="pavh">POKEMON</span>` + AVATARS.map(a => btn(a, S.byId.get(a)?.[1] || '')).join('')
+    const btn = (a, label) => `<button class="${a === pick ? 'on' : ''}${isTrainerAv(a) ? ' tr' : ''}${isPhotoAv(a) ? ' pf' : ''}" type="button" data-av="${a}" aria-label="${esc(label)}" aria-pressed="${a === pick}">${avatarImg(a) || a}</button>`;
+    $('#pav').innerHTML = `<span class="pavh">FOTOS</span>` + PHOTO_AVATARS.map((t, i) => btn(3001 + i, t)).join('')
+      + `<span class="pavh">POKEMON</span>` + AVATARS.map(a => btn(a, S.byId.get(a)?.[1] || '')).join('')
       + `<span class="pavh">TREINADORES</span>` + TRAINER_AVATARS.map((t, i) => btn(2001 + i, 'Treinador ' + t)).join('');
   }
   $('#pav').addEventListener('click', e => { const b = e.target.closest('[data-av]'); if (b) { pick = +b.dataset.av; drawAv(); beep(990, .04); } });
@@ -65,7 +66,7 @@ const Rank = (() => {
     $('#pintro').textContent = !online ? 'Crie seu perfil. Nesta versão os recordes ficam só neste navegador; o ranking online funciona na versão publicada na Vercel.'
       : m === 'login' ? 'Digite o apelido e a chave de segurança da sua conta. Seus Pokémon, moedas e recordes vêm junto.'
       : m === 'new' ? 'Crie seu perfil para entrar no ranking. Com a chave de segurança você entra nesta conta em qualquer navegador.'
-      : 'Mude o apelido, o parceiro ou a chave de segurança.';
+      : 'Mude o apelido, a foto de perfil ou a chave de segurança.';
     $('#pkeywrap').hidden = !online;
     $('#pavwrap').hidden = m === 'login';
     $('#pswitch').hidden = !online || m === 'edit';
@@ -85,7 +86,7 @@ const Rank = (() => {
   function ask(next, edit = false, login = false){
     after = next;
     modeTo(edit ? 'edit' : login ? 'login' : 'new');
-    $('#pnick').value = me && edit ? me.nickname : ''; pick = me ? me.avatar : AVATARS[0];
+    $('#pnick').value = me && edit ? me.nickname : ''; pick = me ? me.avatar : AVATAR_PADRAO;
     drawAv(); modal.hidden = false; setTimeout(() => $('#pnick').focus(), 30);
   }
   function close(){ modal.hidden = true; after = null; }
@@ -145,7 +146,7 @@ const Rank = (() => {
       finish();
     } catch (err) {
       console.warn('perfil', err && err.message);
-      $('#perr').textContent = /sem troca de nome/.test(err.message || '') ? 'Trocar o apelido gasta 1 troca de nome. Você não tem nenhuma agora: compre na Loja (aba NOME). O avatar pode mudar à vontade.' : err.code === '23505' ? 'Esse apelido já está em uso. Se a conta é sua, toque em "Já tenho conta" abaixo.' : err.code === '23514' && isTrainerAv(pick) ? 'O servidor ainda não aceita avatares de treinador (falta rodar a migração 0012). Escolha um Pokémon por enquanto.' : 'Não foi possível salvar o perfil agora. Verifique a conexão e tente de novo.';
+      $('#perr').textContent = /sem troca de nome/.test(err.message || '') ? 'Trocar o apelido gasta 1 troca de nome. Você não tem nenhuma agora: compre na Loja (aba NOME). O avatar pode mudar à vontade.' : err.code === '23505' ? 'Esse apelido já está em uso. Se a conta é sua, toque em "Já tenho conta" abaixo.' : err.code === '23514' && isPhotoAv(pick) ? 'O servidor ainda não aceita as fotos de perfil (falta rodar a migração 0034). Escolha outro avatar por enquanto.' : err.code === '23514' && isTrainerAv(pick) ? 'O servidor ainda não aceita avatares de treinador (falta rodar a migração 0012). Escolha um Pokémon por enquanto.' : 'Não foi possível salvar o perfil agora. Verifique a conexão e tente de novo.';
     } finally { $('#pok').disabled = false; }
   });
   // perfis antigos: descobre se já têm chave (para o botão "Criar chave" aparecer)
@@ -214,6 +215,7 @@ const Rank = (() => {
     b.innerHTML = `<div class="pp-hero${myCos.card ? ' has-card' : ''}" style="${Cosm.card(myCos.card)}"><span class="pp-av">${Cosm.av(avatarImg(me.avatar) || '', myCos.frame)}</span><div><small>TREINADOR</small><h2>${Cosm.name(me.nickname, myCos.name_color, myCos.ribbon)}</h2>${me.title ? `<span class="pp-title">${esc(me.title)}</span>` : ''}
         <button class="btn${needKey ? ' primary' : ''}" id="pedit">${needKey ? 'Criar chave de segurança' : 'Editar perfil'}</button></div></div>
       <div class="pp-stats pp-top">${stat('<i class="coin" aria-hidden="true"></i><span class="coinval">...</span>', 'PokéMoedas')}<span id="pppvp">${stat('...', 'Pontos de batalha')}${stat('-', 'Posição')}${stat('-', 'Vitórias / derrotas')}</span></div>
+      ${sec('FOTO DE PERFIL', `<div class="pp-fotos" id="ppfotos" role="radiogroup" aria-label="Foto de perfil">${PHOTO_AVATARS.map((t, i) => { const a = 3001 + i, on = a === me.avatar; return `<button type="button" class="pp-foto${on ? ' on' : ''}" data-av="${a}" role="radio" aria-checked="${on}" title="${esc(t)}">${avatarImg(a)}</button>`; }).join('')}</div><p class="pp-fhint" id="ppfmsg">Toque numa foto para trocar. Pokémon e treinadores ficam em Editar perfil.</p>`)}
       ${sec(`INSÍGNIAS <span>${safe(() => Gym.count)}/8</span>`, `<div class="pp-badges">${badges}</div>`)}
       ${sec('LIGA POKÉMON', `<div class="pp-row"><span class="pp-cup">${CUP_ICO}</span><span>${titles ? `Campeão ${titles} ${titles > 1 ? 'vezes' : 'vez'}` : 'Ainda sem título. Vença os 8 ginásios para entrar na Liga.'}</span><button class="btn" id="pphall">Hall da Fama</button></div>`)}
       ${online && me.secret ? sec('MISSÕES E CONQUISTAS', `<div class="pp-row"><span class="pp-cup">★</span><span>Missões do dia e da semana, metas da Pokédex e títulos para usar no perfil.</span><button class="btn" id="ppmiss">Abrir</button></div>`) : ''}
@@ -221,6 +223,14 @@ const Rank = (() => {
       ${sec('RECORDES', `<div class="pp-stats">${stat(best('battle'), 'Batalha contra a CPU')}${stat(best('quiz'), 'Quem é? (sequência)')}${stat(best('fuga'), 'Safari fujão')}<span id="pptower">${stat('-', 'Torre (andares)')}</span></div>`)}`;
     $('#pedit').addEventListener('click', () => { closePanel(); ask(null, true); });
     $('#pphall').addEventListener('click', () => openPanel('hall'));
+    $('#ppfotos').addEventListener('click', async e => {
+      const t = e.target.closest('[data-av]'); if (!t || !me) return;
+      const av = +t.dataset.av, old = me.avatar; if (av === old) return;
+      beep(990, .04);
+      try { await setAvatar(av); }
+      catch (err) { me.avatar = old; const m = $('#ppfmsg'); if (m) m.textContent = err.code === '23514' ? 'O servidor ainda não aceita as fotos de perfil (falta a migração 0034).' : 'Não foi possível trocar a foto agora. Verifique a conexão.'; return; }
+      if (!panel.hidden && panelView === 'me') drawProfile();
+    });
     const pm = $('#ppmiss'); if (pm) pm.addEventListener('click', () => { closePanel(); location.hash = 'missoes'; });
     if (online && me.id) api(`pokehub_tower?select=best&profile_id=eq.${me.id}`).then(rows => { const t = $('#pptower'); if (t && rows && rows[0]) t.innerHTML = stat(rows[0].best, 'Torre (andares)'); }).catch(() => {});
     try { Market.paint(); } catch (e) {}
