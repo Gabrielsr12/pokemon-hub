@@ -89,6 +89,8 @@ const Town = (() => {
     npc(6, 1806, { face: 'fisherman', lines: ['Shhh... os Pokémon do lago se assustam fácil!', 'Segure para lançar, espere a boia afundar e puxe na hora. Depois, mantenha o Pokémon na faixa verde.', 'Com a Vara Boa e a Super Vara do Market, aparecem Pokémon maiores. Dizem que um Gyarados vermelho mora aqui...'], ask: 'Pescar no lago?', yes: 'PESCAR', go: 'pesca' });
     tree('oak', 1862);
     signs.push({ x: 1866, lines: ['ROTA 1 · GRAMA ALTA', 'Pokémon selvagens aparecem quando você anda pela grama. Lá no fim da rota fica o JARDIM.'] });
+    // v41: guarda do Reide da semana (chefe lendário compartilhado)
+    npc(2, 1904, { face: 'hiker', lines: ['Sentiu o chão tremer? Toda segunda aparece um POKÉMON LENDÁRIO perto da vila!', 'A vida dele é uma só para todos os treinadores: cada golpe seu ajuda a derrubar o chefe.', 'Você tem 3 ataques por dia. Quando ele cair, todo mundo que ajudou ganha o prêmio da semana!'], ask: 'Atacar o chefe da semana?', yes: 'ATACAR', go: 'reide' });
     npc(4, 1872, { face: 'picnicker', lines: ['Ande pela grama alta! Quando um Pokémon aparecer, você vai direto para a Captura.', 'Cada 25 passos no mapa contam 1 passo para o seu ovo (até 10 por dia).'] });
     for (const [k, x] of [['oak', 1930], ['autumn', 2010], ['blossom', 2090], ['oak', 2170]]) tree(k, x);
     for (const x of [1960, 2050, 2140, 2210]) bushes.push({ x, v: (x >> 3) % 2 });
