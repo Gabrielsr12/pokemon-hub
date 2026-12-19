@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v37 · 2026-12-19 · Treinadores online
+
+- **Lista de jogadores online** (pedido do Gabriel): botão **Online** na lateral do menu, com o número de treinadores jogando agora.
+- A lista mostra avatar, nome com cosméticos, título, **onde cada um está** (andando pelo mapa, pescando, na Torre, fotografando...) e há quanto tempo está online. Ela se atualiza sozinha a cada 30 segundos.
+- **Desafiar:** quem tem time de batalha registrado ganha o botão Desafiar, que abre o duelo contra o time dele.
+- O jogo avisa o servidor a cada minuto, só enquanto a aba está aberta e visível; ao fechar a aba, o treinador sai da lista.
+- Migração nova: `0033_online.sql` (e `supabase/desfazer/0033_online_desfazer.sql`). Arquivos novos: `js/online.js` e `css/online.css`.
+
 ## v36 · 2026-12-19 · Equipe Eclipse
 
 - **Trio de vilões no mapa (inspirado no anime):** Vera, Dante e o Purrloin falante Bigode aparecem em algum ponto da rua da vila com um saco de coisas roubadas. Chegue perto (aparece um "!") e fale com eles para batalhar.
