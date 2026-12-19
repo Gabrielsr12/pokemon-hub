@@ -9,6 +9,15 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v38 · 2026-12-19 · Vitrine alinhada
+
+- **Market:** todos os itens (bolas, doce, berries, poções, pedras, MTs e varas) agora aparecem do mesmo tamanho. O site corta a sobra transparente em volta de cada sprite antes de mostrar, então a Poké Bola não fica mais minúscula ao lado da berry.
+- Cartões da mesma fileira com a mesma altura; preço, quantidade e botão de comprar sempre alinhados no pé do cartão. Os botões de quantidade não saem mais do cartão nos Itens de Batalha, e "Comprar por 150" não quebra linha.
+- MTs: o tipo do golpe virou uma etiqueta própria em cima da descrição.
+- No celular, o Market mostra 2 itens por fileira (a página ficou cerca de 25% menor) e a faixa da Loja de Luxo foi reorganizada.
+- **Loja de Luxo:** as skins aparecem todas do mesmo tamanho (o Pikachu de boné era metade do Furfrou, e os Pikachu cosplay eram minúsculos). As faixas também ficaram do mesmo tamanho, e o diamante do preço alinhou com o texto do botão.
+- Sem migração. Arquivo novo: `css/vitrine.css`; o corte dos sprites fica em `js/core.js` (SprTrim).
+
 ## v37 · 2026-12-19 · Treinadores online
 
 - **Lista de jogadores online** (pedido do Gabriel): botão **Online** na lateral do menu, com o número de treinadores jogando agora.
