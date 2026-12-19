@@ -103,6 +103,7 @@ function route(){
   if (h === 'bolsa') { setMode('bag'); return; }
   if (h === 'fuga') { setMode('fuga'); return; }
   if (h === 'pesca') { setMode('fish'); return; }
+  if (h === 'fotos') { setMode('photo'); return; }
   const m = /^p(\d+)$/.exec(h);
   if (m && S.byId.has(+m[1])) { setMode('dex'); showDetail(+m[1]); } else if (h === 'dex') { setMode('dex'); closeDetail(true); } else { setMode('hub'); }
 }
