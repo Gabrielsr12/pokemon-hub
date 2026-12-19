@@ -47,6 +47,7 @@
 <link rel="stylesheet" href="css/online.css">
 <link rel="stylesheet" href="css/avatares.css">
 <link rel="stylesheet" href="css/concurso.css">
+<link rel="stylesheet" href="css/reide.css">
 </head>
 <body>
 
@@ -539,6 +540,19 @@
   </div>
 </main>
 
+<main class="wrap" id="raidview" hidden>
+  <div class="rd">
+    <div class="rd-top gtop" data-tip-anchor>
+      <button class="gback" aria-label="Sair"><span aria-hidden="true">←</span> Sair</button>
+      <span class="rd-day" id="rdday">HOJE 0/3</span>
+      <span class="rd-week" id="rdweek"></span>
+    </div>
+    <div class="rd-body" id="rdbody"></div>
+    <div class="rd-msg" id="rdmsg" aria-live="polite"></div>
+    <p class="note">Toda segunda-feira um <b>Pokémon lendário</b> aparece perto da vila. A vida dele é <b>a mesma para todos os treinadores</b>: cada ataque de cada jogador tira um pedaço. Você tem <b>3 ataques por dia</b>. Monte uma equipe de <b>3 Pokémon do PC</b> e toque num deles para atacar: tipo forte contra o chefe dá mais dano (as etiquetas ×2 e ×0,5 mostram isso), e Ataque, Ataque Especial e nível também ajudam. O chefe revida no Pokémon que acabou de atacar: quem resiste ao tipo dele aguenta mais. A cada 3 golpes ele <b>carrega um ataque forte</b>: um golpe super eficaz quebra a carga. A cada 3 ataques seus, a barra <b>Max</b> enche e o próximo golpe vale o dobro. São até 8 golpes por ataque (máximo de 3.000 de dano). Cada ataque paga 1 PokéMoeda a cada 50 de dano (até 60) e o golpe final vale +100. Quando o chefe cair, todo mundo que ajudou ganha o <b>prêmio da semana</b>: 250 PokéMoedas e 2 Ultra Balls, e mais 1 Diamante para quem causou 5.000 de dano ou mais.</p>
+  </div>
+</main>
+
 <main class="wrap" id="eggview" hidden>
   <div class="eg">
     <div class="eg-stage" id="egstage">
@@ -685,6 +699,7 @@
 <script src="js/viloes.js"></script>
 <script src="js/online.js"></script>
 <script src="js/concurso.js"></script>
+<script src="js/reide.js"></script>
 <script src="js/missoes.js"></script>
 <script src="js/trocas.js"></script>
 <script src="js/disco-duelo.js"></script>

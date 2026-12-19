@@ -9,6 +9,16 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v41 · 2026-12-19 · Reide da semana
+
+- **Reide da semana** (`#reide`): toda segunda-feira aparece um Pokémon lendário perto da vila, com **uma vida só para todos os treinadores**. Fale com o guarda do reide na Rota 1, logo depois do lago.
+- Monte uma equipe de 3 Pokémon do PC (os melhores contra o chefe aparecem primeiro, com etiqueta ×2 para tipo forte) e ataque: até 8 golpes por ataque, 3 ataques por dia, no máximo 3.000 de dano por ataque.
+- O chefe revida no Pokémon que atacou e, a cada 3 golpes, carrega um ataque forte que um golpe super eficaz quebra. A barra **Max** enche a cada 3 golpes e dobra o próximo.
+- Cada ataque paga 1 PokéMoeda a cada 50 de dano (até 60); o golpe final vale +100. Placar "Quem mais ajudou" com os 5 que mais causaram dano.
+- Quando o chefe cai, todo mundo que ajudou pega o **prêmio da semana**: 250 PokéMoedas e 2 Ultra Balls, e +1 Diamante para quem causou 5.000 ou mais.
+- O primeiro chefe (Articuno) chegou no sábado, então vem com menos vida (15.000). A partir de segunda são 50.000.
+- Migração `0036_reide.sql` (desfazer: `supabase/desfazer/0036_reide_desfazer.sql`).
+
 ## v40 · 2026-12-19 · Concurso Pokémon
 
 - **Concurso Pokémon** (`#concurso`): fale com a organizadora no começo da cidade e inscreva um Pokémon do PC. Inspirado nos Concursos dos jogos e do anime, com regras próprias.
