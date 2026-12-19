@@ -131,6 +131,22 @@ const PHOTO_AVATARS = ['Garoto de boné azul', 'Garota de boné rosa', 'Mestre v
 const AVATAR_PADRAO = 3001;
 const isPhotoAv = a => a >= 3001 && a < 3001 + PHOTO_AVATARS.length;
 const photoId = a => 'avatar_' + String(a - 3000).padStart(2, '0');
+// v42: os mesmos personagens também têm corpo inteiro (assets/avatares/corpo), rosto para diálogos (assets/avatares/rosto)
+// e personagem do mapa (assets/avatares/mapa.png, formato LPC: 3 linhas por personagem x 9 quadros 32x32). scripts/personagens.py
+const avatarArt = (a, kind) => isPhotoAv(a) ? `assets/avatares/${kind}/${photoId(a)}.webp` : '';
+const AV_MAP = { img: null, want: false };
+function avatarSheet(a){   // { img, k } para desenhar o personagem do avatar no canvas, ou null (avatar Pokémon/treinador antigo)
+  if (!isPhotoAv(a)) return null;
+  if (!AV_MAP.want) { AV_MAP.want = true; const im = new Image(); im.onload = () => { AV_MAP.img = im; }; im.src = 'assets/avatares/mapa.png'; }
+  return AV_MAP.img ? { img: AV_MAP.img, k: a - 3001 } : null;
+}
+// corpo inteiro (entrada da batalha, perfil) e rosto (diálogos); para avatares antigos cai no avatarImg de sempre
+function avatarBody(a, cls = '', alt = ''){
+  return isPhotoAv(a) ? `<img class="avbody${cls ? ' ' + cls : ''}" src="${avatarArt(a, 'corpo')}" alt="${alt || PHOTO_AVATARS[a - 3001]}" draggable="false">` : avatarImg(a, cls, alt);
+}
+function avatarFace(a, cls = '', alt = ''){
+  return isPhotoAv(a) ? `<img class="avface${cls ? ' ' + cls : ''}" src="${avatarArt(a, 'rosto')}" alt="${alt || PHOTO_AVATARS[a - 3001]}" draggable="false">` : avatarImg(a, cls, alt);
+}
 // HTML do avatar (foto de perfil, Pokémon do pacote local ou treinador do Showdown)
 function avatarImg(a, cls = '', alt = ''){
   if (isPhotoAv(a)) return `<img class="avpf${cls ? ' ' + cls : ''}" src="assets/avatares/${photoId(a)}.webp" alt="${alt || PHOTO_AVATARS[a - 3001]}" data-avatar="${photoId(a)}" draggable="false">`;

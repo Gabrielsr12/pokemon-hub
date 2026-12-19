@@ -12,7 +12,7 @@ const foe = () => B.gym ? `Líder ${GYMS[B.gym - 1].leader}` : B.league ? League
 const foeShort = () => B.gym ? GYMS[B.gym - 1].leader : B.league ? LEAGUE[B.league.stage - 1].name : B.duel ? B.duel.nickname : B.tower ? Tower.foeName().split(' ').pop() : B.vil ? 'Eclipse' : B.foeT ? B.foeT.name.split(' ').pop() : 'CPU';
 const foeSpr = () => B.gym ? GYMS[B.gym - 1].spr : B.league ? LEAGUE[B.league.stage - 1].spr : B.tower ? Tower.foeSprite() : B.vil ? Vil.foeSprite() : B.foeT ? B.foeT.spr : 'unknown';
 // imagem do oponente: sprite de treinador, ou o avatar do amigo no duelo
-const foeImg = cls => B.duel ? (avatarImg(B.duel.avatar, cls) || SPR.trainerImg('unknown', { cls })) : SPR.trainerImg(foeSpr(), { cls });
+const foeImg = cls => B.duel ? ((cls === 'itr' ? avatarBody(B.duel.avatar, cls) : avatarImg(B.duel.avatar, cls)) || SPR.trainerImg('unknown', { cls })) : SPR.trainerImg(foeSpr(), { cls });
 const whenIdle = async () => { while (B.busy) await new Promise(r => setTimeout(r, 120)); };
 let backP = null;
 const getBack = () => backP || (backP = lazy('data/back.json').catch(() => ({})));
@@ -272,7 +272,7 @@ async function newMatch(){
   B.you = you; B.cpu = cpu; B.back = back;
   if (g) Gym.serverStart(B.gym); else if (L) League.stageStart(); else if (D) Duel.stageStart(); else if (TW) Tower.stageStart(); else if (!VL) Market.battleStart();
   say(g ? `Ginásio ${B.gym}: o ${foe()} quer batalhar!` : L ? `${foe()} quer batalhar!` : D ? `Duelo: ${D.nickname} quer batalhar!` : TW ? `Torre, andar ${TW.floor}: ${foe()} quer batalhar!` : VL ? `A ${foe()} quer batalhar! (round ${VL.round} de 3)` : 'Uma batalha vai começar!');
-  if (!reduced) await FX.intro({ cpu: foeImg('itr'), cpuName: g ? g.leader : L ? `${L.title} ${L.name}` : D ? D.nickname : TW || VL ? foe() : B.foeT.name, you: Rank.me ? avatarImg(Rank.me.avatar, 'itr') : '', youName: Rank.me ? Rank.me.nickname : 'Você' });
+  if (!reduced) await FX.intro({ cpu: foeImg('itr'), cpuName: g ? g.leader : L ? `${L.title} ${L.name}` : D ? D.nickname : TW || VL ? foe() : B.foeT.name, you: Rank.me ? avatarBody(Rank.me.avatar, 'itr') : '', youName: Rank.me ? Rank.me.nickname : 'Você' });
   if (stale()) return;
   B.ac = B.cpu[Math.floor(Math.random() * B.cpu.length)]; say(`${foe()} mandou ${B.ac.name}!`); await sendOut('cpu', B.ac);
   if (stale()) return;
