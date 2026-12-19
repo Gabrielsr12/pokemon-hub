@@ -172,6 +172,9 @@ const Town = (() => {
     l.drawImage(IMG.lpc, col * LPC_C, (k * 3 + row) * LPC_C, LPC_C, LPC_C, Math.round(x) - 16, Math.round(y) - LPC_FOOT, LPC_C, LPC_C);
   }
   function drawPlayer(l, x, y, dir, fr){
+    const av = Rank.me && avatarSheet(Rank.me.avatar);   // v42: personagem da foto de perfil (avatar_01 a avatar_10)
+    if (av) { const row = dir === 2 ? 1 : dir === 3 ? 2 : 0, col = fr < 0 ? 0 : 1 + fr % 8;
+      return l.drawImage(av.img, col * LPC_C, (av.k * 3 + row) * LPC_C, LPC_C, LPC_C, Math.round(x) - 16, Math.round(y) - LPC_FOOT, LPC_C, LPC_C); }
     if (IMG.lpc) return drawLpc(l, T.skin, x, y, dir === 2 ? 1 : dir === 3 ? 2 : 0, fr < 0 ? 0 : 1 + fr % 8);
     fr = fr < 0 ? fr : fr % 4;
     const row = dir === 2 ? 1 : dir === 3 ? 2 : dir === 1 ? 3 : 0, col = fr < 0 ? 0 : 1 + fr;
@@ -324,7 +327,7 @@ const Town = (() => {
     // v34: parceiro (atrás do treinador; some dentro do Jardim)
     if (typeof Partner !== 'undefined' && !G.inside) Partner.draw(l, cx, BY, wt);
     // treinador
-    const fr = T.moving ? Math.floor(T.dist / (IMG.lpc ? 4.5 : 7)) % 8 : -1;
+    const fr = T.moving ? Math.floor(T.dist / (IMG.lpc || AV_MAP.img ? 4.5 : 7)) % 8 : -1;
     shadow(l, T.x - cx, BY);
     drawPlayer(l, Math.round(T.x - cx), BY - (T.throwT && t - T.throwT < 260 ? 1 : 0), G.inside && !T.moving && G.running ? 3 : T.dir, fr);
     // grama alta da frente (esconde as pernas)
@@ -565,11 +568,13 @@ const Town = (() => {
     const d = T.dlg; if (!d) { showMsg(null); return; }
     const last = d.i === d.lines.length - 1;
     if (last && d.ask) { const m = $('#twmsg'); m.hidden = false; m.classList.toggle('has-face', !!d.face);
-      m.innerHTML = `${faceImg(d.face)}${esc(d.lines[d.i])}<span class="tw-ask"><button data-yes="1" class="${d.sel === 0 ? 'on' : ''}">▶ ${esc(d.ask.yes || 'SIM')}</button><button data-yes="0" class="${d.sel === 1 ? 'on' : ''}">▶ ${esc(d.ask.no || 'NAO')}</button></span>`; return; }
+      m.classList.toggle('has-me', !!meFace()); m.innerHTML = `${faceImg(d.face)}${meFace()}${esc(d.lines[d.i])}<span class="tw-ask"><button data-yes="1" class="${d.sel === 0 ? 'on' : ''}">▶ ${esc(d.ask.yes || 'SIM')}</button><button data-yes="0" class="${d.sel === 1 ? 'on' : ''}">▶ ${esc(d.ask.no || 'NAO')}</button></span>`; return; }
     showMsg(d.lines[d.i], !last, d.face);
   }
   const faceImg = f => f && SPR.trainerImg ? `<span class="tw-face">${SPR.trainerImg(f)}</span>` : '';
-  function showMsg(txt, more, face){ const m = $('#twmsg'); m.hidden = !txt; m.classList.toggle('has-face', !!(txt && face)); if (txt) m.innerHTML = `${txt && face ? faceImg(face) : ''}${esc(txt)}${more ? ' <b class="tw-more">▼</b>' : ''}`; }
+  // v42: rosto do seu personagem à direita quando o diálogo pede a sua resposta
+  const meFace = () => Rank.me && isPhotoAv(Rank.me.avatar) ? `<span class="tw-face tw-me">${avatarFace(Rank.me.avatar, '', Rank.me.nickname || '')}</span>` : '';
+  function showMsg(txt, more, face){ const m = $('#twmsg'); m.hidden = !txt; m.classList.toggle('has-face', !!(txt && face)); m.classList.remove('has-me'); if (txt) m.innerHTML = `${txt && face ? faceImg(face) : ''}${esc(txt)}${more ? ' <b class="tw-more">▼</b>' : ''}`; }
   function next(yes){
     const d = T.dlg; if (!d) return;
     const last = d.i === d.lines.length - 1;
@@ -1028,7 +1033,12 @@ const Town = (() => {
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) bb.addEventListener(ev, () => { T.run = false; bb.classList.remove('on'); });
   $('#twmsg').addEventListener('click', e => { const b = e.target.closest('[data-yes]'); if (b) { next(b.dataset.yes === '1'); return; } if (T.dlg) next(); });
   $('#twcv').addEventListener('click', () => { if (T.dlg && !T.dlg.ask) next(); });
-  $('#twskin').addEventListener('click', () => { T.skin = (T.skin + 1) % SKINS; Music.blip(880, .05); save(); });
+  // Trocar visual: com foto de perfil, passa para o próximo personagem (e a foto do perfil acompanha); senão, os visuais LPC antigos
+  $('#twskin').addEventListener('click', async () => {
+    const me = Rank.me;
+    if (me && isPhotoAv(me.avatar)) { const nx = 3001 + (me.avatar - 3001 + 1) % PHOTO_AVATARS.length; Music.blip(880, .05); try { await Rank.setAvatar(nx); } catch (e) { console.warn('mapa', e.message); } return; }
+    T.skin = (T.skin + 1) % SKINS; Music.blip(880, .05); save();
+  });
   $('#twhelp').addEventListener('click', intro);
   // céu do mapa: automático (relógio) ou fixo em dia, tarde ou noite; vale para o mundo todo (World.env)
   const SKY_OPT = ['auto', 'dia', 'tarde', 'noite'], SKY_TXT = { auto: 'automático', dia: 'dia', tarde: 'tarde', noite: 'noite' };
