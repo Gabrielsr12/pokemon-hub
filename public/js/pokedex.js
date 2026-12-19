@@ -109,6 +109,7 @@ function route(){
   if (h === 'concurso') { setMode('contest'); return; }
   if (h === 'reide') { setMode('raid'); return; }
   if (h === 'escavacao') { setMode('dig'); return; }
+  if (h === 'creche') { setMode('daycare'); return; }
   const m = /^p(\d+)$/.exec(h);
   if (m && S.byId.has(+m[1])) { setMode('dex'); showDetail(+m[1]); } else if (h === 'dex') { setMode('dex'); closeDetail(true); } else { setMode('hub'); }
 }
