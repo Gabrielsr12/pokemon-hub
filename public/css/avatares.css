@@ -1,0 +1,34 @@
+/* ===== v39 (2026-12-19): fotos de perfil do jogador (avatar_01 a avatar_10) =====
+   A arte vem sem o anel amarelo da folha original; o círculo é sempre o do jogo.
+   Em todo lugar onde um avatar aparece, a foto preenche o espaço e fica redonda. */
+img.avpf{display:block;aspect-ratio:1;border-radius:50%;object-fit:cover;image-rendering:auto;background:#16275a;
+  box-shadow:0 0 0 2px rgba(255,255,255,.14);-webkit-user-drag:none;user-select:none}
+.hb-me img.avpf{width:100%;height:100%;box-shadow:none}
+.pp-av img.avpf{width:100%;height:100%;box-shadow:none}
+.rk-you img.avpf{width:48px;height:48px}
+.rk-you .cfr img.avpf{width:42px;height:42px}   /* com moldura: cabe na coluna de 48px sem virar oval */
+.rlist img.avpf{width:40px;height:40px}
+.du-who img.avpf,.on-av img.avpf{object-fit:cover}
+.tr-person img.avpf{width:34px;height:34px}
+.gme img.avpf{border:2px solid #ffd34d}
+.dd-av img.avpf{width:100%;height:100%;box-shadow:none}
+.ibar img.itr.avpf{object-fit:cover;image-rendering:auto;border-radius:50%;border:3px solid #fff}
+/* molduras da Loja (Cosm.av) em volta de uma foto: a foto continua redonda dentro do anel */
+.cfr img.avpf{border-radius:50%}
+
+/* escolha no modal (Editar perfil / Novo treinador): fotos em círculo, um pouco maiores */
+.pav button.pf{border-radius:50%;padding:0;overflow:hidden;background:#16275a}
+.pav button.pf img.avpf{width:100%;height:100%;max-width:none;max-height:none;box-shadow:none}
+.pav button.pf.on{box-shadow:0 0 0 3px #ffd34d,2px 2px 0 3px #d6312b}
+
+/* troca rápida no painel do perfil */
+.pp-fotos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:420px}
+.pp-foto{aspect-ratio:1;padding:0;border-radius:50%;border:3px solid #2f4486;background:#16275a;cursor:pointer;overflow:hidden;
+  display:grid;place-items:center;transition:transform .12s,border-color .12s}
+.pp-foto img.avpf{width:100%;height:100%;box-shadow:none}
+.pp-foto:hover{border-color:#93a9da;transform:translateY(-2px)}
+.pp-foto.on{border-color:#ffd34d;box-shadow:0 0 0 2px #ffd34d55}
+.pp-foto:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.pp-fhint{margin:.6em 0 0;font-size:13px;opacity:.8}
+@media (max-width:420px){.pp-fotos{gap:7px}}
+@media (max-width:620px){.rk-you .cfr img.avpf{width:34px;height:34px}.rk-you img.avpf{width:40px;height:40px}}

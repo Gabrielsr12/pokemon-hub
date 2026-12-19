@@ -123,8 +123,17 @@ const TRAINER_AVATARS = ['red', 'blue', 'ethan', 'lyra', 'lucas', 'dawn', 'hilbe
   'elesa', 'skyla', 'raihan', 'wally', 'lillie', 'gladion', 'kieran', 'yellow', 'archie-usum', 'giovanni'];
 document.querySelectorAll('[data-spr]').forEach(e => { e.innerHTML = SPR.ballImg(e.dataset.spr); });
 const isTrainerAv = a => a >= 2001 && a < 2001 + TRAINER_AVATARS.length;
-// HTML do avatar (Pokémon do pacote local ou treinador do Showdown)
+// v39: fotos de perfil do jogador (retratos em public/assets/avatares/avatar_NN.webp, sem o anel amarelo da arte;
+// o círculo é do jogo, CSS img.avpf). O perfil guarda 3000 + número (avatar_01 = 3001, o PADRÃO de quem é novo).
+// Para acrescentar: scripts/recortar-avatares.py e um nome no FIM desta lista (NÃO mudar a ordem).
+const PHOTO_AVATARS = ['Garoto de boné azul', 'Garota de boné rosa', 'Mestre veterano', 'Agente de óculos escuros', 'Nadador',
+  'Garota de cabelo roxo', 'Pescador', 'Cientista', 'Executivo', 'Garoto de boné vermelho'];
+const AVATAR_PADRAO = 3001;
+const isPhotoAv = a => a >= 3001 && a < 3001 + PHOTO_AVATARS.length;
+const photoId = a => 'avatar_' + String(a - 3000).padStart(2, '0');
+// HTML do avatar (foto de perfil, Pokémon do pacote local ou treinador do Showdown)
 function avatarImg(a, cls = '', alt = ''){
+  if (isPhotoAv(a)) return `<img class="avpf${cls ? ' ' + cls : ''}" src="assets/avatares/${photoId(a)}.webp" alt="${alt || PHOTO_AVATARS[a - 3001]}" data-avatar="${photoId(a)}" draggable="false">`;
   if (isTrainerAv(a)) return SPR.trainerImg(TRAINER_AVATARS[a - 2001], { cls: 'avtr' + (cls ? ' ' + cls : ''), alt });
   return S.front[a] ? `<img${cls ? ` class="${cls}"` : ''} src="${S.front[a]}" alt="${alt}">` : '';
 }
