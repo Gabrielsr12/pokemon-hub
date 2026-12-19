@@ -1,0 +1,73 @@
+/* ===== v38 (2026-12-19): vitrine alinhada no Market e na Loja de Luxo =====
+   Todos os itens ocupam o mesmo quadro de arte, os cartões da mesma fileira têm a mesma altura
+   e preço, quantidade e botão ficam sempre alinhados no pé do cartão. */
+
+/* ---- Market: prateleiras */
+.mk-shelf,.mk-shelf.items,.ev-shelf{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.mk-item{gap:6px;padding:12px 10px}
+.mk-item h3{margin:2px 0 0;min-height:1.5em}
+.mk-item p{flex:1 1 auto;min-height:0;font-size:13px;display:flex;flex-direction:column;justify-content:flex-start}
+.ev-item p{display:block}
+.mk-item .mk-price{margin-top:4px}
+
+/* quadro de arte igual para bola, doce, berry, poção, pedra, MT e vara */
+.mk-item .ball,.mk-item .mk-ico{width:64px;height:64px;flex:none;display:grid;place-items:center;position:relative}
+.mk-item .ball:not(.has-spr){width:44px;height:44px;margin:10px}
+.mk-item .ball.has-spr .bspr,.mk-item .mk-ico img.spr,.mk-item .mk-ico img,.ev-ico img{position:static;inset:auto;width:100%;height:100%;transform:none;object-fit:contain;image-rendering:pixelated}
+/* enquanto o corte não termina, o sprite cru (com sobra) aparece um pouco maior para não "pular" muito */
+.mk-item .mk-ico img:not(.trim),.mk-item .ball .bspr:not(.trim){transform:scale(1.35)}
+.mk-item .mk-ico svg{width:56px;height:56px}
+.mk-item .mk-ico.mk-candy svg{width:60px;height:60px}
+
+/* quantidade e botão cabem no cartão estreito */
+.mk-qty{gap:4px;justify-content:center;width:100%}
+.mk-qty button{width:30px;height:30px;font-size:14px}
+.mk-qty .n{min-width:28px;font-size:18px;text-align:center}
+.mk-qty .max{width:auto;padding:0 6px}
+.mk-buy{white-space:nowrap;padding-left:6px;padding-right:6px;font-size:12px}
+.mk-buy .coin,.mk-price .coin{flex:none}
+
+@media (max-width:760px){
+  /* celular: duas colunas, cartão em pé igual ao do PC (antes era um cartão por linha e a página ficava enorme) */
+  .mk-shelf,.mk-shelf.items,.ev-shelf,#mkstones{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-left:10px;padding-right:10px}
+  .mk-item{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 8px}
+  .mk-item .ball,.mk-item .mk-ico{grid-row:auto;align-self:center}
+  .mk-item p{font-size:12px}
+  .mk-item .mk-buy{width:100%}
+  .ev-item p .type{margin:0 auto 4px}
+  /* faixa da Loja de Luxo: título e saldo em cima, texto embaixo */
+  .mk .lx-banner{flex-wrap:wrap;gap:8px 10px;padding:10px 12px}
+  .mk .lx-banner>span:not(.lx-crown){order:5;flex:1 1 100%;font-size:13px}
+  .mk .lx-banner b{flex:1}
+}
+@media (max-width:360px){.mk-qty .max{display:none}}
+
+/* ---- Loja de Luxo: skins todas do mesmo tamanho */
+.lj-pic{height:112px;flex:none}
+.lj-pic .lx-spr,.lj-pic img{width:96px;height:96px;max-width:none;max-height:none;object-fit:contain;image-rendering:pixelated;animation:hfloat 3.2s ease-in-out infinite}
+.lj-card{gap:6px}
+.lj-card h4{min-height:1.5em;font-weight:800}
+.lj-card p{min-height:2.8em}
+.lj-card .lj-get{flex:1 1 auto;display:flex;align-items:flex-end;justify-content:center}
+.lj-card .btn{margin-top:auto}
+/* preço no botão: diamante e número na mesma linha do texto */
+.lj-buy,.lj-card .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.lj-buy .gemv{gap:3px;line-height:1}
+.lj-buy .gem,.btn .gem{vertical-align:0}
+/* visual: prévias com a mesma altura para os botões ficarem na mesma linha */
+.lj-prev{min-height:80px}
+.lj-grid.small .lj-card h4{flex:1 1 auto}
+@media (max-width:560px){
+  .lj-pic{height:96px}
+  .lj-pic .lx-spr,.lj-pic img{width:84px;height:84px}
+  .lj-card p{min-height:0}
+}
+@media (prefers-reduced-motion:reduce){.lj-pic .lx-spr,.lj-pic img{animation:none!important}}
+/* MTs: o tipo do golpe vira uma etiqueta própria em cima do texto */
+.ev-item p .type{display:flex;width:fit-content;margin:0 auto 4px}
+.mk-item .mk-ico.mk-candy svg{width:64px;height:64px}
+.lj-pic{overflow:hidden}
+.lj-pic img.pad96{scale:1.9}
+/* faixas: cortadas como os itens do Market, todas com a mesma altura */
+.lj-prev .lj-rib{width:56px;height:56px;object-fit:contain}
+.lj-prev .lj-rib:not(.trim){scale:1.2}

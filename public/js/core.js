@@ -71,6 +71,47 @@ const SPR = (() => {
   function clearBg(el){ if (!el) return; delete el.dataset.bg; el.style.removeProperty('--scene'); el.classList.remove('has-scene', 'own-scene'); }
   return { img, fail, fb, item, badge, typeIco, trainer, trainerImg, ballImg, bg, setBg, clearBg, TR_FB };
 })();
+// v38: vitrine do Market. Os sprites de item da PokeAPI vêm num quadro de 30x30 com sobra variável em volta
+// (a bola ocupa metade, a berry quase tudo). Aqui cortamos a sobra para todos ocuparem o mesmo espaço no cartão.
+const SprTrim = (() => {
+  const done = new Map();   // src original -> imagem cortada (data URL) ou '' quando não dá para cortar
+  function cut(src){
+    if (done.has(src)) return Promise.resolve(done.get(src));
+    return new Promise(res => {
+      const im = new Image(); im.crossOrigin = 'anonymous';
+      im.onload = () => {
+        let out = '';
+        try {
+          const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h;
+          const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, w, h).data;
+          let x0 = w, y0 = h, x1 = -1, y1 = -1;
+          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+          if (x1 >= 0 && (x1 - x0 + 1 < w || y1 - y0 + 1 < h)) {
+            const cw = x1 - x0 + 1, ch = y1 - y0 + 1, s = Math.max(cw, ch), k = document.createElement('canvas'); k.width = k.height = s;   // quadrado, sprite no centro
+            k.getContext('2d').drawImage(c, x0, y0, cw, ch, Math.floor((s - cw) / 2), Math.floor((s - ch) / 2), cw, ch); out = k.toDataURL();
+          }
+        } catch (e) { out = ''; }
+        done.set(src, out); res(out);
+      };
+      im.onerror = () => { done.set(src, ''); res(''); };
+      im.src = src;
+    });
+  }
+  function fit(el){
+    if (!el || el.dataset.trim || !el.src || el.src.startsWith('data:')) return;
+    el.dataset.trim = '1';
+    cut(el.src).then(u => { if (u && el.isConnected) { el.src = u; el.classList.add('trim'); } });
+  }
+  // qualquer <img> que carregar dentro de um cartão do Market é cortado
+  // Loja de Luxo: a skin animada (GIF) já vem justa; quando ela não existe e entra a imagem parada de 96x96
+  // (com muita sobra em volta), ela ganha zoom para ficar do mesmo tamanho das outras
+  document.addEventListener('load', e => {
+    const t = e.target; if (!t || t.tagName !== 'IMG' || !t.closest) return;
+    if (t.closest('.mk-item') || t.classList.contains('lj-rib')) fit(t);
+    else if (t.closest('.lj-pic')) t.classList.toggle('pad96', /\.png($|\?)/.test(t.src) && t.naturalWidth === 96 && t.naturalHeight === 96);
+  }, true);
+  return { fit, cut };
+})();
 window.SPR = SPR; // os onerror inline dos <img> procuram SPR no escopo global
 // avatares de treinador: perfil guarda 2001 + posição nesta lista (NÃO mudar a ordem; só acrescentar no fim)
 const TRAINER_AVATARS = ['red', 'blue', 'ethan', 'lyra', 'lucas', 'dawn', 'hilbert', 'hilda', 'nate', 'rosa', 'cheren', 'bianca',
