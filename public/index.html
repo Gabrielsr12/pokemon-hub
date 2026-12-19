@@ -41,6 +41,7 @@
 <link rel="stylesheet" href="css/passe.css">
 <link rel="stylesheet" href="css/loja.css">
 <link rel="stylesheet" href="css/evolucao-itens.css">
+<link rel="stylesheet" href="css/pesca.css">
 </head>
 <body>
 
@@ -166,6 +167,14 @@
         <rect x="19" y="15" width="2" height="7" fill="#6cc35a"/><rect x="24" y="13" width="2" height="9" fill="#6cc35a"/><rect x="28" y="16" width="2" height="6" fill="#6cc35a"/>
         <rect x="1" y="24" width="30" height="1" fill="#2c6b2a"/><rect x="1" y="28" width="30" height="1" fill="#2c6b2a"/>
       </svg></span><span class="lbl">Captura</span></button>
+    <button class="mitem hb-game" data-go="pesca" type="button" aria-label="Pesca: Lago da vila"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" fill="#1a1a1a"/><rect x="2" y="2" width="28" height="15" fill="#8fd0f5"/><rect x="2" y="17" width="28" height="13" fill="#2a74c8"/>
+        <rect x="4" y="21" width="6" height="1" fill="#bfe6ff"/><rect x="18" y="26" width="8" height="1" fill="#bfe6ff"/><rect x="2" y="15" width="11" height="3" fill="#8a5a34"/><rect x="4" y="18" width="2" height="6" fill="#4a2f1c"/>
+        <rect x="9" y="5" width="2" height="2" fill="#7a4a22"/><rect x="11" y="4" width="2" height="2" fill="#7a4a22"/><rect x="7" y="7" width="2" height="2" fill="#7a4a22"/><rect x="5" y="9" width="2" height="2" fill="#7a4a22"/>
+        <rect x="13" y="4" width="1" height="1" fill="#fff"/><rect x="14" y="5" width="1" height="3" fill="#fff"/><rect x="15" y="8" width="1" height="4" fill="#fff"/><rect x="16" y="12" width="1" height="4" fill="#fff"/>
+        <rect x="15" y="15" width="4" height="2" fill="#ef4a3f"/><rect x="15" y="17" width="4" height="1" fill="#fff"/>
+        <rect x="20" y="21" width="7" height="4" fill="#f08a3c"/><rect x="18" y="22" width="2" height="2" fill="#f08a3c"/><rect x="25" y="22" width="1" height="1" fill="#1a1a1a"/><rect x="27" y="20" width="2" height="6" fill="#ffd34d"/>
+      </svg></span><span class="lbl">Pesca</span></button>
     <button class="mitem hb-game" data-go="jogo" type="button" aria-label="Quem é?: Adivinhe a silhueta"><span class="ico"><span class="silwrap"><img id="hubsil" alt=""><b>?</b></span></span><span class="lbl">Quem é?</span></button>
     </nav>
     <h1 class="hb-logo"><img src="assets/marca/logo.webp" width="800" height="533" alt="POKE HUB, Vila Aurora" decoding="async" fetchpriority="high"></h1>
@@ -417,6 +426,7 @@
     <div class="mk-store"><div class="mk-awning green"></div><div class="mk-sign">ITENS DE BATALHA</div><div class="mk-shelf items" id="mkitems"></div></div>
     <div class="mk-store"><div class="mk-awning purple"></div><div class="mk-sign">PEDRAS DE EVOLUÇÃO</div><div class="mk-shelf" id="mkstones"></div></div>
     <div class="mk-store"><div class="mk-awning blue"></div><div class="mk-sign">MTs E MOs</div><div id="mktms"></div></div>
+    <div class="mk-store"><div class="mk-awning blue"></div><div class="mk-sign">VARAS DE PESCA</div><div class="mk-shelf" id="mkrods"></div></div>
     <div class="mk-store" hidden><div class="mk-awning blue"></div><div class="mk-sign">TROCAR POR DIAMANTES</div><div id="mkgems"></div></div>
     <div class="mk-how"><h3>COMO GANHAR POKEMOEDAS</h3>
       <ul>
@@ -456,6 +466,19 @@
     <div class="fg-msg" id="fgmsg" aria-live="polite"></div>
     <p class="note fg-keys"><b>Celular:</b> arraste o dedo em qualquer lugar da tela (o Pokémon anda junto, sem ficar embaixo do dedo). <b>Computador:</b> o Pokémon segue o mouse, ou use <b>setas</b>/<b>WASD</b> (<b>Shift</b> anda devagar). <b>P</b> ou <b>Esc</b> pausa.</p>
     <p class="note">Você é um Pokémon selvagem no Safari e um treinador quer te capturar. Você começa no 1º estágio e evolui com o tempo (aos 35 e aos 85 segundos), ganhando um golpe mais forte do seu tipo: raios de fogo, água e gelo, choques, ondas psíquicas, bolas sombrias, folhas, rochas, lâminas de ar, estrelas e mais. O PP Up que cai do céu aumenta o poder do golpe (até o nível 5); ser pego tira 1 nível. Raramente cai um <b>Cogumelo Max</b>: por 8 segundos o Pokémon vira Mega, Gigantamax ou Dinamax (se não tiver Mega nem Gigantamax), fica gigante e invencível, destrói as bolas encostando nelas, solta ondas de choque e ataca com força máxima. Ele lança Safari Balls e Poké Balls, depois Great Balls (rápidas e mais resistentes), Ultra Balls (perseguem você) e bolas que quicam nas paredes; depois de 30 segundos todas aguentam um golpe a mais. De tempos em tempos vem uma chuva de bolas blindadas (contorno vermelho, não quebram): ache o buraco para passar. O seu Pokémon ataca sozinho: destrua as bolas (+5 a +15) e acerte o treinador para encher a barra de tontura (+50 e ele para de lançar por 2 segundos; depois fica alguns segundos imune). Só o pontinho branco no meio do Pokémon conta para ser pego. Pegue a Oran Berry (+1 vida) e a Smoke Ball (5 s de fumaça que destrói as bolas). São 3 vidas: cada bola que te pega balança e você escapa, mas a terceira é GOTCHA. Pontos: 10 por segundo de fuga mais os bônus. Cada 50 pontos vale 1 PokéMoeda (até 60 por fuga e 300 por dia; fugas com menos de 15 segundos não pagam). O recorde entra no Ranking.</p>
+  </div>
+</main>
+
+<main class="wrap" id="fishview" hidden>
+  <div class="fs">
+    <div class="fs-top gtop" data-tip-anchor>
+      <button class="gback" aria-label="Sair"><span aria-hidden="true">←</span> Sair</button>
+      <div class="fs-rods" id="fsrods" role="group" aria-label="Escolha a vara"></div>
+      <span class="fs-count" id="fscount">HOJE 0/15</span>
+    </div>
+    <div class="fs-stage" id="fsstage"><canvas id="fscv" width="224" height="168" role="img" aria-label="Pesca no Lago: o seu treinador no píer, a boia na água e, ao puxar, a barra com a faixa verde."></canvas></div>
+    <div class="fs-msg" id="fsmsg" aria-live="polite"></div>
+    <p class="note">Segure na água (ou a tecla Espaço) e solte para lançar: quanto mais forte, mais longe. Espere a boia <b>afundar</b> e toque na hora (se tocar antes, o Pokémon foge). Depois, <b>segure</b> para levar a faixa verde para a direita e <b>solte</b> para ela voltar. Mantenha o Pokémon dentro da faixa até a barra amarela encher. A cor do Pokémon na barra mostra se ele está calmo (amarelo), agitado (laranja), bravo (vermelho) ou furioso (roxo). Cada vara pesca Pokémon diferentes: a <b>Vara Velha</b> traz os pequenos, a <b>Vara Boa</b> (Market) os médios e Dratini, e a <b>Super Vara</b> (Market) os grandes, como Gyarados e Lapras, com brilhantes mais fáceis. Até 15 Pokémon por dia, e cada um rende as PokéMoedas da captura.</p>
   </div>
 </main>
 
@@ -599,6 +622,7 @@
 <script src="js/pixellab.js"></script>
 <script src="js/mapa.js"></script>
 <script src="js/fuga.js"></script>
+<script src="js/pesca.js"></script>
 <script src="js/missoes.js"></script>
 <script src="js/trocas.js"></script>
 <script src="js/disco-duelo.js"></script>

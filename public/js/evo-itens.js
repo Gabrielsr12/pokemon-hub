@@ -13,15 +13,20 @@ const EvoItems = (() => {
     'fire-stone': 'Pedra de Fogo', 'water-stone': "Pedra d'Água", 'thunder-stone': 'Pedra Trovão', 'leaf-stone': 'Pedra Folha',
     'moon-stone': 'Pedra Lunar', 'sun-stone': 'Pedra Solar', 'shiny-stone': 'Pedra Brilhante', 'dusk-stone': 'Pedra Sombria',
     'dawn-stone': 'Pedra Alvorada', 'ice-stone': 'Pedra de Gelo', 'linking-cord': 'Cabo de Ligação' };
+  // v33: varas de pesca (permanentes, uma de cada)
+  const RODS = { 'good-rod': 'Vara Boa', 'super-rod': 'Super Vara' };
+  const RODD = { 'good-rod': 'Pesca Pokémon médios do lago e Dratini, com uma faixa verde maior. Para sempre.',
+    'super-rod': 'Pesca os grandes, como Gyarados, Lapras e Milotic. Brilhantes 2x mais fáceis e a maior faixa verde. Para sempre.' };
   const STONE_KEYS = Object.keys(STONES);
   const count = k => X.items[k] || 0;
   const moveOf = code => { const c = X.cat && X.cat.get(code); return c && S.dict && S.dict.moves[c.move] ? { id: c.move, ...S.dict.moves[c.move] } : null; };
   const label = code => {
     if (STONES[code]) return STONES[code];
+    if (RODS[code]) return RODS[code];
     const m = moveOf(code); return m ? `${code.slice(0, 2).toUpperCase().replace('TM', 'MT').replace('HM', 'MO')}${code.slice(2)} ${m.n}` : code;
   };
   const icon = code => {
-    if (STONES[code]) return `<img src="${IMG(code)}" alt="" width="30" height="30" decoding="async">`;
+    if (STONES[code] || RODS[code]) return `<img src="${IMG(code)}" alt="" width="30" height="30" decoding="async">`;
     const c = X.cat && X.cat.get(code), m = moveOf(code);
     return `<img src="${IMG(c && c.kind === 'hm' ? 'hm-normal' : 'tm-' + (m ? m.t : 'normal'))}" alt="" width="30" height="30" decoding="async">`;
   };
@@ -47,9 +52,9 @@ const EvoItems = (() => {
 
   // ----- prateleiras do Market
   function card(code){
-    const c = X.cat.get(code), have = count(code), hm = c.kind === 'hm', coins = Market.coins ?? 0;
+    const c = X.cat.get(code), have = count(code), hm = c.kind === 'hm' || c.kind === 'rod', coins = Market.coins ?? 0;
     const m = moveOf(code);
-    const desc = c.kind === 'stone' ? whoStone(code) : c.kind === 'cord' ? 'Evolui na hora quem só evolui por troca (Kadabra, Machoke, Haunter...). Sem precisar trocar.'
+    const desc = c.kind === 'rod' ? RODD[code] : c.kind === 'stone' ? whoStone(code) : c.kind === 'cord' ? 'Evolui na hora quem só evolui por troca (Kadabra, Machoke, Haunter...). Sem precisar trocar.'
       : m ? `${typeTag(m.t)} Poder ${m.p} · ${m.c === 'physical' ? 'Físico' : 'Especial'}. ${hm ? 'MO: ensina quantas vezes quiser.' : 'MT: some depois de usar.'} ${c.compat.size} Pokémon aprendem.` : '';
     const owned = hm && have > 0, can = !X.busy && !owned && coins >= c.price && have < 99;
     return `<div class="mk-item ev-item" data-ev="${code}">
@@ -68,10 +73,11 @@ const EvoItems = (() => {
     return `Evolui: ${names.slice(0, 6).map(esc).join(', ')}${names.length > 6 ? ` e mais ${names.length - 6}` : ''}.`;
   }
   function draw(){
-    const st = $('#mkstones'), tm = $('#mktms'); if (!st || !tm || $('#marketview').hidden) return;
+    const st = $('#mkstones'), tm = $('#mktms'), rd = $('#mkrods'); if (!st || !tm || $('#marketview').hidden) return;
     const box = st.closest('.mk-store'), box2 = tm.closest('.mk-store');
-    if (!online()) { box.hidden = box2.hidden = false; st.innerHTML = tm.innerHTML = '<p class="ev-off">Pedras, MTs e MOs precisam do servidor online. Entre com o seu perfil.</p>'; return; }
-    if (!X.cat || !X.loaded) { st.innerHTML = tm.innerHTML = '<p class="ev-off">Abrindo a prateleira...</p>'; return; }
+    if (!online()) { box.hidden = box2.hidden = false; st.innerHTML = tm.innerHTML = '<p class="ev-off">Pedras, MTs e MOs precisam do servidor online. Entre com o seu perfil.</p>'; if (rd) rd.innerHTML = '<p class="ev-off">As varas precisam do servidor online. Sem ele, a pesca usa a Vara Velha.</p>'; return; }
+    if (!X.cat || !X.loaded) { st.innerHTML = tm.innerHTML = '<p class="ev-off">Abrindo a prateleira...</p>'; if (rd) rd.innerHTML = ''; return; }
+    if (rd) rd.innerHTML = Object.keys(RODS).filter(k => X.cat.has(k)).map(card).join('') || '<p class="ev-off">As varas chegam com a atualização do servidor (migração 0029).</p>';
     st.innerHTML = STONE_KEYS.filter(k => X.cat.has(k)).map(card).join('');
     const codes = [...X.cat.keys()].filter(k => /^(tm|hm)/.test(k)).sort((a, b) => (a[0] === 'h') - (b[0] === 'h') || a.localeCompare(b));
     tm.innerHTML = `<div class="ev-tabs" role="tablist">${['tm', 'hm'].map(k => `<button role="tab" data-evtab="${k}" aria-selected="${X.tab === k}">${k === 'tm' ? 'MTs (somem ao usar)' : 'MOs (para sempre)'}</button>`).join('')}</div>`
@@ -84,11 +90,12 @@ const EvoItems = (() => {
     try {
       const r = one(await Rank.rpc('pokehub_item_buy', { ...ids(), p_item: code, p_qty: 1 }));
       X.busy = false; set(r); Music.fx('item');
-      $('#mkmsg').textContent = `Você comprou ${label(code)}! ${STONES[code] ? 'Use no PC, em Evoluir.' : 'Use no PC, em Golpes.'}`;
+      $('#mkmsg').textContent = `Você comprou ${label(code)}! ${RODS[code] ? 'Escolha a vara na Pesca.' : STONES[code] ? 'Use no PC, em Evoluir.' : 'Use no PC, em Golpes.'}`;
+      if (RODS[code] && typeof Fish !== 'undefined') Fish.load();
       const el = document.querySelector(`[data-ev="${code}"]`); if (el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
     } catch (e) {
       X.busy = false; draw(); Music.fx('nope'); const m = String(e.message || '');
-      $('#mkmsg').textContent = /moedas/.test(m) ? 'PokéMoedas insuficientes.' : /ja tem/.test(m) ? 'Você já tem essa MO. Ela não acaba.' : /cheia/.test(m) ? 'Você já tem 99 desse item.' : /function|404/.test(m) ? 'O servidor ainda não tem a loja de pedras (falta a migração 0028).' : 'Sem conexão com o servidor. Tente de novo.';
+      $('#mkmsg').textContent = /moedas/.test(m) ? 'PokéMoedas insuficientes.' : /ja tem/.test(m) ? (RODS[code] ? 'Você já tem essa vara.' : 'Você já tem essa MO. Ela não acaba.') : /cheia/.test(m) ? 'Você já tem 99 desse item.' : /function|404/.test(m) ? 'O servidor ainda não tem a loja de pedras (falta a migração 0028).' : 'Sem conexão com o servidor. Tente de novo.';
     }
   }
   document.addEventListener('click', e => {

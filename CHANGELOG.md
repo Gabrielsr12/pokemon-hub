@@ -9,6 +9,15 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v33 · 2026-12-19 · Pesca no Lago
+
+- **Minigame novo: Pesca no Lago** (menu principal, ícone "Pesca", ou fale com o pescador no lago do mapa). Segure para lançar (a força decide a distância), espere a boia **afundar** e toque na hora. Depois, segure e solte para manter o Pokémon dentro da faixa verde até a barra encher. Puxar antes da hora espanta o Pokémon.
+- **Varas como nos jogos:** a **Vara Velha** (todo mundo tem) pesca os pequenos, como Magikarp, Poliwag e Tentacool. A **Vara Boa** (1.500 PokéMoedas) traz os médios e Dratini, com uma faixa verde maior. A **Super Vara** (4.000) traz os grandes, como Gyarados, Lapras e Milotic, com brilhantes 2x mais fáceis. As duas ficam numa prateleira nova do Market, **VARAS DE PESCA**, e são para sempre.
+- Os Pokémon do lago são os do tipo Água (sem lendários nem míticos) e a dificuldade vem da taxa de captura: calmo, agitado, bravo ou furioso (cor do Pokémon na barra).
+- Até **15 Pokémon pescados por dia** (meia-noite de Brasília). Cada um vai para o PC com a origem "Pescado no lago" e paga as PokéMoedas da captura (+10, +15 espécie nova, +50 brilhante). Conta também para missões, Passe e Pokédex como qualquer captura.
+- **Mapa:** um lago novo entre a Liga e a Rota 1, com píer, juncos, um Pokémon que pula de vez em quando e o pescador.
+- Migração nova: `0029_pesca.sql`. Arquivos novos: `js/pesca.js` e `css/pesca.css`.
+
 ## v32 · 2026-12-19 · Personagens LPC no mapa
 
 - **Treinador e moradores novos no mapa da vila:** agora são personagens do Liberated Pixel Cup (LPC), com 8 quadros de caminhada para a esquerda e para a direita. Antes o andar tinha só 4 quadros.

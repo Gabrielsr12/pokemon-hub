@@ -50,7 +50,7 @@ const Town = (() => {
 
   // ----- a rua (x em pixels da arte; cada prédio fica com a porta no centro)
   const W = (() => {
-    const blds = [], npcs = [], trees = [], bushes = [], lamps = [], signs = [], fences = [];
+    const blds = [], npcs = [], trees = [], bushes = [], lamps = [], signs = [], fences = [], ponds = [];
     const b = (k, x, o) => blds.push({ k, x, ...o });
     const npc = (art, x, o) => npcs.push({ art, x, ph: x * 37, ...o });
     const tree = (k, x, back = true) => trees.push({ k, x, back, v: (x * 7) % 5 });
@@ -82,7 +82,10 @@ const Town = (() => {
     npc(0, 1590, { face: 'acetrainer', lines: ['Com as 8 insígnias, a Liga Pokémon abre as portas logo ali.'] });
     npc(7, 1626, { face: 'policeman', guard: true });
     b('liga', 1700, { liga: true, name: 'LIGA POKEMON', plate: ['LIGA', '#e0a81c'] });
-    tree('pine', 1786); tree('pine', 1812); tree('oak', 1846);
+    // v33: lago da vila com o pescador (Pesca no Lago)
+    ponds.push({ x0: 1752, x1: 1840 });
+    npc(6, 1806, { face: 'fisherman', lines: ['Shhh... os Pokémon do lago se assustam fácil!', 'Segure para lançar, espere a boia afundar e puxe na hora. Depois, mantenha o Pokémon na faixa verde.', 'Com a Vara Boa e a Super Vara do Market, aparecem Pokémon maiores. Dizem que um Gyarados vermelho mora aqui...'], ask: 'Pescar no lago?', yes: 'PESCAR', go: 'pesca' });
+    tree('oak', 1862);
     signs.push({ x: 1866, lines: ['ROTA 1 · GRAMA ALTA', 'Pokémon selvagens aparecem quando você anda pela grama. Lá no fim da rota fica o JARDIM.'] });
     npc(4, 1872, { face: 'picnicker', lines: ['Ande pela grama alta! Quando um Pokémon aparecer, você vai direto para a Captura.', 'Cada 25 passos no mapa contam 1 passo para o seu ovo (até 10 por dia).'] });
     for (const [k, x] of [['oak', 1930], ['autumn', 2010], ['blossom', 2090], ['oak', 2170]]) tree(k, x);
@@ -93,7 +96,7 @@ const Town = (() => {
     npc(4, GX0 + 14, { face: 'pokemonrangerf', gardener: true });
     for (const [k, x] of [['blossom', 2720], ['oak', 2790], ['pine', 2838], ['autumn', 2876]]) tree(k, x);
     fences.push([GX0 - 6, 2860]);
-    return { blds, npcs, trees, bushes, lamps, signs, fences };
+    return { blds, npcs, trees, bushes, lamps, signs, fences, ponds };
   })();
   const imgOf = k => k === 'centro' ? PL.IMG.pc : k === 'gym' ? PL.IMG.gym : PL.IMG[k];
   const zone = x => x >= GX0 - 8 ? 'garden' : x >= 1760 ? 'route' : 'town';
@@ -196,6 +199,20 @@ const Town = (() => {
   const add = o => { if (PT.length < 220) PT.push(o); };
 
   // ----- desenho por quadro: tudo em pixels da arte num canvas pequeno, ampliado por escala inteira
+  // v33: lago no gramado de trás (elipse de água com brilho que anda, juncos e borda de terra)
+  function pond(l, p, cx, BY, wt, E){
+    const cxp = (p.x0 + p.x1) / 2 - cx, rx = (p.x1 - p.x0) / 2, cy = BY - 15, ry = 5;
+    const edge = mix([120, 96, 62], [40, 44, 70], E.night * .4), w0 = mix([72, 150, 214], [20, 40, 90], E.night), w1 = mix([44, 112, 186], [12, 26, 64], E.night);
+    for (let y = -ry - 1; y <= ry + 1; y++) { const w = Math.round((rx + 2) * Math.sqrt(Math.max(0, 1 - (y / (ry + 1.5)) ** 2))); l.fillStyle = rgb(edge); l.fillRect(Math.round(cxp - w), cy + y, w * 2, 1); }
+    for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y / (ry + .5)) ** 2))); l.fillStyle = rgb(mix(w0, w1, (y + ry) / (ry * 2))); l.fillRect(Math.round(cxp - w), cy + y, w * 2, 1); }
+    l.fillStyle = rgb(mix(w0, [255, 255, 255], .45));
+    for (let i = 0; i < 4; i++) { const y = cy - 3 + i * 2, w = rx * .7, x = cxp - w + ((wt * (5 + i * 2) + i * 17) % (w * 2)); l.fillRect(Math.round(x), y, 4, 1); }
+    l.fillStyle = '#3b6b34'; for (const [dx, h] of [[-rx + 2, 7], [-rx + 5, 5], [rx - 4, 6], [rx - 7, 8]]) { l.fillRect(Math.round(cxp + dx), cy - h, 1, h); l.fillStyle = '#7a4a22'; l.fillRect(Math.round(cxp + dx), cy - h, 1, 2); l.fillStyle = '#3b6b34'; }
+    // pequeno píer de madeira saindo da margem
+    l.fillStyle = '#8a5a34'; l.fillRect(Math.round(cxp - rx * .35), cy - 2, 14, 2); l.fillStyle = '#4a2f1c'; l.fillRect(Math.round(cxp - rx * .35) + 1, cy, 1, 3); l.fillRect(Math.round(cxp - rx * .35) + 12, cy, 1, 3);
+    // às vezes um Pokémon pula
+    const jp = (wt * .35) % 1; if (jp < .08) { const k = jp / .08, jx = Math.round(cxp + rx * .35), jy = Math.round(cy - 1 - Math.sin(k * Math.PI) * 7); l.fillStyle = '#f08a3c'; l.fillRect(jx - 2, jy - 1, 4, 3); l.fillStyle = '#ffd34d'; l.fillRect(jx + 2, jy - 1, 1, 3); }
+  }
   function draw(t){
     const cv = $('#twcv'), c = cv.getContext('2d'), s = T.s, VW = Math.ceil(cv.width / s), VH = Math.ceil(cv.height / s), wt = World.t;
     const BY = VH - 30 - (T.inset || 0);                   // linha dos pés (acima do direcional quando ele cobre a tela)
@@ -265,6 +282,7 @@ const Town = (() => {
       if (((x - x0) % 8) === 0) { l.fillStyle = '#7a5a3a'; l.fillRect(X, y - 2, 3, 12); l.fillStyle = '#fff4dc'; l.fillRect(X, y - 3, 3, 11); l.fillRect(X + 1, y - 4, 1, 1); }
       else { l.fillStyle = '#efe2c4'; l.fillRect(X, y + 1, 1, 2); l.fillRect(X, y + 5, 1, 2); }
     }
+    for (const p of W.ponds) if (vis((p.x0 + p.x1) / 2, (p.x1 - p.x0) / 2 + 4)) pond(l, p, cx, BY, wt, E);
     for (const tr of W.trees) if (vis(tr.x, 40)) PL.drawTree(l, { k: tr.k, v: tr.v, px: tr.x, py: BY - 13 }, cx, 0, wt, false);
     for (const b of W.blds) {
       const im0 = imgOf(b.k); if (!im0 || !vis(b.x, im0.width)) continue;
