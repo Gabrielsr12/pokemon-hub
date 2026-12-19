@@ -208,7 +208,9 @@ const Fish = (() => {
     c.fillStyle = '#3a2416'; c.fillRect(0, WY - 1, PIER + 6, 1);
     // treinador (LPC virado para a direita) e a vara
     const px = PIER - 10, py = WY - 6;
-    if (F.lpc) c.drawImage(F.lpc, 0, ((Town.state.skin || 0) * 3 + 2) * 32, 32, 32, px - 16, py - 31, 32, 32);
+    const av = Rank.me && avatarSheet(Rank.me.avatar);   // v42: personagem da foto de perfil
+    if (av) c.drawImage(av.img, 0, (av.k * 3 + 2) * 32, 32, 32, px - 16, py - 31, 32, 32);
+    else if (F.lpc) c.drawImage(F.lpc, 0, ((Town.state.skin || 0) * 3 + 2) * 32, 32, 32, px - 16, py - 31, 32, 32);
     else { c.fillStyle = '#d6312b'; c.fillRect(px - 4, py - 22, 8, 10); c.fillStyle = '#2a4a8a'; c.fillRect(px - 4, py - 12, 8, 12); }
     const ang = F.state === 'charge' ? -1.9 + F.pow * .5 : F.state === 'reel' ? -.9 + Math.sin(t * 20) * .06 : -1.1;
     const hx = px + 5, hy = py - 15, tipx = hx + Math.cos(ang) * 26, tipy = hy + Math.sin(ang) * 26;

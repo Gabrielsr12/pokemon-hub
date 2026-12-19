@@ -32,3 +32,17 @@ img.avpf{display:block;aspect-ratio:1;border-radius:50%;object-fit:cover;image-r
 .pp-fhint{margin:.6em 0 0;font-size:13px;opacity:.8}
 @media (max-width:420px){.pp-fotos{gap:7px}}
 @media (max-width:620px){.rk-you .cfr img.avpf{width:34px;height:34px}.rk-you img.avpf{width:40px;height:40px}}
+
+/* ===== v42 (2026-12-19): personagens completos (corpo inteiro e rosto dos mesmos 10) ===== */
+img.avbody,img.avface{display:block;image-rendering:auto;object-fit:contain;-webkit-user-drag:none;user-select:none}
+/* entrada da batalha: o corpo inteiro no lugar do avatar, sem recortar em quadrado */
+.ibar img.itr.avbody{object-fit:contain;object-position:50% 100%;height:clamp(120px,30vw,220px);width:clamp(70px,17vw,130px);image-rendering:auto}
+/* perfil: o personagem de corpo inteiro em pé à direita do nome */
+.pp-hero.has-body{position:relative;padding-right:118px}
+.pp-hero .pp-body{position:absolute;right:56px;bottom:-6px;height:112px;width:auto;max-width:72px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35));pointer-events:none}
+@media (max-width:420px){.pp-hero.has-body{padding-right:78px}.pp-hero .pp-body{right:40px;height:92px;max-width:58px}}
+/* diálogo do mapa: o seu rosto à direita quando é a sua vez de responder */
+.tw-msg.has-me,.gfs .tw-msg.has-me{padding-right:96px;min-height:92px}
+.tw-face.tw-me{left:auto;right:8px;background:radial-gradient(ellipse at 50% 85%,rgba(90,170,255,.3),rgba(47,68,134,.55) 70%)}
+.tw-face img.avface{width:100%;height:100%;object-fit:contain;object-position:50% 100%;image-rendering:auto}
+@media (max-width:560px){.tw-msg.has-me,.gfs .tw-msg.has-me{padding-right:70px;min-height:64px}.tw-face.tw-me{right:6px}}

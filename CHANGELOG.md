@@ -9,6 +9,16 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v42 · 2026-12-19 · Personagens completos
+
+- **Os 10 personagens das fotos de perfil agora são completos** (artes do Gabriel): cada `avatar_01` a `avatar_10` ganhou corpo inteiro, rosto para os diálogos e um personagem para andar no mapa.
+- **Mapa:** quem usa uma foto de perfil anda pela vila com aquele personagem (parado, andando para os dois lados). O botão *Trocar visual* passa para o próximo personagem e a foto do perfil acompanha. Na Pesca também aparece o seu personagem. Quem usa avatar de Pokémon ou de treinador antigo continua com os visuais de antes.
+- **Diálogos:** quando um morador faz uma pergunta (Entrar? Jogar?), o rosto do seu personagem aparece à direita, respondendo.
+- **Batalha:** na entrada (VS), o seu personagem aparece de corpo inteiro; num duelo contra amigo, o dele também.
+- **Perfil:** o personagem aparece de corpo inteiro ao lado do nome.
+- Os 32x32 prontos que vieram junto perdiam os pixels pretos (os ternos sumiam), então o personagem do mapa é gerado a partir do corpo inteiro: `python3 scripts/personagens.py corpos.png rostos.png`.
+- Sem migração. Arquivos novos: `assets/avatares/corpo/`, `assets/avatares/rosto/`, `assets/avatares/mapa.png`.
+
 ## v41 · 2026-12-19 · Reide da semana
 
 - **Reide da semana** (`#reide`): toda segunda-feira aparece um Pokémon lendário perto da vila, com **uma vida só para todos os treinadores**. Fale com o guarda do reide na Rota 1, logo depois do lago.
