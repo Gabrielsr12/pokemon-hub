@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v51 · 2026-12-20 · Ajuda, Créditos e Achei um erro
+
+- A janela **Ajustes** ganhou abas: **Ajustes**, **Ajuda**, **Créditos** e **Achei um erro** (também pelos endereços `#ajuda`, `#creditos` e `#erro`).
+- **Ajuda:** respostas rápidas (como começar, pegar Pokémon, PokéMoedas, Diamantes, quando os prêmios do dia voltam, perfil e chave de segurança).
+- **Créditos:** PokeAPI, Pokémon Showdown, a arte livre do **Tuxemon (CC BY-SA 4.0)** com a lista de autores, os personagens do LPC, a fonte Nunito, e o aviso de que o POKE HUB é um projeto de fã sem ligação oficial.
+- **Achei um erro:** o jogador escolhe o tipo, conta o que aconteceu e envia. A tela onde estava, a versão, o tamanho da tela e os últimos erros do navegador vão junto (nenhum dado pessoal). Até 5 relatos por dia.
+- Migração **0040** (`pokehub_bug_reports` + `pokehub_bug_report`). Para desfazer: `supabase/desfazer/0040_achei_erro_desfazer.sql`.
+
 ## v50 · 2026-12-20 · Vila vista de cima
 
 - **Mapa novo:** a Vila Aurora agora é vista de cima, em grade de 16 px, no estilo dos RPGs de GBA. Você anda nas 4 direções (setas, WASD ou o direcional), corre segurando Shift ou B, e um toque rápido só vira o personagem.
