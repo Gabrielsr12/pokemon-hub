@@ -3,7 +3,7 @@
 :root{
   --bg:#eef1f4; --panel:#ffffff; --sunk:#e3e8ee; --line:#d2d9e1; --fg:#17202b; --muted:#5b6876;
   --accent:#d1312a; --accent-ink:#ffffff; --screen:#1d2a33; --screen-fg:#bff3dd; --focus:#2b6fd6;
-  --f-display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+  --f-display:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --t-normal:#9a9a7c; --t-fighting:#c03a2f; --t-flying:#8f8ae6; --t-poison:#9a429b; --t-ground:#d6b35a; --t-rock:#b49d3c;

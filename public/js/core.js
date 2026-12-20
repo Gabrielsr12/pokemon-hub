@@ -196,7 +196,7 @@ const lazy = url => cache[url] || (cache[url] = fetchJSON(url));
 
 async function boot(){
   if (!location.hash || location.hash === '#menu') setMode('hub');
-  total = 5.6e6;
+  total = 3.9e6; // v56: sprites em PNG com paleta (mesmos pixels, metade do peso)
   const idxP = fetchJSON('data/index.json', true);
   const frontP = fetchJSON('data/front.json', true);
   const dictP = fetchJSON('data/dict.json', true);
