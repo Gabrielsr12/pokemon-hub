@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v62 · 2026-12-20 · Tela inicial nova
+
+- **Menu principal reformulado** como tela de entrada de RPG: a Vila Aurora ocupa a tela toda (`assets/marca/vila-cena.webp`, recorte do panorama sem as faixas), com céu azul-marinho, estrelas, lua, nuvens passando, vaga-lumes e um movimento lento do cenário.
+- **Topo:** cartão do treinador com avatar (abre o perfil, como antes), nome, nível do Passe com a barra de XP, PokéMoedas e Diamantes. À direita ficam Avisos e Ajustes.
+- **Centro:** logo POKE HUB em destaque e o botão JOGAR maior, com "Continuar aventura" (ou "Começar aventura" sem perfil) e um brilho passando.
+- **Pé:** a barra lateral e a fila de minijogos saíram da tela. Todos os atalhos continuam, agrupados em 5 botões que abrem um painel: Aventuras (história e 10 minijogos), Pokémon (PC, Pokédex, Bolsa, Ovo, Creche), Prêmios (Diário, Passe, Missões), Loja (Mercado, Luxo, Promoções) e Social (Online, Trocas, Ranking). Uma bolinha vermelha mostra o grupo que tem aviso. Setas, Enter e Esc funcionam no teclado.
+- Sem migração. Arquivos: `public/css/menu-rpg.css` (novo), `public/js/hub.js` e o bloco `#hubview` de `public/index.html`. Para desfazer: voltar o merge.
+
 ## v61 · 2026-12-20 · Pedidos e medalhas
 
 - **Pedidos dos moradores:** todo dia (meia-noite de Brasília) 3 moradores da vila fazem um pedido: mostrar um Pokémon de uma espécie (150 PokéMoedas), mostrar um Pokémon no nível 15, 20 ou 25 (120) ou dar Frutas Oran ou uma Poção da Bolsa (130; os itens saem da Bolsa). Atender os 3 dá mais 1 Ultra Ball. Cada morador tem nome e agradece com uma fala nova.

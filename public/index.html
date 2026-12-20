@@ -61,6 +61,7 @@
 <link rel="stylesheet" href="css/historia.css">
 <link rel="stylesheet" href="css/pwa.css">
 <link rel="stylesheet" href="css/pedidos.css">
+<link rel="stylesheet" href="css/menu-rpg.css">
 </head>
 <body>
 <div class="ab" id="intro" aria-label="Vídeo de introdução">
@@ -80,31 +81,64 @@
 </div>
 
 <section class="hub" id="hubview" hidden aria-label="Menu principal">
+  <!-- v62: tela inicial de RPG. Fundo = Vila Aurora em tela cheia; topo = cartão do treinador; centro = logo e JOGAR; pé = 5 grupos que abrem os menus -->
+  <div class="hb-scene" aria-hidden="true">
+    <div class="hb-sky"></div><div class="hb-moon"></div>
+    <div class="hb-cloud c1"></div><div class="hb-cloud c2"></div><div class="hb-cloud c3"></div>
+    <div class="hb-vila"></div><div class="hb-shade"></div>
+  </div>
+  <div class="hb-fx" aria-hidden="true"></div>
   <header class="hb-top">
-    <button class="hb-me" id="pchip" type="button" aria-haspopup="dialog" aria-label="Abrir o perfil do treinador"></button>
-    <nav class="hb-icons" aria-label="Atalhos">
-    <button class="mitem hb-ico" data-go="pc" type="button" aria-label="PC: seus Pokémon" title="PC"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+    <div class="hb-card">
+      <button class="hb-me" id="pchip" type="button" aria-haspopup="dialog" aria-label="Abrir o perfil do treinador"></button>
+      <div class="hb-who"><b class="hb-name" id="hbname">Treinador</b>
+        <span class="hb-lv" id="hblv" title="Nível do Passe de Batalha desta temporada"><small>NV</small><b id="hblvn">1</b><span class="hb-xp"><i id="hblvx"></i></span></span></div>
+      <div class="hb-money"><span class="hb-coins" title="PokéMoedas"><i class="coin" aria-hidden="true"></i><b class="num coinval">...</b></span>
+        <span class="hb-gems" title="Diamantes"><i class="gem" aria-hidden="true"></i><b class="num gemval">0</b></span></div>
+    </div>
+    <nav class="hb-icons" aria-label="Avisos e ajustes">
+    <button class="mitem hb-ico hb-bell" data-go="avisos" type="button" aria-label="Avisos" title="Avisos"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="14" y="2" width="4" height="3" fill="#1a1a1a"/><rect x="10" y="5" width="12" height="2" fill="#1a1a1a"/><rect x="8" y="7" width="16" height="2" fill="#1a1a1a"/><rect x="7" y="9" width="18" height="12" fill="#1a1a1a"/><rect x="5" y="21" width="22" height="4" fill="#1a1a1a"/><rect x="13" y="25" width="6" height="4" fill="#1a1a1a"/>
+        <rect x="11" y="6" width="10" height="2" fill="#ffd34d"/><rect x="9" y="8" width="14" height="13" fill="#ffd34d"/><rect x="6" y="22" width="20" height="2" fill="#ffd34d"/><rect x="14" y="25" width="4" height="3" fill="#c99a1a"/>
+        <rect x="11" y="9" width="2" height="8" fill="#fff6dc"/><rect x="19" y="10" width="3" height="11" fill="#c99a1a"/><rect x="6" y="23" width="20" height="1" fill="#c99a1a"/>
+      </svg></span><b class="avtag" hidden></b></button>
+    <button class="mitem hb-ico" data-go="config" type="button" aria-label="Configurações, ajuda, créditos e achei um erro" title="Configurações"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="13" y="2" width="6" height="5" fill="#1a1a1a"/><rect x="13" y="25" width="6" height="5" fill="#1a1a1a"/><rect x="2" y="13" width="5" height="6" fill="#1a1a1a"/><rect x="25" y="13" width="5" height="6" fill="#1a1a1a"/>
+        <rect x="5" y="5" width="5" height="5" fill="#1a1a1a"/><rect x="22" y="5" width="5" height="5" fill="#1a1a1a"/><rect x="5" y="22" width="5" height="5" fill="#1a1a1a"/><rect x="22" y="22" width="5" height="5" fill="#1a1a1a"/>
+        <rect x="7" y="7" width="18" height="18" fill="#1a1a1a"/>
+        <rect x="14" y="3" width="4" height="4" fill="#c9d6e8"/><rect x="14" y="25" width="4" height="4" fill="#93a9da"/><rect x="3" y="14" width="4" height="4" fill="#c9d6e8"/><rect x="25" y="14" width="4" height="4" fill="#93a9da"/>
+        <rect x="6" y="6" width="3" height="3" fill="#c9d6e8"/><rect x="23" y="6" width="3" height="3" fill="#c9d6e8"/><rect x="6" y="23" width="3" height="3" fill="#93a9da"/><rect x="23" y="23" width="3" height="3" fill="#93a9da"/>
+        <rect x="8" y="8" width="16" height="16" fill="#c9d6e8"/><rect x="8" y="18" width="16" height="6" fill="#93a9da"/><rect x="9" y="9" width="5" height="2" fill="#fff"/>
+        <rect x="12" y="12" width="8" height="8" fill="#1a1a1a"/><rect x="13" y="13" width="6" height="6" fill="#ffd34d"/><rect x="14" y="14" width="2" height="2" fill="#fff3b0"/>
+      </svg></span></button>
+    </nav>
+  </header>
+  <div class="hb-main">
+    <h1 class="hb-logo"><img src="assets/marca/logo.webp" width="800" height="533" alt="POKE HUB, Vila Aurora" decoding="async" fetchpriority="high"></h1>
+    <button class="mitem hb-play sel" id="hbplay" data-go="mapa" type="button" aria-label="Jogar: ir para o mapa da Vila Aurora"><span class="hb-play-txt">JOGAR</span><small class="hb-play-sub" id="hbplaysub">Continuar aventura</small><span class="hb-play-arr" aria-hidden="true">&#9654;</span></button>
+    <p class="hb-hint" aria-hidden="true"><span class="hb-k">ENTER</span> para começar</p>
+  </div>
+  <nav class="hb-dock" aria-label="Menus do jogo">
+    <button class="hb-dk" data-sheet="jogos" type="button" aria-haspopup="dialog" aria-controls="hbs-jogos" aria-expanded="false"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <g transform="rotate(-14 11 17)"><rect x="3" y="6" width="14" height="20" fill="#1a1a1a"/><rect x="4" y="7" width="12" height="18" fill="#2a8de0"/><rect x="6" y="9" width="8" height="8" fill="#bfe6ff"/><rect x="6" y="19" width="8" height="1" fill="#fff"/><rect x="6" y="21" width="5" height="1" fill="#fff"/></g>
+        <g transform="rotate(14 21 17)"><rect x="15" y="6" width="14" height="20" fill="#1a1a1a"/><rect x="16" y="7" width="12" height="18" fill="#d6312b"/><rect x="18" y="9" width="8" height="8" fill="#ffd1c9"/><rect x="18" y="19" width="8" height="1" fill="#fff"/><rect x="18" y="21" width="5" height="1" fill="#fff"/></g>
+        <rect x="11" y="18" width="10" height="10" fill="#1a1a1a"/><rect x="12" y="19" width="8" height="4" fill="#ef4a3f"/><rect x="12" y="23" width="8" height="1" fill="#1a1a1a"/><rect x="12" y="24" width="8" height="3" fill="#f3f3f3"/><rect x="15" y="22" width="2" height="3" fill="#1a1a1a"/><rect x="15" y="23" width="2" height="1" fill="#fff"/>
+      </svg></span><span class="hb-dk-l">Aventuras</span><i class="hb-dk-dot" hidden></i></button>
+    <button class="hb-dk" data-sheet="pokemon" type="button" aria-haspopup="dialog" aria-controls="hbs-pokemon" aria-expanded="false"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="3" y="3" width="26" height="20" fill="#1a1a1a"/><rect x="4" y="4" width="24" height="18" fill="#c9d6e8"/><rect x="6" y="6" width="20" height="13" fill="#1a1a1a"/>
         <rect x="7" y="7" width="18" height="11" fill="#3c5fa8"/><rect x="8" y="8" width="4" height="4" fill="#ffd34d"/><rect x="14" y="8" width="4" height="4" fill="#9ff0cc"/><rect x="20" y="8" width="4" height="4" fill="#ef4a3f"/>
         <rect x="8" y="13" width="4" height="4" fill="#9ff0cc"/><rect x="14" y="13" width="4" height="4" fill="#ef4a3f"/><rect x="20" y="13" width="4" height="4" fill="#ffd34d"/>
         <rect x="13" y="23" width="6" height="3" fill="#1a1a1a"/><rect x="7" y="26" width="18" height="4" fill="#1a1a1a"/><rect x="8" y="27" width="16" height="2" fill="#93a9da"/>
         <rect x="22" y="20" width="2" height="1" fill="#4fdc7f"/>
-      </svg></span></button>
-    <button class="mitem hb-ico" data-go="ovo" type="button" aria-label="Ovo diário" title="Ovo"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="13" y="2" width="6" height="2" fill="#1a1a1a"/><rect x="10" y="4" width="12" height="2" fill="#1a1a1a"/><rect x="8" y="6" width="16" height="4" fill="#1a1a1a"/><rect x="6" y="10" width="20" height="16" fill="#1a1a1a"/><rect x="8" y="26" width="16" height="2" fill="#1a1a1a"/><rect x="11" y="28" width="10" height="2" fill="#1a1a1a"/>
-        <rect x="13" y="4" width="6" height="2" fill="#fff6dc"/><rect x="10" y="6" width="12" height="4" fill="#fff6dc"/><rect x="8" y="10" width="16" height="16" fill="#fff6dc"/><rect x="11" y="26" width="10" height="2" fill="#f0dfb0"/><rect x="8" y="22" width="16" height="4" fill="#f0dfb0"/>
-        <rect x="12" y="7" width="4" height="3" fill="#5cc44a"/><rect x="18" y="13" width="5" height="4" fill="#5cc44a"/><rect x="9" y="17" width="4" height="4" fill="#5cc44a"/><rect x="15" y="22" width="4" height="3" fill="#3f9a45"/>
-        <rect x="11" y="11" width="2" height="3" fill="#fff"/>
-      </svg></span><b class="eggtag" hidden></b></button>
-    <button class="mitem hb-ico" data-go="bolsa" type="button" aria-label="Bolsa" title="Bolsa"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="11" y="2" width="10" height="2" fill="#1a1a1a"/><rect x="9" y="4" width="3" height="5" fill="#1a1a1a"/><rect x="20" y="4" width="3" height="5" fill="#1a1a1a"/>
-        <rect x="4" y="8" width="24" height="22" fill="#1a1a1a"/><rect x="5" y="9" width="22" height="20" fill="#e0862f"/>
-        <rect x="5" y="9" width="22" height="8" fill="#c96a1c"/><rect x="7" y="10" width="4" height="2" fill="#f0a65a"/><rect x="5" y="17" width="22" height="1" fill="#1a1a1a"/>
-        <rect x="14" y="14" width="4" height="6" fill="#1a1a1a"/><rect x="15" y="15" width="2" height="4" fill="#ffd34d"/>
-        <rect x="8" y="21" width="16" height="7" fill="#1a1a1a"/><rect x="9" y="22" width="14" height="5" fill="#c96a1c"/><rect x="9" y="22" width="14" height="1" fill="#f0a65a"/>
-        <rect x="2" y="13" width="2" height="12" fill="#1a1a1a"/><rect x="28" y="13" width="2" height="12" fill="#1a1a1a"/>
-      </svg></span></button>
-    <button class="mitem hb-ico" data-go="market" type="button" aria-label="Mercado" title="Mercado"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+      </svg></span><span class="hb-dk-l">Pokémon</span><i class="hb-dk-dot" hidden></i></button>
+    <button class="hb-dk" data-sheet="premios" type="button" aria-haspopup="dialog" aria-controls="hbs-premios" aria-expanded="false"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="6" y="20" width="6" height="11" fill="#1a1a1a"/><rect x="20" y="20" width="6" height="11" fill="#1a1a1a"/><rect x="7" y="20" width="4" height="9" fill="#2a8de0"/><rect x="21" y="20" width="4" height="9" fill="#d6312b"/>
+        <rect x="9" y="2" width="14" height="2" fill="#1a1a1a"/><rect x="6" y="4" width="20" height="3" fill="#1a1a1a"/><rect x="4" y="7" width="24" height="12" fill="#1a1a1a"/><rect x="6" y="19" width="20" height="3" fill="#1a1a1a"/><rect x="9" y="22" width="14" height="2" fill="#1a1a1a"/>
+        <rect x="9" y="4" width="14" height="3" fill="#ffd34d"/><rect x="6" y="7" width="20" height="12" fill="#ffd34d"/><rect x="9" y="19" width="14" height="3" fill="#e0a91f"/><rect x="6" y="15" width="20" height="4" fill="#e0a91f"/>
+        <rect x="15" y="7" width="2" height="3" fill="#fff"/><rect x="11" y="10" width="10" height="2" fill="#fff"/><rect x="13" y="12" width="6" height="2" fill="#fff"/><rect x="12" y="14" width="3" height="3" fill="#fff"/><rect x="17" y="14" width="3" height="3" fill="#fff"/>
+        <rect x="8" y="8" width="3" height="2" fill="#fff3b0"/>
+      </svg></span><span class="hb-dk-l">Prêmios</span><i class="hb-dk-dot" hidden></i></button>
+    <button class="hb-dk" data-sheet="loja" type="button" aria-haspopup="dialog" aria-controls="hbs-loja" aria-expanded="false"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="2" y="3" width="28" height="10" fill="#1a1a1a"/>
         <rect x="3" y="4" width="4" height="7" fill="#ef4a3f"/><rect x="7" y="4" width="4" height="7" fill="#f3f3f3"/><rect x="11" y="4" width="4" height="7" fill="#ef4a3f"/><rect x="15" y="4" width="4" height="7" fill="#f3f3f3"/>
         <rect x="19" y="4" width="4" height="7" fill="#ef4a3f"/><rect x="23" y="4" width="4" height="7" fill="#f3f3f3"/><rect x="27" y="4" width="2" height="7" fill="#ef4a3f"/>
@@ -113,106 +147,41 @@
         <rect x="9" y="14" width="6" height="2" fill="#1a1a1a"/><rect x="8" y="16" width="8" height="5" fill="#1a1a1a"/><rect x="9" y="16" width="6" height="2" fill="#ef4a3f"/><rect x="9" y="19" width="6" height="1" fill="#f3f3f3"/><rect x="11" y="17" width="2" height="2" fill="#fff"/>
         <rect x="18" y="14" width="7" height="7" fill="#1a1a1a"/><rect x="19" y="15" width="5" height="5" fill="#ffd34d"/><rect x="20" y="16" width="1" height="3" fill="#c99a1a"/><rect x="21" y="16" width="2" height="1" fill="#c99a1a"/><rect x="21" y="18" width="1" height="1" fill="#c99a1a"/><rect x="22" y="17" width="1" height="1" fill="#c99a1a"/>
         <rect x="2" y="21" width="28" height="9" fill="#1a1a1a"/><rect x="3" y="22" width="26" height="7" fill="#c98a3a"/><rect x="3" y="22" width="26" height="2" fill="#e8b062"/><rect x="3" y="26" width="26" height="1" fill="#9a5f22"/>
-      </svg></span></button>
-    <button class="mitem hb-ico" data-go="dex" type="button" aria-label="Pokédex" title="Pokédex"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="3" y="2" width="26" height="28" fill="#1a1a1a"/><rect x="4" y="3" width="24" height="26" fill="#d6312b"/><rect x="4" y="3" width="24" height="7" fill="#ef4a3f"/>
-        <rect x="6" y="4" width="6" height="6" fill="#fff"/><rect x="7" y="5" width="4" height="4" fill="#2a8de0"/><rect x="7" y="5" width="2" height="2" fill="#bfe6ff"/>
-        <rect x="14" y="5" width="2" height="2" fill="#e23b1b"/><rect x="17" y="5" width="2" height="2" fill="#ffd34d"/><rect x="20" y="5" width="2" height="2" fill="#5cc44a"/>
-        <rect x="4" y="10" width="24" height="1" fill="#1a1a1a"/>
-        <rect x="7" y="13" width="18" height="11" fill="#1a1a1a"/><rect x="8" y="14" width="16" height="9" fill="#9ff0cc"/>
-        <rect x="10" y="16" width="5" height="1" fill="#2d6b52"/><rect x="10" y="18" width="9" height="1" fill="#2d6b52"/><rect x="10" y="20" width="7" height="1" fill="#2d6b52"/>
-        <rect x="7" y="26" width="3" height="2" fill="#1a1a1a"/><rect x="21" y="26" width="4" height="1" fill="#1a1a1a"/><rect x="21" y="28" width="4" height="1" fill="#1a1a1a"/>
-      </svg></span></button>
-    <button class="mitem hb-ico" data-go="trocas" type="button" aria-label="Trocas com outros treinadores" title="Trocas"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="4" y="6" width="18" height="2" fill="#1a1a1a"/><rect x="18" y="3" width="2" height="8" fill="#1a1a1a"/><rect x="20" y="4" width="2" height="6" fill="#1a1a1a"/><rect x="22" y="5" width="2" height="4" fill="#1a1a1a"/><rect x="24" y="6" width="2" height="2" fill="#1a1a1a"/>
-        <rect x="4" y="7" width="15" height="1" fill="#2a8de0"/>
-        <rect x="10" y="24" width="18" height="2" fill="#1a1a1a"/><rect x="12" y="21" width="2" height="8" fill="#1a1a1a"/><rect x="10" y="22" width="2" height="6" fill="#1a1a1a"/><rect x="8" y="23" width="2" height="4" fill="#1a1a1a"/><rect x="6" y="24" width="2" height="2" fill="#1a1a1a"/>
-        <rect x="13" y="24" width="15" height="1" fill="#d6312b"/>
-        <rect x="11" y="12" width="10" height="8" fill="#1a1a1a"/><rect x="12" y="13" width="8" height="3" fill="#ef4a3f"/><rect x="12" y="16" width="8" height="3" fill="#f3f3f3"/><rect x="15" y="15" width="2" height="2" fill="#1a1a1a"/>
-      </svg></span><b class="trtag" hidden></b></button>
-    <button class="mitem hb-ico hb-bell" data-go="avisos" type="button" aria-label="Avisos" title="Avisos"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="14" y="2" width="4" height="3" fill="#1a1a1a"/><rect x="10" y="5" width="12" height="2" fill="#1a1a1a"/><rect x="8" y="7" width="16" height="2" fill="#1a1a1a"/><rect x="7" y="9" width="18" height="12" fill="#1a1a1a"/><rect x="5" y="21" width="22" height="4" fill="#1a1a1a"/><rect x="13" y="25" width="6" height="4" fill="#1a1a1a"/>
-        <rect x="11" y="6" width="10" height="2" fill="#ffd34d"/><rect x="9" y="8" width="14" height="13" fill="#ffd34d"/><rect x="6" y="22" width="20" height="2" fill="#ffd34d"/><rect x="14" y="25" width="4" height="3" fill="#c99a1a"/>
-        <rect x="11" y="9" width="2" height="8" fill="#fff6dc"/><rect x="19" y="10" width="3" height="11" fill="#c99a1a"/><rect x="6" y="23" width="20" height="1" fill="#c99a1a"/>
-      </svg></span><b class="avtag" hidden></b></button>
-    </nav>
-  </header>
-  <nav class="hb-side" aria-label="Prêmios e eventos">
-    <button class="mitem hb-ico hb-sb hb-sb-luxo" data-go="loja" type="button" aria-label="Loja de Luxo: skins, visual, nome e Passe Premium com Diamantes" title="Loja de Luxo"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="3" y="8" width="4" height="4" fill="#1a1a1a"/><rect x="14" y="4" width="4" height="4" fill="#1a1a1a"/><rect x="25" y="8" width="4" height="4" fill="#1a1a1a"/>
-        <rect x="4" y="9" width="2" height="2" fill="#ff8ac8"/><rect x="15" y="5" width="2" height="2" fill="#9ff0cc"/><rect x="26" y="9" width="2" height="2" fill="#ff8ac8"/>
-        <polygon points="4,12 10,18 16,8 22,18 28,12 26,26 6,26" fill="#1a1a1a"/><polygon points="6,15 10,20 16,11 22,20 26,15 24.5,24 7.5,24" fill="#ffd34d"/>
-        <rect x="8" y="21" width="16" height="3" fill="#e0a91f"/><rect x="14" y="18" width="4" height="4" fill="#ef4a3f"/><rect x="15" y="19" width="1" height="1" fill="#fff"/>
-        <rect x="5" y="26" width="22" height="4" fill="#1a1a1a"/><rect x="6" y="27" width="20" height="2" fill="#c99a1a"/>
-      </svg></span><b class="hb-tag gmtag"><i class="gem" aria-hidden="true"></i><span class="gemval">0</span></b><span class="hb-sl">Luxo</span></button>
-    <button class="mitem hb-ico hb-sb" data-go="diario" type="button" aria-label="Login diário: um prêmio por dia" title="Login diário"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="3" y="5" width="26" height="25" fill="#1a1a1a"/><rect x="4" y="6" width="24" height="23" fill="#f3f3f3"/><rect x="4" y="6" width="24" height="7" fill="#ef4a3f"/><rect x="4" y="12" width="24" height="1" fill="#b3271f"/>
-        <rect x="8" y="2" width="3" height="7" fill="#1a1a1a"/><rect x="21" y="2" width="3" height="7" fill="#1a1a1a"/><rect x="9" y="3" width="1" height="5" fill="#9aa6b8"/><rect x="22" y="3" width="1" height="5" fill="#9aa6b8"/>
-        <rect x="7" y="15" width="3" height="3" fill="#c9d6e8"/><rect x="12" y="15" width="3" height="3" fill="#c9d6e8"/><rect x="17" y="15" width="3" height="3" fill="#c9d6e8"/><rect x="22" y="15" width="3" height="3" fill="#c9d6e8"/>
-        <rect x="7" y="20" width="3" height="3" fill="#c9d6e8"/><rect x="12" y="20" width="3" height="3" fill="#c9d6e8"/><rect x="7" y="25" width="3" height="2" fill="#c9d6e8"/>
-        <rect x="18" y="19" width="2" height="2" fill="#c99a1a"/><rect x="21" y="21" width="2" height="2" fill="#c99a1a"/><rect x="17" y="21" width="8" height="3" fill="#ffd34d"/><rect x="19" y="20" width="4" height="7" fill="#ffd34d"/><rect x="18" y="26" width="2" height="2" fill="#ffd34d"/><rect x="22" y="26" width="2" height="2" fill="#ffd34d"/><rect x="20" y="22" width="2" height="2" fill="#fff3b0"/>
-      </svg></span><b class="hb-tag dltag" hidden>!</b><span class="hb-sl">Diário</span></button>
-    <button class="mitem hb-ico hb-sb hb-sb-pass" data-go="passe" type="button" aria-label="Passe de Batalha" title="Passe de Batalha"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="6" y="20" width="6" height="11" fill="#1a1a1a"/><rect x="20" y="20" width="6" height="11" fill="#1a1a1a"/><rect x="7" y="20" width="4" height="9" fill="#2a8de0"/><rect x="21" y="20" width="4" height="9" fill="#d6312b"/>
-        <rect x="9" y="2" width="14" height="2" fill="#1a1a1a"/><rect x="6" y="4" width="20" height="3" fill="#1a1a1a"/><rect x="4" y="7" width="24" height="12" fill="#1a1a1a"/><rect x="6" y="19" width="20" height="3" fill="#1a1a1a"/><rect x="9" y="22" width="14" height="2" fill="#1a1a1a"/>
-        <rect x="9" y="4" width="14" height="3" fill="#ffd34d"/><rect x="6" y="7" width="20" height="12" fill="#ffd34d"/><rect x="9" y="19" width="14" height="3" fill="#e0a91f"/><rect x="6" y="15" width="20" height="4" fill="#e0a91f"/>
-        <rect x="15" y="7" width="2" height="3" fill="#fff"/><rect x="11" y="10" width="10" height="2" fill="#fff"/><rect x="13" y="12" width="6" height="2" fill="#fff"/><rect x="12" y="14" width="3" height="3" fill="#fff"/><rect x="17" y="14" width="3" height="3" fill="#fff"/>
-        <rect x="8" y="8" width="3" height="2" fill="#fff3b0"/>
-      </svg></span><b class="hb-tag pstag" hidden></b><span class="hb-sl">Passe</span></button>
-    <button class="mitem hb-ico hb-sb" data-go="promocoes" type="button" aria-label="Promoções do dia" title="Promoções"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
-        <polygon points="3,14 14,3 29,3 29,18 18,29" fill="#1a1a1a"/><polygon points="5.5,14 14.5,5 27,5 27,17.5 18,26.5" fill="#4fdc7f"/><polygon points="14.5,5 27,5 27,9 14.5,9 10.5,9" fill="#9ff0cc"/>
-        <rect x="21" y="7" width="4" height="4" fill="#1a1a1a"/><rect x="22" y="8" width="2" height="2" fill="#f3f3f3"/>
-        <rect x="11" y="13" width="3" height="3" fill="#1a1a1a"/><rect x="18" y="19" width="3" height="3" fill="#1a1a1a"/><rect x="18" y="13" width="2" height="2" fill="#1a1a1a"/><rect x="16" y="15" width="2" height="2" fill="#1a1a1a"/><rect x="14" y="17" width="2" height="2" fill="#1a1a1a"/><rect x="12" y="19" width="2" height="2" fill="#1a1a1a"/>
-      </svg></span><b class="hb-tag prtag" hidden>%</b><span class="hb-sl">Promo</span></button>
-    <button class="mitem hb-ico hb-sb" data-go="missoes" type="button" aria-label="Missões e conquistas" title="Missões"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="6" y="3" width="20" height="26" fill="#1a1a1a"/><rect x="7" y="4" width="18" height="24" fill="#f4e7c3"/><rect x="7" y="4" width="18" height="3" fill="#d9c48e"/>
-        <rect x="9" y="10" width="3" height="3" fill="#3f9a45"/><rect x="14" y="11" width="9" height="1" fill="#6b5a3a"/>
-        <rect x="9" y="16" width="3" height="3" fill="#3f9a45"/><rect x="14" y="17" width="9" height="1" fill="#6b5a3a"/>
-        <rect x="9" y="22" width="3" height="3" fill="#fff" stroke="#6b5a3a" stroke-width=".6"/><rect x="14" y="23" width="7" height="1" fill="#6b5a3a"/>
-        <rect x="20" y="19" width="9" height="9" fill="#1a1a1a"/><rect x="21" y="20" width="7" height="7" fill="#ffd34d"/><rect x="24" y="21" width="1" height="5" fill="#c99a1a"/><rect x="22" y="23" width="5" height="1" fill="#c99a1a"/>
-      </svg></span><b class="mstag" hidden></b><span class="hb-sl">Missões</span></button>
-    <button class="mitem hb-ico hb-sb hb-sb-online" data-go="online" type="button" aria-label="Treinadores online" title="Treinadores online"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+      </svg></span><span class="hb-dk-l">Loja</span><i class="hb-dk-dot" hidden></i></button>
+    <button class="hb-dk" data-sheet="social" type="button" aria-haspopup="dialog" aria-controls="hbs-social" aria-expanded="false"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="4" y="9" width="10" height="10" fill="#1a1a1a"/><rect x="5" y="10" width="8" height="8" fill="#f2c79a"/><rect x="4" y="8" width="10" height="4" fill="#d6312b"/><rect x="7" y="13" width="1" height="2" fill="#1a1a1a"/><rect x="10" y="13" width="1" height="2" fill="#1a1a1a"/>
         <rect x="2" y="20" width="14" height="9" fill="#1a1a1a"/><rect x="3" y="21" width="12" height="8" fill="#2a74c8"/>
         <rect x="17" y="7" width="10" height="10" fill="#1a1a1a"/><rect x="18" y="8" width="8" height="8" fill="#f2c79a"/><rect x="17" y="6" width="10" height="4" fill="#3f8f37"/><rect x="20" y="11" width="1" height="2" fill="#1a1a1a"/><rect x="23" y="11" width="1" height="2" fill="#1a1a1a"/>
         <rect x="15" y="18" width="14" height="11" fill="#1a1a1a"/><rect x="16" y="19" width="12" height="10" fill="#ffd34d"/>
         <rect x="24" y="1" width="7" height="7" fill="#1a1a1a"/><rect x="25" y="2" width="5" height="5" fill="#6cf08a"/>
-      </svg></span><b class="hb-tag ontag" hidden>0</b><span class="hb-sl">Online</span></button>
-    <button class="mitem hb-ico hb-sb" data-go="ranking" type="button" aria-label="Ranking" title="Ranking"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="8" y="4" width="16" height="2" fill="#1a1a1a"/><rect x="7" y="6" width="18" height="10" fill="#1a1a1a"/><rect x="8" y="6" width="16" height="9" fill="#ffd34d"/><rect x="10" y="7" width="3" height="6" fill="#fff3b0"/>
-        <rect x="3" y="7" width="5" height="2" fill="#1a1a1a"/><rect x="3" y="9" width="2" height="4" fill="#1a1a1a"/><rect x="4" y="12" width="4" height="2" fill="#1a1a1a"/>
-        <rect x="24" y="7" width="5" height="2" fill="#1a1a1a"/><rect x="27" y="9" width="2" height="4" fill="#1a1a1a"/><rect x="24" y="12" width="4" height="2" fill="#1a1a1a"/>
-        <rect x="10" y="15" width="12" height="2" fill="#c99a1a"/><rect x="14" y="17" width="4" height="5" fill="#c99a1a"/><rect x="13" y="17" width="1" height="5" fill="#1a1a1a"/><rect x="18" y="17" width="1" height="5" fill="#1a1a1a"/>
-        <rect x="9" y="22" width="14" height="6" fill="#1a1a1a"/><rect x="10" y="23" width="12" height="4" fill="#d6312b"/><rect x="14" y="24" width="4" height="2" fill="#ffd34d"/>
-      </svg></span><span class="hb-sl">Ranking</span></button>
-    <button class="mitem hb-ico hb-sb" data-go="config" type="button" aria-label="Configurações, ajuda, créditos e achei um erro" title="Configurações"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="13" y="2" width="6" height="5" fill="#1a1a1a"/><rect x="13" y="25" width="6" height="5" fill="#1a1a1a"/><rect x="2" y="13" width="5" height="6" fill="#1a1a1a"/><rect x="25" y="13" width="5" height="6" fill="#1a1a1a"/>
-        <rect x="5" y="5" width="5" height="5" fill="#1a1a1a"/><rect x="22" y="5" width="5" height="5" fill="#1a1a1a"/><rect x="5" y="22" width="5" height="5" fill="#1a1a1a"/><rect x="22" y="22" width="5" height="5" fill="#1a1a1a"/>
-        <rect x="7" y="7" width="18" height="18" fill="#1a1a1a"/>
-        <rect x="14" y="3" width="4" height="4" fill="#c9d6e8"/><rect x="14" y="25" width="4" height="4" fill="#93a9da"/><rect x="3" y="14" width="4" height="4" fill="#c9d6e8"/><rect x="25" y="14" width="4" height="4" fill="#93a9da"/>
-        <rect x="6" y="6" width="3" height="3" fill="#c9d6e8"/><rect x="23" y="6" width="3" height="3" fill="#c9d6e8"/><rect x="6" y="23" width="3" height="3" fill="#93a9da"/><rect x="23" y="23" width="3" height="3" fill="#93a9da"/>
-        <rect x="8" y="8" width="16" height="16" fill="#c9d6e8"/><rect x="8" y="18" width="16" height="6" fill="#93a9da"/><rect x="9" y="9" width="5" height="2" fill="#fff"/>
-        <rect x="12" y="12" width="8" height="8" fill="#1a1a1a"/><rect x="13" y="13" width="6" height="6" fill="#ffd34d"/><rect x="14" y="14" width="2" height="2" fill="#fff3b0"/>
-      </svg></span><span class="hb-sl">Ajustes</span></button>
+      </svg></span><span class="hb-dk-l">Social</span><i class="hb-dk-dot" hidden></i></button>
   </nav>
-  <div class="hb-fx" aria-hidden="true"><div class="hb-land"></div></div>
-  <div class="hb-main">
-    <div class="hb-mg">
-    <button class="hb-mgbtn" id="hbmgbtn" type="button" aria-expanded="false" aria-controls="hbgames"><span>Minijogos</span><b aria-hidden="true">&#9662;</b></button>
-    <nav class="hb-games" id="hbgames" aria-label="Minigames">
-    <button class="mitem hb-game" data-go="historia" type="button" aria-label="História: capítulo 1, A Pedra Aurora"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+  <div class="hb-veil" hidden></div>
+  <div class="hb-sheet" id="hbs-jogos" role="dialog" aria-modal="false" aria-labelledby="hbs-jogos-t" hidden>
+    <div class="hb-sheet-hd"><h2 id="hbs-jogos-t">Aventuras</h2><small>Minijogos e história</small><button class="hb-x" type="button" data-sheet-close aria-label="Fechar">&#10005;</button></div>
+    <nav class="hb-grid hb-games" id="hbgames" aria-label="Aventuras">
+    <button class="mitem hb-it" data-go="historia" type="button" aria-label="História: capítulo 1, A Pedra Aurora"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="3" y="5" width="26" height="22" fill="#1a1a1a"/><rect x="4" y="6" width="11" height="20" fill="#fff6dc"/><rect x="17" y="6" width="11" height="20" fill="#fff6dc"/><rect x="15" y="6" width="2" height="20" fill="#8a5a2a"/>
         <rect x="6" y="9" width="7" height="1" fill="#93a9da"/><rect x="6" y="12" width="7" height="1" fill="#93a9da"/><rect x="6" y="15" width="5" height="1" fill="#93a9da"/><rect x="6" y="18" width="7" height="1" fill="#93a9da"/><rect x="6" y="21" width="6" height="1" fill="#93a9da"/>
         <rect x="20" y="10" width="5" height="5" fill="#8a5cff"/><rect x="21" y="9" width="3" height="7" fill="#8a5cff"/><rect x="21" y="11" width="2" height="2" fill="#e8dcff"/>
         <rect x="19" y="19" width="7" height="1" fill="#93a9da"/><rect x="19" y="22" width="5" height="1" fill="#93a9da"/>
         <rect x="24" y="2" width="3" height="9" fill="#d6312b"/><rect x="24" y="11" width="1" height="1" fill="#d6312b"/><rect x="26" y="11" width="1" height="1" fill="#d6312b"/>
-      </svg></span><span class="lbl">História</span></button>
-    <button class="mitem hb-game" data-go="arena" type="button" aria-label="Batalha: Cartas, ginásios e Liga"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+      </svg></span><span class="hb-it-tx"><b>História</b><small>Capítulo 1: A Pedra Aurora</small></span></button>
+    <button class="mitem hb-it" data-go="arena" type="button" aria-label="Batalha: Cartas, ginásios e Liga"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <g transform="rotate(-14 11 17)"><rect x="3" y="6" width="14" height="20" fill="#1a1a1a"/><rect x="4" y="7" width="12" height="18" fill="#2a8de0"/><rect x="6" y="9" width="8" height="8" fill="#bfe6ff"/><rect x="6" y="19" width="8" height="1" fill="#fff"/><rect x="6" y="21" width="5" height="1" fill="#fff"/></g>
         <g transform="rotate(14 21 17)"><rect x="15" y="6" width="14" height="20" fill="#1a1a1a"/><rect x="16" y="7" width="12" height="18" fill="#d6312b"/><rect x="18" y="9" width="8" height="8" fill="#ffd1c9"/><rect x="18" y="19" width="8" height="1" fill="#fff"/><rect x="18" y="21" width="5" height="1" fill="#fff"/></g>
         <rect x="11" y="18" width="10" height="10" fill="#1a1a1a"/><rect x="12" y="19" width="8" height="4" fill="#ef4a3f"/><rect x="12" y="23" width="8" height="1" fill="#1a1a1a"/><rect x="12" y="24" width="8" height="3" fill="#f3f3f3"/><rect x="15" y="22" width="2" height="3" fill="#1a1a1a"/><rect x="15" y="23" width="2" height="1" fill="#fff"/>
-      </svg></span><span class="lbl">Batalha</span></button>
-    <button class="mitem hb-game" data-go="fuga" type="button" aria-label="Safari fujão: Fuja das Poké Bolas"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+      </svg></span><span class="hb-it-tx"><b>Batalha</b><small>Cartas, ginásios e Liga</small></span></button>
+    <button class="mitem hb-it" data-go="captura" type="button" aria-label="Captura: Grama alta"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="10" y="2" width="12" height="2" fill="#1a1a1a"/><rect x="8" y="4" width="16" height="2" fill="#1a1a1a"/><rect x="6" y="6" width="20" height="8" fill="#1a1a1a"/>
+        <rect x="10" y="4" width="12" height="2" fill="#ef4a3f"/><rect x="8" y="6" width="16" height="6" fill="#ef4a3f"/><rect x="10" y="6" width="3" height="3" fill="#ffb3a8"/>
+        <rect x="6" y="12" width="20" height="2" fill="#1a1a1a"/><rect x="13" y="10" width="6" height="6" fill="#1a1a1a"/><rect x="14" y="11" width="4" height="4" fill="#fff"/>
+        <rect x="0" y="18" width="32" height="14" fill="#1a1a1a"/><rect x="1" y="19" width="30" height="12" fill="#3f8f37"/>
+        <rect x="2" y="16" width="2" height="6" fill="#6cc35a"/><rect x="6" y="14" width="2" height="8" fill="#6cc35a"/><rect x="11" y="16" width="2" height="6" fill="#6cc35a"/>
+        <rect x="19" y="15" width="2" height="7" fill="#6cc35a"/><rect x="24" y="13" width="2" height="9" fill="#6cc35a"/><rect x="28" y="16" width="2" height="6" fill="#6cc35a"/>
+        <rect x="1" y="24" width="30" height="1" fill="#2c6b2a"/><rect x="1" y="28" width="30" height="1" fill="#2c6b2a"/>
+      </svg></span><span class="hb-it-tx"><b>Captura</b><small>Grama alta</small></span></button>
+    <button class="mitem hb-it" data-go="fuga" type="button" aria-label="Safari fujão: Fuja das Poké Bolas"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="1" y="1" width="30" height="30" fill="#1a1a1a"/><rect x="2" y="2" width="28" height="28" fill="#5fae4a"/>
         <rect x="12" y="2" width="8" height="28" fill="#c8a86a"/><rect x="4" y="22" width="2" height="5" fill="#2c6b2a"/><rect x="26" y="8" width="2" height="5" fill="#2c6b2a"/>
         <rect x="5" y="4" width="8" height="8" fill="#1a1a1a"/><rect x="6" y="5" width="6" height="3" fill="#6f9a3c"/><rect x="7" y="5" width="1" height="1" fill="#c9dc62"/><rect x="6" y="9" width="6" height="2" fill="#f3f3f3"/><rect x="8" y="7" width="2" height="2" fill="#fff"/>
@@ -221,73 +190,174 @@
         <rect x="11" y="18" width="10" height="10" fill="#1a1a1a"/><rect x="12" y="19" width="8" height="8" fill="#e0a85a"/><rect x="11" y="16" width="3" height="3" fill="#1a1a1a"/><rect x="18" y="16" width="3" height="3" fill="#1a1a1a"/>
         <rect x="12" y="17" width="1" height="2" fill="#e0a85a"/><rect x="19" y="17" width="1" height="2" fill="#e0a85a"/><rect x="13" y="21" width="2" height="2" fill="#1a1a1a"/><rect x="17" y="21" width="2" height="2" fill="#1a1a1a"/><rect x="15" y="24" width="2" height="1" fill="#9a5f22"/>
         <rect x="14" y="28" width="1" height="2" fill="#fff"/><rect x="17" y="28" width="1" height="2" fill="#fff"/>
-      </svg></span><span class="lbl">Safari fujão</span></button>
-    <button class="mitem hb-game" data-go="captura" type="button" aria-label="Captura: Grama alta"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="10" y="2" width="12" height="2" fill="#1a1a1a"/><rect x="8" y="4" width="16" height="2" fill="#1a1a1a"/><rect x="6" y="6" width="20" height="8" fill="#1a1a1a"/>
-        <rect x="10" y="4" width="12" height="2" fill="#ef4a3f"/><rect x="8" y="6" width="16" height="6" fill="#ef4a3f"/><rect x="10" y="6" width="3" height="3" fill="#ffb3a8"/>
-        <rect x="6" y="12" width="20" height="2" fill="#1a1a1a"/><rect x="13" y="10" width="6" height="6" fill="#1a1a1a"/><rect x="14" y="11" width="4" height="4" fill="#fff"/>
-        <rect x="0" y="18" width="32" height="14" fill="#1a1a1a"/><rect x="1" y="19" width="30" height="12" fill="#3f8f37"/>
-        <rect x="2" y="16" width="2" height="6" fill="#6cc35a"/><rect x="6" y="14" width="2" height="8" fill="#6cc35a"/><rect x="11" y="16" width="2" height="6" fill="#6cc35a"/>
-        <rect x="19" y="15" width="2" height="7" fill="#6cc35a"/><rect x="24" y="13" width="2" height="9" fill="#6cc35a"/><rect x="28" y="16" width="2" height="6" fill="#6cc35a"/>
-        <rect x="1" y="24" width="30" height="1" fill="#2c6b2a"/><rect x="1" y="28" width="30" height="1" fill="#2c6b2a"/>
-      </svg></span><span class="lbl">Captura</span></button>
-    <button class="mitem hb-game" data-go="pesca" type="button" aria-label="Pesca: Lago da vila"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+      </svg></span><span class="hb-it-tx"><b>Safari fujão</b><small>Fuja das Poké Bolas</small></span></button>
+    <button class="mitem hb-it" data-go="pesca" type="button" aria-label="Pesca: Lago da vila"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="1" y="1" width="30" height="30" fill="#1a1a1a"/><rect x="2" y="2" width="28" height="15" fill="#8fd0f5"/><rect x="2" y="17" width="28" height="13" fill="#2a74c8"/>
         <rect x="4" y="21" width="6" height="1" fill="#bfe6ff"/><rect x="18" y="26" width="8" height="1" fill="#bfe6ff"/><rect x="2" y="15" width="11" height="3" fill="#8a5a34"/><rect x="4" y="18" width="2" height="6" fill="#4a2f1c"/>
         <rect x="9" y="5" width="2" height="2" fill="#7a4a22"/><rect x="11" y="4" width="2" height="2" fill="#7a4a22"/><rect x="7" y="7" width="2" height="2" fill="#7a4a22"/><rect x="5" y="9" width="2" height="2" fill="#7a4a22"/>
         <rect x="13" y="4" width="1" height="1" fill="#fff"/><rect x="14" y="5" width="1" height="3" fill="#fff"/><rect x="15" y="8" width="1" height="4" fill="#fff"/><rect x="16" y="12" width="1" height="4" fill="#fff"/>
         <rect x="15" y="15" width="4" height="2" fill="#ef4a3f"/><rect x="15" y="17" width="4" height="1" fill="#fff"/>
         <rect x="20" y="21" width="7" height="4" fill="#f08a3c"/><rect x="18" y="22" width="2" height="2" fill="#f08a3c"/><rect x="25" y="22" width="1" height="1" fill="#1a1a1a"/><rect x="27" y="20" width="2" height="6" fill="#ffd34d"/>
-      </svg></span><span class="lbl">Pesca</span></button>
-    <button class="mitem hb-game" data-go="fotos" type="button" aria-label="Fotos: Fotógrafo do Bosque"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+      </svg></span><span class="hb-it-tx"><b>Pesca</b><small>Lago da vila</small></span></button>
+    <button class="mitem hb-it" data-go="fotos" type="button" aria-label="Fotos: Fotógrafo do Bosque"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="9" y="5" width="10" height="4" fill="#1a1a1a"/><rect x="10" y="6" width="8" height="3" fill="#5a5f6a"/>
         <rect x="2" y="8" width="28" height="20" fill="#1a1a1a"/><rect x="3" y="9" width="26" height="18" fill="#3a3f4a"/><rect x="3" y="9" width="26" height="4" fill="#ef4a3f"/>
         <rect x="24" y="10" width="3" height="2" fill="#ffd34d"/>
         <rect x="10" y="12" width="12" height="12" fill="#1a1a1a"/><rect x="11" y="13" width="10" height="10" fill="#8fd0f5"/><rect x="13" y="15" width="6" height="6" fill="#2a74c8"/><rect x="14" y="16" width="2" height="2" fill="#fff"/>
-      </svg></span><span class="lbl">Fotos</span></button>
-    <button class="mitem hb-game" data-go="jogo" type="button" aria-label="Quem é?: Adivinhe a silhueta"><span class="ico"><span class="silwrap"><img id="hubsil" alt=""><b>?</b></span></span><span class="lbl">Quem é?</span></button>
-    <button class="mitem hb-game" data-go="evento" type="button" aria-label="Evento do mês: tema especial"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+      </svg></span><span class="hb-it-tx"><b>Fotos</b><small>Fotógrafo do Bosque</small></span></button>
+    <button class="mitem hb-it" data-go="jogo" type="button" aria-label="Quem é?: Adivinhe a silhueta"><span class="ico"><span class="silwrap"><img id="hubsil" alt=""><b>?</b></span></span><span class="hb-it-tx"><b>Quem é?</b><small>Adivinhe a silhueta</small></span></button>
+    <button class="mitem hb-it" data-go="evento" type="button" aria-label="Evento do mês: tema especial"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="3" y="5" width="26" height="24" fill="#1a1a1a"/><rect x="4" y="6" width="24" height="22" fill="#f3f3f3"/><rect x="4" y="6" width="24" height="6" fill="#8a4ad6"/>
         <rect x="8" y="3" width="3" height="6" fill="#1a1a1a"/><rect x="21" y="3" width="3" height="6" fill="#1a1a1a"/><rect x="9" y="4" width="1" height="4" fill="#c9c9c9"/><rect x="22" y="4" width="1" height="4" fill="#c9c9c9"/>
         <rect x="15" y="13" width="2" height="3" fill="#ffc21a"/><rect x="10" y="16" width="12" height="3" fill="#ffc21a"/><rect x="12" y="19" width="8" height="3" fill="#ffc21a"/>
         <rect x="11" y="22" width="3" height="3" fill="#ffc21a"/><rect x="18" y="22" width="3" height="3" fill="#ffc21a"/><rect x="15" y="17" width="2" height="2" fill="#fff6c2"/>
-      </svg></span><span class="lbl">Evento</span></button>
-    <button class="mitem hb-game" data-go="reide" type="button" aria-label="Reide: chefe lendário da semana"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+      </svg></span><span class="hb-it-tx"><b>Evento</b><small>Tema do mês</small></span></button>
+    <button class="mitem hb-it" data-go="reide" type="button" aria-label="Reide: chefe lendário da semana"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="1" y="1" width="30" height="30" fill="#1a1a1a"/><rect x="2" y="2" width="28" height="28" fill="#2a1a4a"/>
         <rect x="4" y="25" width="24" height="4" fill="#4a2f7a"/><rect x="3" y="5" width="2" height="2" fill="#fff"/><rect x="26" y="8" width="2" height="2" fill="#fff"/>
         <rect x="14" y="3" width="4" height="2" fill="#1a1a1a"/><rect x="12" y="5" width="8" height="2" fill="#1a1a1a"/><rect x="10" y="7" width="12" height="14" fill="#1a1a1a"/><rect x="12" y="21" width="8" height="3" fill="#1a1a1a"/><rect x="14" y="24" width="4" height="2" fill="#1a1a1a"/>
         <rect x="14" y="5" width="4" height="2" fill="#e9b8ff"/><rect x="12" y="7" width="8" height="14" fill="#c065ff"/><rect x="14" y="21" width="4" height="3" fill="#9a3ae0"/><rect x="17" y="7" width="3" height="14" fill="#9a3ae0"/>
         <rect x="13" y="9" width="2" height="6" fill="#f3dcff"/>
-      </svg></span><span class="lbl">Reide</span></button>
-    <button class="mitem hb-game" data-go="concurso" type="button" aria-label="Concurso: ganhe fitas"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+      </svg></span><span class="hb-it-tx"><b>Reide</b><small>Chefe lendário da semana</small></span></button>
+    <button class="mitem hb-it" data-go="concurso" type="button" aria-label="Concurso: ganhe fitas"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="8" y="16" width="6" height="14" fill="#1a1a1a"/><rect x="18" y="16" width="6" height="14" fill="#1a1a1a"/><rect x="9" y="17" width="4" height="11" fill="#d6312b"/><rect x="19" y="17" width="4" height="11" fill="#d6312b"/>
         <rect x="9" y="28" width="1" height="1" fill="#d6312b"/><rect x="12" y="28" width="1" height="1" fill="#d6312b"/><rect x="19" y="28" width="1" height="1" fill="#d6312b"/><rect x="22" y="28" width="1" height="1" fill="#d6312b"/>
         <rect x="10" y="2" width="12" height="2" fill="#1a1a1a"/><rect x="7" y="4" width="18" height="2" fill="#1a1a1a"/><rect x="5" y="6" width="22" height="12" fill="#1a1a1a"/><rect x="7" y="18" width="18" height="2" fill="#1a1a1a"/><rect x="10" y="20" width="12" height="2" fill="#1a1a1a"/>
         <rect x="10" y="4" width="12" height="2" fill="#2a8de0"/><rect x="7" y="6" width="18" height="12" fill="#2a8de0"/><rect x="10" y="18" width="12" height="2" fill="#2a8de0"/>
         <rect x="11" y="8" width="10" height="8" fill="#ffd34d"/><rect x="13" y="6" width="6" height="12" fill="#ffd34d"/><rect x="13" y="9" width="3" height="2" fill="#fff6c2"/>
-      </svg></span><span class="lbl">Concurso</span></button>
-    <button class="mitem hb-game" data-go="escavacao" type="button" aria-label="Escavação: ache fósseis"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+      </svg></span><span class="hb-it-tx"><b>Concurso</b><small>Ganhe fitas</small></span></button>
+    <button class="mitem hb-it" data-go="escavacao" type="button" aria-label="Escavação: ache fósseis"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="1" y="1" width="30" height="30" fill="#1a1a1a"/><rect x="2" y="2" width="28" height="28" fill="#8a5a34"/><rect x="2" y="2" width="28" height="6" fill="#a8774a"/>
         <rect x="5" y="12" width="3" height="3" fill="#6a4226"/><rect x="24" y="22" width="3" height="2" fill="#6a4226"/><rect x="20" y="10" width="2" height="2" fill="#6a4226"/>
         <rect x="6" y="18" width="14" height="10" fill="#1a1a1a"/><rect x="7" y="19" width="12" height="8" fill="#e8dcc0"/><rect x="9" y="21" width="2" height="4" fill="#b8a888"/><rect x="12" y="21" width="2" height="4" fill="#b8a888"/><rect x="15" y="21" width="2" height="4" fill="#b8a888"/><rect x="8" y="23" width="10" height="1" fill="#b8a888"/>
         <rect x="18" y="4" width="10" height="3" fill="#1a1a1a"/><rect x="19" y="5" width="8" height="1" fill="#c9d6f5"/><rect x="22" y="6" width="3" height="3" fill="#1a1a1a"/>
         <rect x="20" y="9" width="3" height="3" fill="#1a1a1a"/><rect x="18" y="12" width="3" height="3" fill="#1a1a1a"/><rect x="21" y="9" width="1" height="2" fill="#e0a85a"/><rect x="19" y="13" width="1" height="1" fill="#e0a85a"/>
-      </svg></span><span class="lbl">Escavação</span></button>
-    <button class="mitem hb-game" data-go="creche" type="button" aria-label="Creche: ovos dos seus Pokémon"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+      </svg></span><span class="hb-it-tx"><b>Escavação</b><small>Ache fósseis</small></span></button>
+    </nav>
+  </div>
+  <div class="hb-sheet" id="hbs-pokemon" role="dialog" aria-modal="false" aria-labelledby="hbs-pokemon-t" hidden>
+    <div class="hb-sheet-hd"><h2 id="hbs-pokemon-t">Pokémon</h2><small>Seu time, Pokédex e itens</small><button class="hb-x" type="button" data-sheet-close aria-label="Fechar">&#10005;</button></div>
+    <nav class="hb-grid" aria-label="Pokémon">
+    <button class="mitem hb-it" data-go="pc" type="button" aria-label="PC: seus Pokémon"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="3" y="3" width="26" height="20" fill="#1a1a1a"/><rect x="4" y="4" width="24" height="18" fill="#c9d6e8"/><rect x="6" y="6" width="20" height="13" fill="#1a1a1a"/>
+        <rect x="7" y="7" width="18" height="11" fill="#3c5fa8"/><rect x="8" y="8" width="4" height="4" fill="#ffd34d"/><rect x="14" y="8" width="4" height="4" fill="#9ff0cc"/><rect x="20" y="8" width="4" height="4" fill="#ef4a3f"/>
+        <rect x="8" y="13" width="4" height="4" fill="#9ff0cc"/><rect x="14" y="13" width="4" height="4" fill="#ef4a3f"/><rect x="20" y="13" width="4" height="4" fill="#ffd34d"/>
+        <rect x="13" y="23" width="6" height="3" fill="#1a1a1a"/><rect x="7" y="26" width="18" height="4" fill="#1a1a1a"/><rect x="8" y="27" width="16" height="2" fill="#93a9da"/>
+        <rect x="22" y="20" width="2" height="1" fill="#4fdc7f"/>
+      </svg></span><span class="hb-it-tx"><b>PC</b><small>Seus Pokémon</small></span></button>
+    <button class="mitem hb-it" data-go="dex" type="button" aria-label="Pokédex"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="3" y="2" width="26" height="28" fill="#1a1a1a"/><rect x="4" y="3" width="24" height="26" fill="#d6312b"/><rect x="4" y="3" width="24" height="7" fill="#ef4a3f"/>
+        <rect x="6" y="4" width="6" height="6" fill="#fff"/><rect x="7" y="5" width="4" height="4" fill="#2a8de0"/><rect x="7" y="5" width="2" height="2" fill="#bfe6ff"/>
+        <rect x="14" y="5" width="2" height="2" fill="#e23b1b"/><rect x="17" y="5" width="2" height="2" fill="#ffd34d"/><rect x="20" y="5" width="2" height="2" fill="#5cc44a"/>
+        <rect x="4" y="10" width="24" height="1" fill="#1a1a1a"/>
+        <rect x="7" y="13" width="18" height="11" fill="#1a1a1a"/><rect x="8" y="14" width="16" height="9" fill="#9ff0cc"/>
+        <rect x="10" y="16" width="5" height="1" fill="#2d6b52"/><rect x="10" y="18" width="9" height="1" fill="#2d6b52"/><rect x="10" y="20" width="7" height="1" fill="#2d6b52"/>
+        <rect x="7" y="26" width="3" height="2" fill="#1a1a1a"/><rect x="21" y="26" width="4" height="1" fill="#1a1a1a"/><rect x="21" y="28" width="4" height="1" fill="#1a1a1a"/>
+      </svg></span><span class="hb-it-tx"><b>Pokédex</b><small>Todas as espécies</small></span></button>
+    <button class="mitem hb-it" data-go="bolsa" type="button" aria-label="Bolsa"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="11" y="2" width="10" height="2" fill="#1a1a1a"/><rect x="9" y="4" width="3" height="5" fill="#1a1a1a"/><rect x="20" y="4" width="3" height="5" fill="#1a1a1a"/>
+        <rect x="4" y="8" width="24" height="22" fill="#1a1a1a"/><rect x="5" y="9" width="22" height="20" fill="#e0862f"/>
+        <rect x="5" y="9" width="22" height="8" fill="#c96a1c"/><rect x="7" y="10" width="4" height="2" fill="#f0a65a"/><rect x="5" y="17" width="22" height="1" fill="#1a1a1a"/>
+        <rect x="14" y="14" width="4" height="6" fill="#1a1a1a"/><rect x="15" y="15" width="2" height="4" fill="#ffd34d"/>
+        <rect x="8" y="21" width="16" height="7" fill="#1a1a1a"/><rect x="9" y="22" width="14" height="5" fill="#c96a1c"/><rect x="9" y="22" width="14" height="1" fill="#f0a65a"/>
+        <rect x="2" y="13" width="2" height="12" fill="#1a1a1a"/><rect x="28" y="13" width="2" height="12" fill="#1a1a1a"/>
+      </svg></span><span class="hb-it-tx"><b>Bolsa</b><small>Bolas e itens</small></span></button>
+    <button class="mitem hb-it" data-go="ovo" type="button" aria-label="Ovo diário"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="13" y="2" width="6" height="2" fill="#1a1a1a"/><rect x="10" y="4" width="12" height="2" fill="#1a1a1a"/><rect x="8" y="6" width="16" height="4" fill="#1a1a1a"/><rect x="6" y="10" width="20" height="16" fill="#1a1a1a"/><rect x="8" y="26" width="16" height="2" fill="#1a1a1a"/><rect x="11" y="28" width="10" height="2" fill="#1a1a1a"/>
+        <rect x="13" y="4" width="6" height="2" fill="#fff6dc"/><rect x="10" y="6" width="12" height="4" fill="#fff6dc"/><rect x="8" y="10" width="16" height="16" fill="#fff6dc"/><rect x="11" y="26" width="10" height="2" fill="#f0dfb0"/><rect x="8" y="22" width="16" height="4" fill="#f0dfb0"/>
+        <rect x="12" y="7" width="4" height="3" fill="#5cc44a"/><rect x="18" y="13" width="5" height="4" fill="#5cc44a"/><rect x="9" y="17" width="4" height="4" fill="#5cc44a"/><rect x="15" y="22" width="4" height="3" fill="#3f9a45"/>
+        <rect x="11" y="11" width="2" height="3" fill="#fff"/>
+      </svg></span><span class="hb-it-tx"><b>Ovo diário</b><small>Choque um ovo por dia</small></span><b class="eggtag" hidden></b></button>
+    <button class="mitem hb-it" data-go="creche" type="button" aria-label="Creche: ovos dos seus Pokémon"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="14" y="2" width="4" height="2" fill="#1a1a1a"/><rect x="10" y="4" width="12" height="2" fill="#1a1a1a"/><rect x="6" y="6" width="20" height="2" fill="#1a1a1a"/><rect x="2" y="8" width="28" height="4" fill="#1a1a1a"/>
         <rect x="14" y="4" width="4" height="2" fill="#ef4a3f"/><rect x="10" y="6" width="12" height="2" fill="#ef4a3f"/><rect x="5" y="8" width="22" height="2" fill="#ef4a3f"/>
         <rect x="4" y="12" width="24" height="18" fill="#1a1a1a"/><rect x="5" y="12" width="22" height="17" fill="#f3e2c0"/>
         <rect x="7" y="15" width="6" height="5" fill="#1a1a1a"/><rect x="8" y="16" width="4" height="3" fill="#8fd0f5"/>
         <rect x="17" y="15" width="8" height="14" fill="#1a1a1a"/><rect x="18" y="16" width="6" height="2" fill="#f3f3f3"/><rect x="18" y="18" width="6" height="11" fill="#9ad66a"/><rect x="19" y="20" width="2" height="2" fill="#4f9a3a"/><rect x="22" y="24" width="2" height="2" fill="#4f9a3a"/>
         <rect x="8" y="23" width="2" height="2" fill="#ef6aa0"/><rect x="11" y="23" width="2" height="2" fill="#ef6aa0"/><rect x="8" y="25" width="5" height="1" fill="#ef6aa0"/><rect x="9" y="26" width="3" height="1" fill="#ef6aa0"/>
-      </svg></span><span class="lbl">Creche</span></button>
+      </svg></span><span class="hb-it-tx"><b>Creche</b><small>Ovos dos seus Pokémon</small></span></button>
     </nav>
-    </div>
-    <h1 class="hb-logo"><img src="assets/marca/logo.webp" width="800" height="533" alt="POKE HUB, Vila Aurora" decoding="async" fetchpriority="high"></h1>
-    <button class="mitem hb-play sel" id="hbplay" data-go="mapa" type="button" aria-label="Jogar: ir para o mapa"><span class="hb-play-txt">JOGAR</span><span class="hb-play-arr" aria-hidden="true">&#9654;</span></button>
-    <p class="hb-hint" aria-hidden="true"><span class="hb-k">ENTER</span> para começar</p>
-    <span class="hb-ver" data-versao>v28</span>
   </div>
+  <div class="hb-sheet" id="hbs-premios" role="dialog" aria-modal="false" aria-labelledby="hbs-premios-t" hidden>
+    <div class="hb-sheet-hd"><h2 id="hbs-premios-t">Prêmios</h2><small>Diário, passe e missões</small><button class="hb-x" type="button" data-sheet-close aria-label="Fechar">&#10005;</button></div>
+    <nav class="hb-grid" aria-label="Prêmios">
+    <button class="mitem hb-it" data-go="diario" type="button" aria-label="Login diário: um prêmio por dia"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="3" y="5" width="26" height="25" fill="#1a1a1a"/><rect x="4" y="6" width="24" height="23" fill="#f3f3f3"/><rect x="4" y="6" width="24" height="7" fill="#ef4a3f"/><rect x="4" y="12" width="24" height="1" fill="#b3271f"/>
+        <rect x="8" y="2" width="3" height="7" fill="#1a1a1a"/><rect x="21" y="2" width="3" height="7" fill="#1a1a1a"/><rect x="9" y="3" width="1" height="5" fill="#9aa6b8"/><rect x="22" y="3" width="1" height="5" fill="#9aa6b8"/>
+        <rect x="7" y="15" width="3" height="3" fill="#c9d6e8"/><rect x="12" y="15" width="3" height="3" fill="#c9d6e8"/><rect x="17" y="15" width="3" height="3" fill="#c9d6e8"/><rect x="22" y="15" width="3" height="3" fill="#c9d6e8"/>
+        <rect x="7" y="20" width="3" height="3" fill="#c9d6e8"/><rect x="12" y="20" width="3" height="3" fill="#c9d6e8"/><rect x="7" y="25" width="3" height="2" fill="#c9d6e8"/>
+        <rect x="18" y="19" width="2" height="2" fill="#c99a1a"/><rect x="21" y="21" width="2" height="2" fill="#c99a1a"/><rect x="17" y="21" width="8" height="3" fill="#ffd34d"/><rect x="19" y="20" width="4" height="7" fill="#ffd34d"/><rect x="18" y="26" width="2" height="2" fill="#ffd34d"/><rect x="22" y="26" width="2" height="2" fill="#ffd34d"/><rect x="20" y="22" width="2" height="2" fill="#fff3b0"/>
+      </svg></span><span class="hb-it-tx"><b>Diário</b><small>Um prêmio por dia</small></span><b class="hb-tag dltag" hidden>!</b></button>
+    <button class="mitem hb-it" data-go="passe" type="button" aria-label="Passe de Batalha"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="6" y="20" width="6" height="11" fill="#1a1a1a"/><rect x="20" y="20" width="6" height="11" fill="#1a1a1a"/><rect x="7" y="20" width="4" height="9" fill="#2a8de0"/><rect x="21" y="20" width="4" height="9" fill="#d6312b"/>
+        <rect x="9" y="2" width="14" height="2" fill="#1a1a1a"/><rect x="6" y="4" width="20" height="3" fill="#1a1a1a"/><rect x="4" y="7" width="24" height="12" fill="#1a1a1a"/><rect x="6" y="19" width="20" height="3" fill="#1a1a1a"/><rect x="9" y="22" width="14" height="2" fill="#1a1a1a"/>
+        <rect x="9" y="4" width="14" height="3" fill="#ffd34d"/><rect x="6" y="7" width="20" height="12" fill="#ffd34d"/><rect x="9" y="19" width="14" height="3" fill="#e0a91f"/><rect x="6" y="15" width="20" height="4" fill="#e0a91f"/>
+        <rect x="15" y="7" width="2" height="3" fill="#fff"/><rect x="11" y="10" width="10" height="2" fill="#fff"/><rect x="13" y="12" width="6" height="2" fill="#fff"/><rect x="12" y="14" width="3" height="3" fill="#fff"/><rect x="17" y="14" width="3" height="3" fill="#fff"/>
+        <rect x="8" y="8" width="3" height="2" fill="#fff3b0"/>
+      </svg></span><span class="hb-it-tx"><b>Passe</b><small>30 níveis de prêmios</small></span><b class="hb-tag pstag" hidden></b></button>
+    <button class="mitem hb-it" data-go="missoes" type="button" aria-label="Missões e conquistas"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="6" y="3" width="20" height="26" fill="#1a1a1a"/><rect x="7" y="4" width="18" height="24" fill="#f4e7c3"/><rect x="7" y="4" width="18" height="3" fill="#d9c48e"/>
+        <rect x="9" y="10" width="3" height="3" fill="#3f9a45"/><rect x="14" y="11" width="9" height="1" fill="#6b5a3a"/>
+        <rect x="9" y="16" width="3" height="3" fill="#3f9a45"/><rect x="14" y="17" width="9" height="1" fill="#6b5a3a"/>
+        <rect x="9" y="22" width="3" height="3" fill="#fff" stroke="#6b5a3a" stroke-width=".6"/><rect x="14" y="23" width="7" height="1" fill="#6b5a3a"/>
+        <rect x="20" y="19" width="9" height="9" fill="#1a1a1a"/><rect x="21" y="20" width="7" height="7" fill="#ffd34d"/><rect x="24" y="21" width="1" height="5" fill="#c99a1a"/><rect x="22" y="23" width="5" height="1" fill="#c99a1a"/>
+      </svg></span><span class="hb-it-tx"><b>Missões</b><small>Pedidos e medalhas</small></span><b class="mstag" hidden></b></button>
+    </nav>
+  </div>
+  <div class="hb-sheet" id="hbs-loja" role="dialog" aria-modal="false" aria-labelledby="hbs-loja-t" hidden>
+    <div class="hb-sheet-hd"><h2 id="hbs-loja-t">Loja</h2><small>Mercado, luxo e ofertas</small><button class="hb-x" type="button" data-sheet-close aria-label="Fechar">&#10005;</button></div>
+    <nav class="hb-grid" aria-label="Loja">
+    <button class="mitem hb-it" data-go="market" type="button" aria-label="Mercado"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="2" y="3" width="28" height="10" fill="#1a1a1a"/>
+        <rect x="3" y="4" width="4" height="7" fill="#ef4a3f"/><rect x="7" y="4" width="4" height="7" fill="#f3f3f3"/><rect x="11" y="4" width="4" height="7" fill="#ef4a3f"/><rect x="15" y="4" width="4" height="7" fill="#f3f3f3"/>
+        <rect x="19" y="4" width="4" height="7" fill="#ef4a3f"/><rect x="23" y="4" width="4" height="7" fill="#f3f3f3"/><rect x="27" y="4" width="2" height="7" fill="#ef4a3f"/>
+        <rect x="3" y="11" width="4" height="2" fill="#ef4a3f"/><rect x="11" y="11" width="4" height="2" fill="#ef4a3f"/><rect x="19" y="11" width="4" height="2" fill="#ef4a3f"/><rect x="27" y="11" width="2" height="2" fill="#ef4a3f"/>
+        <rect x="4" y="13" width="2" height="9" fill="#1a1a1a"/><rect x="26" y="13" width="2" height="9" fill="#1a1a1a"/>
+        <rect x="9" y="14" width="6" height="2" fill="#1a1a1a"/><rect x="8" y="16" width="8" height="5" fill="#1a1a1a"/><rect x="9" y="16" width="6" height="2" fill="#ef4a3f"/><rect x="9" y="19" width="6" height="1" fill="#f3f3f3"/><rect x="11" y="17" width="2" height="2" fill="#fff"/>
+        <rect x="18" y="14" width="7" height="7" fill="#1a1a1a"/><rect x="19" y="15" width="5" height="5" fill="#ffd34d"/><rect x="20" y="16" width="1" height="3" fill="#c99a1a"/><rect x="21" y="16" width="2" height="1" fill="#c99a1a"/><rect x="21" y="18" width="1" height="1" fill="#c99a1a"/><rect x="22" y="17" width="1" height="1" fill="#c99a1a"/>
+        <rect x="2" y="21" width="28" height="9" fill="#1a1a1a"/><rect x="3" y="22" width="26" height="7" fill="#c98a3a"/><rect x="3" y="22" width="26" height="2" fill="#e8b062"/><rect x="3" y="26" width="26" height="1" fill="#9a5f22"/>
+      </svg></span><span class="hb-it-tx"><b>Mercado</b><small>PokéMoedas</small></span></button>
+    <button class="mitem hb-it" data-go="loja" type="button" aria-label="Loja de Luxo: skins, visual, nome e Passe Premium com Diamantes"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="3" y="8" width="4" height="4" fill="#1a1a1a"/><rect x="14" y="4" width="4" height="4" fill="#1a1a1a"/><rect x="25" y="8" width="4" height="4" fill="#1a1a1a"/>
+        <rect x="4" y="9" width="2" height="2" fill="#ff8ac8"/><rect x="15" y="5" width="2" height="2" fill="#9ff0cc"/><rect x="26" y="9" width="2" height="2" fill="#ff8ac8"/>
+        <polygon points="4,12 10,18 16,8 22,18 28,12 26,26 6,26" fill="#1a1a1a"/><polygon points="6,15 10,20 16,11 22,20 26,15 24.5,24 7.5,24" fill="#ffd34d"/>
+        <rect x="8" y="21" width="16" height="3" fill="#e0a91f"/><rect x="14" y="18" width="4" height="4" fill="#ef4a3f"/><rect x="15" y="19" width="1" height="1" fill="#fff"/>
+        <rect x="5" y="26" width="22" height="4" fill="#1a1a1a"/><rect x="6" y="27" width="20" height="2" fill="#c99a1a"/>
+      </svg></span><span class="hb-it-tx"><b>Luxo</b><small>Visual e Premium</small></span><b class="hb-tag gmtag"><i class="gem" aria-hidden="true"></i><span class="gemval">0</span></b></button>
+    <button class="mitem hb-it" data-go="promocoes" type="button" aria-label="Promoções do dia"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <polygon points="3,14 14,3 29,3 29,18 18,29" fill="#1a1a1a"/><polygon points="5.5,14 14.5,5 27,5 27,17.5 18,26.5" fill="#4fdc7f"/><polygon points="14.5,5 27,5 27,9 14.5,9 10.5,9" fill="#9ff0cc"/>
+        <rect x="21" y="7" width="4" height="4" fill="#1a1a1a"/><rect x="22" y="8" width="2" height="2" fill="#f3f3f3"/>
+        <rect x="11" y="13" width="3" height="3" fill="#1a1a1a"/><rect x="18" y="19" width="3" height="3" fill="#1a1a1a"/><rect x="18" y="13" width="2" height="2" fill="#1a1a1a"/><rect x="16" y="15" width="2" height="2" fill="#1a1a1a"/><rect x="14" y="17" width="2" height="2" fill="#1a1a1a"/><rect x="12" y="19" width="2" height="2" fill="#1a1a1a"/>
+      </svg></span><span class="hb-it-tx"><b>Promoções</b><small>Ofertas do dia</small></span><b class="hb-tag prtag" hidden>%</b></button>
+    </nav>
+  </div>
+  <div class="hb-sheet" id="hbs-social" role="dialog" aria-modal="false" aria-labelledby="hbs-social-t" hidden>
+    <div class="hb-sheet-hd"><h2 id="hbs-social-t">Social</h2><small>Online, trocas e ranking</small><button class="hb-x" type="button" data-sheet-close aria-label="Fechar">&#10005;</button></div>
+    <nav class="hb-grid" aria-label="Social">
+    <button class="mitem hb-it" data-go="online" type="button" aria-label="Treinadores online"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="4" y="9" width="10" height="10" fill="#1a1a1a"/><rect x="5" y="10" width="8" height="8" fill="#f2c79a"/><rect x="4" y="8" width="10" height="4" fill="#d6312b"/><rect x="7" y="13" width="1" height="2" fill="#1a1a1a"/><rect x="10" y="13" width="1" height="2" fill="#1a1a1a"/>
+        <rect x="2" y="20" width="14" height="9" fill="#1a1a1a"/><rect x="3" y="21" width="12" height="8" fill="#2a74c8"/>
+        <rect x="17" y="7" width="10" height="10" fill="#1a1a1a"/><rect x="18" y="8" width="8" height="8" fill="#f2c79a"/><rect x="17" y="6" width="10" height="4" fill="#3f8f37"/><rect x="20" y="11" width="1" height="2" fill="#1a1a1a"/><rect x="23" y="11" width="1" height="2" fill="#1a1a1a"/>
+        <rect x="15" y="18" width="14" height="11" fill="#1a1a1a"/><rect x="16" y="19" width="12" height="10" fill="#ffd34d"/>
+        <rect x="24" y="1" width="7" height="7" fill="#1a1a1a"/><rect x="25" y="2" width="5" height="5" fill="#6cf08a"/>
+      </svg></span><span class="hb-it-tx"><b>Online</b><small>Treinadores agora</small></span><b class="hb-tag ontag" hidden>0</b></button>
+    <button class="mitem hb-it" data-go="trocas" type="button" aria-label="Trocas com outros treinadores"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="4" y="6" width="18" height="2" fill="#1a1a1a"/><rect x="18" y="3" width="2" height="8" fill="#1a1a1a"/><rect x="20" y="4" width="2" height="6" fill="#1a1a1a"/><rect x="22" y="5" width="2" height="4" fill="#1a1a1a"/><rect x="24" y="6" width="2" height="2" fill="#1a1a1a"/>
+        <rect x="4" y="7" width="15" height="1" fill="#2a8de0"/>
+        <rect x="10" y="24" width="18" height="2" fill="#1a1a1a"/><rect x="12" y="21" width="2" height="8" fill="#1a1a1a"/><rect x="10" y="22" width="2" height="6" fill="#1a1a1a"/><rect x="8" y="23" width="2" height="4" fill="#1a1a1a"/><rect x="6" y="24" width="2" height="2" fill="#1a1a1a"/>
+        <rect x="13" y="24" width="15" height="1" fill="#d6312b"/>
+        <rect x="11" y="12" width="10" height="8" fill="#1a1a1a"/><rect x="12" y="13" width="8" height="3" fill="#ef4a3f"/><rect x="12" y="16" width="8" height="3" fill="#f3f3f3"/><rect x="15" y="15" width="2" height="2" fill="#1a1a1a"/>
+      </svg></span><span class="hb-it-tx"><b>Trocas</b><small>Com outros treinadores</small></span><b class="trtag" hidden></b></button>
+    <button class="mitem hb-it" data-go="ranking" type="button" aria-label="Ranking"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="8" y="4" width="16" height="2" fill="#1a1a1a"/><rect x="7" y="6" width="18" height="10" fill="#1a1a1a"/><rect x="8" y="6" width="16" height="9" fill="#ffd34d"/><rect x="10" y="7" width="3" height="6" fill="#fff3b0"/>
+        <rect x="3" y="7" width="5" height="2" fill="#1a1a1a"/><rect x="3" y="9" width="2" height="4" fill="#1a1a1a"/><rect x="4" y="12" width="4" height="2" fill="#1a1a1a"/>
+        <rect x="24" y="7" width="5" height="2" fill="#1a1a1a"/><rect x="27" y="9" width="2" height="4" fill="#1a1a1a"/><rect x="24" y="12" width="4" height="2" fill="#1a1a1a"/>
+        <rect x="10" y="15" width="12" height="2" fill="#c99a1a"/><rect x="14" y="17" width="4" height="5" fill="#c99a1a"/><rect x="13" y="17" width="1" height="5" fill="#1a1a1a"/><rect x="18" y="17" width="1" height="5" fill="#1a1a1a"/>
+        <rect x="9" y="22" width="14" height="6" fill="#1a1a1a"/><rect x="10" y="23" width="12" height="4" fill="#d6312b"/><rect x="14" y="24" width="4" height="2" fill="#ffd34d"/>
+      </svg></span><span class="hb-it-tx"><b>Ranking</b><small>Os melhores da vila</small></span></button>
+    </nav>
+  </div>
+  <span class="hb-ver" data-versao>v28</span>
 </section>
 <header class="top">
   <div class="progress" id="prog"><i></i></div>
