@@ -53,6 +53,7 @@
 <link rel="stylesheet" href="css/reide.css">
 <link rel="stylesheet" href="css/escavacao.css">
 <link rel="stylesheet" href="css/creche.css">
+<link rel="stylesheet" href="css/laco.css">
 <link rel="stylesheet" href="css/evento.css">
 <link rel="stylesheet" href="css/config.css">
 <link rel="stylesheet" href="css/cena.css">
@@ -233,6 +234,12 @@
         <rect x="18" y="4" width="10" height="3" fill="#1a1a1a"/><rect x="19" y="5" width="8" height="1" fill="#c9d6f5"/><rect x="22" y="6" width="3" height="3" fill="#1a1a1a"/>
         <rect x="20" y="9" width="3" height="3" fill="#1a1a1a"/><rect x="18" y="12" width="3" height="3" fill="#1a1a1a"/><rect x="21" y="9" width="1" height="2" fill="#e0a85a"/><rect x="19" y="13" width="1" height="1" fill="#e0a85a"/>
       </svg></span><span class="hb-it-tx"><b>Escavação</b><small>Ache fósseis</small></span></button>
+    <button class="mitem hb-it" data-go="laco" type="button" aria-label="Laço Amigo: faça amizade com Pokémon"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" fill="#1a1a1a"/><rect x="2" y="2" width="28" height="28" fill="#5fb85a"/><rect x="2" y="24" width="28" height="6" fill="#3f8f3c"/>
+        <rect x="9" y="5" width="14" height="2" fill="#ffe680"/><rect x="6" y="7" width="3" height="2" fill="#ffe680"/><rect x="23" y="7" width="3" height="2" fill="#ffe680"/><rect x="4" y="9" width="2" height="12" fill="#ffe680"/><rect x="26" y="9" width="2" height="12" fill="#ffe680"/>
+        <rect x="6" y="21" width="3" height="2" fill="#ffe680"/><rect x="23" y="21" width="3" height="2" fill="#ffe680"/><rect x="9" y="23" width="14" height="2" fill="#ffe680"/>
+        <rect x="11" y="11" width="4" height="2" fill="#ff5a8a"/><rect x="17" y="11" width="4" height="2" fill="#ff5a8a"/><rect x="10" y="13" width="12" height="3" fill="#ff5a8a"/><rect x="12" y="16" width="8" height="2" fill="#ff5a8a"/><rect x="14" y="18" width="4" height="2" fill="#ff5a8a"/><rect x="12" y="12" width="2" height="1" fill="#ffd0de"/>
+      </svg></span><span class="hb-it-tx"><b>Laço Amigo</b><small>Faça amizade</small></span></button>
     </nav>
   </div>
   <div class="hb-sheet" id="hbs-pokemon" role="dialog" aria-modal="false" aria-labelledby="hbs-pokemon-t" hidden>
@@ -723,6 +730,19 @@
   </div>
 </main>
 
+<main class="wrap" id="lcview" hidden>
+  <div class="lc">
+    <div class="lc-top gtop" data-tip-anchor>
+      <button class="gback" aria-label="Sair"><span aria-hidden="true">←</span> Sair</button>
+      <span class="lc-day" id="lcday">HOJE 0/3</span>
+      <span class="lc-fr" id="lcfr">Amigos <b>0</b></span>
+    </div>
+    <div class="lc-body" id="lcbody"></div>
+    <div class="lc-msg" id="lcmsg" aria-live="polite"></div>
+    <p class="note">Escolha uma trilha e encontre um Pokémon selvagem. Com o dedo ou o mouse, <b>desenhe voltas fechadas em volta dele</b>: cada volta aumenta a confiança. Se ele <b>encostar na linha</b>, ou se a <b>onda de energia</b> dele (avisada com um <b>!</b>) cruzar a linha, o laço quebra e gasta energia. Se você ficar 5 segundos sem fechar outra volta, a confiança cai um pouco. São 75 segundos por saída. Trilha do Bosque: nível 12, 4 voltas, 60 PokéMoedas. Beira do Rio: nível 22, 6 voltas, 100. Encosta da Montanha: nível 32, 8 voltas, 160. Quando ele confia em você, vai para o seu <b>PC</b> no nível da trilha (1 em 64 é brilhante). Se não der, cada volta fechada vale 5 PokéMoedas. São 3 saídas por dia, contadas quando a saída começa.</p>
+  </div>
+</main>
+
 <main class="wrap" id="dcview" hidden>
   <div class="dc">
     <div class="dc-top gtop" data-tip-anchor>
@@ -904,6 +924,7 @@
 <script src="js/reide.js"></script>
 <script src="js/escavacao.js"></script>
 <script src="js/creche.js"></script>
+<script src="js/laco.js"></script>
 <script src="js/evento.js"></script>
 <script src="js/missoes.js"></script>
 <script src="js/pedidos.js"></script>

@@ -9,6 +9,12 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v65 · 2026-12-20 · Laço Amigo
+
+- **Minijogo novo: Laço Amigo** (`#laco`, no painel Aventuras do menu). Com o dedo ou o mouse, desenhe voltas fechadas em volta de um Pokémon selvagem até ele confiar em você. Se ele encostar na linha, ou se a onda de energia dele (avisada com um "!") cruzar a linha, o laço quebra e gasta energia. Ficar 5 s sem fechar outra volta derruba um pouco a confiança. Cada saída dura 75 s.
+- 3 trilhas: Bosque (nível 12, 4 voltas, 60 PokéMoedas), Beira do Rio (nível 22, 6 voltas, 100) e Encosta da Montanha (nível 32, 8 voltas, 160). O Pokémon amigo vai para o PC no nível da trilha (1 em 64 é brilhante). Se não der, cada volta fechada vale 5 PokéMoedas. São 3 saídas por dia.
+- Migração **0045** (`pokehub_ranger_state`, `pokehub_ranger_start`, `pokehub_ranger_end`; o servidor sorteia o Pokémon e confere o tempo mínimo). Para desfazer: `supabase/desfazer/0045_ranger_desfazer.sql` e voltar o merge.
+
 ## v64 · 2026-12-20 · Personagens novos
 
 - **Os 10 personagens das histórias foram refeitos a partir das folhas novas** (de frente e em várias posições). Cada um virou um sprite de 32x32, com os pés na mesma linha e sem esticar: `assets/personagens/sprites32.png` (frente, esquerda, direita e costas, 3 quadros cada) e `assets/personagens/frente32.png` (retratos de frente).

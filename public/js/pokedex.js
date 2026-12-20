@@ -114,6 +114,7 @@ function route(){
   if (h === 'concurso') { setMode('contest'); return; }
   if (h === 'reide') { setMode('raid'); return; }
   if (h === 'escavacao') { setMode('dig'); return; }
+  if (h === 'laco') { setMode('lasso'); return; }
   if (h === 'creche') { setMode('daycare'); return; }
   if (h === 'evento') { setMode('event'); return; }
   const m = /^p(\d+)$/.exec(h);

@@ -167,7 +167,7 @@ let loaded = 0, total = 1;
 const Loader = (() => {
   const TIPS = ['Na <b>grama alta</b> do mapa aparecem Pokémon selvagens para capturar.', 'Use <b>Doces</b> na captura: o Pokémon fica feliz e mais fácil de pegar.',
     'Deixe 2 Pokémon na <b>Creche</b> e volte depois para pegar um ovo.', 'Toda segunda-feira um <b>lendário</b> aparece no Reide da semana.',
-    'No <b>Evento do mês</b>, Pokémon dos tipos em destaque valem pontos e prêmios.', 'Na <b>Escavação</b>, o Pincel abala menos a parede que o Martelo.',
+    'No <b>Evento do mês</b>, Pokémon dos tipos em destaque valem pontos e prêmios.', 'Na <b>Escavação</b>, o Pincel abala menos a parede que o Martelo.', 'No <b>Laço Amigo</b>, quando aparecer o <b>!</b>, solte a linha: a onda de energia corta o laço.',
     'Entre todo dia para pegar o prêmio do <b>login diário</b>.', 'Pedras de evolução da Escavação evoluem Pokémon no <b>PC</b>.'];
   let k = Math.floor(Math.random() * TIPS.length), timer = 0, done = false;
   const el = () => document.getElementById('loader');
