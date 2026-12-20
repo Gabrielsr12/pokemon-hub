@@ -1,0 +1,78 @@
+[
+ {
+  "bg": "assets/pixellab/fundo-liga.png"
+ },
+ {
+  "actor": "eu",
+  "kind": "player",
+  "x": 24,
+  "from": "fade",
+  "t": 0.4
+ },
+ {
+  "actor": "vulto",
+  "kind": "trainer",
+  "trainer": "scientist",
+  "x": 74,
+  "from": "fade",
+  "t": 0.4
+ },
+ {
+  "say": "Meus cálculos... estavam errados?",
+  "who": "Dr. Vulto",
+  "focus": "vulto"
+ },
+ {
+  "flash": "#fff6c8"
+ },
+ {
+  "say": "O Amplificador desligou! Não importa. Os dados já foram enviados para a Imperatriz.",
+  "who": "Dr. Vulto",
+  "focus": "vulto"
+ },
+ {
+  "leave": "vulto",
+  "to": "fade",
+  "t": 0.5
+ },
+ {
+  "actor": "ravi",
+  "kind": "npc",
+  "npc": 2,
+  "row": 2,
+  "x": 44,
+  "from": "left",
+  "t": 0.7
+ },
+ {
+  "actor": "oficial",
+  "kind": "trainer",
+  "trainer": "policeman",
+  "x": 66,
+  "from": "right",
+  "t": 0.8
+ },
+ {
+  "say": "Ele fugiu num balão! Mas a máquina está desligada de vez. O céu do lago já clareou.",
+  "who": "Oficial Tadeu",
+  "focus": "oficial"
+ },
+ {
+  "say": "Imperatriz... Então a Equipe Eclipse tem alguém acima do Nox e do Vulto.",
+  "who": "Ravi",
+  "focus": "ravi"
+ },
+ {
+  "hop": "ravi",
+  "n": 2
+ },
+ {
+  "say": "Mais uma vez você salvou a região, {nick}. Mas eu vou te alcançar, pode esperar!",
+  "who": "Ravi",
+  "focus": "ravi"
+ },
+ {
+  "title": "Fim do capítulo 2",
+  "sub": "Quem é a Imperatriz da Equipe Eclipse?"
+ }
+]

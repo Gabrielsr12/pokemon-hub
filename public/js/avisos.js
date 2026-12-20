@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '63', data: '2026-12-20', nome: 'História: capítulo 2', linhas: [
+    'Saiu o capítulo 2 do Modo História: A Torre Antiga. Uma luz roxa pisca no alto da torre abandonada do lago.',
+    'Revanche com o Ravi, Vera e Dante de volta e um vilão novo, o Dr. Vulto, com o Amplificador Sombrio.',
+    'Termine o capítulo 1 para liberar o 2. São 4 partes, com prêmios de até 700 PokéMoedas e 2 Diamantes.',
+  ] },
   { v: '62', data: '2026-12-20', nome: 'Tela inicial nova', linhas: [
     'O menu principal virou a tela de entrada de um RPG: a Vila Aurora ao fundo, com céu estrelado, lua e vaga-lumes.',
     'No topo fica o seu cartão de treinador, com nível do Passe, PokéMoedas e Diamantes.',

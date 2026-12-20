@@ -1,0 +1,47 @@
+[
+ {
+  "bg": "assets/pixellab/fundo-liga.png"
+ },
+ {
+  "title": "Capítulo 2 · A Torre Antiga",
+  "sub": "Parte 4: o topo da torre"
+ },
+ {
+  "actor": "eu",
+  "kind": "player",
+  "x": 20,
+  "from": "left",
+  "t": 0.9
+ },
+ {
+  "actor": "vulto",
+  "kind": "trainer",
+  "trainer": "scientist",
+  "x": 74,
+  "from": "fade",
+  "t": 0.8
+ },
+ {
+  "say": "Ah, visita. Você deve ser {nick}, a criança que irritou o Comandante Nox.",
+  "who": "Dr. Vulto",
+  "focus": "vulto"
+ },
+ {
+  "say": "Eu sou o Dr. Vulto, o cientista da Equipe Eclipse. Este Amplificador vai escurecer o céu de toda a região.",
+  "who": "Dr. Vulto",
+  "focus": "vulto"
+ },
+ {
+  "say": "Pokémon confusos obedecem a quem tiver o sinal certo. E o sinal é nosso.",
+  "who": "Dr. Vulto",
+  "focus": "vulto"
+ },
+ {
+  "flash": "#3a2a66"
+ },
+ {
+  "say": "Meus Pokémon de aço e de mente não se distraem com coragem. Vamos testar a sua!",
+  "who": "Dr. Vulto",
+  "focus": "vulto"
+ }
+]

@@ -1,0 +1,75 @@
+[
+ {
+  "bg": "assets/pixellab/fundo-batalha.png"
+ },
+ {
+  "title": "Capítulo 2 · A Torre Antiga",
+  "sub": "Parte 2: guardas da torre"
+ },
+ {
+  "actor": "eu",
+  "kind": "player",
+  "x": 20,
+  "from": "left",
+  "t": 0.9
+ },
+ {
+  "actor": "ravi",
+  "kind": "npc",
+  "npc": 2,
+  "row": 2,
+  "x": 34,
+  "from": "left",
+  "t": 0.9
+ },
+ {
+  "actor": "vera",
+  "kind": "trainer",
+  "trainer": "rocketgruntf",
+  "x": 62,
+  "from": "up"
+ },
+ {
+  "actor": "dante",
+  "kind": "trainer",
+  "trainer": "rocketgrunt",
+  "x": 76,
+  "from": "up"
+ },
+ {
+  "actor": "bigode",
+  "kind": "pokemon",
+  "pokemon": 510,
+  "x": 50,
+  "from": "up"
+ },
+ {
+  "say": "Olha só quem apareceu. As crianças da Pedra Aurora!",
+  "who": "Vera",
+  "focus": "vera"
+ },
+ {
+  "say": "Desta vez é diferente. O chefe nos deu Pokémon novos e mais fortes.",
+  "who": "Dante",
+  "focus": "dante"
+ },
+ {
+  "say": "E eu evoluí! Agora sou o Bigodão. Hehe, muito mais elegante, não acham?",
+  "who": "Bigode",
+  "focus": "bigode"
+ },
+ {
+  "hop": "bigode",
+  "n": 1
+ },
+ {
+  "say": "O que vocês estão fazendo na torre?",
+  "who": "Ravi",
+  "focus": "ravi"
+ },
+ {
+  "say": "Isso é segredo da Equipe Eclipse. Ninguém passa por esta porta!",
+  "who": "Vera",
+  "focus": "vera"
+ }
+]
