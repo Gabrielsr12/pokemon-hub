@@ -68,7 +68,7 @@ const Pop = (() => {
   }
   function close(quiet){
     if (!cur) return; const id = cur.id; cur.remove(); cur = null;
-    if (/^#(diario|promocoes|online|config|ajuda|creditos|erro)$/.test(location.hash)) history.replaceState(null, '', '#menu');
+    if (/^#(diario|promocoes|online|config|ajuda|creditos|erro|avisos|novidades)$/.test(location.hash)) history.replaceState(null, '', '#menu');
     if (!quiet && back && back.isConnected) back.focus({ preventScroll: true });
     if (!quiet && typeof onClose[id] === 'function') onClose[id]();
   }
