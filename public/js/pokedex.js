@@ -117,7 +117,22 @@ function route(){
   const m = /^p(\d+)$/.exec(h);
   if (m && S.byId.has(+m[1])) { setMode('dex'); showDetail(+m[1]); } else if (h === 'dex') { setMode('dex'); closeDetail(true); } else { setMode('hub'); }
 }
-window.addEventListener('hashchange', route);
+// v58: troca de tela com transição suave (View Transitions do navegador). Entrar numa tela sobe de leve; voltar ao menu
+// desce. Janelas (avisos, ajustes, diário...) têm animação própria e trocam direto. Sem suporte, com Reduzir animações,
+// modo economia ou aba escondida, a troca é imediata como antes.
+const VT_POP = /^#(config|ajuda|creditos|erro|diario|promocoes|online|avisos|novidades)$/;
+function routeVT(){
+  if (!document.startViewTransition || Cfg.calm() || document.hidden || VT_POP.test(location.hash) || document.querySelector('body > .cena')) { route(); return; }
+  const toHub = !location.hash || location.hash === '#menu', fromHub = !$('#hubview').hidden;
+  if (toHub && fromHub) { route(); return; }
+  document.documentElement.dataset.vt = toHub ? 'out' : 'in';
+  try {
+    const t = document.startViewTransition(() => route());
+    t.finished.catch(() => {}).then(() => { delete document.documentElement.dataset.vt; });
+    t.ready.catch(() => {});
+  } catch (e) { delete document.documentElement.dataset.vt; route(); }
+}
+window.addEventListener('hashchange', routeVT);
 function openDex(id){ if (location.hash === '#p'+id) showDetail(id); else location.hash = 'p'+id; }
 
 // ---------- detail

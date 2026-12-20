@@ -3,6 +3,10 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '58', data: '2026-12-20', nome: 'Transições entre telas', linhas: [
+    'Trocar de tela agora tem uma transição curta e suave: a tela nova sobe de leve ao entrar.',
+    'Voltar ao menu desce a tela atual, para você saber para onde está indo.',
+    'Com Reduzir animações ou Modo economia ligados nas Configurações, a troca continua imediata.'] },
   { v: '57', data: '2026-12-20', nome: 'Avisos e novidades', linhas: [
     'Sininho no topo do menu: mostra num lugar só os prêmios prontos, pedidos de troca, o ovo chocando, o reide e o evento do mês.',
     'Cada aviso leva direto para a tela certa com um toque.',
