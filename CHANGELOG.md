@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v64 · 2026-12-20 · Personagens novos
+
+- **Os 10 personagens das histórias foram refeitos a partir das folhas novas** (de frente e em várias posições). Cada um virou um sprite de 32x32, com os pés na mesma linha e sem esticar: `assets/personagens/sprites32.png` (frente, esquerda, direita e costas, 3 quadros cada) e `assets/personagens/frente32.png` (retratos de frente).
+- **Mapa**: o personagem da foto de perfil anda com a arte nova nas 4 direções, agora com costas de verdade (`assets/avatares/mapa.png` e `mapa-costas.png`). Os moradores da vila e do jardim usam os NPCs 01 a 10 em 32x32, no tamanho real do mapa (escala inteira, sem suavizar).
+- **Cenas** (chegada e Modo História): personagens com o tipo novo `char`, desenhados em 4x no PC e 3x no celular (128 e 96 px), com `image-rendering: pixelated`, sem filtro e com os pés no chão da cena. Os vilões da Equipe Eclipse viram o Agente de óculos; o Comandante é o mesmo personagem em roxo.
+- **Rival pelo perfil**: quem joga com o Treinador de boné azul ou a Treinadora de boné rosa tem o de boné vermelho como rival; quem joga com o de boné vermelho tem o de boné azul como rival.
+- Sem migração. Para desfazer: voltar o merge.
+
 ## v63 · 2026-12-20 · História: capítulo 2
 
 - **Modo História, capítulo 2 "A Torre Antiga"**, liberado ao terminar o capítulo 1. Uma luz roxa pisca no alto da torre abandonada do lago: a Equipe Eclipse instalou ali o Amplificador Sombrio, que deixa os Pokémon confusos.

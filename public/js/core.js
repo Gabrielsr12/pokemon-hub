@@ -135,6 +135,9 @@ const photoId = a => 'avatar_' + String(a - 3000).padStart(2, '0');
 // e personagem do mapa (assets/avatares/mapa.png, formato LPC: 3 linhas por personagem x 9 quadros 32x32). scripts/personagens.py
 const avatarArt = (a, kind) => isPhotoAv(a) ? `assets/avatares/${kind}/${photoId(a)}.webp` : '';
 const AV_MAP = { img: null, want: false };
+// v64: o rival da história depende do personagem do jogador: boné azul (01) enfrenta o de boné vermelho (10) e vice-versa;
+// a treinadora de boné rosa (02) e os outros enfrentam o de boné vermelho. Devolve o índice 0-10 em assets/personagens/sprites32.png.
+function rivalChar(){ const a = typeof Rank !== 'undefined' && Rank.me ? Rank.me.avatar : 0; return a === 3010 ? 0 : 9; }
 function avatarSheet(a){   // { img, k } para desenhar o personagem do avatar no canvas, ou null (avatar Pokémon/treinador antigo)
   if (!isPhotoAv(a)) return null;
   if (!AV_MAP.want) { AV_MAP.want = true; const im = new Image(); im.onload = () => { AV_MAP.img = im; }; im.src = 'assets/avatares/mapa.png'; }

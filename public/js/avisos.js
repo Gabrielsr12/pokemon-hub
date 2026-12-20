@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '64', data: '2026-12-20', nome: 'Personagens novos', linhas: [
+    'Os personagens das histórias foram redesenhados: agora todos têm o mesmo tamanho, com os pés no chão, no mapa e nas cenas.',
+    'Seu personagem ganhou costas de verdade ao andar para cima, e os moradores da vila usam a arte nova.',
+    'O rival muda com o seu perfil: quem joga com o treinador de boné vermelho enfrenta o de boné azul.',
+  ] },
   { v: '63', data: '2026-12-20', nome: 'História: capítulo 2', linhas: [
     'Saiu o capítulo 2 do Modo História: A Torre Antiga. Uma luz roxa pisca no alto da torre abandonada do lago.',
     'Revanche com o Ravi, Vera e Dante de volta e um vilão novo, o Dr. Vulto, com o Amplificador Sombrio.',
