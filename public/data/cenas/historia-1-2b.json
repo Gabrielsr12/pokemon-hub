@@ -1,0 +1,14 @@
+[
+  { "bg": "assets/pixellab/fundo-ginasio.png" },
+  { "actor": "eu", "kind": "player", "x": 22, "from": "fade", "t": 0.4 },
+  { "actor": "ravi", "kind": "npc", "npc": 2, "row": 1, "x": 36, "from": "fade", "t": 0.4 },
+  { "actor": "vera", "kind": "trainer", "trainer": "rocketgruntf", "x": 62, "from": "fade", "t": 0.4 },
+  { "actor": "bigode", "kind": "pokemon", "pokemon": 509, "x": 52, "from": "fade", "t": 0.4 },
+  { "say": "Grr... vocês venceram a batalha, mas a pedra continua com a gente!", "who": "Vera", "focus": "vera" },
+  { "say": "Bomba de fumaça, Bigode! Para o Bosque!", "who": "Vera", "focus": "vera" },
+  { "flash": "#cfd6e8" },
+  { "leave": "bigode", "to": "right", "t": 0.4 },
+  { "leave": "vera", "to": "right", "t": 0.4 },
+  { "emote": "ravi", "icon": "!" },
+  { "say": "Eles fugiram para o Bosque! Amanhã cedo a gente vai atrás deles, {nick}. Combinado?", "who": "Ravi", "focus": "ravi" }
+]

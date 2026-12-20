@@ -1,0 +1,17 @@
+[
+  { "bg": "assets/pixellab/fundo-captura.png" },
+  { "actor": "eu", "kind": "player", "x": 24, "from": "fade", "t": 0.4 },
+  { "actor": "nox", "kind": "trainer", "trainer": "psychic", "x": 74, "from": "fade", "t": 0.4 },
+  { "say": "Impossível... Uma criança da vila derrotou a minha equipe.", "who": "Comandante Nox", "focus": "nox" },
+  { "say": "Fique com a pedra, por enquanto. A Equipe Eclipse tem planos muito maiores do que uma vila.", "who": "Comandante Nox", "focus": "nox" },
+  { "flash": "#3a2a66" },
+  { "leave": "nox", "to": "fade", "t": 0.5 },
+  { "actor": "ravi", "kind": "npc", "npc": 2, "row": 2, "x": 44, "from": "left", "t": 0.7 },
+  { "actor": "prof", "kind": "npc", "npc": 3, "row": 1, "x": 66, "from": "right", "t": 0.9 },
+  { "flash": "#fff6c8" },
+  { "say": "A Pedra Aurora! Vejam, ela voltou a brilhar. Os Pokémon do Bosque já estão se acalmando.", "who": "Professora Celeste", "focus": "prof" },
+  { "say": "Obrigada, {nick}. E obrigada a você também, Ravi. Os dois salvaram o Festival da Aurora.", "who": "Professora Celeste", "focus": "prof" },
+  { "hop": "ravi", "n": 2 },
+  { "say": "Você venceu o chefe deles, {nick}! Mas não se acostume: da próxima vez quem vence sou eu!", "who": "Ravi", "focus": "ravi" },
+  { "title": "Fim do capítulo 1", "sub": "A Equipe Eclipse vai voltar..." }
+]

@@ -2,7 +2,7 @@
 // Passos do roteiro (um objeto por passo, na ordem):
 //   { "bg": "assets/...jpg" }                                   fundo (esmaece)
 //   { "title": "Vila Aurora", "sub": "..." }                     letreiro grande no meio
-//   { "actor": "id", "kind": "player|npc|pokemon", "npc": 3, "row": 0-3 (frente, esquerda, direita, costas), "pokemon": 25, "x": 30, "from": "left|right|fade|up" }   entra em cena (x = % da largura)
+//   { "actor": "id", "kind": "player|npc|pokemon|trainer", "trainer": "nome no TRAINER_PNG" (v59), "npc": 3, "row": 0-3 (frente, esquerda, direita, costas), "pokemon": 25, "x": 30, "from": "left|right|fade|up" }   entra em cena (x = % da largura)
 //   { "move": "id", "x": 60, "t": 0.8 }   anda   ·   { "hop": "id" } pulinho   ·   { "emote": "id", "icon": "!" } balão
 //   { "say": "texto com {nick}", "who": "Nome", "focus": "id" }  fala (espera o toque); a velocidade segue Configurações
 //   { "wait": 0.5 }   ·   { "flash": "#fff" }   ·   { "leave": "id", "to": "left|right|fade" }
@@ -27,6 +27,7 @@ const Cena = (() => {
 
   function actorHtml(st){
     if (st.kind === 'pokemon') return `<img class="cn-pk" src="${pkSrc(st.pokemon)}" alt="" draggable="false" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${pkAlt(st.pokemon)}'}">`;
+    if (st.kind === 'trainer') { const src = (window.TRAINER_PNG || {})[st.trainer] || `https://play.pokemonshowdown.com/sprites/trainers/${st.trainer}.png`; return `<img class="cn-tr" src="${src}" alt="" draggable="false">`; }
     if (st.kind === 'npc') return `<span class="cn-npc" style="--n:${+st.npc || 0};--r:${+st.row || 0}"></span>`;
     const a = typeof Rank !== 'undefined' && Rank.me ? Rank.me.avatar : 0;
     // foto de perfil ou treinador: usa o próprio; avatar de Pokémon: o jogador aparece como um treinador do Tuxemon
@@ -129,12 +130,16 @@ const Cena = (() => {
     };
     addEventListener('keydown', C.key, true);
     setTimeout(() => { const b = C.el.querySelector('.cn-skip'); if (b && !C.dead) b.focus({ preventScroll: true }); }, 30);
-    try {
-      const [g, steps] = await Promise.all([loadGsap(), fetchJSON(`data/cenas/${name}.json`)]);
-      C.g = g;
-      for (const st of steps) { if (C.dead) break; await step(C, st); }
-    } catch (e) { console.warn('cena', name, e && e.message); }
-    close(C);
+    // v59: o roteiro roda à parte; a promessa termina quando a cena acaba OU é pulada (pular corta animações no meio,
+    // e o passo que estava tocando nunca termina, por isso quem espera a cena não pode depender do fim do roteiro)
+    (async () => {
+      try {
+        const [g, steps] = await Promise.all([loadGsap(), fetchJSON(`data/cenas/${name}.json`)]);
+        C.g = g;
+        for (const st of steps) { if (C.dead) break; await step(C, st); }
+      } catch (e) { console.warn('cena', name, e && e.message); }
+      close(C);
+    })();
     return p;
   }
   // primeira vez no mapa: cena de chegada (uma vez por perfil neste aparelho)

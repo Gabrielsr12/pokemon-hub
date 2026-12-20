@@ -8,6 +8,7 @@
 .cn-actor.flip>:first-child{transform:scaleX(-1)}
 .cn-actor.talk{filter:drop-shadow(0 0 10px rgba(255,211,77,.75)) drop-shadow(0 6px 0 rgba(0,0,0,.25))}
 .cn-npc{display:block;width:96px;height:192px;background:url("../assets/tuxemon/moradores.png") 0 calc(var(--n,0) * -768px + var(--r,0) * -192px)/288px 6144px no-repeat;image-rendering:pixelated}
+.cn-tr{display:block;width:auto;height:min(30vh,190px);image-rendering:pixelated}
 .cn-pk{display:block;width:auto;height:min(18vh,120px);image-rendering:pixelated}
 .cn-av{display:block;height:min(30vh,190px);width:auto;max-width:none;image-rendering:auto}
 .cn-player img.avtr,.cn-player img:not(.cn-av){height:min(26vh,160px);width:auto;image-rendering:pixelated}
@@ -23,4 +24,4 @@
 .cn-txt{margin:6px 0 0;font-size:clamp(16px,2.2vw,19px);line-height:1.5;font-weight:700;min-height:2.9em}
 .cn-more{position:absolute;right:16px;bottom:8px;color:#d6312b;font-style:normal;font-size:14px;animation:cnmore .8s steps(2) infinite}
 @keyframes cnmore{50%{transform:translateY(3px)}}
-@media (max-width:600px){.cn-stage{bottom:calc(170px + env(safe-area-inset-bottom,0px));height:38vh}.cn-npc{width:64px;height:128px;background-size:192px 4096px;background-position:0 calc(var(--n,0) * -512px + var(--r,0) * -128px)}}
+@media (max-width:600px){.cn-tr{height:min(22vh,130px)}.cn-stage{bottom:calc(170px + env(safe-area-inset-bottom,0px));height:38vh}.cn-npc{width:64px;height:128px;background-size:192px 4096px;background-position:0 calc(var(--n,0) * -512px + var(--r,0) * -128px)}}

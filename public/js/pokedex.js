@@ -93,6 +93,7 @@ function route(){
   if (h === 'missoes') { setMode('missions'); return; }
   if (h === 'passe') { setMode('pass'); return; }
   if (/^(config|ajuda|creditos|erro)$/.test(h)) { if ($('#hubview').hidden) setMode('hub'); CfgUI.open({ config: 'cfg', ajuda: 'help', creditos: 'cred', erro: 'bug' }[h]); return; }
+  if (h === 'historia') { if ($('#hubview').hidden) setMode('hub'); Story.open(); return; }
   if (h === 'avisos') { if ($('#hubview').hidden) setMode('hub'); Notice.open(); return; }
   if (h === 'novidades') { if ($('#hubview').hidden) setMode('hub'); News.open(); return; }
   if (h === 'diario') { if ($('#hubview').hidden) setMode('hub'); Daily.open(); return; }
@@ -120,7 +121,7 @@ function route(){
 // v58: troca de tela com transição suave (View Transitions do navegador). Entrar numa tela sobe de leve; voltar ao menu
 // desce. Janelas (avisos, ajustes, diário...) têm animação própria e trocam direto. Sem suporte, com Reduzir animações,
 // modo economia ou aba escondida, a troca é imediata como antes.
-const VT_POP = /^#(config|ajuda|creditos|erro|diario|promocoes|online|avisos|novidades)$/;
+const VT_POP = /^#(config|ajuda|creditos|erro|diario|promocoes|online|avisos|novidades|historia)$/;
 function routeVT(){
   if (!document.startViewTransition || Cfg.calm() || document.hidden || VT_POP.test(location.hash) || document.querySelector('body > .cena')) { route(); return; }
   const toHub = !location.hash || location.hash === '#menu', fromHub = !$('#hubview').hidden;

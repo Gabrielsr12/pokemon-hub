@@ -3,6 +3,10 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '59', data: '2026-12-20', nome: 'Modo História', linhas: [
+    'Novo Modo História! Capítulo 1, “A Pedra Aurora”: abra pelo botão História nos minijogos.',
+    'Conheça o rival Ravi e enfrente a Equipe Eclipse e o Comandante Nox em 4 partes com cenas e batalhas.',
+    'Cada parte dá um prêmio, e o capítulo completo vale até 1 Diamante.'] },
   { v: '58', data: '2026-12-20', nome: 'Transições entre telas', linhas: [
     'Trocar de tela agora tem uma transição curta e suave: a tela nova sobe de leve ao entrar.',
     'Voltar ao menu desce a tela atual, para você saber para onde está indo.',

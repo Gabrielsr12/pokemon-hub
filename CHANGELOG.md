@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v59 · 2026-12-20 · Modo História
+
+- **Modo História** novo (`#historia`, botão **História** no começo dos minijogos). Capítulo 1, **A Pedra Aurora**, em 4 partes: (1) o rival **Ravi**, ajudante da Professora Celeste, desafia você; (2) a **Equipe Eclipse** (Vera, Dante e o Bigode) rouba a Pedra Aurora do laboratório; (3) pistas no Bosque, só cena; (4) confronto com o **Comandante Nox**, chefe da Equipe Eclipse. Personagens e história próprios.
+- Cada parte começa com uma cena (motor de cenas da v53, roteiros em `data/cenas/historia-1-*.json`); as partes 1, 2 e 4 terminam numa batalha de cartas, com uma cena depois da vitória. Perdeu? "Tentar de novo" volta direto para a batalha. Partes concluídas podem ser revistas.
+- Prêmios (uma vez por conta): parte 1 = 200 PokéMoedas + 3 Great Balls · parte 2 = 300 + 2 Ultra Balls · parte 3 = 150 · parte 4 = 500 + 1 Revive + 1 Diamante.
+- O motor de cenas ganhou personagens do tipo `trainer` (sprites 2D de treinador já usados no jogo).
+- Migração **0042** (`pokehub_story`, `pokehub_story_state`, `pokehub_story_start`, `pokehub_story_done`): o servidor guarda só o capítulo e as partes feitas, confere a ordem e exige pelo menos 20 s de batalha. Para desfazer: `supabase/desfazer/0042_historia_desfazer.sql` e voltar o merge.
+
 ## v58 · 2026-12-20 · Transições entre telas
 
 - **Transição suave** ao trocar de tela (menu, mapa, minigames, Pokédex...), com a View Transitions API do próprio navegador: a tela nova sobe 12px e aparece em 220 ms; ao voltar ao menu, a tela atual desce e some. Sempre igual em todo o jogo.

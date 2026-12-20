@@ -100,8 +100,11 @@ const Vil = (() => {
       : ['VERA: Terceira vez no mesmo dia? Isso já é perseguição!', 'BIGODE: Juntamos tudo o que sobrou... até um Diamante! Esse ninguém tira da gente!'];
     return intro;
   }
-  const foeName = () => NAMES;
-  const foeSprite = () => 'rocketgruntf';
+  // v59: no Modo História o mesmo modo de batalha serve para o rival, a Equipe Eclipse e o Comandante Nox
+  const sf = () => typeof Story !== 'undefined' && B.vil && B.vil.story ? Story.foe() : null;
+  const foeName = () => sf() ? sf().name : NAMES;
+  const foeShort = () => sf() ? sf().short : 'Eclipse';
+  const foeSprite = () => sf() ? sf().spr : 'rocketgruntf';
 
   // ----- batalha (modo B.vil em batalha.js)
   async function fight(){
@@ -116,7 +119,7 @@ const Vil = (() => {
       location.hash = 'viloes';
     } finally { V.busy = false; }
   }
-  function team(){ const [list, lv] = TEAMS[Math.min(2, round() - 1)]; const L = list.slice(0, 5); if (!L.includes(list[list.length - 1])) L[4] = list[list.length - 1]; return { list: L, lv }; }
+  function team(){ if (sf()) return Story.team(); const [list, lv] = TEAMS[Math.min(2, round() - 1)]; const L = list.slice(0, 5); if (!L.includes(list[list.length - 1])) L[4] = list[list.length - 1]; return { list: L, lv }; }
   async function win(){
     if (online() && !(V.st && V.st.local)) {
       const left = 25500 - (Date.now() - (B.vil && B.vil.at || 0)); if (left > 0) await new Promise(z => setTimeout(z, left));
@@ -133,6 +136,7 @@ const Vil = (() => {
     return (got || []).filter(g => g.qty > 0 || g.coins).map(g => g.qty > 0 ? `+${g.qty} ${KIND[g.kind] || g.kind}` : `+${g.coins} PokéMoedas (no lugar de ${KIND[g.kind] || g.kind}, a bolsa está cheia)`).join(' · ');
   }
   function end(won, box){
+    if (sf()) return Story.end(won, box);
     const title = won ? 'A Equipe Eclipse foi derrotada!' : 'A Equipe Eclipse fugiu rindo...';
     const sub = won ? '"Não acredito! A Equipe Eclipse está decolando de novo!" O saco de coisas roubadas ficou para trás.' : 'Eles continuam no mesmo lugar do mapa. Cure-se e tente de novo!';
     box.innerHTML = `<div class="final"><h2 style="color:${won ? 'var(--good)' : 'var(--bad)'}">${title}</h2><span>${sub}</span>
@@ -152,5 +156,5 @@ const Vil = (() => {
   // ao voltar para o mapa depois da vitória, o trio decola do lugar onde estava
   function onMap(){ if (V.blast === -1) V.blast = performance.now() + 900; }
   Rank.onProfile(() => { V.st = null; V.loaded = false; });
-  return { load, draw, near, lines, fight, team, end, foeName, foeSprite, onMap, present, get x(){ return x(); }, get st(){ return V.st; }, SPOTS, _v: V };
+  return { load, draw, near, lines, fight, team, end, foeName, foeShort, foeSprite, onMap, present, get x(){ return x(); }, get st(){ return V.st; }, SPOTS, _v: V };
 })();
