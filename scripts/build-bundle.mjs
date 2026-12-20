@@ -37,4 +37,12 @@ const out = html
   .replace(reJS, (m, f) => FICA.has(f) ? m : firstJS ? (firstJS = false, `<script src="${jsName}"></script>\n`) : '')
   .replace(reCSS, (m, f) => FICA.has(f) ? m : firstCSS ? (firstCSS = false, `<link rel="stylesheet" href="${cssName}">\n`) : '');
 writeFileSync(join(dir, 'index.html'), out);
+// v60: o service worker passa a guardar os arquivos deste pacote, e o cache antigo é trocado quando o pacote muda
+try {
+  const swPath = join(dir, 'sw.js'), sw = readFileSync(swPath, 'utf8');
+  const novo = sw.replace("const VERSAO = 'dev';", `const VERSAO = '${h(jsCode + cssCode + out)}';`)
+    .replace("const PRE = ['./',", `const PRE = ['./', '${jsName}', '${cssName}',`);
+  if (novo === sw) throw new Error('marcadores não encontrados');
+  writeFileSync(swPath, novo);
+} catch (e) { console.log('sw.js não atualizado:', e.message); }
 console.log(`${js.length} scripts -> ${jsName} (${(jsCode.length / 1024).toFixed(0)} KB); ${css.length} css -> ${cssName} (${(cssCode.length / 1024).toFixed(0)} KB)`);

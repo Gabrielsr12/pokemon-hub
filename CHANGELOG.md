@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v60 · 2026-12-20 · Jogo offline
+
+- **Funciona sem internet:** um service worker (`sw.js`) guarda a página, o pacote de js e css, a fonte e os dados da Pokédex na primeira visita. Depois disso o jogo abre mesmo sem conexão, e cada tela já visitada (imagens e dados) também fica guardada.
+- Regras do cache: página = rede primeiro (sem internet, a cópia guardada); pacote com código no nome, fonte e GSAP = cache primeiro; `data/` e `assets/` = usa a cópia e atualiza por trás (até 400 imagens). Supabase, vídeos e respostas sem CORS nunca são guardados. O build grava no `sw.js` os nomes do pacote e um código de versão, e o cache antigo é apagado quando sai uma versão nova.
+- **Instalar app:** nova seção **App** em Ajustes, com o botão Instalar (Chrome, Android, PC) ou o passo a passo do iPhone.
+- **Aviso de internet:** uma faixa avisa quando a conexão cai (dá para continuar jogando; prêmios e ranking esperam) e quando volta.
+- Arquivos: `public/sw.js`, `js/pwa.js`, `css/pwa.css`; `vercel.json` manda o `sw.js` sem cache. Sem migração. Para desfazer: voltar o merge e publicar `scripts/sw-desinstalar.js` como `public/sw.js` (ele apaga os caches e se desinstala na próxima visita de cada jogador).
+
 ## v59 · 2026-12-20 · Modo História
 
 - **Modo História** novo (`#historia`, botão **História** no começo dos minijogos). Capítulo 1, **A Pedra Aurora**, em 4 partes: (1) o rival **Ravi**, ajudante da Professora Celeste, desafia você; (2) a **Equipe Eclipse** (Vera, Dante e o Bigode) rouba a Pedra Aurora do laboratório; (3) pistas no Bosque, só cena; (4) confronto com o **Comandante Nox**, chefe da Equipe Eclipse. Personagens e história próprios.
