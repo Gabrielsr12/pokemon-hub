@@ -61,3 +61,4 @@ body.cfg-saver .hb-fx{display:none}
 .cf-ok b{display:block;font-size:17px;color:#9ff0cc;margin-bottom:6px}
 .cf-ok p{margin:0 0 14px;font-size:14px;color:var(--muted)}
 @media (max-width:420px){.cf-tabs{grid-template-columns:repeat(2,1fr)}}
+.cf-replay{width:100%;margin:0 0 12px;background:#ffd34d;color:#141a33}

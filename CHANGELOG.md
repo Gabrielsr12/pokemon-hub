@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v53 · 2026-12-20 · Cenas e chegada à Vila Aurora
+
+- **Motor de cenas** novo (`js/cena.js`): cenas com fundo, personagens que entram, andam e pulam, balões de emoção, letreiro e caixa de fala com o texto aparecendo letra por letra. O roteiro de cada cena é um arquivo simples em `data/cenas/`. As animações usam o **GSAP** (gratuito), carregado só quando uma cena toca.
+- **Primeira cena: chegada à Vila Aurora.** Na primeira vez que o jogador abre o mapa, a Professora Celeste e o Pikachu do laboratório dão as boas-vindas e explicam o básico (grama alta, PC, Market, Arena, moradores e a Ajuda). Aparece uma vez por perfil neste aparelho.
+- **Pular cena** no canto (ou Esc). Toque, Enter ou Espaço avançam a fala; tocar enquanto o texto aparece mostra a frase inteira.
+- A velocidade do texto segue **Configurações** (Normal, Rápida, Muito rápida) e a opção Reduzir animações tira os movimentos da cena.
+- Dá para **rever a cena** na aba Ajuda da janela Ajustes. GSAP entrou nos Créditos. Sem migração.
+
 ## v51 · 2026-12-20 · Ajuda, Créditos e Achei um erro
 
 - A janela **Ajustes** ganhou abas: **Ajustes**, **Ajuda**, **Créditos** e **Achei um erro** (também pelos endereços `#ajuda`, `#creditos` e `#erro`).

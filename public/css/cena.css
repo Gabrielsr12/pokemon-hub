@@ -1,0 +1,26 @@
+/* motor de cenas (js/cena.js): tela inteira por cima de tudo */
+.cena{position:fixed;inset:0;z-index:120;overflow:hidden;background:#0b1530;cursor:pointer;user-select:none;-webkit-user-select:none;font-family:"Nunito",system-ui,sans-serif}
+.cena.out{opacity:0;transition:opacity .25s}
+.cn-bg{position:absolute;inset:0;background:#0b1530 center/cover no-repeat;opacity:0}
+.cena::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;z-index:2;pointer-events:none;background:linear-gradient(transparent,rgba(11,21,48,.55))}
+.cn-stage{position:absolute;left:0;right:0;bottom:calc(150px + env(safe-area-inset-bottom,0px));height:min(46vh,340px);z-index:3}
+.cn-actor{position:absolute;bottom:0;translate:-50% 0;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+.cn-actor.flip>:first-child{transform:scaleX(-1)}
+.cn-actor.talk{filter:drop-shadow(0 0 10px rgba(255,211,77,.75)) drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+.cn-npc{display:block;width:96px;height:192px;background:url("../assets/tuxemon/moradores.png") 0 calc(var(--n,0) * -768px + var(--r,0) * -192px)/288px 6144px no-repeat;image-rendering:pixelated}
+.cn-pk{display:block;width:auto;height:min(18vh,120px);image-rendering:pixelated}
+.cn-av{display:block;height:min(30vh,190px);width:auto;max-width:none;image-rendering:auto}
+.cn-player img.avtr,.cn-player img:not(.cn-av){height:min(26vh,160px);width:auto;image-rendering:pixelated}
+.cn-emote{position:absolute;top:-34px;left:50%;translate:-50% 0;min-width:30px;height:30px;display:grid;place-items:center;padding:0 6px;background:#fff;color:#d6312b;border:3px solid #141a33;font-weight:900;font-size:18px;box-shadow:2px 2px 0 #000}
+.cn-title{position:absolute;left:0;right:0;top:22%;z-index:5;text-align:center;color:#fff;text-shadow:3px 3px 0 #141a33,0 0 18px rgba(0,0,0,.6);pointer-events:none}
+.cn-title b{display:block;font-size:clamp(30px,7vw,64px);font-weight:900;color:#ffd34d;letter-spacing:.02em}
+.cn-title small{display:block;margin-top:4px;font-size:clamp(14px,2.4vw,20px);font-weight:800}
+.cn-flash{position:absolute;inset:0;z-index:6;opacity:0;pointer-events:none}
+.cn-skip{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:8;min-height:40px;padding:8px 14px;border:3px solid #141a33;background:rgba(255,255,255,.92);color:#141a33;font:900 14px "Nunito",system-ui,sans-serif;box-shadow:3px 3px 0 #000;cursor:pointer}
+.cn-skip:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+.cn-box{position:absolute;left:50%;translate:-50% 0;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:7;width:min(760px,calc(100% - 24px));box-sizing:border-box;min-height:120px;padding:16px 20px 22px;background:#fffdf4;color:#141a33;border:4px solid #141a33;box-shadow:0 0 0 3px #ffd34d,6px 6px 0 #000}
+.cn-who{position:absolute;top:-18px;left:14px;padding:3px 12px;background:#d6312b;color:#fff;border:3px solid #141a33;font-size:14px;font-weight:900}
+.cn-txt{margin:6px 0 0;font-size:clamp(16px,2.2vw,19px);line-height:1.5;font-weight:700;min-height:2.9em}
+.cn-more{position:absolute;right:16px;bottom:8px;color:#d6312b;font-style:normal;font-size:14px;animation:cnmore .8s steps(2) infinite}
+@keyframes cnmore{50%{transform:translateY(3px)}}
+@media (max-width:600px){.cn-stage{bottom:calc(170px + env(safe-area-inset-bottom,0px));height:38vh}.cn-npc{width:64px;height:128px;background-size:192px 4096px;background-position:0 calc(var(--n,0) * -512px + var(--r,0) * -128px)}}
