@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v50 · 2026-12-20 · Vila vista de cima
+
+- **Mapa novo:** a Vila Aurora agora é vista de cima, em grade de 16 px, no estilo dos RPGs de GBA. Você anda nas 4 direções (setas, WASD ou o direcional), corre segurando Shift ou B, e um toque rápido só vira o personagem.
+- Arte: tiles livres do projeto **Tuxemon** (CC BY-SA 4.0): grama, caminhos, lago, grama alta, mata, cerca, fonte, banco, placas e os mesmos prédios da v45. Nada de arte dos jogos oficiais. O mapa é montado por `scripts/vila-cima.py`, que também gera `public/js/vila-dados.js` (colisão e posições) e confere se toda porta, pessoa e placa dá para alcançar.
+- Tudo continua no mapa: Casa (ovo), PC, Market, Laboratório, Escola, Arena, Centro Pokémon, Liga (atrás da cerca, no norte), os 8 ginásios na Rua dos Ginásios, o lago com o pescador, a grama alta da Rota 1 e as 16 pessoas que abrem os minigames. Para entrar num prédio, ande para dentro da porta; para falar, fique de frente e aperte A ou Enter.
+- Na grama alta a parte de baixo do corpo some no mato. As copas das árvores passam por cima do personagem. O parceiro anda um tile atrás de você e a Equipe Eclipse aparece em 6 pontos da vila.
+- **Jardim:** o portão no sul da vila leva ao Jardim, que continua visto de lado; andar para a esquerda no fim dele traz de volta ao portão.
+- Os Pokémon continuam os de todas as gerações (sprites da PokeAPI). A posição salva passa a ser o tile da vila; quem estava no mapa antigo começa na frente de casa. Sem migração.
 ## v49 · 2026-12-20 · Configurações
 
 - **Configurações** novas: botão **Ajustes** (engrenagem) no menu principal, botão "Configurações" no painel de som (em qualquer tela) ou o endereço `#config`.

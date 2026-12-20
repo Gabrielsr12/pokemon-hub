@@ -6,5 +6,9 @@ Origem dos recortes:
 - arvore-*.png, arbusto*.png, pedra.png: mods/tuxemon/gfx/tilesets/core_outdoor_nature.png (arvore-cerejeira = carvalho com a cor trocada).
 - moradores.png: mods/tuxemon/sprites/ adventurer, fashionista, childactor, scientist, heroine, miner, fisher, soldier
   (Catch Challenger, Pboop, Sanglorian e outros; ver ATTRIBUTIONS-tuxemon.md). Cada morador = 48x128: 3 quadros 16x32 x 4 linhas (frente, esquerda, direita, costas).
+- vila-chao.png e vila-cima.png (v48, mapa visto de cima): montados por scripts/vila-cima.py com tiles de
+  core_outdoor.png (grama, caminho, lago, grama alta, pinheiros, cerca, flores), core_outdoor_nature.png (árvores),
+  core_city_and_country.png (fonte e banco: Outdoor Tiles - City and Country, de ArMM1998) e core_set pieces.png (placas),
+  mais os prédios acima. Mesma licença CC BY-SA 4.0.
 
 Lista completa de autores: ATTRIBUTIONS-tuxemon.md (cópia do arquivo do Tuxemon).

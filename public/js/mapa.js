@@ -8,7 +8,7 @@ const Town = (() => {
   const GX0 = 2448, GSPOT = 2528, GYOU = 2566, GWILD = 2660, GRASS0 = 1880, GRASS1 = 2236;   // Jardim e grama alta
   const T = { active: false, x: START_X, dir: 3, skin: 0, keys: [], run: false, dlg: null, busy: false, loaded: false, walked: 0, acc: 0,
               dirty: false, saveT: 0, raf: 0, s: 3, cool: 3, bang: 0, pad: null, from: false, back: false, lastT: 0, cam: 0, auto: null,
-              pop: null, face: null, moving: false, dist: 0, throwT: 0, view: null };
+              pop: null, face: null, moving: false, dist: 0, throwT: 0, view: null, mode: 'cima', tx: 6, ty: 16, px: 96, py: 256 };
   const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
   const ids = () => ({ p_profile: Rank.me.id, p_secret: Rank.me.secret });
   const one = x => Array.isArray(x) ? x[0] : x;
@@ -23,7 +23,7 @@ const Town = (() => {
   function loadImgs(){
     if (T.imgP) return T.imgP;
     const get = (k, src) => new Promise(ok => { const im = new Image(); im.onload = () => { IMG[k] = im; ok(true); }; im.onerror = () => ok(false); im.src = src; });
-    T.imgP = Promise.all([PL.load(), get('tr', 'assets/pixellab/treinador.png'), get('np', 'assets/pixellab/moradores.png'), get('lpc', 'assets/lpc/personagens.png'), new URLSearchParams(location.search).get('tx') === '0' ? 0 : get('tx', 'assets/tuxemon/moradores.png')]).then(r => { if (!IMG.tr) throw new Error('arte'); return r; });
+    T.imgP = Promise.all([PL.load(), get('tr', 'assets/pixellab/treinador.png'), get('np', 'assets/pixellab/moradores.png'), get('lpc', 'assets/lpc/personagens.png'), new URLSearchParams(location.search).get('tx') === '0' ? 0 : get('tx', 'assets/tuxemon/moradores.png'), get('chao', 'assets/tuxemon/vila-chao.png'), get('cima', 'assets/tuxemon/vila-cima.png')]).then(r => { if (!IMG.tr || !IMG.chao || !IMG.cima) throw new Error('arte'); return r; });
     T.imgP.catch(() => { T.imgP = null; });
     return T.imgP;
   }
@@ -233,6 +233,7 @@ const Town = (() => {
     const jp = (wt * .35) % 1; if (jp < .08) { const k = jp / .08, jx = Math.round(cxp + rx * .35), jy = Math.round(cy - 1 - Math.sin(k * Math.PI) * 7); l.fillStyle = '#f08a3c'; l.fillRect(jx - 2, jy - 1, 4, 3); l.fillStyle = '#ffd34d'; l.fillRect(jx + 2, jy - 1, 1, 3); }
   }
   function draw(t){
+    if (T.mode === 'cima') { cimaDraw(t); return; }
     const cv = $('#twcv'), c = cv.getContext('2d'), s = T.s, VW = Math.ceil(cv.width / s), VH = Math.ceil(cv.height / s), wt = World.t;
     const BY = VH - 30 - (T.inset || 0);                   // linha dos pés (acima do direcional quando ele cobre a tela)
     const HZ = BY - 30;                                    // horizonte (fundo do gramado de trás)
@@ -473,11 +474,15 @@ const Town = (() => {
     return best;
   }
   function interact(){
+    if (T.mode === 'cima') { cimaInteract(); return; }
     if (T.busy) return;
     if (T.dlg) { next(); return; }
     if (typeof Vil !== 'undefined' && !G.inside && Vil.near(T.x)) { T.face = 'rocketgruntf'; say(Vil.lines(), null, { q: 'Batalhar contra a Equipe Eclipse?', yes: 'BATALHAR', go: () => open(() => Vil.fight()) }); return; }
     const tg = target();
     if (!tg) { const pl = typeof Partner !== 'undefined' && !G.inside && Partner.talk(pzone(T.x)); if (pl) { T.face = null; say(pl); } return; }
+    talkTo(tg);
+  }
+  function talkTo(tg){
     if (tg.sg) { say(tg.sg.lines); return; }
     if (tg.n) {
       const n = tg.n; T.face = n.face;
@@ -519,6 +524,7 @@ const Town = (() => {
 
   // ----- andar
   function update(dt, t){
+    if (T.mode === 'cima') { cimaUpdate(dt, t); return; }
     T.moving = false; G.check();
     if (T.busy || T.dlg) return;
     let d = 0;
@@ -526,7 +532,8 @@ const Town = (() => {
     else { const k = T.keys[T.keys.length - 1]; if (k === 2) d = -1; else if (k === 3) d = 1; }
     if (!d) return;
     if (G.inside && G.running && d > 0) return;              // durante as hordas não passa da marca
-    const sp = (T.run || T.auto != null ? RUN : SPEED) * dt, nx = Math.max(10, Math.min(G.limit(), T.x + d * sp));
+    if (d < 0 && T.x <= LADO_MIN && !G.running) { toTop(); return; }
+    const sp = (T.run || T.auto != null ? RUN : SPEED) * dt, nx = Math.max(LADO_MIN - 2, Math.min(G.limit(), T.x + d * sp));
     T.dir = d < 0 ? 2 : 3;
     if (nx === T.x) { if (t - (T.bump || 0) > 400) { T.bump = t; Music.blip(130, .04); } return; }
     const moved = Math.abs(nx - T.x); T.x = nx; T.moving = true; T.dist += moved; T.acc += moved; T.dirty = true;
@@ -537,7 +544,7 @@ const Town = (() => {
     T.walked++; if (T.cool > 0) T.cool--;
     if (typeof Partner !== 'undefined' && !G.inside) Partner.step(txt => note(txt, 'item'));
     if (T.walked % WALK_EGG === 0) Egg.step('walk').then(r => { if (r && r.gained) pop(`+1 PASSO NO OVO (${r.steps}/20)`); hud(); }).catch(() => {});
-    if (inGrass(T.x)) { Music.blip(220 + Math.random() * 60, .03); G.rust = T.x >> 4; if (T.cool <= 0 && T.auto == null && Math.random() < .09) { encounter(); return; } }
+    if (T.mode === 'cima' ? inGrassTop() : inGrass(T.x)) { Music.blip(220 + Math.random() * 60, .03); if (T.mode !== 'cima') G.rust = T.x >> 4; if (T.cool <= 0 && T.auto == null && Math.random() < .09) { encounter(); return; } }
     hud(); scheduleSave();
   }
   // grama alta: o servidor sorteia. Item = aviso no topo; Pokémon = direto para a tela de captura
@@ -958,21 +965,209 @@ const Town = (() => {
       reset(){ leaveZone(); g.st = null; }, _g: g };
   })();
 
+  // ======================================================================= v48: VILA VISTA DE CIMA (grade de 16 px)
+  // O mapa (chão, prédios, copas) vem pronto de scripts/vila-cima.py com os tiles livres do Tuxemon; a grade de colisão e
+  // as posições ficam em js/vila-dados.js (VILA). As falas e o que cada porta/pessoa abre continuam em W (acima).
+  // O JARDIM continua visto de lado: o portão no sul da vila leva para a cena lateral, e a borda esquerda dela traz de volta.
+  const TL = 16, GATE_BACK = [38, 39], LADO_MIN = 2322;
+  const C = { mv: null, turnT: 0, ptile: null, pfrom: null, pk: 1, phop: 0, pmove: false, npcDir: {}, bumpT: 0 };
+  const npcAt = new Map(), bldDoor = new Map();
+  for (const n of W.npcs) { const p = VILA.npcs[n.face]; if (p) { n.tx = p[0]; n.ty = p[1]; n.d0 = p[2]; npcAt.set(p[0] + ',' + p[1], n); } }
+  for (const b of W.blds) { const id = b.gym ? 'gym' + b.gym : b.k, v = VILA.blds[id]; if (v) { Object.assign(b, { tx: v.x, ty: v.y, tw: v.w, th: v.h, door: v.door }); bldDoor.set(v.door[0] + ',' + v.door[1], b); } }
+  const SIGN_TXT = {
+    vila: W.signs[0].lines,
+    liga: ['LIGA POKÉMON', 'Só entra quem tem as 8 insígnias dos ginásios.'],
+    ginasios: W.signs.find(s => /GIN/.test(s.lines[0])).lines,
+    rota: W.signs.find(s => /ROTA/.test(s.lines[0])).lines,
+    jardim: ['JARDIM ↓', 'Siga pelo portão no sul. O seu time de batalha luta sozinho contra hordas de Pokémon selvagens.'],
+    lago: ['LAGO DA VILA', 'Fale com o pescador na margem para pescar.'],
+  };
+  const signAt = new Map(Object.entries(VILA.signs).map(([k, p]) => [p[0] + ',' + p[1], { lines: SIGN_TXT[k] || [k] }]));
+  const cell = (x, y) => x < 0 || y < 0 || x >= VILA.w || y >= VILA.h ? '#' : VILA.grid[y][x];
+  const vilTiles = () => { if (typeof Vil === 'undefined' || !Vil.present() || !Vil.st) return null; const s = VILA.spots[((Vil.st.spot % VILA.spots.length) + VILA.spots.length) % VILA.spots.length]; return s; };
+  const vilHit = (x, y) => { const s = vilTiles(); return !!s && y === s[1] && x >= s[0] - 1 && x <= s[0] + 1; };
+  const DX = [0, 0, -1, 1], DY = [1, -1, 0, 0];
+  function blocked(x, y){ const c = cell(x, y); return c === '#' || c === '~' || npcAt.has(x + ',' + y) || vilHit(x, y); }
+  const inGrassTop = () => cell(T.tx, T.ty) === 'g';
+  function place(x, y, dir){ T.tx = x; T.ty = y; T.px = x * TL; T.py = y * TL; T.dir = dir; C.mv = null; C.ptile = [x - DX[dir], y - DY[dir]]; if (blocked(...C.ptile)) C.ptile = [x, y]; C.pfrom = C.ptile.slice(); C.pk = 1; }
+  // ----- andar de tile em tile (toque rápido só vira o corpo, como nos jogos de GBA)
+  function cimaUpdate(dt, t){
+    if (T.busy || T.dlg) { T.moving = false; return; }
+    const sp = (T.run ? 7.5 : 3.9) * dt;
+    if (C.mv) {
+      C.mv.k += sp;
+      if (C.mv.k < 1) { const m = C.mv; T.px = (m.x0 + (m.x1 - m.x0) * m.k) * TL; T.py = (m.y0 + (m.y1 - m.y0) * m.k) * TL; C.pk = m.k; T.moving = true; T.dist += sp * TL; return; }
+      const left = C.mv.k - 1; T.tx = C.mv.x1; T.ty = C.mv.y1; T.px = T.tx * TL; T.py = T.ty * TL; C.mv = null; C.pk = 1; C.ptile = C.pfrom2;
+      T.acc += TL; T.dirty = true;
+      if (cell(T.tx, T.ty) === 'J') { toGarden(); return; }
+      if (T.acc >= STEP) { T.acc -= STEP; stepDone(); }
+      if (T.busy) return;
+      if (!tryStep(t, true)) { T.moving = false; return; }
+      C.mv.k += left; return;
+    }
+    T.moving = false;
+    tryStep(t, false);
+  }
+  function tryStep(t, chain){
+    const k = T.keys[T.keys.length - 1]; if (k == null) return false;
+    if (!chain && k !== T.dir && t - C.turnT > 140) { T.dir = k; C.turnT = t; return false; }   // só vira
+    if (!chain && t - C.turnT < 90) return false;
+    T.dir = k;
+    const nx = T.tx + DX[k], ny = T.ty + DY[k];
+    if (blocked(nx, ny)) {
+      const b = k === 1 && bldDoor.get(nx + ',' + ny);
+      if (b && t - C.bumpT > 600) { C.bumpT = t; T.keys = []; door(b); return false; }
+      if (t - (T.bump || 0) > 400) { T.bump = t; Music.blip(130, .04); }
+      return false;
+    }
+    C.mv = { x0: T.tx, y0: T.ty, x1: nx, y1: ny, k: 0 };
+    C.pfrom = C.ptile ? C.ptile.slice() : [T.tx, T.ty]; C.pfrom2 = [T.tx, T.ty];
+    T.moving = true; return true;
+  }
+  // ----- Jardim (cena lateral) e volta
+  function toGarden(){
+    T.mode = 'lado'; T.x = GX0 + 26; T.dir = 3; T.cam = T.x - 120; T.keys = []; save();
+    fade(1); G.check();
+  }
+  function toTop(){
+    G.reset(); T.mode = 'cima'; place(GATE_BACK[0], GATE_BACK[1], 1); T.keys = []; fade(1); save();
+  }
+  // ----- quem está na frente (pessoa, porta, placa ou vilões)
+  function cimaTarget(){
+    const fx = T.tx + DX[T.dir], fy = T.ty + DY[T.dir], key = fx + ',' + fy;
+    if (vilHit(fx, fy)) return { vil: true };
+    const n = npcAt.get(key); if (n) return { n };
+    const b = T.dir === 1 && bldDoor.get(key); if (b) return { b };
+    const sg = signAt.get(key); if (sg) return { sg };
+    return null;
+  }
+  function cimaInteract(){
+    if (T.busy) return;
+    if (T.dlg) { next(); return; }
+    if (C.mv) return;
+    const tg = cimaTarget();
+    if (!tg) { const pl = typeof Partner !== 'undefined' && C.ptile && C.ptile[0] === T.tx + DX[T.dir] && C.ptile[1] === T.ty + DY[T.dir] && Partner.talk(pzoneTop()); if (pl) { T.face = null; say(pl); } return; }
+    if (tg.vil) { T.face = 'rocketgruntf'; say(Vil.lines(), null, { q: 'Batalhar contra a Equipe Eclipse?', yes: 'BATALHAR', go: () => open(() => Vil.fight()) }); return; }
+    if (tg.n) C.npcDir[tg.n.face] = T.dir === 0 ? 1 : T.dir === 1 ? 0 : T.dir === 2 ? 3 : 2;   // a pessoa vira para você
+    if (tg.n && tg.n.gardener) return;
+    talkTo(tg);
+  }
+  const pzoneTop = () => { const c = C.ptile ? cell(C.ptile[0], C.ptile[1]) : '.'; if (c === 'g') return 'grass'; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (cell(T.tx + dx, T.ty + dy) === '~') return 'lake'; return T.ty >= 29 ? 'route' : 'town'; };
+  // ----- desenho
+  const BACK = new Map();
+  // personagem de costas: a mesma arte de frente com o rosto coberto pela cor do cabelo/boné (a arte só tem frente e lados)
+  function backOf(img, sy){
+    const key = img.src + sy; if (BACK.has(key)) return BACK.get(key);
+    const c = cnv(img.width, 32), x = c.getContext('2d'); x.drawImage(img, 0, sy, img.width, 32, 0, 0, img.width, 32);
+    const id = x.getImageData(0, 0, c.width, 32), d = id.data;
+    for (let f = 0; f * 32 < c.width; f++) {
+      let top = 32, bot = 0; for (let y = 0; y < 32; y++) for (let i = 0; i < 32; i++) if (d[(y * c.width + f * 32 + i) * 4 + 3] > 40) { top = Math.min(top, y); bot = Math.max(bot, y); }
+      if (top >= bot) continue;
+      const hy = top + Math.round((bot - top) * .36), cnt = new Map();
+      const skin = (r, g, b) => r > 150 && r > g && g > b && r - b > 40 && r - b < 150;
+      for (let y = top; y <= Math.min(hy, top + 5); y++) for (let i = 0; i < 32; i++) { const o = (y * c.width + f * 32 + i) * 4; if (d[o + 3] > 40 && !skin(d[o], d[o + 1], d[o + 2]) && d[o] + d[o + 1] + d[o + 2] > 60) { const k = (d[o] >> 3) << 10 | (d[o + 1] >> 3) << 5 | d[o + 2] >> 3; cnt.set(k, (cnt.get(k) || 0) + 1); } }
+      let best = 0, bk = -1; for (const [k, v] of cnt) if (v > best) { best = v; bk = k; }
+      if (bk < 0) continue;
+      const R = (bk >> 10) << 3, Gc = ((bk >> 5) & 31) << 3, B = (bk & 31) << 3;
+      for (let y = top; y <= hy; y++) for (let i = 0; i < 32; i++) { const o = (y * c.width + f * 32 + i) * 4; if (d[o + 3] > 40 && (skin(d[o], d[o + 1], d[o + 2]) || y > top + 2 && d[o] + d[o + 1] + d[o + 2] > 520)) { d[o] = R; d[o + 1] = Gc; d[o + 2] = B; } }
+    }
+    x.putImageData(id, 0, 0); BACK.set(key, c); return c;
+  }
+  function playerTop(l, X, Y, dir, fr){
+    const av = Rank.me && avatarSheet(Rank.me.avatar), col = fr < 0 ? 0 : 1 + fr % 8;
+    if (dir === 1 && (av || IMG.lpc)) {
+      const img = av ? av.img : IMG.lpc, k = av ? av.k : T.skin, bk = backOf(img, k * 3 * 32);
+      l.drawImage(bk, col * 32, 0, 32, 32, Math.round(X) - 16, Math.round(Y) - 31, 32, 32); return;
+    }
+    drawPlayer(l, X, Y, dir === 1 ? 0 : dir, fr);
+  }
+  function npcTop(l, n, X, Y){
+    const d = C.npcDir[n.face] != null ? C.npcDir[n.face] : n.d0, row = d === 0 ? 0 : d === 1 ? 3 : d === 2 ? 1 : 2;
+    if (IMG.tx) { l.drawImage(IMG.tx, 16, (n.art * 4 + row) * 32, 16, 32, Math.round(X) - 8, Math.round(Y) - 31, 16, 32); return; }
+    drawNpc(l, n.art, X, Y, World.t, n.ph, X);
+  }
+  function cimaDraw(t){
+    const cv = $('#twcv'), c = cv.getContext('2d'), s = T.s, VW = Math.ceil(cv.width / s), VH = Math.ceil(cv.height / s), wt = World.t;
+    const MW = VILA.w * TL, MH = VILA.h * TL, ins = T.inset || 0;
+    let cx = Math.round(T.px + 8 - VW / 2), cy = Math.round(T.py + 8 - (VH - ins) / 2);
+    cx = MW <= VW ? Math.round((MW - VW) / 2) : Math.max(0, Math.min(MW - VW, cx));
+    cy = MH <= VH - ins ? Math.round((MH - VH) / 2) : Math.max(0, Math.min(MH - VH + ins, cy));
+    const L = World.layer(VW, VH), l = L.getContext('2d'); l.imageSmoothingEnabled = false; l.globalAlpha = 1; l.globalCompositeOperation = 'source-over';
+    T.view = { cx, cy, VW, VH, BY: VH };
+    l.fillStyle = '#2d5a3a'; l.fillRect(0, 0, VW, VH);
+    l.drawImage(IMG.chao, cx, cy, VW, VH, 0, 0, VW, VH);
+    // brilho que anda na água do lago
+    l.fillStyle = 'rgba(255,255,255,.35)';
+    for (let i = 0; i < 9; i++) { const wx = 4 * TL + ((i * 37 + wt * 6) % (7 * TL)), wy = 21 * TL + (i * 23 % (6 * TL)); if (cell(wx / TL | 0, wy / TL | 0) === '~') l.fillRect(Math.round(wx - cx), Math.round(wy - cy), 4, 1); }
+    // placas dos prédios (no alto do telhado) e estrela da insígnia já ganha
+    for (const b of W.blds) if (b.tx != null && b.plate && !b.centro) {
+      const X = (b.tx + b.tw / 2) * TL - cx, Y = b.ty * TL - cy + (b.k === 'casa' ? 18 : 4); if (X < -20 || X > VW + 20 || Y < -20 || Y > VH + 20) continue;
+      plate(l, b.plate[0], b.plate[1], X, Y);
+      if (b.gym && Gym.has(b.gym)) { l.fillStyle = '#ffd34d'; l.fillRect(Math.round(X + 10), Y + 2, 3, 3); }
+    }
+    // pessoas, parceiro, vilões e o treinador, de cima para baixo
+    const list = [];
+    for (const n of W.npcs) if (n.tx != null) { const X = n.tx * TL + 8 - cx, Y = n.ty * TL + 15 - cy; if (X > -20 && X < VW + 20 && Y > -10 && Y < VH + 40) list.push({ y: Y, f: () => { shadowTop(l, X, Y); npcTop(l, n, X, Y); } }); }
+    const vs = vilTiles();
+    if (vs || (typeof Vil !== 'undefined' && Vil._v && Vil._v.blast)) { const sp = vs || C.vilLast; if (sp) { C.vilLast = sp; const X = sp[0] * TL + 8 - cx, Y = sp[1] * TL + 15 - cy; list.push({ y: Y, f: () => Vil.draw(l, Vil.x - X, Y, wt, Vil.x + (T.px + 8 - cx - X)) }); } }
+    if (typeof Partner !== 'undefined' && Partner.on && C.ptile && Partner._p.img) {
+      const a = C.mv ? C.pfrom : C.ptile, b = C.mv ? C.pfrom2 : C.ptile, k = C.mv ? C.mv.k : 1;
+      const X = (a[0] + (b[0] - a[0]) * k) * TL + 8 - cx, Y = (a[1] + (b[1] - a[1]) * k) * TL + 15 - cy, mv = !!C.mv && (a[0] !== b[0] || a[1] !== b[1]);
+      if (b[0] !== a[0]) C.pface = b[0] > a[0] ? 1 : -1; else if (!mv) C.pface = (T.px + 8 - cx) >= X ? 1 : -1;
+      if (mv) C.phop += (T.dt || .016) * 12; else C.phop = 0;
+      list.push({ y: Y - .5, f: () => { const P = Partner._p, sx = P.x, sf = P.face, sm = P.moving, sh = P.hop; P.x = 0; P.face = C.pface || 1; P.moving = mv; P.hop = C.phop; Partner.draw(l, -Math.round(X), Math.round(Y), wt); P.x = sx; P.face = sf; P.moving = sm; P.hop = sh; grassOver(l, X, Y, cx, cy); } });
+    }
+    const PX = T.px + 8 - cx, PY = T.py + 15 - cy, fr = T.moving ? Math.floor(T.dist / 4.5) % 8 : -1;
+    list.push({ y: PY, f: () => { shadowTop(l, PX, PY); playerTop(l, PX, PY, T.dir, fr); grassOver(l, PX, PY, cx, cy); } });
+    list.sort((a, b) => a.y - b.y).forEach(o => o.f());
+    l.drawImage(IMG.cima, cx, cy, VW, VH, 0, 0, VW, VH);
+    updParticles(l, cx, VH - 20, VW, VH, wt);
+    // luz do horário + portas acesas à noite
+    const E = World.env;
+    if (E.night > .02 || E.rain) {
+      l.globalCompositeOperation = 'multiply'; l.fillStyle = rgb(E.tint); l.fillRect(0, 0, VW, VH);
+      if (E.night > .3) {
+        l.globalCompositeOperation = 'lighter'; l.globalAlpha = Math.min(1, E.night) * .45;
+        for (const b of W.blds) if (b.door) glow(l, b.door[0] * TL + 8 - cx, b.door[1] * TL + 12 - cy, 12, '#a06a2a');
+        glow(l, PX, PY - 8, 14, '#4a4030');
+        l.globalAlpha = 1;
+      }
+      l.globalCompositeOperation = 'source-over';
+    }
+    const tg = !T.dlg && !T.busy && !T.moving ? cimaTarget() : null;
+    if (tg) { const bx = Math.round(PX), by = Math.round(PY) - 42 - (Math.floor(t / 300) % 2); l.fillStyle = '#1a1a1a'; l.fillRect(bx - 4, by - 1, 9, 9); l.fillStyle = '#ffd34d'; l.fillRect(bx - 3, by, 7, 7); l.fillStyle = '#1a1a1a'; if (tg.b) { l.fillRect(bx, by + 1, 1, 1); l.fillRect(bx - 1, by + 2, 3, 1); l.fillRect(bx - 2, by + 3, 5, 1); l.fillRect(bx, by + 4, 1, 2); } else { l.fillRect(bx, by + 1, 1, 3); l.fillRect(bx, by + 5, 1, 1); } }
+    if (T.bang && t - T.bang < 900) { const bx = Math.round(PX - 4), by = Math.round(PY) - 46; l.fillStyle = '#3f2631'; l.fillRect(bx - 1, by - 1, 10, 13); l.fillStyle = '#fff'; l.fillRect(bx, by, 8, 11); l.fillStyle = '#d6312b'; l.fillRect(bx + 3, by + 1, 2, 6); l.fillRect(bx + 3, by + 8, 2, 2); }
+    c.imageSmoothingEnabled = false;
+    c.drawImage(L, 0, 0, VW * s, VH * s);
+    if (T.pop) {
+      const k = (t - T.pop.t) / 1600; if (k > 1) T.pop = null;
+      else { c.font = `800 ${Math.max(12, 4 * s)}px Nunito, sans-serif`; c.textAlign = 'center';
+        const tx = PX * s, ty = (PY - 40 - k * 10) * s; c.fillStyle = '#3f2631'; c.fillText(T.pop.txt, tx + Math.max(1, s / 2), ty + Math.max(1, s / 2)); c.fillStyle = '#ffd34d'; c.fillText(T.pop.txt, tx, ty); }
+    }
+  }
+  const shadowTop = (l, x, y) => { l.fillStyle = 'rgba(30,20,40,.25)'; l.fillRect(Math.round(x) - 5, Math.round(y) - 1, 10, 2); l.fillRect(Math.round(x) - 3, Math.round(y) + 1, 6, 1); };
+  // na grama alta a parte de baixo do corpo some (o tile de grama é redesenhado por cima dos pés)
+  function grassOver(l, X, Y, cx, cy){
+    const wx = Math.floor((X + cx) / TL), wy = Math.floor((Y + cy) / TL); if (cell(wx, wy) !== 'g') return;
+    l.drawImage(IMG.chao, wx * TL, wy * TL + 7, TL, TL - 7, wx * TL - cx, wy * TL + 7 - cy, TL, TL - 7);
+  }
   // ----- salvar a posição (x em pixels, y = 99 marca o mapa lateral)
   function scheduleSave(){ clearTimeout(T.saveT); T.saveT = setTimeout(save, 2500); }
   async function save(){
     clearTimeout(T.saveT); if (!Rank.me) return;
     T.dirty = false;
-    const x = Math.round(Math.max(10, Math.min(MAPW - 40, T.x)));
-    const o = { x, y: 99, dir: T.dir };
+    // v48: x/y = tile da vila vista de cima (0-51, 0-41); no Jardim salva o portão. y = 99 era o mapa lateral antigo.
+    const o = T.mode === 'cima' ? { x: T.tx, y: T.ty, dir: T.dir } : { x: GATE_BACK[0], y: GATE_BACK[1], dir: 1 };
     store.set(lkey(), JSON.stringify({ ...o, skin: T.skin }));
     if (online()) { try { await Rank.rpc('pokehub_town_save', { ...ids(), p_x: o.x, p_y: o.y, p_dir: o.dir, p_skin: T.skin }); } catch (e) { console.warn('mapa', e.message); } }
   }
   async function load(){
     let d = null;
     if (online()) { try { d = one(await Rank.rpc('pokehub_town_state', ids())); } catch (e) { console.warn('mapa', e.message); } }
-    if (!d || d.y !== 99) { try { const l2 = JSON.parse(store.get(lkey()) || 'null'); if (l2 && l2.y === 99) d = l2; else if (!d || d.y !== 99) d = null; } catch (e) {} }
-    T.x = d && d.y === 99 && d.x >= 10 && d.x <= MAPW - 40 ? d.x : START_X; T.dir = d && d.dir === 2 ? 2 : 3;
+    const okTop = v => v && v.y !== 99 && v.x >= 0 && v.x < VILA.w && v.y >= 0 && v.y < VILA.h && !blocked(v.x, v.y) && cell(v.x, v.y) !== 'J';
+    if (!okTop(d)) { try { const l2 = JSON.parse(store.get(lkey()) || 'null'); d = okTop(l2) ? l2 : d; } catch (e) {} }
+    T.mode = 'cima'; T.x = START_X;
+    if (okTop(d)) place(d.x, d.y, (d.dir | 0) % 4); else place(VILA.start[0], VILA.start[1], 0);
     T.skin = d && d.skin != null ? (d.skin | 0) % SKINS : 0;
     T.cam = T.x - 120; T.loaded = true;
   }
@@ -985,7 +1180,7 @@ const Town = (() => {
     const dt = Math.min(.05, Math.max(0, (t - (T.lastT || t)) / 1000)); T.lastT = t; T.dt = dt;
     try {
       update(dt, t);
-      if (typeof Partner !== 'undefined') Partner.update(dt, { x: T.x, dir: T.dir, run: T.run, zone: pzone(T.x) });
+      if (typeof Partner !== 'undefined') Partner.update(dt, T.mode === 'cima' ? { x: 0, dir: 3, run: T.run, zone: pzoneTop() } : { x: T.x, dir: T.dir, run: T.run, zone: pzone(T.x) });
       if ((T.hudT = (T.hudT || 0) - dt) <= 0) { T.hudT = .5; hud(); }
       World.update(reduced ? dt * .5 : dt, { outdoor: false }, { x: 0, y: 0, w: 1, h: 1 });
       draw(t);
@@ -1005,6 +1200,11 @@ const Town = (() => {
     T.inset = Math.max(0, Math.round(over * dpr / T.s) - 20);
   }
   function hud(){
+    if (T.mode === 'cima') {
+      const c = cell(T.tx, T.ty);
+      $('#twplace').textContent = c === 'g' ? 'GRAMA ALTA' : T.ty <= 10 ? 'LIGA POKEMON' : T.ty >= 33 ? 'ROTA 1' : T.tx >= 22 && T.ty >= 19 ? 'RUA DOS GINASIOS' : 'VILA AURORA';
+      $('#twstat').textContent = `INSIGNIAS ${Gym.count}/8${Egg.hud()}`; return;
+    }
     const z = zone(T.x), gi = W.blds.find(b => b.gym && Math.abs(b.x - T.x) < 50);
     $('#twplace').textContent = z === 'garden' ? 'JARDIM' : inGrass(T.x) ? 'GRAMA ALTA' : z === 'route' ? 'ROTA 1' : gi ? 'RUA DOS GINASIOS' : T.x > 1640 ? 'LIGA POKEMON' : 'VILA AURORA';
     $('#twstat').textContent = `INSIGNIAS ${Gym.count}/8${Egg.hud()}`;
@@ -1012,7 +1212,7 @@ const Town = (() => {
 
   // ----- controles: ◀ ▶ andam, ▲ (ou A) entra / fala
   const KEYS = { ArrowLeft: 2, a: 2, A: 2, ArrowRight: 3, d: 3, D: 3, ArrowUp: 1, w: 1, W: 1, ArrowDown: 0, s: 0, S: 0 };
-  const pressDir = d => { if (d === 1) { interact(); return; } if (d === 0) return; T.auto = null; if (!T.keys.includes(d)) T.keys.push(d); };
+  const pressDir = d => { if (T.mode !== 'cima') { if (d === 1) { interact(); return; } if (d === 0) return; } T.auto = null; if (!T.keys.includes(d)) T.keys.push(d); };
   const releaseDir = d => { T.keys = T.keys.filter(k => k !== d); };
   document.addEventListener('keydown', e => {
     if (!T.active || e.target.closest('input,select,textarea,.modal')) return;
@@ -1060,7 +1260,9 @@ const Town = (() => {
     try { if (v === 'auto') localStorage.removeItem('pokehub-ceu'); else localStorage.setItem('pokehub-ceu', v); } catch (e) {}
     skyBtn(); World.refreshEnv(); Music.blip(990, .05); pop('Céu: ' + SKY_TXT[v]);
   });
-  function intro(){ say(['Bem-vindo à VILA AURORA!', 'A cidade agora é uma rua só: ande para a direita (▶) para seguir e para a esquerda (◀) para voltar. Segure Shift ou B para correr.', 'Pare na frente de uma porta ou de uma pessoa e aperte ▲, A, Enter ou Espaço para entrar ou falar.', 'Na grama alta da Rota 1 aparecem Pokémon selvagens. No fim da rua fica o JARDIM: o seu time de batalha luta sozinho e captura Pokémon para você.']); }
+  function intro(){
+    if (T.mode !== 'cima') { say(['JARDIM', 'Aqui a vista é de lado: ▶ vai para o gramado das hordas e ◀ volta para a vila. Segure Shift ou B para correr.']); return; }
+    say(['Bem-vindo à VILA AURORA!', 'Agora a vila é vista de cima: ande com as setas (ou o direcional) nas 4 direções. Segure Shift ou B para correr.', 'Fique de frente para uma pessoa ou placa e aperte A, Enter ou Espaço para falar. Para entrar num prédio, ande para dentro da porta.', 'Na grama alta aparecem Pokémon selvagens. O portão no sul da vila leva ao JARDIM, onde o seu time luta sozinho.']); }
 
   async function enter(){
     T.active = true; T.keys = []; T.busy = false; T.dlg = null; T.auto = null; showMsg(null);
@@ -1077,7 +1279,7 @@ const Town = (() => {
     if (back) { const f = $('#twflash'); f.style.background = '#000'; f.style.opacity = 1; f.hidden = false; await dark(false); }
     else { $('#twflash').hidden = true; }
     G.check();
-    if (!store.get('pokehub-town-hello-v10')) { store.set('pokehub-town-hello-v10', '1'); intro(); }
+    if (!store.get('pokehub-town-hello-v48')) { store.set('pokehub-town-hello-v48', '1'); intro(); }
   }
   function leave(){
     if (!T.active) return;
