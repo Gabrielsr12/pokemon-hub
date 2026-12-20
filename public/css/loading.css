@@ -1,0 +1,18 @@
+/* v48 (2026-12-20): tela de loading (#loader). Fica por cima de tudo enquanto os dados da Pokédex chegam. */
+.ld{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;box-sizing:border-box;color:#fff;font-family:Nunito,system-ui,sans-serif;
+  background:radial-gradient(120% 90% at 50% 30%,rgba(23,40,92,.82),rgba(5,8,22,.96) 70%),url(../assets/marca/vila-panorama.jpg) center/cover no-repeat #050816;transition:opacity .45s ease,visibility .45s}
+.ld.out{opacity:0;visibility:hidden;pointer-events:none}
+.ld-in{display:grid;justify-items:center;gap:14px;width:min(420px,100%);text-align:center}
+.ld-logo{width:min(320px,80vw);height:auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,.55))}
+.ld-ball{position:relative;width:64px;height:64px;border-radius:50%;border:4px solid #111;box-sizing:border-box;overflow:hidden;
+  background:linear-gradient(#e8423a 0 46%,#111 46% 54%,#f4f4f4 54%);animation:ldspin 1.1s cubic-bezier(.5,.1,.5,.9) infinite;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.ld-ball::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;translate:-50% -50%;border-radius:50%;background:#f4f4f4;border:4px solid #111;box-sizing:border-box}
+@keyframes ldspin{0%{rotate:0deg}60%{rotate:360deg}100%{rotate:360deg}}
+.ld-bar{width:100%;height:12px;border-radius:6px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.18);overflow:hidden}
+.ld-bar i{display:block;width:0;height:100%;border-radius:6px;background:linear-gradient(90deg,#ffd34d,#ff8a3d);transition:width .25s}
+.ld-st{margin:0;font-size:15px;font-weight:800;letter-spacing:.02em}
+.ld-tip{margin:0;min-height:3em;font-size:14px;line-height:1.45;opacity:.88;transition:opacity .3s}
+.ld-tip b{color:#ffd34d}
+.ld-err{display:grid;gap:10px;justify-items:center}
+.ld-err button{font:800 15px Nunito,system-ui,sans-serif;padding:10px 22px;border-radius:999px;border:0;background:#ffd34d;color:#1a1a1a;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.ld-ball{animation:none}}
