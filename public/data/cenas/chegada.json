@@ -1,0 +1,20 @@
+[
+  { "bg": "assets/marca/vila-panorama.jpg" },
+  { "title": "Vila Aurora", "sub": "onde a sua jornada começa" },
+  { "actor": "eu", "kind": "player", "x": 26, "from": "left", "t": 1.2 },
+  { "actor": "prof", "kind": "npc", "npc": 3, "row": 1, "x": 70, "from": "right", "t": 1.1 },
+  { "emote": "prof", "icon": "!" },
+  { "say": "Ah, você chegou, {nick}! Bem-vindo à Vila Aurora!", "who": "Professora Celeste", "focus": "prof" },
+  { "say": "Eu sou a Professora Celeste. Estudo como as pessoas e os Pokémon vivem juntos aqui na vila.", "who": "Professora Celeste", "focus": "prof" },
+  { "actor": "pika", "kind": "pokemon", "pokemon": 25, "x": 47, "from": "up" },
+  { "hop": "pika", "n": 2 },
+  { "say": "Este é o Pikachu do laboratório. Ele adora receber visitas!", "who": "Professora Celeste", "focus": "pika" },
+  { "say": "Na grama alta da Rota 1 vivem Pokémon selvagens. Ande por lá para encontrar e capturar os seus.", "who": "Professora Celeste", "focus": "prof" },
+  { "say": "Cada prédio abre uma parte do jogo: o PC guarda os seus Pokémon, o Market vende Poké Bolas e na Arena você batalha.", "who": "Professora Celeste", "focus": "prof" },
+  { "say": "Converse com os moradores. Muitos têm minigames, missões e prêmios para você.", "who": "Professora Celeste", "focus": "prof" },
+  { "emote": "eu", "icon": "♪" },
+  { "say": "Se tiver alguma dúvida, abra Ajustes no menu e veja a Ajuda. Boa jornada, {nick}!", "who": "Professora Celeste", "focus": "prof" },
+  { "leave": "pika", "to": "right", "t": 0.6 },
+  { "leave": "prof", "to": "right" },
+  { "wait": 0.3 }
+]
