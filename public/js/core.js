@@ -172,7 +172,11 @@ const Loader = (() => {
   if (el()) { document.getElementById('ldtip').innerHTML = 'Dica: ' + TIPS[k]; timer = setInterval(tip, 3800); }
   function set(p){ if (done) return; const b = document.getElementById('ldbar'), st = document.getElementById('ldst'), v = Math.round(Math.min(100, p));
     if (b) b.style.width = v + '%'; if (st) st.textContent = `Carregando a Pokédex… ${v}%`; }
-  function hide(){ if (done) return; done = true; clearInterval(timer); const l = el(); if (!l) return; set(100); l.classList.add('out'); l.setAttribute('aria-hidden', 'true'); setTimeout(() => l.remove(), 600); }
+  // v52: espera o vídeo de introdução acabar; aí a tela de loading aparece (já em 100% se os dados chegaram) e some logo depois
+  let introFim = false; Intro.done.then(() => { introFim = true; });
+  function hide(){ if (done) return; set(100); done = true; const ja = introFim;
+    Intro.done.then(() => setTimeout(fecha, ja ? 0 : 900)); }
+  function fecha(){ clearInterval(timer); const l = el(); if (!l) return; l.classList.add('out'); l.setAttribute('aria-hidden', 'true'); setTimeout(() => l.remove(), 600); }
   function fail(){ done = true; clearInterval(timer); const l = el(); if (!l) return;
     l.querySelector('.ld-in').insertAdjacentHTML('beforeend', '<div class="ld-err"><p class="ld-st">Não foi possível carregar os dados.</p><button type="button" onclick="location.reload()">Tentar de novo</button></div>');
     const b = l.querySelector('.ld-ball'); if (b) b.style.animation = 'none';
