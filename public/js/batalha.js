@@ -17,7 +17,9 @@ const whenIdle = async () => { while (B.busy) await new Promise(r => setTimeout(
 let backP = null;
 const getBack = () => backP || (backP = lazy('data/back.json').catch(() => ({})));
 const sleep = ms => new Promise(r => setTimeout(r, ms / (+$('#bspeed').value || 1)));
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// v49: segue o aparelho OU a opção Reduzir animações / Modo economia das Configurações (config.js)
+let reduced = Cfg.calm();
+Cfg.on(() => { reduced = Cfg.calm(); });
 function randomHand(n, exclude){
   const pool = S.index.filter(r => !r[6].includes('F') && S.front[r[0]] && !exclude.has(r[0]));
   const out = new Set(); while (out.size < n) out.add(pool[Math.floor(Math.random()*pool.length)][0]); return [...out];

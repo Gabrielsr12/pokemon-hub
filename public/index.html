@@ -16,6 +16,8 @@
 <meta property="og:image" content="assets/marca/compartilhar.jpg">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="css/loading.css">
+<link rel="preload" as="image" href="assets/marca/logo.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Nunito:wght@500;600;700;800;900&display=swap">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/jogos.css">
@@ -51,8 +53,18 @@
 <link rel="stylesheet" href="css/escavacao.css">
 <link rel="stylesheet" href="css/creche.css">
 <link rel="stylesheet" href="css/evento.css">
+<link rel="stylesheet" href="css/config.css">
 </head>
 <body>
+<div class="ld" id="loader" role="status" aria-live="polite">
+  <div class="ld-in">
+    <img class="ld-logo" src="assets/marca/logo.webp" alt="POKE HUB">
+    <div class="ld-ball" aria-hidden="true"></div>
+    <div class="ld-bar"><i id="ldbar"></i></div>
+    <p class="ld-st" id="ldst">Carregando a Pokédex… 0%</p>
+    <p class="ld-tip" id="ldtip">Dica: na grama alta do mapa aparecem Pokémon selvagens para capturar.</p>
+  </div>
+</div>
 
 <section class="hub" id="hubview" hidden aria-label="Menu principal">
   <header class="hb-top">
@@ -155,6 +167,15 @@
         <rect x="10" y="15" width="12" height="2" fill="#c99a1a"/><rect x="14" y="17" width="4" height="5" fill="#c99a1a"/><rect x="13" y="17" width="1" height="5" fill="#1a1a1a"/><rect x="18" y="17" width="1" height="5" fill="#1a1a1a"/>
         <rect x="9" y="22" width="14" height="6" fill="#1a1a1a"/><rect x="10" y="23" width="12" height="4" fill="#d6312b"/><rect x="14" y="24" width="4" height="2" fill="#ffd34d"/>
       </svg></span><span class="hb-sl">Ranking</span></button>
+    <button class="mitem hb-ico hb-sb" data-go="config" type="button" aria-label="Configurações: som, velocidade, texto e animações" title="Configurações"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="13" y="2" width="6" height="5" fill="#1a1a1a"/><rect x="13" y="25" width="6" height="5" fill="#1a1a1a"/><rect x="2" y="13" width="5" height="6" fill="#1a1a1a"/><rect x="25" y="13" width="5" height="6" fill="#1a1a1a"/>
+        <rect x="5" y="5" width="5" height="5" fill="#1a1a1a"/><rect x="22" y="5" width="5" height="5" fill="#1a1a1a"/><rect x="5" y="22" width="5" height="5" fill="#1a1a1a"/><rect x="22" y="22" width="5" height="5" fill="#1a1a1a"/>
+        <rect x="7" y="7" width="18" height="18" fill="#1a1a1a"/>
+        <rect x="14" y="3" width="4" height="4" fill="#c9d6e8"/><rect x="14" y="25" width="4" height="4" fill="#93a9da"/><rect x="3" y="14" width="4" height="4" fill="#c9d6e8"/><rect x="25" y="14" width="4" height="4" fill="#93a9da"/>
+        <rect x="6" y="6" width="3" height="3" fill="#c9d6e8"/><rect x="23" y="6" width="3" height="3" fill="#c9d6e8"/><rect x="6" y="23" width="3" height="3" fill="#93a9da"/><rect x="23" y="23" width="3" height="3" fill="#93a9da"/>
+        <rect x="8" y="8" width="16" height="16" fill="#c9d6e8"/><rect x="8" y="18" width="16" height="6" fill="#93a9da"/><rect x="9" y="9" width="5" height="2" fill="#fff"/>
+        <rect x="12" y="12" width="8" height="8" fill="#1a1a1a"/><rect x="13" y="13" width="6" height="6" fill="#ffd34d"/><rect x="14" y="14" width="2" height="2" fill="#fff3b0"/>
+      </svg></span><span class="hb-sl">Ajustes</span></button>
   </nav>
   <div class="hb-fx" aria-hidden="true"><div class="hb-land"></div></div>
   <div class="hb-main">
@@ -745,6 +766,7 @@
 <script src="config.js"></script>
 <script src="js/treinadores.js"></script>
 <script src="js/core.js"></script>
+<script src="js/config.js"></script>
 <script src="js/cosmeticos.js"></script>
 <script src="js/pokedex.js"></script>
 <script src="js/navegacao.js"></script>

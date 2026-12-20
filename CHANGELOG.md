@@ -9,7 +9,7 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
-## v48 · 2026-12-20 · Vila vista de cima
+## v50 · 2026-12-20 · Vila vista de cima
 
 - **Mapa novo:** a Vila Aurora agora é vista de cima, em grade de 16 px, no estilo dos RPGs de GBA. Você anda nas 4 direções (setas, WASD ou o direcional), corre segurando Shift ou B, e um toque rápido só vira o personagem.
 - Arte: tiles livres do projeto **Tuxemon** (CC BY-SA 4.0): grama, caminhos, lago, grama alta, mata, cerca, fonte, banco, placas e os mesmos prédios da v45. Nada de arte dos jogos oficiais. O mapa é montado por `scripts/vila-cima.py`, que também gera `public/js/vila-dados.js` (colisão e posições) e confere se toda porta, pessoa e placa dá para alcançar.
@@ -17,6 +17,22 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Na grama alta a parte de baixo do corpo some no mato. As copas das árvores passam por cima do personagem. O parceiro anda um tile atrás de você e a Equipe Eclipse aparece em 6 pontos da vila.
 - **Jardim:** o portão no sul da vila leva ao Jardim, que continua visto de lado; andar para a esquerda no fim dele traz de volta ao portão.
 - Os Pokémon continuam os de todas as gerações (sprites da PokeAPI). A posição salva passa a ser o tile da vila; quem estava no mapa antigo começa na frente de casa. Sem migração.
+## v49 · 2026-12-20 · Configurações
+
+- **Configurações** novas: botão **Ajustes** (engrenagem) no menu principal, botão "Configurações" no painel de som (em qualquer tela) ou o endereço `#config`.
+- **Som:** volume da música e dos **efeitos sonoros** separados (o painel de som rápido também ganhou o controle de Efeitos), e liga/desliga.
+- **Velocidade das batalhas e do texto:** Normal, Rápida ou Muito rápida. É a mesma escolha do seletor dentro da batalha, e agora fica salva. As próximas cenas e falas com texto usam a mesma velocidade.
+- **Tamanho do texto:** Normal, Grande ou Maior, nas telas de lista e menu (Pokédex, PC, Market, janelas). Os jogos em tela cheia ficam como estão.
+- **Reduzir animações:** tira tremidas, brilhos e transições, como quando o aparelho pede menos movimento (se o aparelho já pede, fica sempre ligado).
+- **Modo economia:** pausa a música, reduz as animações e tira o fundo animado do menu para gastar menos bateria.
+- **Vibração** curta ao capturar, achar brilhante, ganhar item ou errar, nos celulares que deixam o site vibrar (o iPhone não deixa).
+- **Restaurar padrão** volta tudo como era. Tudo fica salvo no aparelho. Sem migração.
+
+## v48 · 2026-12-20 · Tela de loading
+
+- **Tela de loading** ao abrir o site: logo do POKE HUB sobre o panorama da Vila Aurora, uma Poké Bola girando, a barra com a porcentagem real dos dados da Pokédex e dicas do jogo que mudam a cada poucos segundos.
+- Quando tudo chega, a tela some com um esmaecer. Se os dados não carregarem, aparece "Não foi possível carregar os dados" com o botão **Tentar de novo**.
+- Respeita "reduzir movimento" do aparelho (a Poké Bola para de girar). Sem migração.
 
 ## v47.1 · 2026-12-20 · Minijogos compactos no celular
 

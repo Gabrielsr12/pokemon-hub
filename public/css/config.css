@@ -1,0 +1,37 @@
+/* v49: Configurações (janela) + efeitos das opções no resto do site (config.js) */
+.cfgmodal .rwcard{width:min(520px,100%)}
+.cf-sec{margin:0 0 12px;padding:10px 12px 4px;background:var(--sunk);border:2px solid #1a1a1a;box-shadow:inset 0 0 0 1px var(--line)}
+.cf-sec h3{margin:0 0 6px;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.cf-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid rgba(147,169,218,.18)}
+.cf-sec h3 + .cf-row{border-top:0}
+.cf-col{flex-direction:column;align-items:stretch;gap:8px}
+.cf-lb{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cf-col .cf-lb{flex-direction:row;justify-content:space-between;align-items:baseline}
+.cf-lb b{font-size:15px;font-weight:800;color:var(--fg)}
+.cf-lb small{font-size:13px;line-height:1.35;color:var(--muted);font-weight:600}
+.cf-lb .num{font-size:14px;font-weight:800;color:var(--fg)}
+.cf-row input[type=range]{width:100%;accent-color:#ffd34d;margin:0;height:24px}
+/* interruptor */
+.cf-sw{flex:none;position:relative;width:54px;height:30px;padding:0;border:2px solid #1a1a1a;background:#2b3a66;cursor:pointer;box-shadow:2px 2px 0 #000}
+.cf-sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;background:#c9d6e8;border:2px solid #1a1a1a;transition:left .15s}
+.cf-sw[aria-checked="true"]{background:#3fa65a}
+.cf-sw[aria-checked="true"] i{left:27px;background:#fff}
+.cf-sw:disabled{opacity:.45;cursor:not-allowed}
+.cf-sw:focus-visible,.cf-seg button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+/* botões de escolha (velocidade, tamanho) */
+.cf-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.cf-seg button{min-height:40px;padding:6px 8px;border:2px solid #1a1a1a;background:var(--panel);color:var(--fg);font:800 14px "Nunito",system-ui,sans-serif;cursor:pointer;box-shadow:2px 2px 0 #000}
+.cf-seg button[aria-pressed="true"]{background:#ffd34d;color:#141a33}
+.cf-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
+.cf-foot .rw-foot{margin:0}
+.sndpanel .sndcfg{background:#ffd34d;color:#141a33}
+
+/* Tamanho do texto: aumenta as telas de lista e menu (Pokédex, PC, Market...). As telas de jogo em tela cheia ficam como estão. */
+body.cfg-big:not(.gfull) main.wrap,body.cfg-big .rwcard,body.cfg-big .sndpanel{zoom:var(--cfg-zoom,1)}
+
+/* Reduzir animações / Modo economia: mesmas regras de quando o aparelho pede menos movimento */
+body.cfg-calm *,body.cfg-calm *::before,body.cfg-calm *::after{transition:none!important;animation:none!important}
+body.cfg-calm .tuft.rustle svg{animation:rustle .5s steps(2) infinite!important}
+body.cfg-calm .sf-fx,body.cfg-calm .ce-fx{display:none}
+/* Modo economia: sem o fundo animado do menu */
+body.cfg-saver .hb-fx{display:none}
