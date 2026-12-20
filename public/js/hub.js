@@ -11,7 +11,7 @@ function hubSelect(i, sound = true){
 }
 function hubMove(dx, dy){
   const it = items(), c = it[hubSel].getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + c.height / 2; let best = -1, bd = Infinity;
-  it.forEach((x, k) => { if (k === hubSel) return; const r = x.getBoundingClientRect(), ex = r.left + r.width / 2 - cx, ey = r.top + r.height / 2 - cy;
+  it.forEach((x, k) => { if (k === hubSel) return; const r = x.getBoundingClientRect(); if (!r.width) return; const ex = r.left + r.width / 2 - cx, ey = r.top + r.height / 2 - cy;
     const along = dx ? ex * dx : ey * dy; if (along <= 20) return; const d = along + (dx ? Math.abs(ey) : Math.abs(ex)) * 2.5; if (d < bd) { bd = d; best = k; } });
   if (best < 0) return; hubSelect(best); it[best].focus({ preventScroll: true });
 }
@@ -25,7 +25,13 @@ document.addEventListener('keydown', e => {
   if (dir) { e.preventDefault(); hubMove(...dir); }
   else if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('button')) { e.preventDefault(); hubGo(hubSel); }
 });
+// v47.1: no celular os minijogos ficam numa lista que abre pelo botão "Minijogos"
+function hubMg(open){ const m = $('#hubview .hb-mg'); m.classList.toggle('open', open); $('#hbmgbtn').setAttribute('aria-expanded', open); }
+$('#hbmgbtn').addEventListener('click', () => { const o = !$('#hubview .hb-mg').classList.contains('open'); beep(o ? 880 : 520); hubMg(o); });
+document.addEventListener('click', e => { if (!e.target.closest('.hb-mg') && $('#hubview .hb-mg.open')) hubMg(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#hubview .hb-mg.open')) hubMg(false); });
 function hubEnter(){
+  hubMg(false);
   Rank.drawChip(); hubSelect(hubSel, false);
   try { Missions.check(); Trade.check(); } catch (e) {}
   try { Side.enter(); } catch (e) {}

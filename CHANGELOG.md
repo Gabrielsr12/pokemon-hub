@@ -9,6 +9,10 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v47.1 · 2026-12-20 · Minijogos compactos no celular
+
+- **Celular:** a grade com os 11 minigames saiu da tela de título. No lugar fica um botão **Minijogos ▾**; ao tocar, a lista abre por cima do logo, sem empurrar o resto. Fecha tocando de novo, tocando fora ou com Esc. Vale para o celular em pé e deitado. No PC e no tablet nada muda. Sem migração.
+
 ## v47 · 2026-12-20 · Todos os minigames no menu
 
 - **Menu principal:** a fila de minigames agora tem os 11 jogos: Batalha, Safari fujão, Captura, Pesca, Fotos, Quem é?, **Evento**, **Reide**, **Concurso**, **Escavação** e **Creche**. Antes os 5 últimos só abriam pelo mapa. Cada um ganhou um ícone próprio em pixel art.
