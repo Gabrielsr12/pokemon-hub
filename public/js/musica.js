@@ -1,4 +1,4 @@
-// ---------- música chiptune original + controle de som
+// ---------- música chiptune original + controle de som (v49: volume dos efeitos separado e modo economia, ver config.js)
 const Music = (() => {
   const NOTE = { C:0, 'C#':1, D:2, 'D#':3, E:4, F:5, 'F#':6, G:7, 'G#':8, A:9, 'A#':10, B:11 };
   const freq = n => { const m = /^([A-G]#?)(\d)$/.exec(n); return 440 * Math.pow(2, (NOTE[m[1]] + (+m[2] + 1) * 12 - 69) / 12); };
@@ -33,13 +33,15 @@ const Music = (() => {
       bass: pulse(['C','A','F','G'], 'r - - - . . . . o - - - . . . .'.split(' ')), drums:'k.......h.......' }
   };
   let ctx = null, master = null, sfx = null, timer = 0, cur = null, step = 0, nextT = 0, noise = null;
-  const st = { vol: +(store.get('snd-vol') ?? 45), muted: store.get('snd-mute') === '1', want: 'hub' };
+  const st = { vol: +(store.get('snd-vol') ?? 45), fx: +(store.get('snd-fx') ?? 60), muted: store.get('snd-mute') === '1', want: 'hub' };
   const level = () => st.muted ? 0 : st.vol / 100;
+  const fxLevel = () => st.muted ? 0 : st.fx / 100;
+  const saver = () => typeof Cfg !== 'undefined' && Cfg.get('saver');
   function init(){
     if (ctx) return true;
     try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return false; }
     master = ctx.createGain(); master.gain.value = level() * .35; master.connect(ctx.destination);
-    sfx = ctx.createGain(); sfx.gain.value = st.muted ? 0 : .6; sfx.connect(ctx.destination);
+    sfx = ctx.createGain(); sfx.gain.value = fxLevel(); sfx.connect(ctx.destination);
     noise = ctx.createBuffer(1, ctx.sampleRate * .5, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     return true;
   }
@@ -69,16 +71,16 @@ const Music = (() => {
   }
   function play(name){
     st.want = name;
-    if (!ctx || ctx.state !== 'running' || st.muted) { stop(); return; }
+    if (!ctx || ctx.state !== 'running' || st.muted || saver()) { stop(); draw(); return; }
     if (cur === name && timer) return;
     stop(); cur = name; step = 0; nextT = ctx.currentTime + .08;
     timer = setInterval(tick, 30); tick(); draw();
   }
   function stop(){ clearInterval(timer); timer = 0; cur = null; }
   function apply(){
-    store.set('snd-vol', st.vol); store.set('snd-mute', st.muted ? '1' : '0');
+    store.set('snd-vol', st.vol); store.set('snd-fx', st.fx); store.set('snd-mute', st.muted ? '1' : '0');
     if (master) master.gain.setTargetAtTime(level() * .35, ctx.currentTime, .05);
-    if (sfx) sfx.gain.setTargetAtTime(st.muted ? 0 : .6, ctx.currentTime, .05);
+    if (sfx) sfx.gain.setTargetAtTime(fxLevel(), ctx.currentTime, .05);
     if (st.muted) stop(); else play(st.want);
     draw();
   }
@@ -96,9 +98,12 @@ const Music = (() => {
   box.innerHTML = `<div class="sndpanel" id="sndpanel" hidden>
       <div class="sndtitle">SOM</div>
       <div class="sndnow" id="sndnow"></div>
-      <label class="sndrow" for="sndvol"><span>Volume</span><span class="num" id="sndpct"></span></label>
+      <label class="sndrow" for="sndvol"><span>Música</span><span class="num" id="sndpct"></span></label>
       <input type="range" id="sndvol" min="0" max="100" step="5" aria-label="Volume da música">
+      <label class="sndrow" for="sndfx"><span>Efeitos</span><span class="num" id="sndfxp"></span></label>
+      <input type="range" id="sndfx" min="0" max="100" step="5" aria-label="Volume dos efeitos sonoros">
       <button class="btn" id="sndmute"></button>
+      <button class="btn sndcfg" id="sndcfg" type="button">Configurações</button>
     </div>
     <button class="sndbtn" id="sndbtn" aria-label="Controle de som" aria-expanded="false"></button>`;
   document.body.appendChild(box);
@@ -108,13 +113,18 @@ const Music = (() => {
     box.querySelector('#sndbtn').innerHTML = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/>${on ? '<path d="M11 5h1v6h-1zM13 3h1v10h-1z" fill="currentColor"/>' : '<path d="M11 5l1-1 1 1 1-1 1 1-1 1 1 1-1 1-1-1-1 1-1-1 1-1z" fill="currentColor"/>'}</svg>`;
     box.querySelector('#sndvol').value = st.vol;
     box.querySelector('#sndpct').textContent = st.vol + '%';
+    box.querySelector('#sndfx').value = st.fx;
+    box.querySelector('#sndfxp').textContent = st.fx + '%';
     box.querySelector('#sndmute').textContent = st.muted ? 'Ligar som' : 'Desligar som';
     const T = TRACKS[st.want];
-    box.querySelector('#sndnow').textContent = st.muted ? 'Som desligado' : !ctx || ctx.state !== 'running' ? 'Clique em qualquer lugar para tocar' : `Tocando: ${T ? T.name : ''}`;
+    box.querySelector('#sndnow').textContent = st.muted ? 'Som desligado' : saver() ? 'Modo economia: música pausada' : !ctx || ctx.state !== 'running' ? 'Clique em qualquer lugar para tocar' : `Tocando: ${T ? T.name : ''}`;
   }
   box.querySelector('#sndbtn').addEventListener('click', () => { $p.hidden = !$p.hidden; box.querySelector('#sndbtn').setAttribute('aria-expanded', !$p.hidden); draw(); });
   box.querySelector('#sndvol').addEventListener('input', e => { st.vol = +e.target.value; if (st.vol > 0 && st.muted) st.muted = false; apply(); });
+  box.querySelector('#sndfx').addEventListener('input', e => { st.fx = +e.target.value; apply(); });
+  box.querySelector('#sndfx').addEventListener('change', () => blip(880, .08));
   box.querySelector('#sndmute').addEventListener('click', () => { st.muted = !st.muted; apply(); });
+  box.querySelector('#sndcfg').addEventListener('click', () => { $p.hidden = true; box.querySelector('#sndbtn').setAttribute('aria-expanded', 'false'); CfgUI.open(); });
   document.addEventListener('pointerdown', e => { if (!$p.hidden && !box.contains(e.target)) { $p.hidden = true; box.querySelector('#sndbtn').setAttribute('aria-expanded', 'false'); } });
   draw();
   function blip(f = 660, d = .06){ if (!ctx || st.muted) return; const t = ctx.currentTime; const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(sfx); o.start(t); o.stop(t + d + .01); }
@@ -127,10 +137,15 @@ const Music = (() => {
     item: [['square', 'G5', .06], ['square', 'C6', .06], ['square', 'E6', .06], ['square', 'G6', .06], ['square', 'C7', .22]]
   };
   function fx(kind){
+    if (typeof Cfg !== 'undefined') Cfg.buzz(kind);
     if (!ctx || st.muted || ctx.state !== 'running') return;
     if (kind === 'rustle'){ const t = ctx.currentTime; for (let k = 0; k < 3; k++){ const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; f.type = 'bandpass'; f.frequency.value = 2600 + k * 500; const t0 = t + k * .09; g.gain.setValueAtTime(.0001, t0); g.gain.linearRampToValueAtTime(.18, t0 + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + .12); s.connect(f).connect(g).connect(sfx); s.start(t0); s.stop(t0 + .13); } return; }
     let t = ctx.currentTime; for (const [type, n, d] of (FX[kind] || [])){ tone(type, freq(n), t, d, .12, sfx); t += d * .9; }
   }
-  return { play, blip, fx };
+  // usado pela janela de configurações
+  function set(o){ if ('vol' in o) { st.vol = o.vol; if (st.vol > 0 && st.muted && !('muted' in o)) st.muted = false; } if ('fx' in o) st.fx = o.fx; if ('muted' in o) st.muted = o.muted; apply(); }
+  const get = () => ({ vol: st.vol, fx: st.fx, muted: st.muted });
+  if (typeof Cfg !== 'undefined') Cfg.on(() => { if (st.muted || saver()) stop(); else play(st.want); draw(); });
+  return { play, blip, fx, set, get };
 })();
 
