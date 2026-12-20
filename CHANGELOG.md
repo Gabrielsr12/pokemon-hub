@@ -9,6 +9,11 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v47 · 2026-12-20 · Todos os minigames no menu
+
+- **Menu principal:** a fila de minigames agora tem os 11 jogos: Batalha, Safari fujão, Captura, Pesca, Fotos, Quem é?, **Evento**, **Reide**, **Concurso**, **Escavação** e **Creche**. Antes os 5 últimos só abriam pelo mapa. Cada um ganhou um ícone próprio em pixel art.
+- No PC largo ficam numa fila só; em telas médias, 6 por linha; no celular em pé, 4 por linha; no celular deitado, uma fila menor. Ao sair de um jogo aberto pelo menu, você volta para o menu. Sem migração.
+
 ## v46.1 · 2026-12-19 · Correções do relatório do Jumento
 
 - **Market:** compras acima de 50 PokéMoedas, ou que deixam o saldo abaixo do preço de uma Poké Bola (20), pedem um segundo toque em "Confirmar compra", com a quantidade e o preço na mensagem (vale para bolas, doces e itens de batalha).
