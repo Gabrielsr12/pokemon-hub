@@ -9,6 +9,13 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v55 · 2026-12-20 · Recuperar a conta
+
+- **Código de recuperação:** em Editar perfil, o jogador gera um código de 16 letras e números (ex.: K7QM-2XPA-9RTB-HC4N), que aparece uma vez só, com os botões **Copiar** e **Baixar arquivo**. Gerar outro cancela o antigo.
+- **Esqueci a chave:** em Entrar na conta, o link "Esqueci a chave: usar o código de recuperação" pede apelido, código e uma chave nova. O código vale uma vez; depois de usado, todos os outros navegadores saem da conta. Erros contam no mesmo limite do login (5 erros = 15 min).
+- **Cópia do perfil:** "Baixar uma cópia do meu perfil" baixa um arquivo com apelido, PokéMoedas, Diamantes, insígnias, Pokédex e a lista dos seus Pokémon (sem nenhum segredo da conta).
+- Migração **0041** (`pokehub_recovery_status`, `pokehub_recovery_new`, `pokehub_recover`, `pokehub_profile_export`). Para desfazer: `supabase/desfazer/0041_recuperar_conta_desfazer.sql`.
+
 ## v54 · 2026-12-20 · Vídeo de introdução
 
 - Ao abrir o site toca o vídeo "Introdução dos rivais" (6 s); quando ele acaba aparece a tela de carregamento e depois o menu.

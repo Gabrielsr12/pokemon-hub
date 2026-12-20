@@ -306,3 +306,9 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
 .silwrap{position:relative;display:grid;place-items:center;background:#1a2a66;border:4px solid #fff;border-radius:8px;box-shadow:4px 4px 0 #000}
 .silwrap img{max-width:78%;max-height:78%;filter:brightness(0);image-rendering:pixelated}
 .silwrap b{position:absolute;right:6px;top:2px;font-family:"Nunito",system-ui,sans-serif;color:#ffd34d;font-size:25px;text-shadow:2px 2px 0 #000;font-weight:800}
+/* v55: código de recuperação no perfil */
+#pcodewrap[hidden],#precwrap[hidden],.preccode[hidden]{display:none}
+#pcode{text-transform:uppercase;letter-spacing:.08em}
+.precwrap{padding:12px;border:2px dashed #3c5fa8}
+.preccode{display:flex;flex-direction:column;gap:10px;padding:12px;background:#fffdf4;color:#141a33;border:3px solid #141a33}
+.preccode b{font-size:clamp(18px,5vw,24px);font-weight:900;letter-spacing:.1em;text-align:center;user-select:all;-webkit-user-select:all}
