@@ -93,6 +93,8 @@ function route(){
   if (h === 'missoes') { setMode('missions'); return; }
   if (h === 'passe') { setMode('pass'); return; }
   if (/^(config|ajuda|creditos|erro)$/.test(h)) { if ($('#hubview').hidden) setMode('hub'); CfgUI.open({ config: 'cfg', ajuda: 'help', creditos: 'cred', erro: 'bug' }[h]); return; }
+  if (h === 'avisos') { if ($('#hubview').hidden) setMode('hub'); Notice.open(); return; }
+  if (h === 'novidades') { if ($('#hubview').hidden) setMode('hub'); News.open(); return; }
   if (h === 'diario') { if ($('#hubview').hidden) setMode('hub'); Daily.open(); return; }
   if (h === 'promocoes') { if ($('#hubview').hidden) setMode('hub'); Promo.open(); return; }
   if (h === 'online') { if ($('#hubview').hidden) setMode('hub'); Online.open(); return; }

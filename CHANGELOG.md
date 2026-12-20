@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v57 · 2026-12-20 · Avisos e novidades
+
+- **Caixa de avisos:** sininho novo no topo do menu, com um número vermelho quando há algo para fazer. Ele junta num lugar só: prêmio do login diário, ovo pronto para chocar, pedidos de troca, missões e prêmios do Passe para resgatar, reide aberto (ataques que sobram hoje) ou prêmio do reide, e prêmio ou evento novo do mês. Cada aviso leva direto para a tela certa. Também abre pelo endereço `#avisos`.
+- **Novidades da versão:** janela curta com as 3 mudanças principais da versão nova, e as versões anteriores logo abaixo. Abre sozinha uma vez por versão para quem já jogava (quem acabou de chegar vê a cena de chegada) e pode ser revista pelo sininho ou por `#novidades`. Se o login diário abrir primeiro, as novidades vêm logo depois.
+- O sininho usa o que o jogo já sabe (os selos do menu, o reide e o evento, consultados no máximo a cada 5 min), por isso não precisou de banco novo. O que já foi visto fica salvo no aparelho.
+- Arquivos: `js/avisos.js` (lista `NEWS` com o texto das novidades; acrescente a versão nova no topo a cada entrega) e `css/avisos.css`.
+- Sem migração. Para desfazer: voltar o merge desta versão.
+
 ## v56 · 2026-12-20 · Site mais rápido
 
 - **Sprites mais leves:** as imagens dos Pokémon (de frente, de costas e brilhantes) foram regravadas em PNG com paleta. Os pixels são exatamente os mesmos, mas o download da abertura caiu de cerca de 3,1 MB para 1,9 MB.

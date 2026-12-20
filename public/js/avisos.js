@@ -1,0 +1,130 @@
+// ---------- v57 (2026-12-20): Caixa de avisos (sininho no topo do menu, #avisos) e Novidades da versão (#novidades).
+// Os avisos não precisam de banco novo: o sininho junta o que o jogo já sabe (selos do Diário, Passe, Missões,
+// Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
+// sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
+const NEWS = [
+  { v: '57', data: '2026-12-20', nome: 'Avisos e novidades', linhas: [
+    'Sininho no topo do menu: mostra num lugar só os prêmios prontos, pedidos de troca, o ovo chocando, o reide e o evento do mês.',
+    'Cada aviso leva direto para a tela certa com um toque.',
+    'Esta janela de Novidades aparece uma vez a cada versão nova e pode ser revista pelo sininho.'] },
+  { v: '56', data: '2026-12-20', nome: 'Site mais rápido', linhas: [
+    'Os sprites dos Pokémon ficaram bem mais leves, com os mesmos pixels.',
+    'O jogo agora baixa um arquivo só de código e um de estilo, e guarda os dois no aparelho.',
+    'A fonte Nunito vem do próprio site.'] },
+  { v: '55', data: '2026-12-20', nome: 'Recuperar a conta', linhas: [
+    'Código de recuperação em Editar perfil, para voltar à conta se esquecer a chave.',
+    'Link “Esqueci a chave” na tela de entrar.',
+    'Dá para baixar uma cópia do seu perfil.'] },
+  { v: '54', data: '2026-12-20', nome: 'Vídeo de introdução', linhas: [
+    'Vídeo dos rivais ao abrir o site, com os botões Ativar som e Pular.',
+    'Celular em pé ganhou uma versão vertical do vídeo.',
+    'A Pokédex carrega por trás enquanto o vídeo toca.'] },
+];
+
+const News = (() => {
+  const KEY = 'pokehub-novidades';
+  const hadProfile = !!store.get('pokehub-profile');
+  const cur = () => NEWS.find(n => n.v === VERSAO.n) || NEWS[0];
+  const unseen = () => store.get(KEY) !== cur().v;
+  const block = n => `<section class="nw-v"><h3><span class="nw-tag">v${esc(n.v)}</span>${esc(n.nome)}</h3><ul>${n.linhas.map(l => `<li>${esc(l)}</li>`).join('')}</ul></section>`;
+  function open(){
+    const n = cur(), old = NEWS.filter(x => x !== n);
+    Pop.open('nwpop', `<h2 class="rw-h">NOVIDADES</h2><p class="rw-sub">O que mudou no POKE HUB.</p>
+      <div class="nw-now">${block(n)}</div>
+      ${old.length ? `<details class="nw-old"><summary>Versões anteriores</summary>${old.map(block).join('')}</details>` : ''}
+      <div class="nw-act"><button class="btn primary" type="button" data-nw="ok">Entendi</button></div>`, 'Novidades da versão');
+    Pop.el.addEventListener('click', e => { if (e.target.closest('[data-nw="ok"]')) Pop.close(); });
+  }
+  // fechar a janela (botão, ✕, Esc ou fora dela) marca como vista; ser trocada por outra janela não marca
+  Pop.onClose.nwpop = () => { store.set(KEY, cur().v); Notice.refresh(); };
+  // no menu: abre sozinha uma vez por versão, só para quem já tinha perfil (quem é novo vê a cena de chegada)
+  function check(){
+    if (!unseen()) return;
+    if (!hadProfile) { if (Rank.me) store.set(KEY, cur().v); return; }
+    setTimeout(() => { if (unseen() && !$('#hubview').hidden && !Pop.el) open(); }, 1600);
+  }
+  // se o Login diário abriu primeiro, as novidades vêm logo depois que ele fecha
+  const prev = Pop.onClose.dlpop;
+  Pop.onClose.dlpop = () => { if (typeof prev === 'function') prev(); if (hadProfile && unseen()) setTimeout(() => { if (!Pop.el && !$('#hubview').hidden) open(); }, 250); };
+  return { open, check, unseen, get cur(){ return cur(); } };
+})();
+
+const Notice = (() => {
+  const N = { at: 0, raid: null, ev: null, busy: false };
+  const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
+  const tagN = sel => { const t = document.querySelector('#hubview ' + sel); if (!t || t.hidden) return 0; const v = parseInt(t.textContent, 10); return isNaN(v) ? 1 : v; };
+  const pl = (n, a, b) => n === 1 ? a : b;
+  const ICON = {
+    gift: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="6" width="12" height="9" fill="#1a1a1a"/><rect x="3" y="7" width="10" height="7" fill="#ef4a3f"/><rect x="7" y="7" width="2" height="7" fill="#ffd34d"/><rect x="1" y="4" width="14" height="3" fill="#1a1a1a"/><rect x="2" y="5" width="12" height="1" fill="#ff7a6e"/><rect x="4" y="1" width="3" height="3" fill="#ffd34d"/><rect x="9" y="1" width="3" height="3" fill="#ffd34d"/></svg>',
+    egg: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="6" height="2" fill="#1a1a1a"/><rect x="3" y="3" width="10" height="11" fill="#1a1a1a"/><rect x="5" y="14" width="6" height="1" fill="#1a1a1a"/><rect x="5" y="2" width="6" height="2" fill="#fff6dc"/><rect x="4" y="4" width="8" height="10" fill="#fff6dc"/><rect x="6" y="5" width="2" height="2" fill="#5cc44a"/><rect x="9" y="8" width="2" height="2" fill="#5cc44a"/><rect x="5" y="10" width="2" height="2" fill="#5cc44a"/></svg>',
+    trade: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="3" width="10" height="2" fill="#2a8de0"/><rect x="10" y="1" width="2" height="6" fill="#2a8de0"/><rect x="12" y="3" width="2" height="2" fill="#2a8de0"/><rect x="5" y="11" width="10" height="2" fill="#ef4a3f"/><rect x="4" y="9" width="2" height="6" fill="#ef4a3f"/><rect x="2" y="11" width="2" height="2" fill="#ef4a3f"/></svg>',
+    star: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="1" width="2" height="4" fill="#ffd34d"/><rect x="1" y="5" width="14" height="3" fill="#ffd34d"/><rect x="4" y="8" width="8" height="3" fill="#ffd34d"/><rect x="3" y="11" width="4" height="3" fill="#ffd34d"/><rect x="9" y="11" width="4" height="3" fill="#ffd34d"/><rect x="7" y="6" width="2" height="2" fill="#fff6dc"/></svg>',
+    raid: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="1" width="2" height="9" fill="#c9d6e8"/><rect x="6" y="2" width="1" height="7" fill="#93a9da"/><rect x="4" y="10" width="8" height="2" fill="#ffd34d"/><rect x="7" y="12" width="2" height="3" fill="#8a5a2a"/></svg>',
+    event: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="12" height="12" fill="#1a1a1a"/><rect x="3" y="6" width="10" height="8" fill="#fff6dc"/><rect x="3" y="4" width="10" height="2" fill="#ef4a3f"/><rect x="5" y="1" width="2" height="4" fill="#93a9da"/><rect x="9" y="1" width="2" height="4" fill="#93a9da"/><rect x="5" y="8" width="2" height="2" fill="#8a5cff"/><rect x="9" y="10" width="2" height="2" fill="#8a5cff"/></svg>',
+    news: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="12" height="12" fill="#1a1a1a"/><rect x="3" y="3" width="10" height="10" fill="#5b7bff"/><rect x="5" y="5" width="6" height="1" fill="#fff"/><rect x="5" y="7" width="6" height="1" fill="#fff"/><rect x="5" y="9" width="4" height="1" fill="#fff"/></svg>',
+  };
+
+  // reide e evento: consulta o servidor no máximo a cada 5 min (os outros avisos vêm dos selos que o menu já atualiza)
+  async function fetchMore(force){
+    if (!online() || N.busy || (!force && Date.now() - N.at < 5 * 6e4)) return;
+    N.busy = true; N.at = Date.now();
+    try { await Raid.load(); N.raid = Raid._r.st; } catch (e) { N.raid = null; }
+    try { await MonthEvent.load(); N.ev = MonthEvent._e.st; } catch (e) { N.ev = null; }
+    N.busy = false; refresh();
+  }
+  function list(){
+    const out = [];
+    if (tagN('.dltag')) out.push({ k: 'dl', ico: 'gift', go: 'diario', t: 'Prêmio do login diário pronto', s: 'Resgate o prêmio de hoje.' });
+    const egg = document.querySelector('#hubview .eggtag');
+    if (egg && !egg.hidden && egg.classList.contains('ready')) out.push({ k: 'egg', ico: 'egg', go: 'ovo', t: 'Seu ovo vai chocar!', s: 'Abra o Ovo diário para ver quem nasceu.' });
+    const tr = tagN('.trtag'); if (tr) out.push({ k: 'tr', ico: 'trade', go: 'trocas', t: `${tr} ${pl(tr, 'pedido de troca esperando', 'pedidos de troca esperando')}`, s: 'Outro treinador quer trocar com você.' });
+    const ms = tagN('.mstag'); if (ms) out.push({ k: 'ms', ico: 'star', go: 'missoes', t: `${ms} ${pl(ms, 'missão pronta para resgatar', 'missões prontas para resgatar')}`, s: 'Pegue as recompensas em Missões.' });
+    const ps = tagN('.pstag'); if (ps) out.push({ k: 'ps', ico: 'gift', go: 'passe', t: `${ps} ${pl(ps, 'prêmio do Passe para pegar', 'prêmios do Passe para pegar')}`, s: 'Você subiu de nível no Passe de Batalha.' });
+    const r = N.raid;
+    if (r && r.boss) {
+      if (r.claims && r.claims.length) out.push({ k: 'rdc', ico: 'raid', go: 'reide', t: 'Prêmio do reide pronto', s: 'O chefe da semana foi derrotado. Pegue sua parte.' });
+      else if (!r.boss.defeated && r.me && r.me.attacks_today < r.day_limit) { const n = r.day_limit - r.me.attacks_today; out.push({ k: 'rd', ico: 'raid', go: 'reide', t: `Reide aberto: ${n} ${pl(n, 'ataque', 'ataques')} hoje`, s: `${Safari.nameOf(r.boss.species)} ainda está de pé.` }); }
+    }
+    const e = N.ev;
+    if (e && e.tiers) {
+      const ok = e.tiers.filter(t => e.points >= t.pts && !e.claimed.includes(t.n)).length;
+      if (ok) out.push({ k: 'evc', ico: 'event', go: 'evento', t: `${ok} ${pl(ok, 'prêmio do evento pronto', 'prêmios do evento prontos')}`, s: 'Pegue no Evento do mês.' });
+      else if (store.get('pokehub-aviso-ev') !== e.ym) out.push({ k: 'evn', ico: 'event', go: 'evento', t: 'Evento novo do mês', s: `${Safari.nameOf(e.star)} é a estrela deste mês.`, seen: () => store.set('pokehub-aviso-ev', e.ym) });
+    }
+    if (Rank.me && News.unseen()) out.push({ k: 'nw', ico: 'news', go: 'novidades', t: `Novidades da v${News.cur.v}`, s: News.cur.nome });
+    return out;
+  }
+  function refresh(){
+    const n = list().length;
+    document.querySelectorAll('.avtag').forEach(t => { t.hidden = !n; t.textContent = n > 9 ? '9+' : n; });
+    const b = document.querySelector('#hubview [data-go="avisos"]');
+    if (b) b.setAttribute('aria-label', n ? `Avisos: ${n} ${pl(n, 'novo', 'novos')}` : 'Avisos: nenhum aviso');
+    if (Pop.el && Pop.el.id === 'avpop') draw();
+    return n;
+  }
+  function draw(){
+    const L = list(), box = Pop.el && Pop.el.querySelector('.rwin'); if (!box) return;
+    box.innerHTML = `<h2 class="rw-h">AVISOS</h2>
+      ${L.length ? `<ul class="av-list">${L.map(a => `<li><button type="button" class="av-it" data-av="${a.k}" data-go-to="${a.go}"><span class="av-ico">${ICON[a.ico]}</span><span class="av-tx"><b>${esc(a.t)}</b><small>${esc(a.s)}</small></span><span class="av-arr" aria-hidden="true">›</span></button></li>`).join('')}</ul>`
+        : `<div class="av-empty"><b>Tudo em dia!</b><small>${online() ? 'Quando houver prêmio pronto, pedido de troca ou evento novo, ele aparece aqui.' : 'Entre com o seu perfil para receber avisos de prêmios, trocas e eventos.'}</small></div>`}
+      <div class="av-foot"><button class="btn" type="button" data-go-to="novidades">Ver novidades da v${esc(News.cur.v)}</button></div>`;
+  }
+  function open(){
+    Pop.open('avpop', '', 'Avisos'); draw();
+    Pop.el.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-go-to]'); if (!b) return;
+      const a = list().find(x => x.k === b.dataset.av); if (a && a.seen) a.seen();
+      Music.blip(880, .05); const go = b.dataset.goTo;
+      Pop.close(true);
+      if (go === 'novidades') { if (location.hash === '#novidades') News.open(); else location.hash = 'novidades'; }
+      else location.hash = go;
+    });
+    fetchMore(false);
+  }
+  // os selos mudam sozinhos quando cada parte do jogo responde; o sininho acompanha
+  const mo = new MutationObserver(() => { clearTimeout(N.t); N.t = setTimeout(refresh, 60); });
+  document.querySelectorAll('#hubview .dltag, #hubview .eggtag, #hubview .trtag, #hubview .mstag, #hubview .pstag').forEach(t => mo.observe(t, { attributes: true, childList: true, characterData: true, subtree: true }));
+  function enter(){ refresh(); fetchMore(false); News.check(); }
+  Rank.onProfile(() => { N.raid = N.ev = null; N.at = 0; refresh(); });
+  return { open, enter, refresh, list };
+})();
