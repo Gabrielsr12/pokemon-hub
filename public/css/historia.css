@@ -22,3 +22,15 @@
 .st-lock{flex:none;font-size:12px;font-weight:800;color:var(--muted)}
 @media (max-width:480px){.st-part{flex-wrap:wrap}.st-part .btn,.st-lock{margin-left:44px}}
 @media (prefers-reduced-motion:reduce){.st-bar i{transition:none}}
+/* v63: abas dos capítulos */
+.st-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.st-tab{display:grid;gap:1px;padding:8px 10px;text-align:left;cursor:pointer;font:inherit;color:var(--fg);background:var(--sunk);border:2px solid var(--line);border-radius:12px;transition:border-color .15s,background .15s}
+.st-tab small{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.st-tab b{font-size:14px;font-weight:800;line-height:1.25}
+.st-tab i{font-style:normal;font-size:12px;font-weight:700;color:var(--muted)}
+.st-tab.on{border-color:#8a5cff;background:linear-gradient(135deg,#2a1d5c,#13224d)}
+.st-tab.on small,.st-tab.on i{color:#cbb8ff}
+.st-tab:not(:disabled):hover{border-color:var(--accent)}
+.st-tab:disabled{opacity:.55;cursor:not-allowed}
+.st-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.st-tab{transition:none}}

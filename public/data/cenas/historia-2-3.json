@@ -1,0 +1,78 @@
+[
+ {
+  "bg": "assets/pixellab/fundo-ginasio.png"
+ },
+ {
+  "title": "Capítulo 2 · A Torre Antiga",
+  "sub": "Parte 3: o plano do Dr. Vulto"
+ },
+ {
+  "actor": "eu",
+  "kind": "player",
+  "x": 20,
+  "from": "left",
+  "t": 0.9
+ },
+ {
+  "actor": "ravi",
+  "kind": "npc",
+  "npc": 2,
+  "row": 2,
+  "x": 34,
+  "from": "left",
+  "t": 0.9
+ },
+ {
+  "say": "Que lugar escuro... Essas bandeiras são muito antigas.",
+  "who": "Ravi",
+  "focus": "ravi"
+ },
+ {
+  "actor": "oficial",
+  "kind": "trainer",
+  "trainer": "policeman",
+  "x": 74,
+  "from": "right"
+ },
+ {
+  "say": "Parados! Ah, são vocês. Sou o Oficial Tadeu, da patrulha da região.",
+  "who": "Oficial Tadeu",
+  "focus": "oficial"
+ },
+ {
+  "say": "A Professora Celeste me avisou. A Equipe Eclipse instalou uma máquina no alto desta torre.",
+  "who": "Oficial Tadeu",
+  "focus": "oficial"
+ },
+ {
+  "say": "Pelos papéis que achei, chama-se Amplificador Sombrio. Ele espalha um brilho que deixa os Pokémon confusos.",
+  "who": "Oficial Tadeu",
+  "focus": "oficial"
+ },
+ {
+  "flash": "#3a2a66"
+ },
+ {
+  "emote": "ravi",
+  "icon": "!"
+ },
+ {
+  "say": "Se ligarem isso no máximo, todos os Pokémon da região vão ficar assim!",
+  "who": "Ravi",
+  "focus": "ravi"
+ },
+ {
+  "say": "Eu fico aqui embaixo, para ninguém fugir pela escada. Vocês sobem com o cartão. Tenham cuidado!",
+  "who": "Oficial Tadeu",
+  "focus": "oficial"
+ },
+ {
+  "hop": "ravi",
+  "n": 1
+ },
+ {
+  "say": "{nick}, desta vez eu fico com o Oficial. Você é quem tem que parar o Dr. Vulto.",
+  "who": "Ravi",
+  "focus": "ravi"
+ }
+]

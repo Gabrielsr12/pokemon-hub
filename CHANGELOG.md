@@ -9,6 +9,13 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v63 · 2026-12-20 · História: capítulo 2
+
+- **Modo História, capítulo 2 "A Torre Antiga"**, liberado ao terminar o capítulo 1. Uma luz roxa pisca no alto da torre abandonada do lago: a Equipe Eclipse instalou ali o Amplificador Sombrio, que deixa os Pokémon confusos.
+- 4 partes, como no capítulo 1: (1) revanche com o rival Ravi, com o time evoluído (nível 52; 250 PokéMoedas + 3 Ultra Balls); (2) Vera, Dante e o Bigodão na porta da torre (nível 54; 350 + 1 Revive); (3) cena com o Oficial Tadeu dentro da torre (200); (4) o Dr. Vulto, cientista da Equipe Eclipse, no alto da torre (nível 56; 700 + 1 Revive + 2 Diamantes). O fim deixa uma pista para o capítulo 3: a Imperatriz da Equipe Eclipse.
+- A janela da História (`#historia`) ganhou abas de capítulo; o capítulo 2 fica bloqueado até o 1 acabar. Cenas em `data/cenas/historia-2-*.json`.
+- Migração **0044** (`pokehub_story_open`; `pokehub_story_start` e `pokehub_story_done` ganham `p_chapter`, padrão 1). Para desfazer: `supabase/desfazer/0044_historia_cap2_desfazer.sql` (quem estava no capítulo 2 volta ao fim do capítulo 1) e voltar o merge.
+
 ## v62 · 2026-12-20 · Tela inicial nova
 
 - **Menu principal reformulado** como tela de entrada de RPG: a Vila Aurora ocupa a tela toda (`assets/marca/vila-cena.webp`, recorte do panorama sem as faixas), com céu azul-marinho, estrelas, lua, nuvens passando, vaga-lumes e um movimento lento do cenário.

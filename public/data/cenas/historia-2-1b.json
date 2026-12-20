@@ -1,0 +1,62 @@
+[
+ {
+  "bg": "assets/marca/vila-cena.webp"
+ },
+ {
+  "actor": "eu",
+  "kind": "player",
+  "x": 24,
+  "from": "fade",
+  "t": 0.4
+ },
+ {
+  "actor": "ravi",
+  "kind": "npc",
+  "npc": 2,
+  "row": 1,
+  "x": 60,
+  "from": "fade",
+  "t": 0.4
+ },
+ {
+  "say": "Ainda não deu... Você é forte demais, {nick}.",
+  "who": "Ravi",
+  "focus": "ravi"
+ },
+ {
+  "flash": "#3a2a66"
+ },
+ {
+  "emote": "ravi",
+  "icon": "?"
+ },
+ {
+  "say": "Viu isso? Uma luz roxa piscou lá no alto da Torre Antiga, do outro lado do lago!",
+  "who": "Ravi",
+  "focus": "ravi"
+ },
+ {
+  "actor": "prof",
+  "kind": "npc",
+  "npc": 3,
+  "row": 1,
+  "x": 80,
+  "from": "right",
+  "t": 0.9
+ },
+ {
+  "say": "Vocês também viram? Desde ontem os Pokémon do lago estão fugindo para longe da torre.",
+  "who": "Professora Celeste",
+  "focus": "prof"
+ },
+ {
+  "say": "Aquela torre está abandonada há cem anos. Se alguém está lá em cima, não é boa coisa.",
+  "who": "Professora Celeste",
+  "focus": "prof"
+ },
+ {
+  "say": "A Equipe Eclipse! Só pode ser. Vamos até lá, {nick}!",
+  "who": "Ravi",
+  "focus": "ravi"
+ }
+]
