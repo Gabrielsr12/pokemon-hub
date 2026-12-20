@@ -23,7 +23,7 @@ const Town = (() => {
   function loadImgs(){
     if (T.imgP) return T.imgP;
     const get = (k, src) => new Promise(ok => { const im = new Image(); im.onload = () => { IMG[k] = im; ok(true); }; im.onerror = () => ok(false); im.src = src; });
-    T.imgP = Promise.all([PL.load(), get('tr', 'assets/pixellab/treinador.png'), get('np', 'assets/pixellab/moradores.png'), get('lpc', 'assets/lpc/personagens.png'), new URLSearchParams(location.search).get('tx') === '0' ? 0 : get('tx', 'assets/tuxemon/moradores.png'), get('chao', 'assets/tuxemon/vila-chao.png'), get('cima', 'assets/tuxemon/vila-cima.png')]).then(r => { if (!IMG.tr || !IMG.chao || !IMG.cima) throw new Error('arte'); return r; });
+    T.imgP = Promise.all([PL.load(), get('tr', 'assets/pixellab/treinador.png'), get('np', 'assets/pixellab/moradores.png'), get('lpc', 'assets/lpc/personagens.png'), new URLSearchParams(location.search).get('tx') === '0' ? 0 : get('tx', 'assets/tuxemon/moradores.png'), get('chao', 'assets/tuxemon/vila-chao.png'), get('cima', 'assets/tuxemon/vila-cima.png'), get('ch', 'assets/personagens/sprites32.png'), get('avb', 'assets/avatares/mapa-costas.png')]).then(r => { if (!IMG.tr || !IMG.chao || !IMG.cima) throw new Error('arte'); return r; });
     T.imgP.catch(() => { T.imgP = null; });
     return T.imgP;
   }
@@ -186,6 +186,15 @@ const Town = (() => {
     const row = dir === 2 ? 1 : dir === 3 ? 2 : dir === 1 ? 3 : 0, col = fr < 0 ? 0 : 1 + fr;
     l.drawImage(skinImg(T.skin), col * 23, row * 23, 23, 23, x - 11, y - 20, 23, 23);
   }
+  // v64: no jardim (vista de lado) o morador também usa o personagem 32x32 quando tem um; vira para o treinador quando ele chega perto
+  function drawNpcLado(l, n, x, y, t, px){
+    const k = NPC_CHAR[n.face];
+    if (IMG.ch && k != null) {
+      const d = px - x, row = Math.abs(d) < 44 && Math.abs(d) > 3 ? (d < 0 ? 1 : 2) : 0;
+      return l.drawImage(IMG.ch, 0, (k * 4 + row) * 32, 32, 32, Math.round(x) - 16, Math.round(y) - 31, 32, 32);
+    }
+    drawNpc(l, n.art, x, y, t, n.ph, px);
+  }
   // moradores.png: 8 moradores de frente, células 16x18 (pés na base)
   function drawNpc(l, i, x, y, t, ph, px){
     if (IMG.tx) {   // v45: moradores do Tuxemon (48x128 cada: 3 quadros 16x32 x frente/esquerda/direita/costas), pés na linha 31
@@ -333,7 +342,7 @@ const Town = (() => {
     // grama alta de trás (atrás das pernas)
     if (GRASS1 > cx && GRASS0 < cx + VW) tallGrass(l, cx, BY, wt, 0);
     // pessoas
-    for (const n of W.npcs) if (vis(n.x, 10)) { shadow(l, n.x - cx, BY); drawNpc(l, n.art, n.x - cx, BY, wt, n.ph, T.x - cx); }
+    for (const n of W.npcs) if (vis(n.x, 10)) { shadow(l, n.x - cx, BY); drawNpcLado(l, n, n.x - cx, BY, wt, T.x - cx); }
     // v36: Equipe Eclipse (trio de vilões) e o voo deles depois da derrota
     if (typeof Vil !== 'undefined' && !G.inside) Vil.draw(l, cx, BY, wt, T.x);
     // v34: parceiro (atrás do treinador; some dentro do Jardim)
@@ -1078,14 +1087,21 @@ const Town = (() => {
   }
   function playerTop(l, X, Y, dir, fr){
     const av = Rank.me && avatarSheet(Rank.me.avatar), col = fr < 0 ? 0 : 1 + fr % 8;
+    if (dir === 1 && av && IMG.avb) { l.drawImage(IMG.avb, col * 32, av.k * 32, 32, 32, Math.round(X) - 16, Math.round(Y) - 31, 32, 32); return; }   // v64: costas de verdade
     if (dir === 1 && (av || IMG.lpc)) {
       const img = av ? av.img : IMG.lpc, k = av ? av.k : T.skin, bk = backOf(img, k * 3 * 32);
       l.drawImage(bk, col * 32, 0, 32, 32, Math.round(X) - 16, Math.round(Y) - 31, 32, 32); return;
     }
     drawPlayer(l, X, Y, dir === 1 ? 0 : dir, fr);
   }
+  // rosto do morador -> personagem (0-10 = NPC 01 a 10 e o Comandante); quem não está aqui continua com o sprite antigo
+  const NPC_CHAR = { gentleman: 2, scientistf: 7, pokemaniac: 3, youngster: 0, scientist: 6, psychicf: 5, beauty: 1, acetrainerf: 5, blackbelt: 3,
+    acetrainer: 9, policeman: 8, fisherman: 4, hiker: 6, picnicker: 1, backpacker: 6, camper: 9, pokemonrangerf: 7 };
   function npcTop(l, n, X, Y){
     const d = C.npcDir[n.face] != null ? C.npcDir[n.face] : n.d0, row = d === 0 ? 0 : d === 1 ? 3 : d === 2 ? 1 : 2;
+    // v64: moradores com os personagens 32x32 (assets/personagens/sprites32.png), pés na linha 31, tamanho real (escala inteira do mapa)
+    const k = NPC_CHAR[n.face];
+    if (IMG.ch && k != null) { l.drawImage(IMG.ch, 0, (k * 4 + row) * 32, 32, 32, Math.round(X) - 16, Math.round(Y) - 31, 32, 32); return; }
     if (IMG.tx) { l.drawImage(IMG.tx, 16, (n.art * 4 + row) * 32, 16, 32, Math.round(X) - 8, Math.round(Y) - 31, 16, 32); return; }
     drawNpc(l, n.art, X, Y, World.t, n.ph, X);
   }

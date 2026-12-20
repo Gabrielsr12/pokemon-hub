@@ -1,71 +1,14 @@
 [
- {
-  "bg": "assets/pixellab/fundo-batalha.png"
- },
- {
-  "actor": "eu",
-  "kind": "player",
-  "x": 24,
-  "from": "fade",
-  "t": 0.4
- },
- {
-  "actor": "ravi",
-  "kind": "npc",
-  "npc": 2,
-  "row": 2,
-  "x": 36,
-  "from": "fade",
-  "t": 0.4
- },
- {
-  "actor": "vera",
-  "kind": "trainer",
-  "trainer": "rocketgruntf",
-  "x": 64,
-  "from": "fade",
-  "t": 0.4
- },
- {
-  "actor": "dante",
-  "kind": "trainer",
-  "trainer": "rocketgrunt",
-  "x": 78,
-  "from": "fade",
-  "t": 0.4
- },
- {
-  "say": "De novo?! Como essas crianças ficaram tão fortes?",
-  "who": "Dante",
-  "focus": "dante"
- },
- {
-  "say": "Não importa. O Dr. Vulto já está quase pronto lá em cima. Vamos embora!",
-  "who": "Vera",
-  "focus": "vera"
- },
- {
-  "leave": "vera",
-  "to": "right",
-  "t": 0.5
- },
- {
-  "leave": "dante",
-  "to": "right",
-  "t": 0.5
- },
- {
-  "emote": "eu",
-  "icon": "!"
- },
- {
-  "say": "Eles deixaram cair um cartão de acesso! Com ele dá para abrir a porta da torre.",
-  "who": "Ravi",
-  "focus": "ravi"
- },
- {
-  "say": "Dr. Vulto... nunca ouvi esse nome. Vamos entrar, {nick}.",
-  "who": "Ravi",
-  "focus": "ravi"
- }
+  {"bg": "assets/pixellab/fundo-batalha.png"},
+  {"actor": "eu", "kind": "player", "x": 24, "from": "fade", "t": 0.4},
+  {"actor": "ravi", "kind": "char", "row": 2, "x": 36, "from": "fade", "t": 0.4, "char": "rival"},
+  {"actor": "vera", "kind": "char", "x": 64, "from": "fade", "t": 0.4, "char": 4, "row": 1},
+  {"actor": "dante", "kind": "char", "x": 78, "from": "fade", "t": 0.4, "char": 4, "row": 1},
+  {"say": "De novo?! Como essas crianças ficaram tão fortes?", "who": "Dante", "focus": "dante"},
+  {"say": "Não importa. O Dr. Vulto já está quase pronto lá em cima. Vamos embora!", "who": "Vera", "focus": "vera"},
+  {"leave": "vera", "to": "right", "t": 0.5},
+  {"leave": "dante", "to": "right", "t": 0.5},
+  {"emote": "eu", "icon": "!"},
+  {"say": "Eles deixaram cair um cartão de acesso! Com ele dá para abrir a porta da torre.", "who": "Ravi", "focus": "ravi"},
+  {"say": "Dr. Vulto... nunca ouvi esse nome. Vamos entrar, {nick}.", "who": "Ravi", "focus": "ravi"}
 ]

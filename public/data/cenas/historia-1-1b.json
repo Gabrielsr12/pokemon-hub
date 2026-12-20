@@ -1,9 +1,9 @@
 [
-  { "bg": "assets/marca/vila-panorama.jpg" },
-  { "actor": "eu", "kind": "player", "x": 30, "from": "fade", "t": 0.4 },
-  { "actor": "ravi", "kind": "npc", "npc": 2, "row": 1, "x": 66, "from": "fade", "t": 0.4 },
-  { "emote": "ravi", "icon": "…" },
-  { "say": "Perdi?! Tá, tá... você é bom mesmo. Mas da próxima vez eu treino o dobro!", "who": "Ravi", "focus": "ravi" },
-  { "say": "Agora que somos rivais, vamos juntos ver a Pedra Aurora. Vem!", "who": "Ravi", "focus": "ravi" },
-  { "leave": "ravi", "to": "right", "t": 0.6 }
+  {"bg": "assets/marca/vila-panorama.jpg"},
+  {"actor": "eu", "kind": "player", "x": 30, "from": "fade", "t": 0.4},
+  {"actor": "ravi", "kind": "char", "row": 1, "x": 66, "from": "fade", "t": 0.4, "char": "rival"},
+  {"emote": "ravi", "icon": "…"},
+  {"say": "Perdi?! Tá, tá... você é bom mesmo. Mas da próxima vez eu treino o dobro!", "who": "Ravi", "focus": "ravi"},
+  {"say": "Agora que somos rivais, vamos juntos ver a Pedra Aurora. Vem!", "who": "Ravi", "focus": "ravi"},
+  {"leave": "ravi", "to": "right", "t": 0.6}
 ]

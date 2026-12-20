@@ -1,49 +1,11 @@
 [
- {
-  "bg": "assets/marca/vila-cena.webp"
- },
- {
-  "title": "Capítulo 2 · A Torre Antiga",
-  "sub": "Parte 1: revanche"
- },
- {
-  "actor": "eu",
-  "kind": "player",
-  "x": 20,
-  "from": "left",
-  "t": 0.9
- },
- {
-  "actor": "ravi",
-  "kind": "npc",
-  "npc": 2,
-  "row": 1,
-  "x": 62,
-  "from": "right",
-  "t": 0.9
- },
- {
-  "say": "Uma semana depois do Festival da Aurora, a vila voltou ao normal. Mas o céu sobre o lago anda estranho à noite...",
-  "who": "",
-  "focus": "eu"
- },
- {
-  "say": "{nick}! Eu estava te procurando. Treinei todos os dias desde a nossa última batalha.",
-  "who": "Ravi",
-  "focus": "ravi"
- },
- {
-  "emote": "ravi",
-  "icon": "!"
- },
- {
-  "say": "Meus Pokémon evoluíram. Agora sim eu vou vencer você!",
-  "who": "Ravi",
-  "focus": "ravi"
- },
- {
-  "say": "Prepare-se. Desta vez não vou pegar leve!",
-  "who": "Ravi",
-  "focus": "ravi"
- }
+  {"bg": "assets/marca/vila-cena.webp"},
+  {"title": "Capítulo 2 · A Torre Antiga", "sub": "Parte 1: revanche"},
+  {"actor": "eu", "kind": "player", "x": 20, "from": "left", "t": 0.9},
+  {"actor": "ravi", "kind": "char", "row": 1, "x": 62, "from": "right", "t": 0.9, "char": "rival"},
+  {"say": "Uma semana depois do Festival da Aurora, a vila voltou ao normal. Mas o céu sobre o lago anda estranho à noite...", "who": "", "focus": "eu"},
+  {"say": "{nick}! Eu estava te procurando. Treinei todos os dias desde a nossa última batalha.", "who": "Ravi", "focus": "ravi"},
+  {"emote": "ravi", "icon": "!"},
+  {"say": "Meus Pokémon evoluíram. Agora sim eu vou vencer você!", "who": "Ravi", "focus": "ravi"},
+  {"say": "Prepare-se. Desta vez não vou pegar leve!", "who": "Ravi", "focus": "ravi"}
 ]
