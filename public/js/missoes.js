@@ -38,8 +38,9 @@ const Missions = (() => {
     try {
       if (M.tab === 'missoes') { await Promise.all([loadMissions(), loadEvent()]); drawMissions(); }
       else if (M.tab === 'metas') { await loadGoals(); drawGoals(); }
+      else if (M.tab === 'pedidos') { await Requests.draw(body()); }
       else { await loadAch(); drawAch(); }
-    } catch (e) { console.warn('missoes', e.message); body().innerHTML = `<div class="rnote">${errTxt(e, M.tab === 'missoes' ? '0020' : '0023')}</div>`; }
+    } catch (e) { console.warn('missoes', e.message); body().innerHTML = `<div class="rnote">${errTxt(e, M.tab === 'missoes' ? '0020' : M.tab === 'pedidos' ? '0043' : '0023')}</div>`; }
     badge();
   }
 
@@ -111,6 +112,8 @@ const Missions = (() => {
   // ----- conquistas e títulos
   function drawAch(){
     const a = M.ach; if (!a) return;
+    // v61: a aba virou MEDALHAS (desenho, cor por dificuldade, data e estatísticas) em js/pedidos.js
+    if (typeof Medals !== 'undefined') { body().innerHTML = Medals.html(a, coin, bar); if (a.coins != null) Market.setCoins(a.coins); return; }
     const n = a.list.filter(x => x.unlocked).length;
     body().innerHTML = `<div class="ac-head"><div><small>SEU TÍTULO</small><b>${a.title ? esc(a.title) : 'Nenhum'}</b></div><span>${n} de ${a.list.length} conquistas</span>
         ${a.title ? '<button class="btn" data-title="">Tirar título</button>' : ''}</div>

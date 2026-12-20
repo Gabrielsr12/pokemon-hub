@@ -489,6 +489,9 @@ const Town = (() => {
       if (n.guard) { say(ligaOpen() ? ['Você tem as 8 insígnias! A porta da Liga está aberta. Boa sorte!'] : [`A Liga só abre para quem tem as 8 insígnias. Você tem ${Gym.count}.`, 'Mas a rua continua: lá no fim fica o JARDIM.']); return; }
       if (n.gardener) { G.talk(); return; }
       if (n.tips) { T.tip = ((T.tip == null ? Math.floor(Math.random() * TIPS.length) : T.tip) + 1) % TIPS.length; say(['Sabia dessa?', TIPS[T.tip]]); return; }
+      // v61: morador com pedido de hoje fala dele e leva para a aba PEDIDOS
+      const rq = typeof Requests !== 'undefined' && Requests.forNpc(n.face);
+      if (rq) { say([`${Requests.nameOf(n.face)}: ${Requests.text(rq)}`], null, { q: 'Ver o pedido?', yes: 'VER', go: () => open('pedidos') }); return; }
       if (n.go) { say(n.lines, null, { q: n.ask, yes: n.yes, go: () => open(n.go) }); return; }
       say(n.lines); return;
     }
@@ -1271,6 +1274,7 @@ const Town = (() => {
     if (!T.loaded) await load();
     if (typeof Partner !== 'undefined') Partner.load();
     if (typeof Vil !== 'undefined') Vil.load().then(() => Vil.onMap());
+    if (typeof Requests !== 'undefined') Requests.load().catch(() => {});
     if (!T.active) return;
     T.cool = 3; hud();
     cancelAnimationFrame(T.raf); T.lastT = 0; T.raf = requestAnimationFrame(frame);
