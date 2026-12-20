@@ -1,0 +1,182 @@
+/* ===== v62 (2026-12-20): tela inicial de RPG =====
+   Fundo: céu azul-marinho com estrelas, lua e nuvens + a Vila Aurora (assets/marca/vila-cena.webp) em tela cheia, com movimento lento.
+   Topo: cartão do treinador (avatar, nome, nível do Passe, PokéMoedas e Diamantes) e, à direita, Avisos e Ajustes.
+   Centro: logo e JOGAR. Pé: 5 grupos que abrem um painel com os atalhos (os mesmos botões de antes, nenhum foi tirado).
+   Vem depois de menu.css e passe.css e manda neles dentro de #hubview. */
+#hubview{--hgold:#ffd34d;--navy:#0a1330;--panel:linear-gradient(180deg,rgba(24,42,98,.94),rgba(10,19,52,.94));--pline:#2f4c9c;
+  background:#070d26;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+#hubview .hb-side,#hubview .hb-mg,#hubview .hb-land{display:none}
+
+/* ----- cenário */
+.hb-scene{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.hb-sky{position:absolute;inset:0;background:linear-gradient(180deg,#050a20 0%,#0b1640 28%,#173174 52%,#2a5bb3 70%,#3d78cf 100%)}
+.hb-moon{position:absolute;right:12%;top:9%;width:58px;height:58px;border-radius:50%;
+  background:radial-gradient(circle at 38% 36%,#fffbe8 0 38%,#ffeaa8 62%,#e9c770 100%);
+  box-shadow:0 0 30px 8px rgba(255,234,168,.35),0 0 110px 40px rgba(255,211,77,.12)}
+.hb-moon::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 64% 60%,rgba(200,160,70,.35) 0 9%,transparent 10%),radial-gradient(circle at 40% 68%,rgba(200,160,70,.3) 0 6%,transparent 7%)}
+.hb-cloud{position:absolute;height:22px;border-radius:12px;background:rgba(170,195,255,.16);filter:blur(1px);animation:hbcloud linear infinite}
+.hb-cloud::before,.hb-cloud::after{content:"";position:absolute;bottom:6px;border-radius:50%;background:inherit}
+.hb-cloud::before{left:18%;width:44%;height:28px}.hb-cloud::after{left:48%;width:34%;height:20px}
+.hb-cloud.c1{top:14%;width:180px;animation-duration:140s;animation-delay:-30s}
+.hb-cloud.c2{top:24%;width:120px;opacity:.7;animation-duration:110s;animation-delay:-80s}
+.hb-cloud.c3{top:7%;width:240px;opacity:.55;animation-duration:180s;animation-delay:-120s}
+@keyframes hbcloud{from{left:-260px}to{left:100%}}
+/* a vila: altura de pelo menos 58% da tela e sempre cobrindo a largura; o recorte mostra do lago até o Centro Pokémon */
+.hb-vila{position:absolute;left:50%;bottom:0;height:max(60vh,calc(100vw / 3.936));aspect-ratio:1224/311;translate:-58% 0;
+  background:url(../assets/marca/vila-cena.webp) center/100% 100% no-repeat;
+  -webkit-mask:linear-gradient(to bottom,transparent 0,#000 22%);mask:linear-gradient(to bottom,transparent 0,#000 22%);
+  filter:brightness(.86) saturate(1.05);animation:hbpan 48s ease-in-out infinite alternate}
+@keyframes hbpan{from{transform:translateX(-1.2%) scale(1.02)}to{transform:translateX(1.2%) scale(1.02)}}
+/* luz: azul-marinho no alto (logo e topo legíveis), noite chegando sobre a vila e pé escuro para o menu */
+.hb-shade{position:absolute;inset:0;background:
+  radial-gradient(60% 45% at 50% 38%,rgba(255,211,77,.10),transparent 70%),
+  linear-gradient(180deg,rgba(5,10,32,.0) 0%,rgba(8,16,48,.0) 40%,rgba(8,16,52,.42) 62%,rgba(5,10,32,.25) 78%,rgba(4,8,26,.82) 100%),
+  radial-gradient(130% 100% at 50% 45%,transparent 55%,rgba(2,5,18,.65) 100%)}
+
+/* estrelas e vaga-lumes (spans criados em hub.js) */
+#hubview .hb-fx{z-index:-1}
+#hubview .hb-fx::before,#hubview .hb-fx::after{display:none}
+.hb-fx b.st{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);background:#fff;opacity:0;
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 3px #fff8d0);animation:hbtw var(--d) ease-in-out var(--w) infinite}
+.hb-fx i.ff{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:#fff3a0;opacity:0;
+  box-shadow:0 0 8px 3px rgba(255,226,110,.55);animation:hbff var(--d) ease-in-out var(--w) infinite}
+@keyframes hbff{0%{opacity:0;transform:translate(0,0)}20%{opacity:.9}50%{opacity:.35;transform:translate(calc(var(--dx) * .5),-30px)}80%{opacity:.85}100%{opacity:0;transform:translate(var(--dx),-70px)}}
+
+/* ----- topo */
+#hubview .hb-top{width:min(1180px,100%);position:relative;z-index:4;align-items:flex-start}
+.hb-card{display:flex;align-items:center;gap:12px;padding:6px 16px 6px 6px;border-radius:999px;background:var(--panel);border:2px solid var(--pline);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 4px 0 rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.35)}
+#hubview .hb-me{width:50px;height:50px;border-width:2px;border-color:var(--hgold);box-shadow:0 0 0 3px rgba(255,211,77,.18)}
+.hb-who{display:flex;flex-direction:column;gap:3px;min-width:0}
+.hb-name{font-size:16px;font-weight:800;line-height:1.2;color:#fff;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.hb-lv{display:flex;align-items:center;gap:6px}
+.hb-lv[hidden]{display:none}
+.hb-lv small{font-size:12px;font-weight:800;line-height:1;padding:3px 5px 2px;border-radius:5px;background:var(--hgold);color:#1a1300}
+.hb-lv>b{font-size:14px;font-weight:800;color:var(--hgold);min-width:14px}
+.hb-xp{width:72px;height:6px;border-radius:4px;background:rgba(0,0,0,.45);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.hb-xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fe0ff,#4fdc7f);transition:width .4s}
+.hb-money{display:flex;gap:8px;padding-left:12px;border-left:1px solid rgba(143,176,255,.22)}
+.hb-money>span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.32);font-size:14px;font-weight:800;color:#fff}
+.hb-money .coin{width:16px;height:16px}
+.hb-money .gem{width:16px;height:16px}
+#hubview .hb-icons{gap:8px}
+#hubview .hb-ico{width:50px;height:50px;border-radius:50%;background:var(--panel);border:2px solid var(--pline);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 4px 0 rgba(0,0,0,.35)}
+#hubview .hb-ico .ico{width:26px;height:26px}
+#hubview .hb-ico.sel,#hubview .hb-ico:hover{border-color:var(--hgold);background:linear-gradient(180deg,#24418f,#122561)}
+
+/* ----- centro: logo e JOGAR */
+#hubview .hb-main{position:relative;z-index:2;gap:clamp(10px,2.2vh,22px);padding:clamp(4px,2vh,20px) 0 clamp(96px,16vh,150px)}
+#hubview .hb-logo{position:relative;margin:0}
+#hubview .hb-logo::before{content:"";position:absolute;inset:8% 4%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,211,77,.22),rgba(91,123,255,.12) 60%,transparent);filter:blur(8px)}
+#hubview .hb-logo img{width:clamp(260px,min(44vw,62vh),560px);filter:drop-shadow(0 14px 26px rgba(0,0,0,.55))}
+#hubview .hb-play{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:16px;align-items:center;overflow:hidden;
+  padding:14px 44px 12px 48px;border-radius:18px;font-size:clamp(24px,3.2vw,34px)}
+.hb-play-txt{grid-row:1;grid-column:1;line-height:1}
+.hb-play-sub{grid-row:2;grid-column:1;font-family:var(--f-small);font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#5a3a00;margin-top:4px}
+#hubview .hb-play-arr{grid-row:1/3;grid-column:2}
+/* brilho passando no botão */
+#hubview .hb-play::before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:hbshine 3.4s ease-in-out infinite;pointer-events:none}
+@keyframes hbshine{0%,60%{left:-60%}100%{left:130%}}
+#hubview .hb-play::after{inset:-10px;border-radius:24px}
+#hubview .hb-play.sel,#hubview .hb-play:hover{transform:translateY(-3px) scale(1.03)}
+
+/* ----- pé: 5 grupos */
+.hb-dock{position:absolute;z-index:6;left:50%;translate:-50% 0;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;padding:8px;border-radius:22px;
+  background:rgba(6,12,36,.72);border:2px solid rgba(47,76,156,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.5);backdrop-filter:blur(4px)}
+.hb-dk{position:relative;width:92px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 4px 8px;cursor:pointer;font:inherit;color:#cfdcff;
+  background:var(--panel);border:2px solid var(--pline);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 0 rgba(0,0,0,.4);transition:transform .15s,border-color .15s,background .15s}
+.hb-dk .ico{width:34px;height:34px;display:block;image-rendering:pixelated}
+.hb-dk .ico svg{width:100%;height:100%;display:block}
+.hb-dk-l{font-size:13px;font-weight:800;letter-spacing:.02em;line-height:1.2}
+.hb-dk.sel,.hb-dk:hover{border-color:var(--hgold);transform:translateY(-4px);color:var(--hgold)}
+.hb-dk.open{background:linear-gradient(180deg,#ffe27a,#ffc21a 60%,#e8a200);border-color:#1a1a1a;color:#1a1300;transform:translateY(-4px);box-shadow:0 4px 0 #8a5a00}
+.hb-dk:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.hb-dk-dot{position:absolute;top:6px;right:10px;width:11px;height:11px;border-radius:50%;background:var(--red,#ef4a3f);box-shadow:0 0 0 2px #0a1330;animation:tagpulse .8s steps(2) infinite}
+.hb-dk-dot[hidden]{display:none}
+
+/* ----- painel de um grupo (sobe do pé) */
+.hb-veil{position:absolute;inset:0;z-index:5;background:rgba(3,7,22,.55);animation:hbfade .18s ease-out}
+.hb-veil[hidden]{display:none}
+.hb-sheet{position:absolute;z-index:7;left:50%;translate:-50% 0;bottom:calc(132px + env(safe-area-inset-bottom,0px));width:min(760px,calc(100vw - 32px));max-height:calc(100dvh - 230px);overflow:auto;box-sizing:border-box;
+  padding:16px;border-radius:22px;background:linear-gradient(180deg,#16296a,#0b1645);border:2px solid var(--hgold);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 0 rgba(0,0,0,.45),0 24px 60px rgba(0,0,0,.6);animation:hbup .22s cubic-bezier(.2,.9,.3,1.2)}
+.hb-sheet[hidden]{display:none}
+@keyframes hbup{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes hbfade{from{opacity:0}}
+.hb-sheet-hd{display:flex;align-items:baseline;gap:12px;margin:0 2px 12px}
+.hb-sheet-hd h2{margin:0;font-family:var(--f-pix);font-size:20px;letter-spacing:.06em;color:var(--hgold);text-shadow:0 2px 0 #000}
+.hb-sheet-hd small{font-size:13px;color:#9fb2e3;font-weight:600}
+.hb-x{margin-left:auto;align-self:center;width:36px;height:36px;border-radius:50%;cursor:pointer;font:inherit;font-size:15px;font-weight:800;color:#fff;background:rgba(0,0,0,.35);border:2px solid var(--pline)}
+.hb-x:hover,.hb-x:focus-visible{border-color:var(--hgold);color:var(--hgold);outline:none}
+#hubview .hb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;padding:0;background:none;border:0;backdrop-filter:none;width:auto;position:static;box-shadow:none}
+.hb-it{position:relative;display:flex;align-items:center;gap:10px;min-width:0;padding:9px 10px;cursor:pointer;font:inherit;color:#e9f1ff;text-align:left;
+  background:rgba(255,255,255,.05);border:2px solid rgba(143,176,255,.18);border-radius:14px;transition:transform .12s,border-color .12s,background .12s}
+.hb-it .ico{width:42px;height:42px;flex:none;display:grid;place-items:center;image-rendering:pixelated}
+.hb-it .ico svg,.hb-it .ico .silwrap{width:100%;height:100%}
+.hb-it .silwrap{border:2px solid #e9f1ff;border-radius:8px;background:#1a2a66}
+.hb-it .silwrap b{font-size:14px;right:3px;top:1px}
+.hb-it-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hb-it-tx b{font-size:15px;font-weight:800;line-height:1.2}
+.hb-it-tx small{font-size:12px;line-height:1.3;color:#9fb2e3;font-weight:600}
+.hb-it.sel,.hb-it:hover{background:rgba(255,211,77,.12);border-color:var(--hgold);transform:translateY(-2px)}
+.hb-it.sel .hb-it-tx b,.hb-it:hover .hb-it-tx b{color:var(--hgold)}
+.hb-it:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* avisos dos atalhos (os mesmos de antes) no canto do cartão; Diamantes já aparecem no topo */
+#hubview .hb-it>b{position:absolute;top:-7px;right:-6px;left:auto;bottom:auto}
+#hubview .hb-it>b.gmtag{display:none}
+
+#hubview .hb-hint{color:#c9d6f5;text-shadow:0 2px 4px #000}
+#hubview .hb-hint .hb-k{background:rgba(5,10,30,.6)}
+/* versão no canto */
+#hubview .hb-ver{z-index:3}
+
+/* ----- telas médias e celular */
+@media (max-width:900px){
+  .hb-money{padding-left:8px;gap:6px}
+  .hb-dk{width:78px}
+}
+@media (max-width:620px){
+  .hb-card{gap:8px;padding:4px 10px 4px 4px}
+  #hubview .hb-me{width:42px;height:42px}
+  #hubview .hb-me img.avtr,#hubview .hb-me svg.trspr{width:34px;height:34px}
+  .hb-name{font-size:14px;max-width:110px}
+  .hb-xp{width:48px}
+  .hb-money{flex-direction:column;gap:3px;padding-left:8px}
+  .hb-money>span{padding:2px 8px;font-size:12px}
+  .hb-money .coin,.hb-money .gem{width:13px;height:13px}
+  #hubview .hb-icons{gap:6px}
+  #hubview .hb-ico{width:42px;height:42px}#hubview .hb-ico .ico{width:22px;height:22px}
+  .hb-vila{translate:-80% 0;height:max(58vh,calc(100vw / 3.936))}
+  .hb-moon{width:40px;height:40px;right:8%;top:16%}
+  #hubview .hb-logo img{width:min(86vw,380px)}
+  #hubview .hb-play{padding:12px 34px 10px 38px}
+  .hb-dock{left:10px;right:10px;translate:none;gap:5px;padding:6px;border-radius:18px;justify-content:space-between}
+  .hb-dk{flex:1;width:auto;min-width:0;padding:7px 2px 6px;gap:4px;border-radius:13px}
+  .hb-dk .ico{width:28px;height:28px}
+  .hb-dk-l{font-size:12px}
+  .hb-dk-dot{right:6px;top:5px}
+  .hb-sheet{left:10px;right:10px;width:auto;translate:none;bottom:calc(98px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 190px);padding:12px;border-radius:18px}
+  #hubview .hb-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .hb-it{padding:7px 8px;gap:8px}
+  .hb-it .ico{width:34px;height:34px}
+  .hb-it-tx b{font-size:14px}
+  #hubview .hb-main{padding-bottom:110px}
+  #hubview .hb-ver{left:auto;right:max(12px,env(safe-area-inset-right));bottom:auto;top:calc(72px + env(safe-area-inset-top,0px))}
+  body:has(#hubview:not([hidden])) .sndbox{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:370px){.hb-money{display:none}.hb-dk-l{font-size:12px;letter-spacing:0}}
+@media (max-height:560px) and (min-width:621px){
+  #hubview .hb-logo img{width:min(300px,46vh)}
+  #hubview .hb-main{padding-bottom:100px}
+  .hb-dk{padding:5px 4px}.hb-dk .ico{width:26px;height:26px}
+  .hb-sheet{bottom:96px;max-height:calc(100dvh - 170px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .hb-vila,.hb-cloud,.hb-fx b.st,.hb-fx i.ff,#hubview .hb-play::before,.hb-sheet,.hb-veil,.hb-dk-dot{animation:none!important}
+  .hb-dk,.hb-it{transition:none}
+}
+body.cfg-calm .hb-vila,body.cfg-calm .hb-cloud,body.cfg-calm #hubview .hb-play::before{animation:none}
+/* missões e trocas usavam o estilo só dentro de .hb-ico */
+#hubview .hb-it .mstag,#hubview .hb-it .trtag{min-width:18px;padding:3px 4px 2px;font-family:var(--f-small);font-size:12px;font-weight:400;line-height:1.3;color:#fff;background:var(--red);border:2px solid #1a1a1a;box-shadow:2px 2px 0 #000;text-align:center;animation:tagpulse .8s steps(2) infinite}
+#hubview .hb-it .mstag[hidden],#hubview .hb-it .trtag[hidden]{display:none}

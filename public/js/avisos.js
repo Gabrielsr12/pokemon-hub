@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '62', data: '2026-12-20', nome: 'Tela inicial nova', linhas: [
+    'O menu principal virou a tela de entrada de um RPG: a Vila Aurora ao fundo, com céu estrelado, lua e vaga-lumes.',
+    'No topo fica o seu cartão de treinador, com nível do Passe, PokéMoedas e Diamantes.',
+    'Tudo o que estava no menu continua lá, agora em 5 grupos no pé da tela: Aventuras, Pokémon, Prêmios, Loja e Social.',
+  ] },
   { v: '61', data: '2026-12-20', nome: 'Pedidos e medalhas', linhas: [
     'Todo dia 3 moradores da Vila Aurora pedem uma ajuda: mostrar um Pokémon, um Pokémon treinado ou dar um item.',
     'Fale com eles no mapa ou veja a aba PEDIDOS em Missões. Atender os 3 dá uma Ultra Ball extra.',
