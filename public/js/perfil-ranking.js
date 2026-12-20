@@ -36,15 +36,28 @@ const Rank = (() => {
     <p class="pintro" id="pintro">Crie seu perfil para entrar no ranking.</p>
     <label for="pnick" class="plabel">Apelido</label>
     <input id="pnick" maxlength="16" autocomplete="username" placeholder="Ex.: Gabriel" spellcheck="false" autocapitalize="off">
+    <div id="pcodewrap" class="pkeywrap" hidden>
+      <label for="pcode" class="plabel">Código de recuperação</label>
+      <input id="pcode" maxlength="24" autocomplete="one-time-code" spellcheck="false" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX">
+    </div>
     <div id="pkeywrap" class="pkeywrap">
       <label for="pkey" class="plabel" id="pkeylbl">Chave de segurança</label>
       <div class="pkeyrow"><input id="pkey" type="password" maxlength="64" autocomplete="new-password" spellcheck="false" autocapitalize="off"><button type="button" class="btn" id="pshow" aria-pressed="false">Ver</button></div>
       <p class="phint" id="pkeyhint"></p>
     </div>
+    <div id="precwrap" class="pkeywrap precwrap" hidden>
+      <div class="plabel">Código de recuperação</div>
+      <p class="phint" id="prechint"></p>
+      <div class="preccode" id="preccode" hidden><b id="preccodev"></b>
+        <div class="pact"><button type="button" class="btn" id="preccopy">Copiar</button><button type="button" class="btn" id="precsave">Baixar arquivo</button></div></div>
+      <button type="button" class="btn" id="precnew">Gerar código</button>
+      <button type="button" class="plink" id="pexport">Baixar uma cópia do meu perfil</button>
+    </div>
     <div id="pavwrap"><div class="plabel">Foto de perfil</div><div class="pav" id="pav"></div></div>
     <div class="perr" id="perr" role="alert"></div>
     <div class="pact"><button class="btn" id="pcancel">Voltar</button><button class="btn primary" id="pok">Começar</button></div>
     <button type="button" class="plink" id="pswitch"></button>
+    <button type="button" class="plink" id="precover">Esqueci a chave: usar o código de recuperação</button>
     <button type="button" class="plink pout" id="pout">Sair desta conta neste navegador</button>
   </div>`;
   document.body.appendChild(modal);
@@ -61,24 +74,29 @@ const Rank = (() => {
   // mode: 'new' (criar perfil), 'edit' (editar o perfil deste navegador), 'login' (entrar com apelido + chave)
   function modeTo(m){
     mode = m; editing = m === 'edit'; outArmed = false;
-    const T = { new: 'NOVO TREINADOR', edit: 'EDITAR PERFIL', login: 'ENTRAR NA CONTA' };
+    const T = { new: 'NOVO TREINADOR', edit: 'EDITAR PERFIL', login: 'ENTRAR NA CONTA', recover: 'RECUPERAR A CONTA' };
     $('#ptitle').textContent = T[m];
     $('#pintro').textContent = !online ? 'Crie seu perfil. Nesta versão os recordes ficam só neste navegador; o ranking online funciona na versão publicada na Vercel.'
       : m === 'login' ? 'Digite o apelido e a chave de segurança da sua conta. Seus Pokémon, moedas e recordes vêm junto.'
+      : m === 'recover' ? 'Digite o apelido, o código de recuperação que você guardou e crie uma chave nova. O código vale uma vez só.'
       : m === 'new' ? 'Crie seu perfil para entrar no ranking. Com a chave de segurança você entra nesta conta em qualquer navegador.'
       : 'Mude o apelido, a foto de perfil ou a chave de segurança.';
     $('#pkeywrap').hidden = !online;
-    $('#pavwrap').hidden = m === 'login';
+    $('#pavwrap').hidden = m === 'login' || m === 'recover';
+    $('#pcodewrap').hidden = !online || m !== 'recover'; $('#pcode').value = '';
+    $('#precwrap').hidden = !online || m !== 'edit'; if (m === 'edit') recDraw();
+    $('#precover').hidden = !online || m !== 'login';
     $('#pswitch').hidden = !online || m === 'edit';
-    $('#pswitch').textContent = m === 'login' ? 'Ainda não tenho conta: criar perfil' : 'Já tenho conta: entrar com apelido e chave';
+    $('#pswitch').textContent = m === 'login' ? 'Ainda não tenho conta: criar perfil' : m === 'recover' ? 'Voltar: entrar com apelido e chave' : 'Já tenho conta: entrar com apelido e chave';
     $('#pout').hidden = !online || m !== 'edit';
     $('#pout').textContent = 'Sair desta conta neste navegador';
-    $('#pok').textContent = m === 'login' ? 'Entrar' : m === 'edit' ? 'Salvar' : 'Começar';
+    $('#pok').textContent = m === 'login' ? 'Entrar' : m === 'recover' ? 'Recuperar e entrar' : m === 'edit' ? 'Salvar' : 'Começar';
     const k = $('#pkey'); k.value = ''; k.type = 'password'; $('#pshow').textContent = 'Ver';
     k.autocomplete = m === 'login' ? 'current-password' : 'new-password';
-    $('#pkeylbl').textContent = m === 'edit' ? (me && me.hasKey ? 'Nova chave de segurança' : 'Crie sua chave de segurança') : 'Chave de segurança';
+    $('#pkeylbl').textContent = m === 'recover' ? 'Nova chave de segurança' : m === 'edit' ? (me && me.hasKey ? 'Nova chave de segurança' : 'Crie sua chave de segurança') : 'Chave de segurança';
     k.placeholder = m === 'edit' && me && me.hasKey ? 'Deixe em branco para manter' : m === 'login' ? '' : '6 ou mais caracteres';
-    $('#pkeyhint').textContent = m === 'login' ? 'Esqueceu a chave? Abra o jogo no navegador onde você já joga e crie uma nova em Editar.'
+    $('#pkeyhint').textContent = m === 'login' ? 'Esqueceu a chave? Use o código de recuperação (logo abaixo) ou crie uma chave nova em Editar, no navegador onde você já joga.'
+      : m === 'recover' ? 'Com a chave nova você entra em qualquer navegador. Os outros navegadores saem da conta.'
       : m === 'edit' && !(me && me.hasKey) ? 'Sua conta ainda não tem chave. Crie uma para poder entrar nela em outro celular ou computador.'
       : 'Guarde a chave: é com ela e o apelido que você entra em outro navegador.';
     $('#perr').textContent = '';
@@ -88,11 +106,61 @@ const Rank = (() => {
     modeTo(edit ? 'edit' : login ? 'login' : 'new');
     $('#pnick').value = me && edit ? me.nickname : ''; pick = me ? me.avatar : AVATAR_PADRAO;
     drawAv(); modal.hidden = false; setTimeout(() => $('#pnick').focus(), 30);
+    if (edit) recLoad();
   }
   function close(){ modal.hidden = true; after = null; }
   $('#pswitch').addEventListener('click', () => { modeTo(mode === 'login' ? 'new' : 'login'); beep(660); $('#pnick').focus(); });
+  $('#precover').addEventListener('click', () => { modeTo('recover'); beep(660); ($('#pnick').value ? $('#pcode') : $('#pnick')).focus(); });
+
+  // ----- v55: código de recuperação (gerado no Editar, usado no "Esqueci a chave") e cópia do perfil
+  const REC = { st: null, code: '', armed: false };
+  const dateBR = t => { try { return new Date(t).toLocaleDateString('pt-BR'); } catch (e) { return ''; } };
+  function recDraw(){
+    const st = REC.st;
+    $('#prechint').textContent = REC.code ? 'Anote ou baixe este código AGORA: ele aparece só esta vez. Com ele e o seu apelido você recupera a conta se esquecer a chave.'
+      : !st ? 'Guarde um código para recuperar a conta se você esquecer a chave.'
+      : st.has ? `Você já tem um código (criado em ${dateBR(st.at)}). Gerar outro cancela o antigo.` : 'Você ainda não tem código. Gere um e guarde num lugar seguro (papel, foto ou anotação).';
+    $('#preccode').hidden = !REC.code; $('#preccodev').textContent = REC.code;
+    $('#precnew').textContent = REC.armed ? 'Toque de novo: o código antigo deixa de valer' : st && st.has ? 'Gerar um código novo' : 'Gerar código';
+  }
+  async function recLoad(){
+    REC.code = ''; REC.armed = false; REC.st = null; recDraw();
+    if (!online || !me || !me.secret) return;
+    try { REC.st = await rpc('pokehub_recovery_status', { p_profile: me.id, p_secret: me.secret }); } catch (e) { REC.st = null; }
+    if (mode === 'edit') recDraw();
+  }
+  const recTxt = () => `POKE HUB: código de recuperação\n\nApelido: ${me.nickname}\nCódigo: ${REC.code}\nCriado em: ${new Date().toLocaleString('pt-BR')}\n\nEsqueceu a chave? No jogo, toque em Entrar na conta > "Esqueci a chave: usar o código de recuperação",\ndigite o apelido, este código e uma chave nova. O código vale uma vez só.\n`;
+  function download(name, text, type = 'text/plain'){
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' })); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  const fileNick = () => String(me && me.nickname || 'perfil').replace(/[^\p{L}\p{N}_-]+/gu, '_');
+  $('#precnew').addEventListener('click', async () => {
+    if (!me || !me.secret) return;
+    if (REC.st && REC.st.has && !REC.armed) { REC.armed = true; recDraw(); return; }
+    $('#precnew').disabled = true; $('#perr').textContent = '';
+    try { REC.code = await rpc('pokehub_recovery_new', { p_profile: me.id, p_secret: me.secret }); REC.st = { has: true, at: new Date().toISOString() }; REC.armed = false; beep(880, .08); }
+    catch (e) { $('#perr').textContent = /function|404|PGRST202/i.test(String(e && e.message)) ? 'O servidor ainda não tem esta parte (falta a migração 0041).' : 'Não foi possível gerar o código agora. Tente de novo.'; }
+    finally { $('#precnew').disabled = false; recDraw(); }
+  });
+  $('#preccopy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(REC.code); $('#preccopy').textContent = 'Copiado!'; } catch (e) { $('#preccopy').textContent = 'Selecione e copie'; }
+    setTimeout(() => { $('#preccopy').textContent = 'Copiar'; }, 1800);
+  });
+  $('#precsave').addEventListener('click', () => download(`pokehub-recuperacao-${fileNick()}.txt`, recTxt()));
+  $('#pexport').addEventListener('click', async () => {
+    if (!me || !me.secret) return;
+    $('#pexport').disabled = true; $('#perr').textContent = '';
+    try {
+      const d = await rpc('pokehub_profile_export', { p_profile: me.id, p_secret: me.secret });
+      (d.pokemon || []).forEach(p => { const r = S.byId.get(p.especie); if (r) p.nome = r[1]; });
+      download(`pokehub-perfil-${fileNick()}.json`, JSON.stringify(d, null, 2), 'application/json');
+      $('#pexport').textContent = 'Cópia baixada!'; setTimeout(() => { $('#pexport').textContent = 'Baixar uma cópia do meu perfil'; }, 2200);
+    } catch (e) { $('#perr').textContent = /function|404|PGRST202/i.test(String(e && e.message)) ? 'O servidor ainda não tem esta parte (falta a migração 0041).' : 'Não foi possível baixar agora. Tente de novo.'; }
+    finally { $('#pexport').disabled = false; }
+  });
   $('#pcancel').addEventListener('click', () => { const wasEdit = editing; close(); if (!wasEdit && location.hash !== '#menu' && location.hash !== '') location.hash = 'menu'; });
-  modal.addEventListener('keydown', e => { if (e.key === 'Escape') $('#pcancel').click(); if (e.key === 'Enter' && (e.target.id === 'pnick' || e.target.id === 'pkey')) $('#pok').click(); e.stopPropagation(); });
+  modal.addEventListener('keydown', e => { if (e.key === 'Escape') $('#pcancel').click(); if (e.key === 'Enter' && (e.target.id === 'pnick' || e.target.id === 'pkey' || e.target.id === 'pcode')) $('#pok').click(); e.stopPropagation(); });
   $('#pout').addEventListener('click', async () => {
     if (!me) return;
     if (!outArmed) {
@@ -114,6 +182,26 @@ const Rank = (() => {
     if (nick.length < 3) { $('#perr').textContent = 'O apelido precisa ter pelo menos 3 letras.'; return; }
     if (!/^[\p{L}\p{N}_ .-]+$/u.test(nick)) { $('#perr').textContent = 'Use só letras, números, espaço, ponto, hífen ou _.'; return; }
     if (online && mode === 'login' && !key) { $('#perr').textContent = 'Digite a sua chave de segurança.'; return; }
+    if (online && mode === 'recover') {
+      const code = $('#pcode').value.replace(/[^A-Za-z0-9]/g, '');
+      if (code.length !== 16) { $('#perr').textContent = 'O código tem 16 letras e números (ex.: K7QM-2XPA-9RTB-HC4N).'; return; }
+      if (!keyOk(key)) { $('#perr').textContent = 'A chave nova precisa ter de 6 a 64 caracteres.'; return; }
+      $('#pok').disabled = true; $('#perr').textContent = '';
+      try {
+        const r = await rpc('pokehub_recover', { p_nickname: nick, p_code: code, p_new_key: key }); const row = Array.isArray(r) ? r[0] : r;
+        if (!row || row.status !== 'ok') {
+          $('#perr').textContent = !row ? 'Não foi possível recuperar agora.'
+            : row.status === 'locked' ? `Muitas tentativas erradas. Espere ${Math.max(1, Math.ceil(row.wait_s / 60))} min e tente de novo.`
+            : row.status === 'badkey' ? 'A chave nova precisa ter de 6 a 64 caracteres.'
+            : 'Apelido ou código errados (ou o código já foi usado).';
+          beep(220, .12); return;
+        }
+        me = { id: row.id, secret: row.secret, nickname: row.nickname, avatar: row.avatar, hasKey: true };
+        editing = false; finish();
+      } catch (err) { $('#perr').textContent = /function|404|PGRST202/i.test(String(err && err.message)) ? 'O servidor ainda não tem esta parte (falta a migração 0041).' : 'Sem conexão com o servidor. Tente de novo.'; }
+      finally { $('#pok').disabled = false; }
+      return;
+    }
     if (online && mode === 'new' && !keyOk(key)) { $('#perr').textContent = 'A chave precisa ter de 6 a 64 caracteres.'; return; }
     if (online && mode === 'edit' && key && !keyOk(key)) { $('#perr').textContent = 'A chave precisa ter de 6 a 64 caracteres.'; return; }
     $('#pok').disabled = true; $('#perr').textContent = '';
