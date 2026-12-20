@@ -9,6 +9,13 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v58 · 2026-12-20 · Transições entre telas
+
+- **Transição suave** ao trocar de tela (menu, mapa, minigames, Pokédex...), com a View Transitions API do próprio navegador: a tela nova sobe 12px e aparece em 220 ms; ao voltar ao menu, a tela atual desce e some. Sempre igual em todo o jogo.
+- Janelas (Avisos, Ajustes, Diário, Novidades...) e cenas continuam com a animação própria e trocam direto.
+- Com **Reduzir animações**, **Modo economia** (Configurações) ou a opção do aparelho de reduzir movimento, a troca é imediata como antes. Navegador sem suporte também troca direto.
+- Arquivos: `css/transicoes.css` e a função `routeVT` em `js/pokedex.js`. Sem migração. Para desfazer: voltar o merge desta versão.
+
 ## v57 · 2026-12-20 · Avisos e novidades
 
 - **Caixa de avisos:** sininho novo no topo do menu, com um número vermelho quando há algo para fazer. Ele junta num lugar só: prêmio do login diário, ovo pronto para chocar, pedidos de troca, missões e prêmios do Passe para resgatar, reide aberto (ataques que sobram hoje) ou prêmio do reide, e prêmio ou evento novo do mês. Cada aviso leva direto para a tela certa. Também abre pelo endereço `#avisos`.

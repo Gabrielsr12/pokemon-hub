@@ -1,0 +1,12 @@
+/* v58: transição entre telas (View Transitions). Curta e sempre igual: 220 ms, para o jogo parecer um só.
+   Entrar numa tela: a tela nova sobe 12px e aparece por cima. Voltar ao menu: a tela atual desce e some. */
+@keyframes vt-fade-out{to{opacity:0}}
+@keyframes vt-fade-in{from{opacity:0}}
+@keyframes vt-up-in{from{opacity:0;transform:translateY(12px) scale(.99)}}
+@keyframes vt-down-out{to{opacity:0;transform:translateY(12px) scale(.99)}}
+::view-transition-group(root){animation-duration:220ms}
+html[data-vt="in"]::view-transition-old(root){animation:vt-fade-out 160ms ease-in both}
+html[data-vt="in"]::view-transition-new(root){animation:vt-up-in 220ms cubic-bezier(.2,.8,.2,1) both}
+html[data-vt="out"]::view-transition-old(root){animation:vt-down-out 180ms ease-in both;z-index:2}
+html[data-vt="out"]::view-transition-new(root){animation:vt-fade-in 220ms ease-out both}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
