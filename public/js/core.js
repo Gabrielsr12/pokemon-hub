@@ -160,12 +160,31 @@ const S = { index:[], byId:new Map(), front:{}, shiny:{}, species:null, dict:nul
 // ---------- loading with real progress
 const prog = $('#prog i');
 let loaded = 0, total = 1;
+// v48: tela de loading (#loader) com a mesma barra de progresso real e dicas que mudam
+const Loader = (() => {
+  const TIPS = ['Na <b>grama alta</b> do mapa aparecem Pokémon selvagens para capturar.', 'Use <b>Doces</b> na captura: o Pokémon fica feliz e mais fácil de pegar.',
+    'Deixe 2 Pokémon na <b>Creche</b> e volte depois para pegar um ovo.', 'Toda segunda-feira um <b>lendário</b> aparece no Reide da semana.',
+    'No <b>Evento do mês</b>, Pokémon dos tipos em destaque valem pontos e prêmios.', 'Na <b>Escavação</b>, o Pincel abala menos a parede que o Martelo.',
+    'Entre todo dia para pegar o prêmio do <b>login diário</b>.', 'Pedras de evolução da Escavação evoluem Pokémon no <b>PC</b>.'];
+  let k = Math.floor(Math.random() * TIPS.length), timer = 0, done = false;
+  const el = () => document.getElementById('loader');
+  function tip(){ const t = document.getElementById('ldtip'); if (!t) return; t.style.opacity = 0; setTimeout(() => { k = (k + 1) % TIPS.length; t.innerHTML = 'Dica: ' + TIPS[k]; t.style.opacity = ''; }, 300); }
+  if (el()) { document.getElementById('ldtip').innerHTML = 'Dica: ' + TIPS[k]; timer = setInterval(tip, 3800); }
+  function set(p){ if (done) return; const b = document.getElementById('ldbar'), st = document.getElementById('ldst'), v = Math.round(Math.min(100, p));
+    if (b) b.style.width = v + '%'; if (st) st.textContent = `Carregando a Pokédex… ${v}%`; }
+  function hide(){ if (done) return; done = true; clearInterval(timer); const l = el(); if (!l) return; set(100); l.classList.add('out'); l.setAttribute('aria-hidden', 'true'); setTimeout(() => l.remove(), 600); }
+  function fail(){ done = true; clearInterval(timer); const l = el(); if (!l) return;
+    l.querySelector('.ld-in').insertAdjacentHTML('beforeend', '<div class="ld-err"><p class="ld-st">Não foi possível carregar os dados.</p><button type="button" onclick="location.reload()">Tentar de novo</button></div>');
+    const b = l.querySelector('.ld-ball'); if (b) b.style.animation = 'none';
+    l.querySelectorAll('.ld-bar, #ldst, #ldtip').forEach(x => { x.hidden = true; }); }
+  return { set, hide, fail };
+})();
 async function fetchJSON(url, track){
   const res = await fetch(url);
   if (!res.ok) throw new Error(url + ' ' + res.status);
   if (!track || !res.body) return res.json();
   const reader = res.body.getReader(); const parts = [];
-  for(;;){ const {done, value} = await reader.read(); if (done) break; parts.push(value); loaded += value.length; prog.style.width = Math.min(98, loaded/total*100) + '%'; }
+  for(;;){ const {done, value} = await reader.read(); if (done) break; parts.push(value); loaded += value.length; prog.style.width = Math.min(98, loaded/total*100) + '%'; Loader.set(Math.min(98, loaded/total*100)); }
   const blob = new Blob(parts); return JSON.parse(await blob.text());
 }
 const cache = {};
@@ -185,6 +204,7 @@ async function boot(){
   S.front = await frontP; render(); if (!$('#hubview').hidden) hubEnter();
   [S.dict, S.species, S.chunks] = await Promise.all([dictP, specP, chP]);
   prog.style.width = '100%'; setTimeout(() => $('#prog').hidden = true, 400);
+  Loader.hide();
   applyFilters(); route();
   Safari.load();
 }

@@ -16,6 +16,8 @@
 <meta property="og:image" content="assets/marca/compartilhar.jpg">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="css/loading.css">
+<link rel="preload" as="image" href="assets/marca/logo.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Nunito:wght@500;600;700;800;900&display=swap">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/jogos.css">
@@ -53,6 +55,15 @@
 <link rel="stylesheet" href="css/evento.css">
 </head>
 <body>
+<div class="ld" id="loader" role="status" aria-live="polite">
+  <div class="ld-in">
+    <img class="ld-logo" src="assets/marca/logo.webp" alt="POKE HUB">
+    <div class="ld-ball" aria-hidden="true"></div>
+    <div class="ld-bar"><i id="ldbar"></i></div>
+    <p class="ld-st" id="ldst">Carregando a Pokédex… 0%</p>
+    <p class="ld-tip" id="ldtip">Dica: na grama alta do mapa aparecem Pokémon selvagens para capturar.</p>
+  </div>
+</div>
 
 <section class="hub" id="hubview" hidden aria-label="Menu principal">
   <header class="hb-top">
