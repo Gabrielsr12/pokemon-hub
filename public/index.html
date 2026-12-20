@@ -158,7 +158,9 @@
   </nav>
   <div class="hb-fx" aria-hidden="true"><div class="hb-land"></div></div>
   <div class="hb-main">
-    <nav class="hb-games" aria-label="Minigames">
+    <div class="hb-mg">
+    <button class="hb-mgbtn" id="hbmgbtn" type="button" aria-expanded="false" aria-controls="hbgames"><span>Minijogos</span><b aria-hidden="true">&#9662;</b></button>
+    <nav class="hb-games" id="hbgames" aria-label="Minigames">
     <button class="mitem hb-game" data-go="arena" type="button" aria-label="Batalha: Cartas, ginásios e Liga"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <g transform="rotate(-14 11 17)"><rect x="3" y="6" width="14" height="20" fill="#1a1a1a"/><rect x="4" y="7" width="12" height="18" fill="#2a8de0"/><rect x="6" y="9" width="8" height="8" fill="#bfe6ff"/><rect x="6" y="19" width="8" height="1" fill="#fff"/><rect x="6" y="21" width="5" height="1" fill="#fff"/></g>
         <g transform="rotate(14 21 17)"><rect x="15" y="6" width="14" height="20" fill="#1a1a1a"/><rect x="16" y="7" width="12" height="18" fill="#d6312b"/><rect x="18" y="9" width="8" height="8" fill="#ffd1c9"/><rect x="18" y="19" width="8" height="1" fill="#fff"/><rect x="18" y="21" width="5" height="1" fill="#fff"/></g>
@@ -234,6 +236,7 @@
         <rect x="8" y="23" width="2" height="2" fill="#ef6aa0"/><rect x="11" y="23" width="2" height="2" fill="#ef6aa0"/><rect x="8" y="25" width="5" height="1" fill="#ef6aa0"/><rect x="9" y="26" width="3" height="1" fill="#ef6aa0"/>
       </svg></span><span class="lbl">Creche</span></button>
     </nav>
+    </div>
     <h1 class="hb-logo"><img src="assets/marca/logo.webp" width="800" height="533" alt="POKE HUB, Vila Aurora" decoding="async" fetchpriority="high"></h1>
     <button class="mitem hb-play sel" id="hbplay" data-go="mapa" type="button" aria-label="Jogar: ir para o mapa"><span class="hb-play-txt">JOGAR</span><span class="hb-play-arr" aria-hidden="true">&#9654;</span></button>
     <p class="hb-hint" aria-hidden="true"><span class="hb-k">ENTER</span> para começar</p>
