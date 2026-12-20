@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '65', data: '2026-12-20', nome: 'Laço Amigo', linhas: [
+    'Minijogo novo no painel Aventuras: o Laço Amigo. Desenhe voltas em volta de um Pokémon selvagem até ele confiar em você.',
+    'Cuidado com o "!": a onda de energia do Pokémon corta o laço. Se ele encostar na linha, o laço também quebra.',
+    'São 3 trilhas e 3 saídas por dia. O novo amigo vai para o seu PC, e ainda ganha até 160 PokéMoedas.',
+  ] },
   { v: '64', data: '2026-12-20', nome: 'Personagens novos', linhas: [
     'Os personagens das histórias foram redesenhados: agora todos têm o mesmo tamanho, com os pés no chão, no mapa e nas cenas.',
     'Seu personagem ganhou costas de verdade ao andar para cima, e os moradores da vila usam a arte nova.',
