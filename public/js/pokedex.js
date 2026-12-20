@@ -91,6 +91,7 @@ function route(){
   if (h === 'torre') { Gym.mode = 'tower'; setMode('battle'); return; }
   if (h === 'viloes') { Gym.mode = 'villain'; setMode('battle'); return; }
   if (h === 'missoes') { setMode('missions'); return; }
+  if (h === 'pedidos' || h === 'medalhas') { setMode('missions'); Missions.show(h === 'pedidos' ? 'pedidos' : 'conquistas'); return; }
   if (h === 'passe') { setMode('pass'); return; }
   if (/^(config|ajuda|creditos|erro)$/.test(h)) { if ($('#hubview').hidden) setMode('hub'); CfgUI.open({ config: 'cfg', ajuda: 'help', creditos: 'cred', erro: 'bug' }[h]); return; }
   if (h === 'historia') { if ($('#hubview').hidden) setMode('hub'); Story.open(); return; }

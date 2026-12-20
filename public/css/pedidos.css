@@ -1,0 +1,35 @@
+/* v61: pedidos dos moradores e medalhas (abas de Missões) */
+.rq-msg{margin:0 0 10px;padding:10px 12px;font-size:14px;font-weight:800;color:var(--good);background:rgba(79,220,127,.1);border:2px solid rgba(79,220,127,.4);border-radius:12px}
+.rq-list{display:grid;gap:10px;margin-bottom:10px}
+.rq-card{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--panel);border:3px solid var(--line);border-radius:14px}
+.rq-card.ready{border-color:var(--accent)}
+.rq-card.done{opacity:.8;border-style:dashed}
+.rq-spr{flex:none;width:64px;height:64px;object-fit:contain;image-rendering:pixelated;background:var(--sunk);border:2px solid #1a1a1a;border-radius:12px}
+.rq-tx{flex:1;min-width:0;display:grid;gap:3px}
+.rq-tx b{font-size:15px;font-weight:900;color:var(--accent)}
+.rq-tx p{margin:0;font-size:14px;line-height:1.4;font-weight:700}
+.rq-tx small{font-size:12px;color:var(--muted);font-weight:700}
+.rq-ok{color:var(--good)!important;letter-spacing:.04em}
+.rq-act{flex:none;display:grid;justify-items:end;gap:6px}
+.rq-ub{font-size:12px;font-weight:800;color:#7fd6ff}
+@media (max-width:520px){.rq-card{flex-wrap:wrap}.rq-spr{width:52px;height:52px}.rq-act{width:100%;grid-auto-flow:column;justify-content:space-between;align-items:center}}
+
+.md-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.md-stats div{display:grid;gap:2px;padding:10px 8px;text-align:center;background:var(--sunk);border:2px solid var(--line);border-radius:12px}
+.md-stats b{font-size:18px;color:var(--accent)}
+.md-stats small{font-size:12px;color:var(--muted);font-weight:700;line-height:1.25}
+@media (max-width:520px){.md-stats{grid-template-columns:repeat(2,1fr)}}
+.md-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.md-card{display:grid;justify-items:center;align-content:start;gap:4px;padding:12px 10px;text-align:center;background:var(--panel);border:3px solid var(--line);border-radius:14px}
+.md-card b{font-size:14px;font-weight:900;line-height:1.25}
+.md-card small{font-size:12px;color:var(--muted);line-height:1.35}
+.md-card .ms-bar{width:100%}
+.md-medal{width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#2a3557;border:4px solid #4a5a88;filter:grayscale(1);opacity:.55}
+.md-medal svg{width:36px;height:36px}
+.md-card.on .md-medal{filter:none;opacity:1}
+.md-card.on.md-bronze .md-medal{background:radial-gradient(circle at 35% 30%,#f2b27a,#a8642c);border-color:#6e3d14}
+.md-card.on.md-prata .md-medal{background:radial-gradient(circle at 35% 30%,#ffffff,#9aa8c0);border-color:#5d6a82}
+.md-card.on.md-ouro .md-medal{background:radial-gradient(circle at 35% 30%,#fff2a8,#e0a81c);border-color:#8a6410;box-shadow:0 0 14px rgba(255,211,77,.45)}
+.md-card.cur{border-color:var(--accent)}
+.md-date{color:var(--good)!important;font-weight:800}
+.md-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}

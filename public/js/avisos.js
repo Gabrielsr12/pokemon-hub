@@ -3,6 +3,10 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '61', data: '2026-12-20', nome: 'Pedidos e medalhas', linhas: [
+    'Todo dia 3 moradores da Vila Aurora pedem uma ajuda: mostrar um Pokémon, um Pokémon treinado ou dar um item.',
+    'Fale com eles no mapa ou veja a aba PEDIDOS em Missões. Atender os 3 dá uma Ultra Ball extra.',
+    'As conquistas viraram MEDALHAS de bronze, prata e ouro, com data e as suas estatísticas de treinador.'] },
   { v: '60', data: '2026-12-20', nome: 'Jogo offline', linhas: [
     'O POKE HUB agora abre mesmo sem internet, com tudo o que você já visitou.',
     'Dá para instalar como app: veja a seção App em Ajustes (no iPhone, Compartilhar e Adicionar à Tela de Início).',
@@ -82,6 +86,7 @@ const Notice = (() => {
     N.busy = true; N.at = Date.now();
     try { await Raid.load(); N.raid = Raid._r.st; } catch (e) { N.raid = null; }
     try { await MonthEvent.load(); N.ev = MonthEvent._e.st; } catch (e) { N.ev = null; }
+    try { await Requests.load(true); } catch (e) {}
     N.busy = false; refresh();
   }
   function list(){
@@ -102,6 +107,11 @@ const Notice = (() => {
       const ok = e.tiers.filter(t => e.points >= t.pts && !e.claimed.includes(t.n)).length;
       if (ok) out.push({ k: 'evc', ico: 'event', go: 'evento', t: `${ok} ${pl(ok, 'prêmio do evento pronto', 'prêmios do evento prontos')}`, s: 'Pegue no Evento do mês.' });
       else if (store.get('pokehub-aviso-ev') !== e.ym) out.push({ k: 'evn', ico: 'event', go: 'evento', t: 'Evento novo do mês', s: `${Safari.nameOf(e.star)} é a estrela deste mês.`, seen: () => store.set('pokehub-aviso-ev', e.ym) });
+    }
+    if (typeof Requests !== 'undefined' && Requests.st) {
+      const ok = Requests.ready(), pend = Requests.pending().length;
+      if (ok) out.push({ k: 'rqok', ico: 'gift', go: 'pedidos', t: `${ok} ${pl(ok, 'pedido de morador pronto para entregar', 'pedidos de moradores prontos para entregar')}`, s: 'Você já tem o que eles pediram.' });
+      else if (pend) out.push({ k: 'rq', ico: 'star', go: 'pedidos', t: `${pend} ${pl(pend, 'morador pediu ajuda hoje', 'moradores pediram ajuda hoje')}`, s: 'Veja os pedidos em Missões.' });
     }
     if (Rank.me && News.unseen()) out.push({ k: 'nw', ico: 'news', go: 'novidades', t: `Novidades da v${News.cur.v}`, s: News.cur.nome });
     return out;

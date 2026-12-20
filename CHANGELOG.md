@@ -9,6 +9,13 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v61 · 2026-12-20 · Pedidos e medalhas
+
+- **Pedidos dos moradores:** todo dia (meia-noite de Brasília) 3 moradores da vila fazem um pedido: mostrar um Pokémon de uma espécie (150 PokéMoedas), mostrar um Pokémon no nível 15, 20 ou 25 (120) ou dar Frutas Oran ou uma Poção da Bolsa (130; os itens saem da Bolsa). Atender os 3 dá mais 1 Ultra Ball. Cada morador tem nome e agradece com uma fala nova.
+- No mapa, quem tem pedido fala dele e leva direto para a nova aba **PEDIDOS** em Missões (`#pedidos`). O sininho avisa quando há pedidos e quando você já tem o que pediram.
+- **Medalhas:** a aba Conquistas virou **MEDALHAS** (`#medalhas`): cada conquista tem desenho do assunto, cor de bronze, prata ou ouro pela dificuldade, a data em que foi ganha e, no topo, as estatísticas do treinador (capturas, Pokédex, brilhantes, insígnias, duelos, Torre, evoluções e missões).
+- Migração **0043** (`pokehub_requests`, `pokehub_requests_state`, `pokehub_request_done`). Para desfazer: `supabase/desfazer/0043_pedidos_desfazer.sql` e voltar o merge.
+
 ## v60 · 2026-12-20 · Jogo offline
 
 - **Funciona sem internet:** um service worker (`sw.js`) guarda a página, o pacote de js e css, a fonte e os dados da Pokédex na primeira visita. Depois disso o jogo abre mesmo sem conexão, e cada tela já visitada (imagens e dados) também fica guardada.
