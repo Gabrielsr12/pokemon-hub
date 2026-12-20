@@ -75,7 +75,7 @@ html body.gfull #battleview .bt-dock > .dd{position:absolute;left:calc(12px + en
   clip-path:polygon(1em 0,calc(100% - 1em) 0,100% 50%,calc(100% - 1em) 100%,1em 100%,0 50%)}
 .dd-coin .coin{width:2.3em;height:2.3em;border-width:.18em;vertical-align:0}
 .dd-coin .coin::after{font-size:.95em}
-.dd-coin b{font-family:var(--f-head,"Chakra Petch",sans-serif);font-family:"Chakra Petch",sans-serif;font-weight:700;font-style:italic;font-size:1.85em;line-height:1;color:#fff;letter-spacing:.02em;text-shadow:0 .08em 0 #0a1230,0 0 .4em rgba(120,200,255,.6);white-space:nowrap}
+.dd-coin b{font-family:"Nunito",system-ui,sans-serif;font-weight:900;font-style:italic;font-size:1.85em;line-height:1;color:#fff;letter-spacing:.02em;text-shadow:0 .08em 0 #0a1230,0 0 .4em rgba(120,200,255,.6);white-space:nowrap}
 
 /* o resto da batalha abre espaço para o disco: no PC a vida do seu Pokémon sobe para o canto de cima, à esquerda */
 html body.gfull #battleview .bt.has-dd #bfield .hud.you{top:calc(62px + env(safe-area-inset-top,0px))!important;bottom:auto!important;width:min(340px,30%)}

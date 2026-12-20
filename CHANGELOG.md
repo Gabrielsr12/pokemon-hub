@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v56 · 2026-12-20 · Site mais rápido
+
+- **Sprites mais leves:** as imagens dos Pokémon (de frente, de costas e brilhantes) foram regravadas em PNG com paleta. Os pixels são exatamente os mesmos, mas o download da abertura caiu de cerca de 3,1 MB para 1,9 MB.
+- **Um arquivo só:** no build da Vercel, `scripts/build-bundle.mjs` junta os 51 scripts em `js/app.<código>.js` e as 36 folhas de estilo em `css/app.<código>.css`, compactados com esbuild. São 85 pedidos a menos ao abrir o site. Os arquivos originais continuam no repositório como antes.
+- **Cache longo:** os arquivos juntados e a fonte ficam guardados no navegador por um ano (o nome muda quando o conteúdo muda). Imagens e o GSAP ficam guardados por um dia e se atualizam sozinhos depois.
+- **Fonte no próprio site:** a Nunito agora vem de `assets/fontes/` (sem passar pelo Google Fonts). A Chakra Petch, que só aparecia na moeda do Disco Duelo, saiu: tudo é Nunito.
+- Sem migração. Para desfazer: voltar o merge desta versão.
+
 ## v55 · 2026-12-20 · Recuperar a conta
 
 - **Código de recuperação:** em Editar perfil, o jogador gera um código de 16 letras e números (ex.: K7QM-2XPA-9RTB-HC4N), que aparece uma vez só, com os botões **Copiar** e **Baixar arquivo**. Gerar outro cancela o antigo.
