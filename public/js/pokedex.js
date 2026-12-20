@@ -92,7 +92,7 @@ function route(){
   if (h === 'viloes') { Gym.mode = 'villain'; setMode('battle'); return; }
   if (h === 'missoes') { setMode('missions'); return; }
   if (h === 'passe') { setMode('pass'); return; }
-  if (h === 'config') { if ($('#hubview').hidden) setMode('hub'); CfgUI.open(); return; }
+  if (/^(config|ajuda|creditos|erro)$/.test(h)) { if ($('#hubview').hidden) setMode('hub'); CfgUI.open({ config: 'cfg', ajuda: 'help', creditos: 'cred', erro: 'bug' }[h]); return; }
   if (h === 'diario') { if ($('#hubview').hidden) setMode('hub'); Daily.open(); return; }
   if (h === 'promocoes') { if ($('#hubview').hidden) setMode('hub'); Promo.open(); return; }
   if (h === 'online') { if ($('#hubview').hidden) setMode('hub'); Online.open(); return; }
