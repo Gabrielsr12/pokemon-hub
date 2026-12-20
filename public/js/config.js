@@ -81,6 +81,7 @@ const CfgUI = (() => {
     ['Achou algo estranho?', 'Use a aba <b>Achei um erro</b> aqui ao lado. A tela onde você estava vai junto no relato.']
   ];
   const helpHtml = () => `<p class="rw-sub">Respostas rápidas para as dúvidas mais comuns.</p>
+    <button class="btn cf-replay" id="cfreplay" type="button">Rever a cena de chegada à Vila Aurora</button>
     <div class="cf-faq">${HELP.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`;
   const CRED = [
     ['Criação', 'POKE HUB, um jogo de fã feito pelo Gabriel com o Claude.'],
@@ -88,6 +89,7 @@ const CfgUI = (() => {
     ['Arte do mapa', 'Prédios, árvores e moradores do projeto livre <a href="https://github.com/Tuxemon/Tuxemon" target="_blank" rel="noopener">Tuxemon</a>, licença <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Autores: <a href="assets/tuxemon/ATTRIBUTIONS-tuxemon.md" target="_blank" rel="noopener">lista completa</a> e <a href="assets/tuxemon/CREDITOS.txt" target="_blank" rel="noopener">o que foi usado</a>.'],
     ['Personagens', 'Peças do <a href="https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator" target="_blank" rel="noopener">Liberated Pixel Cup (LPC)</a>, licenças CC BY-SA 3.0, GPL 3.0 e OGA-BY 3.0. <a href="assets/lpc/CREDITOS.txt" target="_blank" rel="noopener">Autores de cada peça</a>.'],
     ['Outras artes', 'Algumas árvores e enfeites antigos foram gerados com o PixelLab. Ícones, céu e efeitos são desenhados no próprio código.'],
+    ['Animações das cenas', '<a href="https://gsap.com/" target="_blank" rel="noopener">GSAP</a>, licença padrão gratuita da GreenSock.'],
     ['Música e sons', 'Chiptune original, tocado pelo navegador (Web Audio).'],
     ['Fonte', '<a href="https://fonts.google.com/specimen/Nunito" target="_blank" rel="noopener">Nunito</a>, licença SIL Open Font.']
   ];
@@ -157,6 +159,7 @@ const CfgUI = (() => {
       if (b.dataset.tab) { T.tab = b.dataset.tab; Music.blip(990, .05); draw(); m.scrollTop = 0; return; }
       if (b.dataset.k) { Cfg.set(b.dataset.k, +b.dataset.v); Music.blip(990, .05); draw(); return; }
       if (b.id === 'cfbugsend') { send(); return; }
+      if (b.id === 'cfreplay') { Pop.close(true); Cena.play('chegada'); return; }
       if (b.id === 'cfbugnew') { T.bug.ok = false; T.bug.msg = ''; draw(); return; }
       if (b.id === 'cfmute') Music.set({ muted: !Music.get().muted });
       if (b.id === 'cfcalm') Cfg.set('calm', !Cfg.get('calm'));
