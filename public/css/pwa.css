@@ -1,0 +1,8 @@
+/* v60: aviso de internet e seção App em Ajustes */
+.net-bar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:120;width:max-content;max-width:min(520px,calc(100% - 24px));box-sizing:border-box;padding:8px 14px;
+  font-size:13px;font-weight:800;line-height:1.35;color:#fff;background:#5a2a2a;border:2px solid #1a1a1a;border-radius:12px;box-shadow:3px 3px 0 #000;
+  translate:-50% 0;transform:translateY(140%);opacity:0;transition:transform .25s ease,opacity .25s ease;pointer-events:none;text-align:center}
+.net-bar.on{transform:none;opacity:1}
+.net-bar.ok{background:#1f6b3a}
+.cf-note{margin:0;font-size:14px;line-height:1.45;color:var(--fg)}
+@media (prefers-reduced-motion:reduce){.net-bar{transition:none}}

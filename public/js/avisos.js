@@ -3,6 +3,10 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '60', data: '2026-12-20', nome: 'Jogo offline', linhas: [
+    'O POKE HUB agora abre mesmo sem internet, com tudo o que você já visitou.',
+    'Dá para instalar como app: veja a seção App em Ajustes (no iPhone, Compartilhar e Adicionar à Tela de Início).',
+    'Quando a internet cai aparece um aviso; prêmios e ranking esperam a conexão voltar.'] },
   { v: '59', data: '2026-12-20', nome: 'Modo História', linhas: [
     'Novo Modo História! Capítulo 1, “A Pedra Aurora”: abra pelo botão História nos minijogos.',
     'Conheça o rival Ravi e enfrente a Equipe Eclipse e o Comandante Nox em 4 partes com cenas e batalhas.',
