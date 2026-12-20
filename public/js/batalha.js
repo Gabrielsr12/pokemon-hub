@@ -9,7 +9,7 @@ const FOES = [
   { spr: 'scientist', name: 'Cientista Otto' }, { spr: 'sailor', name: 'Marinheiro Gil' }, { spr: 'gentleman', name: 'Cavalheiro Hugo' },
   { spr: 'pokemaniac', name: 'Pokémaníaco Nico' }, { spr: 'psychicf', name: 'Médium Sol' }, { spr: 'scientistf', name: 'Cientista Vera' }];
 const foe = () => B.gym ? `Líder ${GYMS[B.gym - 1].leader}` : B.league ? League.who(B.league.stage) : B.duel ? B.duel.nickname : B.tower ? Tower.foeName() : B.vil ? Vil.foeName() : B.foeT ? B.foeT.name : 'A CPU';
-const foeShort = () => B.gym ? GYMS[B.gym - 1].leader : B.league ? LEAGUE[B.league.stage - 1].name : B.duel ? B.duel.nickname : B.tower ? Tower.foeName().split(' ').pop() : B.vil ? 'Eclipse' : B.foeT ? B.foeT.name.split(' ').pop() : 'CPU';
+const foeShort = () => B.gym ? GYMS[B.gym - 1].leader : B.league ? LEAGUE[B.league.stage - 1].name : B.duel ? B.duel.nickname : B.tower ? Tower.foeName().split(' ').pop() : B.vil ? Vil.foeShort() : B.foeT ? B.foeT.name.split(' ').pop() : 'CPU';
 const foeSpr = () => B.gym ? GYMS[B.gym - 1].spr : B.league ? LEAGUE[B.league.stage - 1].spr : B.tower ? Tower.foeSprite() : B.vil ? Vil.foeSprite() : B.foeT ? B.foeT.spr : 'unknown';
 // imagem do oponente: sprite de treinador, ou o avatar do amigo no duelo
 const foeImg = cls => B.duel ? ((cls === 'itr' ? avatarBody(B.duel.avatar, cls) : avatarImg(B.duel.avatar, cls)) || SPR.trainerImg('unknown', { cls })) : SPR.trainerImg(foeSpr(), { cls });
@@ -247,7 +247,7 @@ async function newMatch(){
   B.foeT = g || L || D || TW || VL ? null : FOES[Math.floor(Math.random() * FOES.length)];
   $('#bfoe').innerHTML = foeImg('foespr') + `<span>${esc(pixTxt(foeShort()))}</span>`;
   SPR.setBg($('#bfield'), g ? 'assets/pixellab/fundo-ginasio.png' : L || (TW && Tower.boss(TW.floor)) ? 'assets/pixellab/fundo-liga.png' : D || VL ? 'assets/pixellab/fundo-captura.png' : TW ? 'assets/pixellab/fundo-ginasio.png' : 'assets/pixellab/fundo-batalha.png');
-  $('#bnew').textContent = g ? 'Mapa dos ginásios' : L ? 'Desistir da Liga' : D ? 'Voltar aos amigos' : TW ? 'Desistir da Torre' : VL ? 'Voltar ao mapa' : 'Nova partida'; delete $('#bnew').dataset.armed;
+  $('#bnew').textContent = g ? 'Mapa dos ginásios' : L ? 'Desistir da Liga' : D ? 'Voltar aos amigos' : TW ? 'Desistir da Torre' : VL ? (VL.story ? 'Voltar à história' : 'Voltar ao mapa') : 'Nova partida'; delete $('#bnew').dataset.armed;
   let you, cpu, back;
   if (L) {
     // Liga: as mesmas 5 cartas nas 5 lutas, sem curar (a vida e os desmaios continuam)
@@ -273,12 +273,12 @@ async function newMatch(){
   if (stale()) return;
   B.you = you; B.cpu = cpu; B.back = back;
   if (g) Gym.serverStart(B.gym); else if (L) League.stageStart(); else if (D) Duel.stageStart(); else if (TW) Tower.stageStart(); else if (!VL) Market.battleStart();
-  say(g ? `Ginásio ${B.gym}: o ${foe()} quer batalhar!` : L ? `${foe()} quer batalhar!` : D ? `Duelo: ${D.nickname} quer batalhar!` : TW ? `Torre, andar ${TW.floor}: ${foe()} quer batalhar!` : VL ? `A ${foe()} quer batalhar! (round ${VL.round} de 3)` : 'Uma batalha vai começar!');
+  say(g ? `Ginásio ${B.gym}: o ${foe()} quer batalhar!` : L ? `${foe()} quer batalhar!` : D ? `Duelo: ${D.nickname} quer batalhar!` : TW ? `Torre, andar ${TW.floor}: ${foe()} quer batalhar!` : VL ? (VL.story ? `Modo História: ${foe()} desafia você!` : `A ${foe()} quer batalhar! (round ${VL.round} de 3)`) : 'Uma batalha vai começar!');
   if (!reduced) await FX.intro({ cpu: foeImg('itr'), cpuName: g ? g.leader : L ? `${L.title} ${L.name}` : D ? D.nickname : TW || VL ? foe() : B.foeT.name, you: Rank.me ? avatarBody(Rank.me.avatar, 'itr') : '', youName: Rank.me ? Rank.me.nickname : 'Você' });
   if (stale()) return;
   B.ac = B.cpu[Math.floor(Math.random() * B.cpu.length)]; say(`${foe()} mandou ${B.ac.name}!`); await sendOut('cpu', B.ac);
   if (stale()) return;
-  log(`<strong>${g ? `Ginásio ${B.gym} · ${esc(g.city)}!` : L ? `Liga Pokémon · luta ${B.league.stage} de 5!` : D ? `Duelo contra o time de ${esc(D.nickname)}!` : TW ? `Torre de Batalha · andar ${TW.floor}${Tower.boss(TW.floor) ? ' · CHEFE' : ''}!` : VL ? `Equipe Eclipse · round ${VL.round} de 3!` : 'Nova partida!'}</strong> ${esc(foe())} mandou ${esc(B.ac.name)} para o campo.`);
+  log(`<strong>${g ? `Ginásio ${B.gym} · ${esc(g.city)}!` : L ? `Liga Pokémon · luta ${B.league.stage} de 5!` : D ? `Duelo contra o time de ${esc(D.nickname)}!` : TW ? `Torre de Batalha · andar ${TW.floor}${Tower.boss(TW.floor) ? ' · CHEFE' : ''}!` : VL ? (VL.story ? `Modo História · parte ${VL.story}!` : `Equipe Eclipse · round ${VL.round} de 3!`) : 'Nova partida!'}</strong> ${esc(foe())} mandou ${esc(B.ac.name)} para o campo.`);
   if (L && B.league.stage > 1) log(`Seus Pokémon continuam com a vida da luta anterior: ${B.you.map(f => `${esc(f.name)} ${Math.max(0, f.hp)}/${f.max}`).join(' · ')}.`);
   say(`${foe()} mandou ${B.ac.name}! Escolha o seu Pokémon.`);
   B.busy = false; B.phase = 'pick'; drawAll();
@@ -297,7 +297,7 @@ $('#bnew').addEventListener('click', () => {
     if (B.phase !== 'over') Tower.lost(); B.tower = null; Tower.show();
   }
   else if (B.duel) Duel.show();
-  else if (B.vil) { B.vil = null; location.hash = 'mapa'; }
+  else if (B.vil) { const st = B.vil.story; B.vil = null; location.hash = st ? 'historia' : 'mapa'; }
   else newMatch();
 });
 addEventListener('resize', () => { if (B.started && !$('#battleview').hidden) drawHand(); });

@@ -1,0 +1,13 @@
+[
+  { "bg": "assets/pixellab/fundo-captura.png" },
+  { "title": "Capítulo 1 · A Pedra Aurora", "sub": "Parte 4: confronto no Bosque" },
+  { "actor": "eu", "kind": "player", "x": 20, "from": "left", "t": 0.9 },
+  { "actor": "ravi", "kind": "npc", "npc": 2, "row": 2, "x": 34, "from": "left", "t": 0.9 },
+  { "actor": "nox", "kind": "trainer", "trainer": "psychic", "x": 74, "from": "fade", "t": 0.8 },
+  { "say": "Então vocês são as crianças que atrapalharam a Vera e o Dante.", "who": "Comandante Nox", "focus": "nox" },
+  { "say": "Eu sou Nox, comandante da Equipe Eclipse. Com o brilho da Pedra Aurora, vamos ensinar todos os Pokémon da região a obedecer só a nós.", "who": "Comandante Nox", "focus": "nox" },
+  { "say": "Os Pokémon não são ferramentas! Devolva a pedra agora!", "who": "Ravi", "focus": "ravi" },
+  { "say": "{nick}, você é mais forte do que eu. Eu cuido dos capangas, você enfrenta o comandante!", "who": "Ravi", "focus": "ravi" },
+  { "leave": "ravi", "to": "left", "t": 0.5 },
+  { "say": "Corajoso. Vejamos se a sua coragem aguenta a escuridão.", "who": "Comandante Nox", "focus": "nox" }
+]

@@ -1,0 +1,20 @@
+[
+  { "bg": "assets/pixellab/fundo-ginasio.png" },
+  { "title": "Capítulo 1 · A Pedra Aurora", "sub": "Parte 2: o roubo" },
+  { "actor": "eu", "kind": "player", "x": 20, "from": "left", "t": 0.9 },
+  { "actor": "ravi", "kind": "npc", "npc": 2, "row": 1, "x": 34, "from": "left", "t": 0.9 },
+  { "actor": "prof", "kind": "npc", "npc": 3, "row": 1, "x": 78, "from": "fade", "t": 0.5 },
+  { "say": "Aqui está ela: a Pedra Aurora. Amanhã cedo vamos levá-la à praça para o festival.", "who": "Professora Celeste", "focus": "prof" },
+  { "flash": "#3a2a66" },
+  { "emote": "prof", "icon": "!" },
+  { "actor": "vera", "kind": "trainer", "trainer": "rocketgruntf", "x": 56, "from": "up" },
+  { "actor": "dante", "kind": "trainer", "trainer": "rocketgrunt", "x": 66, "from": "up" },
+  { "actor": "bigode", "kind": "pokemon", "pokemon": 509, "x": 48, "from": "up" },
+  { "say": "Boa noite, Vila Aurora! Desculpem a interrupção...", "who": "Vera", "focus": "vera" },
+  { "say": "...mas essa pedrinha brilhante agora pertence à Equipe Eclipse!", "who": "Dante", "focus": "dante" },
+  { "say": "E eu, o Bigode, já estou com ela na pata! Hehe, foi fácil demais.", "who": "Bigode", "focus": "bigode" },
+  { "hop": "bigode", "n": 1 },
+  { "say": "Devolvam isso! Sem a pedra, os Pokémon da região vão ficar agitados!", "who": "Professora Celeste", "focus": "prof" },
+  { "say": "{nick}, comigo! A gente não vai deixar eles saírem daqui!", "who": "Ravi", "focus": "ravi" },
+  { "say": "Que fofos, os dois querem brincar. Então venham!", "who": "Vera", "focus": "vera" }
+]
