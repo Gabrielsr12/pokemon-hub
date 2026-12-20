@@ -16,6 +16,7 @@
 <meta property="og:image" content="assets/marca/compartilhar.jpg">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="css/intro.css">
 <link rel="stylesheet" href="css/loading.css">
 <link rel="preload" as="image" href="assets/marca/logo.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Nunito:wght@500;600;700;800;900&display=swap">
@@ -57,6 +58,12 @@
 <link rel="stylesheet" href="css/cena.css">
 </head>
 <body>
+<div class="ab" id="intro" aria-label="Vídeo de introdução">
+  <video muted playsinline preload="auto" disablepictureinpicture></video>
+  <i class="ab-bar" aria-hidden="true"></i>
+  <div class="ab-bt"><button type="button" data-intro="som">🔊 Ativar som</button><button type="button" data-intro="pular">Pular ⏭</button></div>
+</div>
+<script src="js/intro.js"></script>
 <div class="ld" id="loader" role="status" aria-live="polite">
   <div class="ld-in">
     <img class="ld-logo" src="assets/marca/logo.webp" alt="POKE HUB">

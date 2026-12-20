@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v54 · 2026-12-20 · Vídeo de introdução
+
+- Ao abrir o site toca o vídeo "Introdução dos rivais" (6 s); quando ele acaba aparece a tela de carregamento e depois o menu.
+- Os dados da Pokédex já carregam por trás enquanto o vídeo toca, então o jogo não fica mais lento.
+- Botões "Ativar som" e "Pular" (Esc, Enter e espaço também pulam). Começa sem som porque os navegadores bloqueiam som automático.
+- Celular em pé ganha uma versão vertical própria do vídeo (fundo desfocado, tela cheia). PC usa a versão 16:9.
+- Arquivos: `public/assets/intro/` (WebM menor para Chrome/Android, MP4 para iPhone/Safari), `js/intro.js`, `css/intro.css`. Sem migração.
+
 ## v53 · 2026-12-20 · Cenas e chegada à Vila Aurora
 
 - **Motor de cenas** novo (`js/cena.js`): cenas com fundo, personagens que entram, andam e pulam, balões de emoção, letreiro e caixa de fala com o texto aparecendo letra por letra. O roteiro de cada cena é um arquivo simples em `data/cenas/`. As animações usam o **GSAP** (gratuito), carregado só quando uma cena toca.
