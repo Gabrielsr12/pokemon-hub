@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '69', data: '2026-12-21', nome: 'Pinball da Vila', linhas: [
+    'Minijogo novo no painel Aventuras: o Pinball da Vila, com 3 bolas por partida.',
+    'Bata nos pára-choques para acender o Ninho. Quando um Pokémon aparecer lá, acerte o Ninho 3 vezes para capturar.',
+    'Os Pokémon capturados vão para o PC, e os pontos viram PokéMoedas. São 3 partidas por dia.',
+  ] },
   { v: '68', data: '2026-12-21', nome: 'Concurso de Insetos', linhas: [
     'Minijogo novo no painel Aventuras: o Concurso de Insetos. São 3 minutos no Bosque com 20 Bolas do Concurso.',
     'Toque no mato que balança e arremesse quando o anel ficar pequeno e verde. No fim, inscreva o inseto mais forte: ele vai para o PC.',

@@ -1,0 +1,46 @@
+/* v69 (2026-12-21): Pinball da Vila (#pinball, js/pinball.js). Tela cheia como a Escavação. */
+.pb{display:grid;gap:10px;justify-items:center}
+.pb-top{display:flex;align-items:center;gap:8px;width:100%}
+.pb-day{flex:none;font:800 12px/1 var(--f-body);color:#1a1a1a;background:#ffb347;padding:8px 12px;border-radius:999px;white-space:nowrap}
+.pb-bst{margin-left:auto;font:800 13px/1 var(--f-body);padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff}
+.pb-bst b{color:#ffb347}
+.pb-body{width:100%;max-width:980px;box-sizing:border-box;padding:0 8px;margin:0 auto}
+.pb-msg{font-size:15px;line-height:1.45;text-align:center;min-height:2.9em;max-width:680px;padding:6px 14px;color:#fff6e6}
+.pb-msg b{color:#ffd34d}
+.pb-lobby{display:grid;gap:12px;justify-items:center;text-align:center;max-width:620px;margin:0 auto;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.14);border-radius:16px;padding:16px}
+.pb-art{display:flex;justify-content:center;align-items:flex-end;height:96px}
+.pb-art img{width:96px;height:96px;image-rendering:pixelated;margin:0 -10px;animation:pbhop 1.6s ease-in-out infinite;animation-delay:calc(var(--i) * .25s)}
+@keyframes pbhop{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.pb-intro,.pb-keys{margin:0;font-size:15px;line-height:1.5}
+.pb-intro b{color:#ffe680}
+.pb-keys{font-size:13px;opacity:.9}
+.pb-keys b{color:#ffb347}
+.pb-go{font-size:17px;padding:12px 32px}
+.pb-small{margin:0;font-size:13px;opacity:.85}
+.pb-play{display:grid;gap:8px;justify-items:center}
+.pb-bars{display:flex;align-items:center;gap:14px;justify-content:center;width:100%;max-width:420px}
+.pb-score{font:900 22px/1 var(--f-body);color:#ffe680;min-width:5em;text-align:left}
+.pb-balls{display:flex;gap:4px}
+.pb-balls i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.3);box-sizing:border-box}
+.pb-balls i.on{background:#e8eef5;border-color:#1a1a1a}
+.pb-cap{display:flex;gap:2px;margin-left:auto}
+.pb-cap img{width:36px;height:36px;image-rendering:pixelated;filter:brightness(0) opacity(.45)}
+.pb-cap img.got{filter:none}
+.pb-stage{display:flex;justify-content:center;width:100%}
+.pb-cv{height:min(calc(100dvh - 275px),900px);max-width:100%;aspect-ratio:3/5;border-radius:14px;border:3px solid #1a1a1a;box-shadow:0 6px 0 rgba(0,0,0,.35);touch-action:none;cursor:pointer;background:#1a2a4a;-webkit-user-select:none;user-select:none}
+.pb-end .btn{font-size:14px}
+.pb-final{margin:0;text-align:center;font:900 40px/1 var(--f-body);color:#ffe680}
+.pb-got{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.pb-got figure{margin:0;display:grid;justify-items:center}
+.pb-got img{width:96px;height:96px;image-rendering:pixelated}
+.pb-got figcaption{font-size:13px}
+body.gfull #pbview .pb{align-items:center;background:radial-gradient(120% 90% at 50% 15%,#2a2a5a,#0a0a1a 75%)}
+body.gfull #pbview .pb-top{align-self:stretch}
+body.gfull #pbview .pb-body{overflow:auto;max-height:calc(100dvh - 150px)}
+@media (max-width:700px){
+  .pb-art{height:64px}.pb-art img{width:64px;height:64px}
+  .pb-intro{font-size:14px}
+  .pb-cv{height:auto;width:min(100%,calc((100dvh - 265px) * .6))}
+}
+@media (prefers-reduced-motion:reduce){.pb-art img{animation:none}}
+.pb-pts{text-align:center;margin-top:0}
