@@ -55,6 +55,7 @@
 <link rel="stylesheet" href="css/creche.css">
 <link rel="stylesheet" href="css/laco.css">
 <link rel="stylesheet" href="css/masmorra.css">
+<link rel="stylesheet" href="css/pomar.css">
 <link rel="stylesheet" href="css/evento.css">
 <link rel="stylesheet" href="css/config.css">
 <link rel="stylesheet" href="css/cena.css">
@@ -248,6 +249,12 @@
         <rect x="12" y="24" width="8" height="2" fill="#6a5e8e"/><rect x="13" y="27" width="6" height="2" fill="#6a5e8e"/>
         <rect x="5" y="22" width="2" height="5" fill="#ffb347"/><rect x="25" y="22" width="2" height="5" fill="#ffb347"/><rect x="5" y="21" width="2" height="1" fill="#fff3b0"/><rect x="25" y="21" width="2" height="1" fill="#fff3b0"/>
       </svg></span><span class="hb-it-tx"><b>Masmorra</b><small>5 andares</small></span></button>
+    <button class="mitem hb-it" data-go="pomar" type="button" aria-label="Pomar: plante e colha frutas"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" fill="#1a1a1a"/><rect x="2" y="2" width="28" height="28" fill="#7fbf5a"/>
+        <rect x="4" y="21" width="24" height="8" fill="#3a2716"/><rect x="5" y="22" width="22" height="6" fill="#8a5a34"/><rect x="7" y="24" width="2" height="1" fill="#a8774a"/><rect x="15" y="25" width="2" height="1" fill="#a8774a"/><rect x="22" y="24" width="2" height="1" fill="#a8774a"/>
+        <rect x="15" y="12" width="2" height="10" fill="#2f7a2c"/><rect x="8" y="5" width="16" height="11" fill="#1f5a1c"/><rect x="9" y="6" width="14" height="9" fill="#4fb84a"/><rect x="11" y="7" width="4" height="2" fill="#7fdc6a"/>
+        <rect x="10" y="9" width="4" height="4" fill="#22489a"/><rect x="10" y="9" width="3" height="3" fill="#3f7fe0"/><rect x="18" y="7" width="4" height="4" fill="#b8861a"/><rect x="18" y="7" width="3" height="3" fill="#ffd34d"/><rect x="16" y="12" width="4" height="4" fill="#c0567e"/><rect x="16" y="12" width="3" height="3" fill="#ff9ec0"/>
+      </svg></span><span class="hb-it-tx"><b>Pomar</b><small>Plante e colha</small></span></button>
     </nav>
   </div>
   <div class="hb-sheet" id="hbs-pokemon" role="dialog" aria-modal="false" aria-labelledby="hbs-pokemon-t" hidden>
@@ -764,6 +771,19 @@
   </div>
 </main>
 
+<main class="wrap" id="pmview" hidden>
+  <div class="pm">
+    <div class="pm-top gtop" data-tip-anchor>
+      <button class="gback" aria-label="Sair"><span aria-hidden="true">←</span> Sair</button>
+      <span class="pm-tag">POMAR</span>
+      <span class="pm-hv" id="pmhv">Colhidas <b>0</b></span>
+    </div>
+    <div class="pm-body" id="pmbody"></div>
+    <div class="pm-msg" id="pmmsg" aria-live="polite"></div>
+    <p class="note">No <b>Pomar</b> há 6 canteiros. Escolha uma fruta para plantar: <b>Oran</b> (2 h), <b>Pecha</b> (3 h), <b>Rawst</b> (4 h), <b>Sitrus</b> (6 h) ou <b>Lum</b> (8 h). O tempo corre mesmo com o site fechado. A planta passa por 4 fases (semente, broto, muda e flor) e dá para <b>regar 1 vez em cada fase</b>: cada rega rende +1 fruta, então a colheita vai de 2 a 6 frutas. Na <b>Fruteira</b>, 3 frutas viram <b>1 doce</b>, qualquer fruta pode ser vendida por PokéMoedas e a Oran e a Sitrus podem ir para a <b>bolsa de batalha</b> (até 10 de cada).</p>
+  </div>
+</main>
+
 <main class="wrap" id="dcview" hidden>
   <div class="dc">
     <div class="dc-top gtop" data-tip-anchor>
@@ -947,6 +967,7 @@
 <script src="js/creche.js"></script>
 <script src="js/laco.js"></script>
 <script src="js/masmorra.js"></script>
+<script src="js/pomar.js"></script>
 <script src="js/evento.js"></script>
 <script src="js/missoes.js"></script>
 <script src="js/pedidos.js"></script>
