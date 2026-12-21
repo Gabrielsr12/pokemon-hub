@@ -33,8 +33,14 @@ async function baseMoves(id){
   const d = await getDetail(id);
   const set = (d.mvs.find(([, l]) => l.some(x => x[1] === 1)) || d.mvs[0] || ['', []])[1];
   const learned = set.filter(x => x[1] === 1 && x[2] <= 50).sort((a, b) => b[2] - a[2]).map(x => x[0]);
-  const ids = []; for (const m of learned) { const mv = S.dict.moves[m]; if (mv && mv.p && mv.c !== 'status' && !ids.includes(m)) ids.push(m); if (ids.length >= 4) break; }
-  if (!ids.length) ids.push(33);
+  // v74: até 3 golpes de dano + 1 golpe de estado que a batalha sabe fazer (paralisar, dormir, subir atributo...)
+  await Golpe.load();
+  const dmg = [], st = [];
+  for (const m of learned) { const mv = S.dict.moves[m]; if (!mv || dmg.includes(m) || st.includes(m)) continue;
+    if (mv.c !== 'status' && (mv.p || Golpe.FIXED[m])) { if (dmg.length < 4) dmg.push(m); }
+    else if (mv.c === 'status' && !st.length && Golpe.usable({ id: m, ...mv })) st.push(m); }
+  if (!dmg.length) dmg.push(33);
+  const ids = st.length && dmg.length >= 2 ? [...dmg.slice(0, 3), st[0]] : dmg.slice(0, 4);
   return ids;
 }
 // v31: "over" são os golpes ensinados por MT/MO (4 posições, null = golpe padrão)
@@ -98,6 +104,7 @@ function endDmax(side, f, quiet){
 function resetGimmicks(){
   for (const [side, team] of [['you', B.you], ['cpu', B.cpu]]) for (const f of team || []) {
     if (f.dmax) endDmax(side, f, true);
+    Golpe.clearVolatile(f); f.fainted = false;
     if (f.orig) { Object.assign(f, f.orig); f.id = f.base; f.mega = 0; delete f.orig; }
   }
   ['#bmy', '#bmc'].forEach(s => $(s).classList.remove('dmax'));
@@ -120,17 +127,62 @@ async function cpuGimmick(){
 }
 const eff = (mt, types) => types.reduce((m, t) => m * (S.dict.chart[mt]?.[t] ?? 1), 1);
 function damage(a, d, mv, roll = true){
-  const phys = mv.c === 'physical';
-  const A = phys ? a.st[1] : a.st[3], D = phys ? d.st[2] : d.st[4];
+  const e = eff(mv.t, d.types);
+  // v74: dano fixo (Super Fang, Night Shade...)
+  const fx = !mv.max && Golpe.FIXED[mv.id];
+  if (fx) return { dmg: e === 0 ? 0 : fx === 'half' ? Math.max(1, Math.floor(d.hp / 2)) : fx === 'level' ? (a.lv || 50) : fx, e: e === 0 ? 0 : 1, crit: false };
+  if (!mv.p) return { dmg: 0, e, crit: false };
+  const phys = mv.c === 'physical' || (mv.max && mv.c === 'status');
+  const info = mv.max ? null : Golpe.info(mv);
+  const critRate = [1 / 24, 1 / 8, 1 / 2, 1][Math.min(3, info ? info.crit : 0)];
+  const isCrit = roll && Math.random() < critRate;
+  // crítico ignora o que ajuda o defensor e o que atrapalha o atacante
+  const sa = a.stg || Golpe.stages(), sd = d.stg || Golpe.stages();
+  const ka = phys ? 'atk' : 'spa', kd = phys ? 'def' : 'spd';
+  const A = (phys ? a.st[1] : a.st[3]) * Golpe.mult(isCrit ? Math.max(0, sa[ka]) : sa[ka]);
+  const D = (phys ? d.st[2] : d.st[4]) * Golpe.mult(isCrit ? Math.min(0, sd[kd]) : sd[kd]);
   const base = Math.floor(Math.floor(Math.floor(2*(a.lv || 50)/5 + 2) * mv.p * A / D) / 50) + 2;
-  const stab = a.types.includes(mv.t) ? 1.5 : 1, e = eff(mv.t, d.types);
-  const crit = roll && Math.random() < 1/16 ? 1.5 : 1;
+  const stab = a.types.includes(mv.t) ? 1.5 : 1;
+  const burn = phys && a.status === 'brn' ? .5 : 1;
+  const crit = isCrit ? 1.5 : 1;
   const rnd = roll ? 0.85 + Math.random() * 0.15 : 0.925;
-  return { dmg: e === 0 ? 0 : Math.max(1, Math.floor(base * stab * e * crit * rnd)), e, crit: crit > 1 };
+  return { dmg: e === 0 ? 0 : Math.max(1, Math.floor(base * stab * e * crit * rnd * burn)), e, crit: isCrit };
 }
 function pickMove(a, d){
-  const scored = a.moves.map(m => ({ m, v: damage(a, d, m, false).dmg * ((m.a ?? 100) / 100) })).sort((x, y) => y.v - x.v);
-  return Math.random() < 0.75 ? scored[0].m : scored[Math.floor(Math.random() * scored.length)].m;
+  if (a.charging) return a.charging;
+  const value = m => {
+    if (a.dmax) return damage(a, d, maxMove(m), false).dmg;
+    const i = Golpe.info(m), acc = (m.a ?? 100) / 100;
+    if (m.c !== 'status') {
+      let v = Math.min(d.hp, damage(a, d, m, false).dmg) * acc * (i.minH ? (i.minH + i.maxH) / 2 : 1);
+      if (Golpe.SEMI[m.id] || Golpe.CHARGE[m.id]) v *= .6;
+      if (Golpe.RECHARGE.has(m.id) && v < d.hp) v *= .6;
+      if (Golpe.SELFKO.has(m.id)) v = alive(B.cpu).length > 1 && a.hp < a.max * .3 ? v : 0;
+      if (i.drain < 0) v *= .9;
+      return v;
+    }
+    // estado: vale mais no começo da luta e quando o alvo ainda está bem
+    const keep = d.hp / d.max;
+    if (Golpe.PROTECT.has(m.id)) return a.protChain ? 0 : d.charging ? a.max * .5 : 0;
+    if (m.id === Golpe.REST) return a.hp < a.max * .35 && !a.status ? a.max * .5 : 0;
+    if (i.cat === 1 || i.cat === 5) {
+      if (i.ail === 6) return d.conf ? 0 : d.max * .2 * keep * acc;
+      const st = m.id === Golpe.TOXIC ? 'tox' : Golpe.AIL[i.ail];
+      if (st) return d.status || Golpe.immune(st, d, m) || Golpe.powderBlocked(m, d) || eff(m.t, d.types) === 0 && m.t === 'electric' ? 0 : d.max * (st === 'slp' ? .4 : .3) * keep * acc;
+      if (i.ail === 8) return d.trap ? 0 : d.max * .12 * keep;
+      if (i.ail === 18) return d.seed || d.types.includes('grass') ? 0 : d.max * .2 * keep;
+      return 0;
+    }
+    if (i.cat === 3) return a.hp < a.max * .5 ? a.max * (i.heal / 100) : 0;
+    if (i.cat === 2) {
+      const self = i.target === 7 || i.target === 13, f = self ? a : d, sum = i.stats.reduce((x, [id, n]) => x + n * (self ? 1 : -1), 0);
+      const room = i.stats.every(([id, n]) => { const k = Golpe.SK[id], v = (f.stg || Golpe.stages())[k]; return n > 0 ? v < 6 : v > -6; });
+      return room && sum > 0 ? a.max * .12 * sum * keep / Math.max(1, ((a.stg || {}).atk || 0) + 1) : 0;
+    }
+    return 0;
+  };
+  const scored = a.moves.map(m => ({ m, v: value(m) })).sort((x, y) => y.v - x.v);
+  return Math.random() < 0.8 ? scored[0].m : scored[Math.floor(Math.random() * scored.length)].m;
 }
 function log(html){ const l = $('#blog'); l.insertAdjacentHTML('beforeend', `<div>${html}</div>`); l.scrollTop = l.scrollHeight; }
 function say(t){ $('#bmsg').textContent = t; }
@@ -139,6 +191,22 @@ function setHP(side, f){
   const pct = Math.max(0, f.hp / f.max * 100); const bar = $(side === 'you' ? '#bhpy' : '#bhpc');
   bar.style.width = pct + '%'; bar.style.background = hpCol(pct);
   if (side === 'you') $('#bhpny').textContent = `${Math.max(0, f.hp)} / ${f.max}`;
+  hudFx(side, f);
+}
+// v74: estado (PAR, SONO...), confusão, golpe carregando e atributos alterados no HUD
+function hudFx(side, f){
+  const el = $(side === 'you' ? '#bfxy' : '#bfxc'); if (!el || !f) return;
+  const S2 = typeof Golpe !== 'undefined' ? Golpe : null; if (!S2) return;
+  const st = f.status && S2.ST[f.status], g = f.stg || {}, bits = [];
+  if (st) bits.push(`<b class="gp-tag" style="--c:${st.c}" title="${esc(f.name)} está ${st.n}">${st.tag}</b>`);
+  if (f.conf) bits.push('<b class="gp-tag" style="--c:#ff8ad8" title="Confuso">CONF</b>');
+  if (f.seed) bits.push('<b class="gp-tag" style="--c:#5cc85c" title="Semente">SEM</b>');
+  if (f.trap) bits.push('<b class="gp-tag" style="--c:#c08a5a" title="Preso">PRESO</b>');
+  if (f.semi) bits.push(`<b class="gp-tag" style="--c:#8a7a5a">${({ dig: 'NA TERRA', fly: 'NO CÉU', dive: 'NA ÁGUA', ghost: 'SUMIU' })[f.semi]}</b>`);
+  else if (f.charging) bits.push('<b class="gp-tag" style="--c:#c9a23a">CARREGANDO</b>');
+  if (f.recharge) bits.push('<b class="gp-tag" style="--c:#7a7a8a">RECARGA</b>');
+  for (const k of ['atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva']) if (g[k]) bits.push(`<i class="gp-stg ${g[k] > 0 ? 'up' : 'dn'}">${S2.SHORT[k]} ${g[k] > 0 ? '+' : ''}${g[k]}</i>`);
+  el.innerHTML = bits.join('');
 }
 const alive = team => team.filter(f => f.hp > 0);
 
@@ -172,10 +240,12 @@ function drawMoves(){
   const tag = B.ay.dmax ? `<div class="gmk on">${B.ay.gmax ? 'GIGANTAMAX' : 'DYNAMAX'}: ${B.ay.dmax} ${B.ay.dmax > 1 ? 'TURNOS' : 'TURNO'}</div>` : B.gmk.you ? '' : '';
   box.innerHTML = (gm.length ? `<div class="gmk">${gm.join('')}</div>` : tag) + B.ay.moves.map((m0, i) => {
     const m = B.ay.dmax ? maxMove(m0) : m0;
+    const isSt = m.c === 'status' && !m.max;
     const e = eff(m.t, B.ac.types); const stab = B.ay.types.includes(m.t);
-    const hint = e === 0 ? ['Sem efeito', 'var(--muted)'] : e > 1 ? ['Super efetivo', 'var(--good)'] : e < 1 ? ['Pouco efetivo', 'var(--warn)'] : ['Normal', 'var(--muted)'];
+    const hint = isSt ? ['Estado', 'var(--muted)'] : e === 0 ? ['Sem efeito', 'var(--muted)'] : e > 1 ? ['Super efetivo', 'var(--good)'] : e < 1 ? ['Pouco efetivo', 'var(--warn)'] : ['Normal', 'var(--muted)'];
+    const dsc = m.max ? '' : Golpe.desc(m);
     return `<button class="mbtn" data-m="${i}" style="--mt:${tcol(m.t)}" ${B.busy ? 'disabled' : ''}><strong>${esc(m.n)}</strong>
-      <span class="mi">${typeTag(m.t)}<span class="num">Poder ${m.p}${stab ? ' ×1,5' : ''}</span><span class="num">Prec. ${m.a != null ? m.a + '%' : '—'}</span><span class="hint${e === 1 ? ' n' : ''}" style="color:${hint[1]}">${hint[0]}</span></span></button>`;
+      <span class="mi">${typeTag(m.t)}<span class="num">${isSt ? 'Estado' : m.p ? `Poder ${m.p}${stab ? ' ×1,5' : ''}` : 'Dano fixo'}</span><span class="num">Prec. ${m.a != null ? m.a + '%' : '—'}</span>${isSt ? '' : `<span class="hint${e === 1 ? ' n' : ''}" style="color:${hint[1]}">${hint[0]}</span>`}</span>${dsc ? `<span class="gp-d">${esc(dsc)}</span>` : ''}</button>`;
   }).join('');
 }
 // itens da Bag na batalha: escolher o item, depois a carta; gasta o turno
@@ -212,6 +282,7 @@ async function useItem(f){
   catch (e) { Music.fx('nope'); say(/sem item/.test(e.message || '') ? `Você não tem mais ${it.name}.` : 'Sem conexão com o servidor. O item não foi gasto.'); B.busy = false; drawAll(); return; }
   const before = Math.max(0, f.hp);
   f.hp = it.revive ? Math.max(1, Math.floor(f.max * it.revive)) : Math.min(f.max, f.hp + (it.heal || Math.max(1, Math.floor(f.max * it.pct))));
+  if (it.revive) { f.fainted = false; f.status = null; }
   Music.fx('item');
   if (f === B.ay) { setHP('you', f); if (!reduced) $('#bmy').animate([{ filter: 'brightness(1)' }, { filter: 'brightness(2.2) drop-shadow(0 0 8px #9ff0cc)' }, { filter: 'brightness(1)' }], { duration: 800 }); }
   say(it.revive ? `${f.name} voltou para a luta com ${f.hp} PS!` : `${f.name} recuperou ${f.hp - before} PS!`);
@@ -232,6 +303,7 @@ function drawAll(){
 function showMon(side, f){
   const img = side === 'you' ? $('#bmy') : $('#bmc');
   img.getAnimations().forEach(a => a.cancel()); img.style.opacity = '';
+  if (f.hp > 0) f.fainted = false;
   img.classList.remove('faint', 'hit');
   if (side === 'you') { const bk = B.back[f.id]; img.src = bk || S.front[f.id]; img.dataset.flip = bk ? '' : '1'; img.style.transform = bk ? '' : 'scaleX(-1)'; $('#bny').textContent = f.name; $('#blvy').innerHTML = `${f.iv ? IV.badge(f.iv, 'role="button" tabindex="0" data-ivs') : ''}Nv. ${f.lv || 50}`; }
   else { img.src = S.front[f.id]; img.dataset.flip = ''; img.style.transform = ''; $('#bnc').textContent = f.name; $('#blvc').innerHTML = `${f.iv ? IV.badge(f.iv) : ''}Nv. ${f.lv || 50}`; }
@@ -328,6 +400,7 @@ async function chooseCard(f){
     B.busy = true; const old = B.ay;
     say(`Volte, ${old.name}! Vai, ${f.name}!`); log(`Você recolheu ${esc(old.name)} e mandou ${esc(f.name)}.`);
     if (old.dmax) endDmax('you', old, true);
+    Golpe.clearVolatile(old);
     if (!reduced) await FX.recall($('#bmy'));
     B.ay = f; drawAll(); await sendOut('you', f); await sleep(300);
     await attack(B.ac, B.ay, pickMove(B.ac, B.ay), 'cpu');
@@ -338,10 +411,14 @@ async function playTurn(myMove){
   B.busy = true; drawAll();
   await cpuGimmick();
   const Y = B.ay, C = B.ac, cm = pickMove(C, Y);
-  const yp = myMove.pr || 0, cp = cm.pr || 0;
-  const yFirst = yp !== cp ? yp > cp : Y.st[5] !== C.st[5] ? Y.st[5] > C.st[5] : Math.random() < .5;
+  if (Y.charging) myMove = Y.charging;
+  // v74: prioridade do golpe, depois Velocidade com estágios e paralisia
+  const pri = (f, m) => f.recharge ? 0 : (m && m.pr) || 0;
+  const yp = pri(Y, myMove), cp = pri(C, cm), ys = Golpe.stat(Y, 5), cs = Golpe.stat(C, 5);
+  const yFirst = yp !== cp ? yp > cp : ys !== cs ? ys > cs : Math.random() < .5;
   const order = yFirst ? [[Y, C, myMove, 'you'], [C, Y, cm, 'cpu']] : [[C, Y, cm, 'cpu'], [Y, C, myMove, 'you']];
-  for (const [a, d, m, side] of order) { if (a.hp <= 0 || d.hp <= 0) break; await attack(a, d, m, side); }
+  let k = 0;
+  for (const [a, d, m, side] of order) { if (a.hp <= 0 || d.hp <= 0) break; await attack(a, d, m, side, k++ === 0); }
   await afterTurn();
 }
 async function tickDmax(){
@@ -352,6 +429,7 @@ async function tickDmax(){
   }
 }
 async function afterTurn(){
+  await endOfTurn();
   await tickDmax();
   if (B.ac.hp <= 0) {
     const next = alive(B.cpu);
@@ -364,29 +442,226 @@ async function afterTurn(){
     if (!alive(B.you).length) return endMatch(false);
     B.phase = 'pick'; B.busy = false; say(`${B.ay.name} desmaiou. Escolha o próximo no Disco de Duelo.`); drawAll(); return;
   }
+  // v74: no 2º turno de Cavar/Voar, ou recarregando, o seu Pokémon age sozinho
+  if (B.ay.charging || B.ay.recharge) {
+    say(B.ay.charging ? `${B.ay.name} vai terminar ${B.ay.charging.n}!` : `${B.ay.name} precisa recarregar.`); drawAll(); await sleep(700);
+    return playTurn(B.ay.charging || B.ay.moves[0]);
+  }
   B.phase = 'move'; B.busy = false; say(`O que ${B.ay.name} vai fazer?`); drawAll();
 }
-async function attack(a, d, m, side){
+// ---------- v74: motor de golpes como nos jogos (estados, 2 turnos, recarga, atributos, vários golpes, dreno, recuo)
+const sideOf = f => f === B.ay ? 'you' : 'cpu';
+const elOf = f => f === B.ay ? $('#bmy') : $('#bmc');
+const who = (f, side) => side === 'cpu' ? `${f.name} de ${foeShort()}` : f.name;
+async function note(text, html, ms = 900){ say(text); if (html !== false) log(html || esc(text)); drawAll(); await sleep(ms); }
+function bump(f, col){ if (reduced) return; const el = elOf(f); el.animate([{ filter: 'brightness(1)' }, { filter: `brightness(1.6) drop-shadow(0 0 10px ${col})` }, { filter: 'brightness(1)' }], { duration: 600 }); }
+// some do campo (Cavar, Voar...) e volta
+function hide(f, kind){
+  const el = elOf(f), flip = el.dataset.flip ? ' scaleX(-1)' : '';
+  const to = kind === 'dig' || kind === 'dive' ? 'translateY(60%)' : kind === 'fly' ? 'translateY(-160%)' : 'scale(.2)';
+  if (!reduced) el.animate([{ transform: flip.trim() || 'none', opacity: 1 }, { transform: to + flip, opacity: 0 }], { duration: 450, easing: 'ease-in' });
+  setTimeout(() => { el.style.opacity = '0'; }, reduced ? 0 : 440);
+}
+function unhide(f){ const el = elOf(f); el.style.opacity = ''; }
+// estado principal (paralisia, sono...) no alvo; volta true se pegou
+async function inflict(d, st, m, quiet){
+  if (d.hp <= 0) return false;
+  if (d.status) { if (!quiet) await note(`${d.name} já está ${Golpe.ST[d.status].n}.`); return false; }
+  if (Golpe.immune(st, d, m)) { if (!quiet) await note(`Não afeta ${d.name}...`); return false; }
+  d.status = st; d.toxN = 0;
+  if (st === 'slp') d.sleep = 1 + Math.floor(Math.random() * 3);
+  if (st === 'frz' && d.charging) { d.charging = null; d.semi = null; unhide(d); }
+  Music.fx('nope'); bump(d, Golpe.ST[st].c);
+  await note(`${d.name} ${Golpe.ST[st].got}`, `<span class="gp-st" style="--c:${Golpe.ST[st].c}">${esc(d.name)} ${esc(Golpe.ST[st].got)}</span>`);
+  return true;
+}
+async function confuse(d, quiet){
+  if (d.hp <= 0) return;
+  if (d.conf) { if (!quiet) await note(`${d.name} já está confuso.`); return; }
+  d.conf = 2 + Math.floor(Math.random() * 4); bump(d, '#ff8ad8');
+  await note(`${d.name} ficou confuso!`);
+}
+async function stats(f, list){
+  for (const [id, n] of list) { const t = Golpe.change(f, id, n); if (t) { if (!/não pode/.test(t)) bump(f, n > 0 ? '#7dff7a' : '#6fa8ff'); await note(t, undefined, 700); } }
+}
+async function heal(f, amt, why){
+  const before = f.hp; f.hp = Math.min(f.max, f.hp + Math.max(1, Math.floor(amt)));
+  if (f.hp === before) return;
+  setHP(sideOf(f), f); if (sideOf(f) === 'you') drawHand();
+  await note(`${f.name} ${why || 'recuperou PS'}!`, `${esc(f.name)} ${why || 'recuperou'} ${f.hp - before} PS.`, 700);
+}
+async function hurt(f, amt, why){
+  if (f.hp <= 0) return;
+  const dmg = Math.max(1, Math.floor(amt)); f.hp = Math.max(0, f.hp - dmg);
+  const el = elOf(f); if (!reduced) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
+  setHP(sideOf(f), f); if (sideOf(f) === 'you') drawHand();
+  await note(`${f.name} ${why}`, `${esc(f.name)} ${esc(why)} (-${dmg} PS)`, 800);
+  await faintCheck(f);
+}
+async function faintCheck(f){
+  if (f.hp > 0 || f.fainted) return;
+  f.fainted = true; f.charging = null; f.semi = null;
+  const el = elOf(f); el.style.opacity = ''; el.style.transform = ''; el.classList.add('faint');
+  log(`<span class="ko">${esc(f.name)} desmaiou!</span>`); say(`${f.name} desmaiou!`); drawTeams(); await sleep(1100);
+}
+// antes do golpe: recarga, congelado, dormindo, paralisado, recuo, confusão. Volta false se não age.
+async function canAct(a, side){
+  if (a.recharge) { a.recharge = false; await note(`${who(a, side)} precisa recarregar!`); return false; }
+  if (a.status === 'frz') {
+    if (Math.random() < .2) { a.status = null; await note(`${a.name} descongelou!`); }
+    else { bump(a, '#6fd3f0'); await note(`${who(a, side)} está congelado e não se mexe!`); return false; }
+  }
+  if (a.status === 'slp') {
+    a.sleep--;
+    if (a.sleep > 0) { bump(a, '#8e9bb0'); await note(`${who(a, side)} está dormindo.`); return false; }
+    a.status = null; await note(`${a.name} acordou!`);
+  }
+  if (a.flinch) { a.flinch = false; await note(`${who(a, side)} recuou e não atacou!`); return false; }
+  if (a.status === 'par' && Math.random() < .25) {
+    if (a.charging) { a.charging = null; a.semi = null; unhide(a); }
+    bump(a, '#e8c33a'); await note(`${who(a, side)} está paralisado! Não consegue se mover!`); return false;
+  }
+  if (a.conf) {
+    a.conf--;
+    if (!a.conf) await note(`${a.name} não está mais confuso!`);
+    else {
+      await note(`${who(a, side)} está confuso...`, false, 600);
+      if (Math.random() < 1 / 3) {
+        if (a.charging) { a.charging = null; a.semi = null; unhide(a); }
+        const r = damage(a, a, { id: 0, n: 'Confusão', t: '???', c: 'physical', p: 40 }, true);
+        await hurt(a, r.dmg, 'se machucou na confusão!'); return false;
+      }
+    }
+  }
+  return true;
+}
+async function attack(a, d, m, side, first = true){
   if (a.dmax && !m.max) m = maxMove(m);
-  const me = side === 'you' ? $('#bmy') : $('#bmc'); const them = side === 'you' ? $('#bmc') : $('#bmy');
+  a.protect = false;
+  if (!(await canAct(a, side))) { a.protChain = 0; return; }
+  const me = elOf(a), them = elOf(d);
   const flip = me.dataset.flip ? ' scaleX(-1)' : '';
-  say(`${side === 'cpu' ? `${a.name} da CPU` : a.name} usou ${m.n}!`);
+  const info = m.max ? null : Golpe.info(m);
+  const second = !!a.charging;
+  if (second) { a.charging = null; a.semi = null; unhide(a); }
+  say(`${who(a, side)} usou ${m.n}!`);
+  // 1º turno de um golpe de 2 turnos
+  if (!m.max && !second && (Golpe.SEMI[m.id] || Golpe.CHARGE[m.id])) {
+    a.charging = m; a.protChain = 0;
+    if (Golpe.SEMI[m.id]) { a.semi = Golpe.SEMI[m.id]; hide(a, a.semi); await note(`${a.name} ${Golpe.SEMI_MSG[a.semi]}`, `${esc(a.name)} usou ${typeTag(m.t)} ${esc(m.n)} e ${esc(Golpe.SEMI_MSG[a.semi])}`); }
+    else { bump(a, '#ffe680'); await note(`${a.name} ${Golpe.CHARGE[m.id]}`, `${esc(a.name)} usou ${typeTag(m.t)} ${esc(m.n)} e ${esc(Golpe.CHARGE[m.id])}`); if (Golpe.CHARGE_UP[m.id]) await stats(a, [Golpe.CHARGE_UP[m.id]]); }
+    return;
+  }
+  // Proteger / Detectar
+  if (!m.max && Golpe.PROTECT.has(m.id)) {
+    const ok = Math.random() < 1 / Math.pow(3, a.protChain || 0);
+    a.protChain = ok ? (a.protChain || 0) + 1 : 0;
+    if (ok && !first) { a.protChain = 0; await note(`${a.name} tentou se proteger, mas já tinha levado o golpe. Falhou!`); return; }
+    if (ok) { a.protect = true; bump(a, '#9ff0ff'); await note(`${a.name} se protegeu!`); } else await note(`${a.name} tentou se proteger, mas falhou!`);
+    return;
+  }
+  a.protChain = 0;
   if (!reduced) { PokeAnim.act(me, 'prep'); await sleep(260); me.style.transform = (side === 'you' ? 'translate(14%,-10%)' : 'translate(-14%,10%)') + flip; await sleep(260); me.style.transform = flip.trim(); }
-  const missed = m.a != null && Math.random() * 100 >= m.a;
+  const selfMove = m.c === 'status' && info && (info.target === 7 || info.target === 13 || info.target === 4 || info.cat === 3);
+  // o alvo se protegeu ou sumiu do campo
+  if (!selfMove && d.protect) { await note(`${d.name} se protegeu!`, `${esc(a.name)} usou ${esc(m.n)}, mas ${esc(d.name)} se protegeu!`); return; }
+  if (!selfMove && d.semi && !(Golpe.REACH[d.semi] || []).includes(m.id)) {
+    if (!reduced) await FX.move(m, me, them).catch(() => {});
+    await note(`${a.name} errou! ${d.name} ${Golpe.SEMI_WHERE[d.semi]}.`, `${esc(a.name)} usou ${esc(m.n)}, mas errou: ${esc(d.name)} ${Golpe.SEMI_WHERE[d.semi]}.`); return;
+  }
+  // precisão com Precisão e Evasão
+  const sa = a.stg || Golpe.stages(), sd = d.stg || Golpe.stages();
+  const ohko = info && info.cat === 9;
+  const accN = selfMove || m.a == null ? 101 : ohko ? (a.lv >= d.lv ? 30 + (a.lv - d.lv) : 0) : m.a * Golpe.multAcc(Math.max(-6, Math.min(6, sa.acc - sd.eva)));
+  const missed = Math.random() * 100 >= accN;
   if (!reduced) await FX.move(m, me, them).catch(() => {}); else await sleep(250);
-  if (missed) { log(`${esc(a.name)} usou ${esc(m.n)}, mas errou!`); say(`${a.name} errou o ataque!`); await sleep(900); return; }
-  const r = damage(a, d, m);
-  d.hp = Math.max(0, d.hp - r.dmg);
-  if (r.e > 0 && !reduced) { them.classList.remove('hit'); void them.offsetWidth; them.classList.add('hit'); PokeAnim.act(them, 'hit'); if (r.e > 1) FX.shake(r.e >= 4 ? 14 : 9); if (r.crit) FX.flash('#fff', .85); }
-  setHP(side === 'you' ? 'cpu' : 'you', d); if (side === 'cpu') drawHand();
-  let note = '';
-  if (r.e === 0) note = ' <span class="nve">Não teve efeito…</span>';
-  else if (r.e > 1) note = ` <span class="se">É super efetivo${r.e >= 4 ? ' (4×)' : ''}!</span>`;
-  else if (r.e < 1) note = ' <span class="nve">Não é muito efetivo…</span>';
-  log(`${side === 'cpu' ? 'CPU: ' : ''}${esc(a.name)} usou ${typeTag(m.t)} ${esc(m.n)} e causou ${r.dmg} de dano.${r.crit ? ' <strong>Golpe crítico!</strong>' : ''}${note}`);
-  if (r.e === 0) say('Não teve efeito…'); else if (r.e > 1) say('É super efetivo!'); else if (r.e < 1) say('Não é muito efetivo…'); else if (r.crit) say('Golpe crítico!');
+  if (missed) {
+    log(`${esc(a.name)} usou ${esc(m.n)}, mas errou!`); say(`${a.name} errou o ataque!`); await sleep(900);
+    return;
+  }
+  // ----- golpes de estado
+  if (m.c === 'status' && !m.max) {
+    log(`${side === 'cpu' ? 'CPU: ' : ''}${esc(a.name)} usou ${typeTag(m.t)} ${esc(m.n)}.`);
+    if (m.id === Golpe.REST) {
+      if (a.hp >= a.max) return note('Mas não aconteceu nada: os PS já estão cheios.');
+      a.status = 'slp'; a.sleep = 3; a.toxN = 0; await heal(a, a.max, 'dormiu e recuperou todos os PS'); return;
+    }
+    if (Golpe.powderBlocked(m, d)) return note(`Não afeta ${d.name}...`);
+    if (m.t === 'electric' && info.cat === 1 && eff(m.t, d.types) === 0) return note(`Não afeta ${d.name}...`);
+    if (info.cat === 1) {
+      if (m.id === Golpe.TOXIC) return void (await inflict(d, 'tox', m));
+      const st = Golpe.AIL[info.ail];
+      if (st) return void (await inflict(d, st, m));
+      if (info.ail === 6) return confuse(d);
+      if (info.ail === 8) { if (d.trap) return note(`${d.name} já está preso.`); d.trap = 4 + Math.floor(Math.random() * 2); return note(`${d.name} ficou preso!`); }
+      if (info.ail === 18) { if (d.seed) return note(`${d.name} já tem uma semente.`); if (d.types.includes('grass')) return note(`Não afeta ${d.name}...`); d.seed = true; bump(d, '#7dff7a'); return note(`Uma semente foi plantada em ${d.name}!`); }
+      return note('Mas não aconteceu nada.');
+    }
+    if (info.cat === 2) { const self = info.target === 7 || info.target === 13; return stats(self ? a : d, info.stats); }
+    if (info.cat === 3) { if (a.hp >= a.max) return note(`Os PS de ${a.name} já estão cheios!`); return heal(a, a.max * info.heal / 100); }
+    if (info.cat === 5) { await stats(d, info.stats); return confuse(d); }
+    return note('Mas não aconteceu nada.');
+  }
+  // ----- golpes de dano
+  const hits = info && info.minH ? (info.minH === info.maxH ? info.minH : [2, 2, 2, 3, 3, 3, 4, 5][Math.floor(Math.random() * 8)] + (info.minH > 2 ? info.minH - 2 : 0)) : 1;
+  let total = 0, r = null, n = 0, anyCrit = false;
+  for (; n < hits && d.hp > 0; n++) {
+    r = damage(a, d, m);
+    if (ohko && r.e > 0) r = { dmg: d.hp, e: 1, crit: false };
+    // quem está debaixo da terra leva o dobro de Terremoto (e quem está no céu, de Furacão...)
+    if (d.semi && (Golpe.REACH[d.semi] || []).includes(m.id)) r.dmg *= 2;
+    d.hp = Math.max(0, d.hp - r.dmg); total += r.dmg; anyCrit = anyCrit || r.crit;
+    if (r.e > 0 && !reduced) { them.classList.remove('hit'); void them.offsetWidth; them.classList.add('hit'); PokeAnim.act(them, 'hit'); if (r.e > 1) FX.shake(r.e >= 4 ? 14 : 9); if (r.crit) FX.flash('#fff', .85); }
+    setHP(side === 'you' ? 'cpu' : 'you', d); if (side === 'cpu') drawHand();
+    if (r.e === 0) break;
+    if (hits > 1) await sleep(260);
+  }
+  let tag = '';
+  if (r.e === 0) tag = ' <span class="nve">Não teve efeito…</span>';
+  else if (r.e > 1) tag = ` <span class="se">É super efetivo${r.e >= 4 ? ' (4×)' : ''}!</span>`;
+  else if (r.e < 1) tag = ' <span class="nve">Não é muito efetivo…</span>';
+  log(`${side === 'cpu' ? 'CPU: ' : ''}${esc(a.name)} usou ${typeTag(m.t)} ${esc(m.n)} e causou ${total} de dano${hits > 1 && r.e > 0 ? ` (${n} golpes)` : ''}.${anyCrit ? ' <strong>Golpe crítico!</strong>' : ''}${ohko && r.e > 0 ? ' <strong>Nocaute de um golpe!</strong>' : ''}${tag}`);
+  if (r.e === 0) say('Não teve efeito…'); else if (hits > 1) say(`Acertou ${n} vez${n > 1 ? 'es' : ''}!`); else if (r.e > 1) say('É super efetivo!'); else if (r.e < 1) say('Não é muito efetivo…'); else if (anyCrit) say('Golpe crítico!');
   await sleep(1000);
-  if (d.hp <= 0) { them.style.transform = ''; them.classList.add('faint'); log(`<span class="ko">${esc(d.name)} desmaiou!</span>`); say(`${d.name} desmaiou!`); drawTeams(); await sleep(1100); }
+  if (r.e === 0) return;
+  // fogo descongela
+  if (m.t === 'fire' && d.status === 'frz' && d.hp > 0) { d.status = null; await note(`${d.name} descongelou com o calor!`); }
+  if (info && !m.max) {
+    // dreno e recuo
+    if (info.drain > 0 && total > 0) await heal(a, total * info.drain / 100, 'sugou energia');
+    if (info.drain < 0 && total > 0 && a.hp > 0) await hurt(a, total * -info.drain / 100, 'levou dano de recuo!');
+    if (info.cat === 8 && info.heal > 0) await heal(a, a.max * info.heal / 100);
+    // efeitos extras (com chance)
+    if (d.hp > 0) {
+      const roll = c => !c || Math.random() * 100 < c;
+      if (info.cat === 4 && info.ail && roll(info.ailC)) {
+        const st = Golpe.AIL[info.ail];
+        if (st) await inflict(d, st, m, true);
+        else if (info.ail === 6) await confuse(d, true);
+        else if (info.ail === 8 && !d.trap) { d.trap = 4 + Math.floor(Math.random() * 2); await note(`${d.name} ficou preso!`); }
+      }
+      if (info.cat === 6 && info.stats.length && roll(info.statC)) await stats(d, info.stats);
+      if (info.flinch && first && Math.random() * 100 < info.flinch) d.flinch = true;
+    }
+    if (info.cat === 7 && info.stats.length && roll2(info.statC)) await stats(a, info.stats);
+    if (Golpe.RECHARGE.has(m.id) && a.hp > 0) a.recharge = true;
+  }
+  await faintCheck(d);
+  if (!m.max && Golpe.SELFKO.has(m.id) && a.hp > 0) { a.hp = 0; setHP(side, a); await faintCheck(a); }
+  await faintCheck(a);
+}
+const roll2 = c => !c || Math.random() * 100 < c;
+// fim do turno: queimadura, veneno, semente, preso
+async function endOfTurn(){
+  for (const [f, foeF] of [[B.ay, B.ac], [B.ac, B.ay]]) {
+    if (!f || f.hp <= 0) continue;
+    f.flinch = false;
+    if (f.status === 'brn') await hurt(f, f.max / 16, 'sofreu com a queimadura!');
+    else if (f.status === 'psn') await hurt(f, f.max / 8, 'sofreu com o veneno!');
+    else if (f.status === 'tox') { f.toxN = Math.min(15, (f.toxN || 0) + 1); await hurt(f, f.max * f.toxN / 16, 'sofreu com o veneno forte!'); }
+    if (f.hp > 0 && f.seed && foeF && foeF.hp > 0) { const amt = Math.max(1, Math.floor(f.max / 8)); await hurt(f, amt, 'teve os PS sugados pela semente!'); if (foeF.hp > 0) await heal(foeF, amt, 'recuperou PS com a semente'); }
+    if (f.hp > 0 && f.trap) { f.trap--; await hurt(f, f.max / 8, f.trap ? 'está preso e se machucou!' : 'se soltou, mas se machucou!'); }
+  }
 }
 function endMatch(won){
   resetGimmicks();

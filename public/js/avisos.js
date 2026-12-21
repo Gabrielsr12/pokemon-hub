@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '74', data: '2026-12-21', nome: 'Golpes como nos jogos', linhas: [
+    'Batalha com cartas renovada: paralisia, sono, veneno, queimadura, congelamento e confusão, cada um com as regras dos jogos.',
+    'Cavar, Voar e Mergulho somem no 1º turno e o adversário erra. Raio Solar e outros carregam antes de atacar; Hiper Raio precisa recarregar.',
+    'Golpes que sobem e baixam atributos, acertam várias vezes, sugam PS, dão recuo ou atacam primeiro. Cada botão explica o que o golpe faz.',
+  ] },
   { v: '73', data: '2026-12-21', nome: 'IVs nas batalhas', linhas: [
     'O Market agora também compra: na aba Vender, os itens da bolsa viram PokéMoedas (até 500 por dia).',
     'Batalhas com cartas com IVs: cada Pokémon tem 6 IVs, de 0 a 31, que deixam os atributos mais fortes ou mais fracos.',

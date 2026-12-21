@@ -92,7 +92,7 @@ const Tower = (() => {
       const mv = new Map((await teamMoves(Rank.me && Rank.me.id)).map(x => [x.id, x.moves]));
       B.tower.you = await Promise.all(B.tower.team.map(c => fighter(c.species, youLv(c.level), mv.get(c.id) || null, IV.ofCatch(c.id))));
     }
-    for (const f of B.tower.you) f.hp = f.max;
+    for (const f of B.tower.you) { f.hp = f.max; if (typeof Golpe !== 'undefined') Golpe.clearAll(f); }
     return B.tower.you;
   }
   function stageStart(){
