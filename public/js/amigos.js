@@ -50,6 +50,7 @@ const Duel = (() => {
     $('#dumy').innerHTML = '<div class="rnote">Carregando o seu time...</div>'; $('#dulist').innerHTML = '<div class="rnote">Carregando treinadores...</div>';
     await Promise.all([loadMine(), loadList(), loadLog()]);
     drawMine(); drawList(); drawLog();
+    if (D.wantBuild) { D.wantBuild = false; openBuild(); }
   }
   function drawMine(){
     const t = D.team, box = $('#dumy');
@@ -187,6 +188,6 @@ const Duel = (() => {
     Egg.step('battle').then(r => { const el = $('#begg'); if (el && r) el.innerHTML = Egg.line(r, 'Duelo terminado'); });
     say(title);
   }
-  return { show, end, stageStart, challenge, loadTeam: loadMine, get team(){ return D.team; } };
+  return { show, end, stageStart, challenge, loadTeam: loadMine, wantBuild(){ D.wantBuild = true; }, get team(){ return D.team; } };
 })();
 

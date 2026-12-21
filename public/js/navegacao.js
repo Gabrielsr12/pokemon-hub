@@ -1,8 +1,8 @@
 // ---------- game
 const G = { score:0, streak:0, answer:null, done:false };
-const VIEWS = { town:'#townview', dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview', egg:'#eggview', fuga:'#fugaview', luxo:'#luxoview', missions:'#missionview', trade:'#tradeview', pass:'#passview', fish:'#fishview', photo:'#fotoview', contest:'#contestview', raid:'#raidview', dig:'#digview', lasso:'#lcview', dungeon:'#mzview', orchard:'#pmview', bugs:'#isview', pinball:'#pbview', cafe:'#kfview', amie:'#kiview', daycare:'#dcview', event:'#evview' };
-const TITLES = { town:'MAPA DA CIDADE', dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKE MARKET', bag:'BAG', egg:'OVO DIARIO', fuga:'SAFARI FUJAO', luxo:'LOJA DE LUXO', missions:'MISSOES E CONQUISTAS', trade:'TROCAS', pass:'PASSE DE BATALHA', fish:'PESCA NO LAGO', photo:'FOTOGRAFO DO BOSQUE', contest:'CONCURSO POKEMON', raid:'REIDE DA SEMANA', dig:'ESCAVACAO', lasso:'LACO AMIGO', dungeon:'MASMORRA', orchard:'POMAR', bugs:'CONCURSO DE INSETOS', pinball:'PINBALL DA VILA', cafe:'CAFE DA VILA', amie:'CARINHO', daycare:'CRECHE POKEMON', event:'EVENTO DO MES' };
-const TRACK = { town:'town', hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc', egg:'pc', fuga:'fuga', luxo:'pc', missions:'pc', trade:'pc', pass:'pc', fish:'town', photo:'town', contest:'town', raid:'battle', dig:'town', lasso:'town', dungeon:'battle', orchard:'town', bugs:'town', pinball:'town', cafe:'town', amie:'town' };
+const VIEWS = { town:'#townview', dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview', egg:'#eggview', fuga:'#fugaview', luxo:'#luxoview', missions:'#missionview', trade:'#tradeview', pass:'#passview', fish:'#fishview', photo:'#fotoview', contest:'#contestview', raid:'#raidview', dig:'#digview', lasso:'#lcview', dungeon:'#mzview', orchard:'#pmview', bugs:'#isview', pinball:'#pbview', cafe:'#kfview', amie:'#kiview', daycare:'#dcview', event:'#evview', team:'#mtview' };
+const TITLES = { town:'MAPA DA CIDADE', dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKE MARKET', bag:'BAG', egg:'OVO DIARIO', fuga:'SAFARI FUJAO', luxo:'LOJA DE LUXO', missions:'MISSOES E CONQUISTAS', trade:'TROCAS', pass:'PASSE DE BATALHA', fish:'PESCA NO LAGO', photo:'FOTOGRAFO DO BOSQUE', contest:'CONCURSO POKEMON', raid:'REIDE DA SEMANA', dig:'ESCAVACAO', lasso:'LACO AMIGO', dungeon:'MASMORRA', orchard:'POMAR', bugs:'CONCURSO DE INSETOS', pinball:'PINBALL DA VILA', cafe:'CAFE DA VILA', amie:'CARINHO', daycare:'CRECHE POKEMON', event:'EVENTO DO MES', team:'MEU TIME' };
+const TRACK = { town:'town', hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc', egg:'pc', fuga:'fuga', luxo:'pc', missions:'pc', trade:'pc', pass:'pc', fish:'town', photo:'town', contest:'town', raid:'battle', dig:'town', lasso:'town', dungeon:'battle', orchard:'town', bugs:'town', pinball:'town', cafe:'town', amie:'town', team:'battle' };
 function setMode(m){
   if (m !== 'hub' && m !== 'ranking' && !Rank.me) { setMode('hub'); Rank.ask(() => setMode(m)); return; }
   const hub = m === 'hub';
@@ -46,6 +46,7 @@ function setMode(m){
   if (m === 'amie') Amie.enter(); else Amie.leave();
   if (m === 'daycare') Daycare.enter(); else Daycare.leave();
   if (m === 'event') MonthEvent.enter(); else MonthEvent.leave();
+  if (m === 'team') Team.enter();
   if (typeof Pop !== 'undefined') Pop.close(true);
 }
 

@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '76', data: '2026-12-21', nome: 'Meu Time em destaque', linhas: [
+    'Novo botão MEU TIME no menu, logo abaixo de JOGAR: o time da batalha entre amigos, que é o coração do jogo, com pontos e placar.',
+    'A tela Meu Time mostra os 5 Pokémon com IVs, golpes e força, o que dá para melhorar agora (evoluir, IVs, MTs) e os últimos duelos.',
+    'O perfil mostra o seu time no topo. E os avisos agora abrem a aba certa de Missões, Pedidos e Medalhas.',
+  ] },
   { v: '75', data: '2026-12-21', nome: 'IVs no PC e Doce Raro', linhas: [
     'PC com filtros: busca por nome, nota de IV (★★★, ★★, ★), algum IV 31, brilhantes, quem pode evoluir e quem está no time. Ordene pela soma dos IVs ou por um atributo.',
     'Duelo contra amigos: cada Pokémon luta com os IVs que aparecem no PC. Ao montar o time, veja os IVs de cada um e use "Sugerir os 5 mais fortes", que agora conta os IVs.',

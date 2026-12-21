@@ -9,6 +9,13 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v76 · 2026-12-21 · Meu Time em destaque
+
+- **Tela Meu Time** (`#time`, `js/meutime.js`, `css/meutime.css`, prefixo `mt-`), pedido do Gabriel: a batalha entre amigos é o jogo principal. Mostra pontos, placar atacando e defendendo, nota média de IVs e força do time; os 5 Pokémon com tipos, IVs, força e golpes (os ensinados por MT/MO em destaque), com Ver no PC, Golpes e Evoluir; a lista "Como deixar o time mais forte" (time incompleto, quem pode evoluir, IVs Comuns, MTs, moedas); e os últimos 5 duelos. Botões Desafiar amigos e Trocar Pokémon do time (abre a montagem direto).
+- **Menu principal:** botão MEU TIME logo abaixo de JOGAR, com os 5 Pokémon e os pontos. **Perfil:** seção Meu time de batalha no topo.
+- **Correção:** ao abrir Missões pelos avisos, às vezes aparecia a aba que estava aberta antes (as duas abas carregavam juntas e a antiga terminava por último). Agora o endereço escolhe a aba (`#missoes`, `#metas`, `#pedidos`, `#medalhas`) e só o último carregamento desenha.
+- Sem migração.
+
 ## v75 · 2026-12-21 · IVs no PC e Doce Raro
 
 - **Filtros do PC** (pedido do Gabriel). Busca por nome ou número, filtro por nota de IV (★★★ Incrível, ★★ ou mais, ★ ou mais, Comum), "com algum IV 31", brilhantes, quem pode evoluir, nível 100 e quem está no time contra amigos. Novas ordens: soma dos IVs e cada atributo (PS, Ataque, Defesa, At. Esp., Def. Esp., Velocidade). No modo IV, cada quadradinho mostra as estrelas ou o valor do atributo. Prefixo de CSS `pf-` (`css/pcfiltros.css`).

@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="css/ivs.css">
 <link rel="stylesheet" href="css/golpes.css">
 <link rel="stylesheet" href="css/pcfiltros.css">
+<link rel="stylesheet" href="css/meutime.css">
 <link rel="stylesheet" href="css/luxo.css">
 <link rel="stylesheet" href="css/bolsa.css">
 <link rel="stylesheet" href="css/batalha-celular.css">
@@ -122,6 +123,7 @@
   <div class="hb-main">
     <h1 class="hb-logo"><img src="assets/marca/logo.webp" width="800" height="533" alt="POKE HUB, Vila Aurora" decoding="async" fetchpriority="high"></h1>
     <button class="mitem hb-play sel" id="hbplay" data-go="mapa" type="button" aria-label="Jogar: ir para o mapa da Vila Aurora"><span class="hb-play-txt">JOGAR</span><small class="hb-play-sub" id="hbplaysub">Continuar aventura</small><span class="hb-play-arr" aria-hidden="true">&#9654;</span></button>
+    <button class="mitem hb-team" id="hbteam" data-go="time" type="button" aria-label="Meu time de batalha: cuidar do time e desafiar amigos"><span class="hb-team-l"><b>MEU TIME</b><small id="hbteamsub">Duelos contra amigos</small></span><span class="hb-team-row" id="hbteamrow" aria-hidden="true"></span><span class="hb-play-arr" aria-hidden="true">&#9654;</span></button>
     <p class="hb-hint" aria-hidden="true"><span class="hb-k">ENTER</span> para começar</p>
   </div>
   <nav class="hb-dock" aria-label="Menus do jogo">
@@ -985,6 +987,10 @@
   </div>
 </main>
 
+<main class="wrap" id="mtview" hidden>
+  <div class="mt" id="mtbody"></div>
+</main>
+
 <main class="wrap" id="pcview" hidden>
   <div class="pc">
     <div class="pc-main">
@@ -1042,6 +1048,7 @@
 <script src="js/ginasios.js"></script>
 <script src="js/liga.js"></script>
 <script src="js/amigos.js"></script>
+<script src="js/meutime.js"></script>
 <script src="js/torre.js"></script>
 <script src="js/ovo.js"></script>
 <script src="js/mundo.js"></script>

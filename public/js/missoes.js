@@ -31,16 +31,18 @@ const Missions = (() => {
 
   // ----- abas
   function tabs(){ document.querySelectorAll('#mstabs [data-t]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === M.tab)); }
+  // v76: cada pedido de aba ganha um número; só o último desenha (antes, ao abrir pelos avisos, a aba antiga
+  // carregava junto e às vezes terminava por último, mostrando a aba errada)
   async function show(t){
-    M.tab = t || M.tab; tabs();
+    M.tab = t || M.tab; tabs(); const seq = M.seq = (M.seq || 0) + 1, tab = M.tab, live = () => seq === M.seq;
     if (!online()) { body().innerHTML = '<div class="rnote">Missões, metas e conquistas precisam do servidor online (Supabase). Entre com o seu perfil na versão publicada.</div>'; return; }
     body().innerHTML = '<div class="rnote">Carregando...</div>';
     try {
-      if (M.tab === 'missoes') { await Promise.all([loadMissions(), loadEvent()]); drawMissions(); }
-      else if (M.tab === 'metas') { await loadGoals(); drawGoals(); }
-      else if (M.tab === 'pedidos') { await Requests.draw(body()); }
-      else { await loadAch(); drawAch(); }
-    } catch (e) { console.warn('missoes', e.message); body().innerHTML = `<div class="rnote">${errTxt(e, M.tab === 'missoes' ? '0020' : M.tab === 'pedidos' ? '0043' : '0023')}</div>`; }
+      if (tab === 'missoes') { await Promise.all([loadMissions(), loadEvent()]); if (live()) drawMissions(); }
+      else if (tab === 'metas') { await loadGoals(); if (live()) drawGoals(); }
+      else if (tab === 'pedidos') { await Requests.draw(body(), live); }
+      else { await loadAch(); if (live()) drawAch(); }
+    } catch (e) { console.warn('missoes', e.message); if (live()) body().innerHTML = `<div class="rnote">${errTxt(e, M.tab === 'missoes' ? '0020' : M.tab === 'pedidos' ? '0043' : '0023')}</div>`; }
     badge();
   }
 
@@ -159,6 +161,8 @@ const Missions = (() => {
     const t = e.target.closest('[data-title]'); if (t) { setTitle(t.dataset.title); return; }
     const go = e.target.closest('[data-go]'); if (go) { location.hash = go.dataset.go; }
   });
+  // aba pedida pelo endereço (#missoes, #pedidos, #medalhas, #metas): vale para a próxima entrada na tela
+  function setTab(t){ if (t) { M.tab = t; tabs(); } }
   function enter(){
     show(M.tab);
     clearInterval(M.clock);
@@ -167,5 +171,5 @@ const Missions = (() => {
   function leave(){ clearInterval(M.clock); }
   Rank.onProfile(() => { M.data = M.goals = M.ach = null; M.lastCheck = 0; M.ready = 0; badge(); setTimeout(() => check(true), 500); });
   if (Rank.me) setTimeout(() => check(true), 2500);
-  return { enter, leave, check, show, get event(){ return M.ev; }, loadEvent };
+  return { enter, leave, check, show, setTab, get event(){ return M.ev; }, loadEvent };
 })();

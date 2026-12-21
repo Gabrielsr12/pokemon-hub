@@ -303,6 +303,7 @@ const Rank = (() => {
     b.innerHTML = `<div class="pp-hero${myCos.card ? ' has-card' : ''}${isPhotoAv(me.avatar) ? ' has-body' : ''}" style="${Cosm.card(myCos.card)}"><span class="pp-av">${Cosm.av(avatarImg(me.avatar) || '', myCos.frame)}</span><div><small>TREINADOR</small><h2>${Cosm.name(me.nickname, myCos.name_color, myCos.ribbon)}</h2>${me.title ? `<span class="pp-title">${esc(me.title)}</span>` : ''}
         <button class="btn${needKey ? ' primary' : ''}" id="pedit">${needKey ? 'Criar chave de segurança' : 'Editar perfil'}</button></div>${isPhotoAv(me.avatar) ? avatarBody(me.avatar, 'pp-body', '') : ''}</div>
       <div class="pp-stats pp-top">${stat('<i class="coin" aria-hidden="true"></i><span class="coinval">...</span>', 'PokéMoedas')}<span id="pppvp">${stat('...', 'Pontos de batalha')}${stat('-', 'Posição')}${stat('-', 'Vitórias / derrotas')}</span></div>
+      ${online && me.secret && typeof Team !== 'undefined' ? sec('MEU TIME DE BATALHA <span>o jogo principal</span>', `<div id="ppteam">${Team.profileHtml()}</div>`) : ''}
       ${sec('FOTO DE PERFIL', `<div class="pp-fotos" id="ppfotos" role="radiogroup" aria-label="Foto de perfil">${PHOTO_AVATARS.map((t, i) => { const a = 3001 + i, on = a === me.avatar; return `<button type="button" class="pp-foto${on ? ' on' : ''}" data-av="${a}" role="radio" aria-checked="${on}" title="${esc(t)}">${avatarImg(a)}</button>`; }).join('')}</div><p class="pp-fhint" id="ppfmsg">Toque numa foto para trocar. Pokémon e treinadores ficam em Editar perfil.</p>`)}
       ${sec(`INSÍGNIAS <span>${safe(() => Gym.count)}/8</span>`, `<div class="pp-badges">${badges}</div>`)}
       ${sec('LIGA POKÉMON', `<div class="pp-row"><span class="pp-cup">${CUP_ICO}</span><span>${titles ? `Campeão ${titles} ${titles > 1 ? 'vezes' : 'vez'}` : 'Ainda sem título. Vença os 8 ginásios para entrar na Liga.'}</span><button class="btn" id="pphall">Hall da Fama</button></div>`)}
@@ -320,6 +321,9 @@ const Rank = (() => {
       if (!panel.hidden && panelView === 'me') drawProfile();
     });
     const pm = $('#ppmiss'); if (pm) pm.addEventListener('click', () => { closePanel(); location.hash = 'missoes'; });
+    const pt = $('#ppteam');
+    if (pt) { pt.addEventListener('click', e => { if (!e.target.closest('[data-pp-team]')) return; closePanel(); location.hash = 'time'; });
+      Duel.loadTeam().then(() => { const x = $('#ppteam'); if (x && !panel.hidden) x.innerHTML = Team.profileHtml(); }).catch(() => {}); }
     if (online && me.id) api(`pokehub_tower?select=best&profile_id=eq.${me.id}`).then(rows => { const t = $('#pptower'); if (t && rows && rows[0]) t.innerHTML = stat(rows[0].best, 'Torre (andares)'); }).catch(() => {});
     try { Market.paint(); } catch (e) {}
     const r = await myPvp(); const box = $('#pppvp'); if (!box || panel.hidden) return;
