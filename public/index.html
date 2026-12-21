@@ -58,6 +58,7 @@
 <link rel="stylesheet" href="css/pomar.css">
 <link rel="stylesheet" href="css/insetos.css">
 <link rel="stylesheet" href="css/pinball.css">
+<link rel="stylesheet" href="css/cafe.css">
 <link rel="stylesheet" href="css/evento.css">
 <link rel="stylesheet" href="css/config.css">
 <link rel="stylesheet" href="css/cena.css">
@@ -270,6 +271,14 @@
         <rect x="14" y="14" width="4" height="4" fill="#e8eef5"/><rect x="14" y="14" width="2" height="2" fill="#ffffff"/>
         <rect x="5" y="22" width="9" height="3" fill="#1a1a1a"/><rect x="6" y="23" width="7" height="1" fill="#ff7a3a"/><rect x="18" y="22" width="9" height="3" fill="#1a1a1a"/><rect x="19" y="23" width="7" height="1" fill="#ff7a3a"/>
       </svg></span><span class="hb-it-tx"><b>Pinball</b><small>Mesa da Vila</small></span></button>
+    <button class="mitem hb-it" data-go="cafe" type="button" aria-label="Café: prepare os pedidos dos clientes"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" fill="#1a1a1a"/><rect x="2" y="2" width="28" height="28" fill="#f0c9a0"/><rect x="2" y="22" width="28" height="8" fill="#8a5a34"/>
+        <rect x="12" y="4" width="2" height="4" fill="#ffffff"/><rect x="16" y="3" width="2" height="5" fill="#ffffff"/>
+        <rect x="7" y="9" width="16" height="2" fill="#1a1a1a"/><rect x="7" y="11" width="2" height="10" fill="#1a1a1a"/><rect x="21" y="11" width="2" height="10" fill="#1a1a1a"/><rect x="9" y="21" width="12" height="2" fill="#1a1a1a"/>
+        <rect x="9" y="11" width="12" height="10" fill="#ffffff"/><rect x="9" y="12" width="12" height="3" fill="#6b3a1e"/>
+        <rect x="23" y="12" width="4" height="2" fill="#1a1a1a"/><rect x="25" y="14" width="2" height="4" fill="#1a1a1a"/><rect x="23" y="18" width="4" height="2" fill="#1a1a1a"/>
+        <rect x="12" y="16" width="6" height="2" fill="#e23b3b"/>
+      </svg></span><span class="hb-it-tx"><b>Café</b><small>Sirva os pedidos</small></span></button>
     </nav>
   </div>
   <div class="hb-sheet" id="hbs-pokemon" role="dialog" aria-modal="false" aria-labelledby="hbs-pokemon-t" hidden>
@@ -786,6 +795,19 @@
   </div>
 </main>
 
+<main class="wrap" id="kfview" hidden>
+  <div class="kf">
+    <div class="kf-top gtop" data-tip-anchor>
+      <button class="gback" aria-label="Sair"><span aria-hidden="true">←</span> Sair</button>
+      <span class="kf-day" id="kfday">HOJE 0/3</span>
+      <span class="kf-bst" id="kfbest">Recorde <b>0</b> pedidos</span>
+    </div>
+    <div class="kf-body" id="kfbody"></div>
+    <div class="kf-msg" id="kfmsg" aria-live="polite"></div>
+    <p class="note">No <b>Café da Vila</b> você trabalha <b>90 segundos</b> atrás do balcão. Os Pokémon clientes sentam nas 3 mesas e mostram o pedido num balão: uma <b>base</b> (café, chá, chocolate ou leite), um <b>extra</b> (mel, gelo ou canela; nos primeiros 20 s ainda não pedem extra) e uma <b>cobertura</b> (chantili, Fruta Oran ou biscoito). Toque nos ingredientes para montar o copo e em <b>Servir</b>: ele vai para quem pediu exatamente aquilo. Copo errado vai para a pia. A barra embaixo de cada cliente é a <b>paciência</b>; se acabar, ele vai embora, e com 3 clientes indo embora o turno fecha. Cada pedido vale 6 PokéMoedas, +3 se o cliente ainda tinha mais da metade da paciência. Com 12 pedidos num turno, ganha 1 doce. São 3 turnos por dia.</p>
+  </div>
+</main>
+
 <main class="wrap" id="pbview" hidden>
   <div class="pb">
     <div class="pb-top gtop" data-tip-anchor>
@@ -1011,6 +1033,7 @@
 <script src="js/pomar.js"></script>
 <script src="js/insetos.js"></script>
 <script src="js/pinball.js"></script>
+<script src="js/cafe.js"></script>
 <script src="js/evento.js"></script>
 <script src="js/missoes.js"></script>
 <script src="js/pedidos.js"></script>
