@@ -9,6 +9,12 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v77 · 2026-12-21 · Abertura de batalha de rivais
+
+- **Vídeo de abertura antes das batalhas contra o rival Ravi** no Modo História (capítulo 1 e capítulo 2), pedido do Gabriel. Módulo `js/abertura.js` (`Abertura.play('rival')`, devolve uma Promise) e `css/abertura.css` (prefixo `abv-`). Pode ser reusado depois em outras cenas.
+- **Duas versões do vídeo** em `assets/aberturas/` (mp4 + webm + pôster): `rival-largo` (1280x720) para PC e tablet, com os personagens no centro sem esticar e o fundo da floresta desfocado nas laterais; `rival-alto` (720x1190) para celular. A marca "CapCut AI" foi cortada.
+- Botões Pular e Som; Esc, Enter ou Espaço pulam. Volume segue os Efeitos das Configurações; com "menos movimento" ligado o vídeo não toca. Depois do vídeo a batalha começa sem a entrada dos treinadores repetida.
+
 ## v76 · 2026-12-21 · Meu Time em destaque
 
 - **Tela Meu Time** (`#time`, `js/meutime.js`, `css/meutime.css`, prefixo `mt-`), pedido do Gabriel: a batalha entre amigos é o jogo principal. Mostra pontos, placar atacando e defendendo, nota média de IVs e força do time; os 5 Pokémon com tipos, IVs, força e golpes (os ensinados por MT/MO em destaque), com Ver no PC, Golpes e Evoluir; a lista "Como deixar o time mais forte" (time incompleto, quem pode evoluir, IVs Comuns, MTs, moedas); e os últimos 5 duelos. Botões Desafiar amigos e Trocar Pokémon do time (abre a montagem direto).

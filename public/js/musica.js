@@ -146,6 +146,7 @@ const Music = (() => {
   function set(o){ if ('vol' in o) { st.vol = o.vol; if (st.vol > 0 && st.muted && !('muted' in o)) st.muted = false; } if ('fx' in o) st.fx = o.fx; if ('muted' in o) st.muted = o.muted; apply(); }
   const get = () => ({ vol: st.vol, fx: st.fx, muted: st.muted });
   if (typeof Cfg !== 'undefined') Cfg.on(() => { if (st.muted || saver()) stop(); else play(st.want); draw(); });
-  return { play, blip, fx, set, get };
+  // v77: o vídeo de abertura de batalha pausa a música; a próxima tela volta a tocar a dela
+  return { play, blip, fx, set, get, stop(){ stop(); } };
 })();
 
