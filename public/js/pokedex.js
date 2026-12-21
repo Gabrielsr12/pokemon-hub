@@ -118,6 +118,7 @@ function route(){
   if (h === 'masmorra') { setMode('dungeon'); return; }
   if (h === 'pomar') { setMode('orchard'); return; }
   if (h === 'insetos') { setMode('bugs'); return; }
+  if (h === 'pinball') { setMode('pinball'); return; }
   if (h === 'creche') { setMode('daycare'); return; }
   if (h === 'evento') { setMode('event'); return; }
   const m = /^p(\d+)$/.exec(h);

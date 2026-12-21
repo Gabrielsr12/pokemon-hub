@@ -57,6 +57,7 @@
 <link rel="stylesheet" href="css/masmorra.css">
 <link rel="stylesheet" href="css/pomar.css">
 <link rel="stylesheet" href="css/insetos.css">
+<link rel="stylesheet" href="css/pinball.css">
 <link rel="stylesheet" href="css/evento.css">
 <link rel="stylesheet" href="css/config.css">
 <link rel="stylesheet" href="css/cena.css">
@@ -263,6 +264,12 @@
         <rect x="10" y="11" width="12" height="11" fill="#1a1a1a"/><rect x="11" y="12" width="10" height="9" fill="#e23b3b"/><rect x="15" y="12" width="2" height="9" fill="#1a1a1a"/>
         <rect x="12" y="14" width="2" height="2" fill="#1a1a1a"/><rect x="18" y="16" width="2" height="2" fill="#1a1a1a"/><rect x="12" y="18" width="2" height="2" fill="#1a1a1a"/><rect x="12" y="12" width="2" height="1" fill="#ff8a7a"/>
       </svg></span><span class="hb-it-tx"><b>Insetos</b><small>Concurso no Bosque</small></span></button>
+    <button class="mitem hb-it" data-go="pinball" type="button" aria-label="Pinball: capture Pokémon na mesa"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" fill="#1a1a1a"/><rect x="2" y="2" width="28" height="28" fill="#2a3a6a"/><rect x="4" y="4" width="24" height="24" fill="#5aaa4a"/>
+        <rect x="8" y="8" width="6" height="6" fill="#1a1a1a"/><rect x="9" y="9" width="4" height="4" fill="#ff5a5a"/><rect x="18" y="8" width="6" height="6" fill="#1a1a1a"/><rect x="19" y="9" width="4" height="4" fill="#3f9fff"/>
+        <rect x="14" y="14" width="4" height="4" fill="#e8eef5"/><rect x="14" y="14" width="2" height="2" fill="#ffffff"/>
+        <rect x="5" y="22" width="9" height="3" fill="#1a1a1a"/><rect x="6" y="23" width="7" height="1" fill="#ff7a3a"/><rect x="18" y="22" width="9" height="3" fill="#1a1a1a"/><rect x="19" y="23" width="7" height="1" fill="#ff7a3a"/>
+      </svg></span><span class="hb-it-tx"><b>Pinball</b><small>Mesa da Vila</small></span></button>
     </nav>
   </div>
   <div class="hb-sheet" id="hbs-pokemon" role="dialog" aria-modal="false" aria-labelledby="hbs-pokemon-t" hidden>
@@ -779,6 +786,19 @@
   </div>
 </main>
 
+<main class="wrap" id="pbview" hidden>
+  <div class="pb">
+    <div class="pb-top gtop" data-tip-anchor>
+      <button class="gback" aria-label="Sair"><span aria-hidden="true">←</span> Sair</button>
+      <span class="pb-day" id="pbday">HOJE 0/3</span>
+      <span class="pb-bst" id="pbbest">Recorde <b>0</b></span>
+    </div>
+    <div class="pb-body" id="pbbody"></div>
+    <div class="pb-msg" id="pbmsg" aria-live="polite"></div>
+    <p class="note">No <b>Pinball da Vila</b> você tem <b>3 bolas</b>. Toque na mesa (ou aperte espaço) para lançar. Mexa as palhetas tocando no <b>lado esquerdo ou direito</b> da mesa, ou com as setas (A e D também servem). Cada batida num <b>pára-choque</b> vale 100 pontos e acende uma luz verde; com 5 luzes, um Pokémon aparece no <b>Ninho</b> lá em cima. Acerte o Ninho <b>3 vezes</b> para capturar (+3.000 pontos). Cada partida tem até 3 Pokémon (nível 12 a 20; 1 em 100 é brilhante), que vão para o seu <b>PC</b>. Nos primeiros 4 segundos de cada bola, se ela cair, volta para você. Cada 400 pontos valem 1 PokéMoeda (até 100). São 3 partidas por dia.</p>
+  </div>
+</main>
+
 <main class="wrap" id="isview" hidden>
   <div class="is">
     <div class="is-top gtop" data-tip-anchor>
@@ -990,6 +1010,7 @@
 <script src="js/masmorra.js"></script>
 <script src="js/pomar.js"></script>
 <script src="js/insetos.js"></script>
+<script src="js/pinball.js"></script>
 <script src="js/evento.js"></script>
 <script src="js/missoes.js"></script>
 <script src="js/pedidos.js"></script>

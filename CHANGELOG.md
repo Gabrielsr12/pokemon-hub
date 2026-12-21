@@ -9,6 +9,12 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v69 · 2026-12-21 · Pinball da Vila
+
+- **Minijogo novo: Pinball da Vila** (`#pinball`, no painel Aventuras do menu). Mesa de pinball em canvas com 3 bolas, palhetas no toque (lado esquerdo ou direito da mesa) ou no teclado (setas, A e D; espaço lança).
+- Cada batida num pára-choque vale 100 pontos e acende uma luz; com 5 luzes, um Pokémon aparece no Ninho. 3 batidas no Ninho capturam ele (+3.000). Até 3 Pokémon por partida (nível 12 a 20, 1 em 100 brilhante), que vão para o PC. Bola salva nos primeiros 4 s de cada bola. Cada 400 pontos valem 1 PokéMoeda (até 100). São 3 partidas por dia.
+- Migração **0049** (`pokehub_pinball_state`, `pokehub_pinball_start`, `pokehub_pinball_end`; o servidor sorteia os Pokémon e limita os pontos a 400 por segundo de jogo e as capturas a 1 a cada 20 s). Para desfazer: `supabase/desfazer/0049_pinball_desfazer.sql` e voltar o merge.
+
 ## v68 · 2026-12-21 · Concurso de Insetos
 
 - **Minijogo novo: Concurso de Insetos** (`#insetos`, no painel Aventuras do menu). São 3 minutos no Bosque com 20 Bolas do Concurso. O mato que balança esconde um inseto: toque nele e arremesse quando o anel em volta estiver pequeno e verde (a mira aumenta a chance). Se ele sair da bola, dá para tentar de novo, mas às vezes ele voa para longe.
