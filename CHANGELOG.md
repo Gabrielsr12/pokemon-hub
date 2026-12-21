@@ -9,6 +9,15 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v74 · 2026-12-21 · Golpes como nos jogos
+
+- **Batalha com cartas mais completa** (pedido do Gabriel). Novo `js/golpes.js` com as regras e `data/golpes.json` com o efeito de cada golpe (tabelas da PokéAPI: estado e chance, vários golpes, dreno, recuo, cura, crítico, mudança de atributo, alvo). O motor em `js/batalha.js` foi refeito:
+- **Estados:** paralisia (25% de não agir e Velocidade pela metade), sono (1 a 3 turnos), veneno (1/8 por turno), veneno forte do Toxic (cresce a cada turno), queimadura (1/16 e Ataque físico pela metade), congelamento (20% de descongelar por turno; fogo descongela) e confusão (2 a 5 turnos, 1/3 de se machucar). Imunidades por tipo (Elétrico não paralisa, Fogo não queima, Gelo não congela, Veneno e Aço não envenenam, pó não pega em Planta).
+- **Golpes de 2 turnos:** Cavar, Voar, Mergulho, Quique e Força Fantasma somem do campo no 1º turno e o adversário erra (menos Terremoto em quem cavou, Trovão e Furacão em quem voou, Surfe em quem mergulhou, que acertam em dobro). Raio Solar, Ataque Celeste, Cabeçada de Crânio e outros carregam no 1º turno.
+- **Mais regras:** recarga depois de Hiper Raio e parecidos, prioridade (Ataque Rápido age primeiro), estágios de atributo de -6 a +6 (Dança das Espadas, Rosnar...), Precisão e Evasão, golpes de 2 a 5 acertos, dreno, recuo, cura, crítico alto, recuar (flinch), Proteger e Detectar, Descanso, dano fixo, nocaute de um golpe, Autodestruição, semente que suga e golpes que prendem.
+- A mão de cada Pokémon agora pode ter 1 golpe de estado (além de até 3 de dano). Os botões dos golpes explicam o efeito, o HUD mostra o estado (PAR, SONO, VEN, TOX, QUEI, GELO, CONF) e os atributos alterados, e a CPU escolhe golpes de estado quando valem a pena.
+- Sem migração. Para desfazer: voltar o merge.
+
 ## v73 · 2026-12-21 · IVs nas batalhas
 
 - **IVs nas batalhas com cartas** (`js/ivs.js`): cada Pokémon tem 6 IVs de 0 a 31 (PS, Ataque, Defesa, At. Esp., Def. Esp., Velocidade) que entram na conta dos atributos no lugar do 31 fixo de antes. Um 31 vale até +15 no atributo no nível 50.
