@@ -9,6 +9,12 @@ const Duel = (() => {
   const sprite = (sid, sh) => `<img src="${S.front[sid] || ''}" alt="${esc(nm(sid))}" title="${esc(nm(sid))}${sh ? ' (brilhante)' : ''}">`;
   const rec = (w, l) => `${w}V ${l}D`;
   const full = t => t && (t.catches || t.species || []).length === 5;
+  // v75: os IVs fixos de cada Pokémon do PC valem no duelo e pesam na sugestão do time.
+  // No nível 50, cada ponto de IV vale meio ponto no atributo: força = soma dos atributos base + IVs / 2.
+  const ivc = id => IV.ofCatch(id);
+  const power = c => tot(c.species) + IV.sum(ivc(c.id)) / 2;
+  const stars = id => { const g = IV.grade(ivc(id)); return `<i class="pf-iv ${g.c}" aria-hidden="true">${'★'.repeat(g.s) || '·'}</i>`; };
+  const teamIv = ids => { const n = ids.length ? Math.round(ids.reduce((a, id) => a + IV.sum(ivc(id)), 0) / ids.length) : 0; return { n, g: IV.grade([n, 0, 0, 0, 0, 0]) }; };
 
   // sem a migração 0017 as colunas de pontos não existem: tenta de novo sem elas
   const api2 = url => Rank.api(url).catch(() => Rank.api(url.replace(/,rating(_delta)?|,rated/g, '')));
@@ -47,9 +53,9 @@ const Duel = (() => {
   }
   function drawMine(){
     const t = D.team, box = $('#dumy');
-    const slots = full(t) ? t.species.map((s, i) => `<span class="du-slot${t.shiny[i] ? ' sh' : ''}">${sprite(s, t.shiny[i])}</span>`).join('')
+    const slots = full(t) ? t.species.map((s, i) => `<span class="du-slot${t.shiny[i] ? ' sh' : ''}">${sprite(s, t.shiny[i])}${t.catches && t.catches[i] ? stars(t.catches[i]) : ''}</span>`).join('')
       : Array.from({ length: 5 }, (_, i) => t && t.species[i] ? `<span class="du-slot">${sprite(t.species[i], t.shiny[i])}</span>` : '<span class="du-slot empty">?</span>').join('');
-    box.innerHTML = `<div class="du-card"><div class="du-who">${Rank.me ? avatarImg(Rank.me.avatar) : ''}<span><b>SEU TIME</b><small>${!t ? 'Nenhum time registrado ainda.' : full(t) ? `${pts(t.rating)} · Ataque ${rec(t.atk_wins, t.atk_losses)} · Defesa ${rec(t.def_wins, t.def_losses)}` : 'Time incompleto: um Pokémon foi solto do PC.'}</small></span></div>
+    box.innerHTML = `<div class="du-card"><div class="du-who">${Rank.me ? avatarImg(Rank.me.avatar) : ''}<span><b>SEU TIME</b><small>${!t ? 'Nenhum time registrado ainda.' : full(t) ? `${pts(t.rating)} · Ataque ${rec(t.atk_wins, t.atk_losses)} · Defesa ${rec(t.def_wins, t.def_losses)}` : 'Time incompleto: um Pokémon foi solto do PC.'}</small>${full(t) && t.catches ? (z => `<small class="pf-tiv">IVs do time: <b class="${z.g.c}">${z.g.n}</b> · média ${z.n} de 186</small>`)(teamIv(t.catches)) : ''}</span></div>
       <div class="du-slots">${slots}</div>
       <button class="btn${full(t) ? '' : ' primary'}" id="dubuildbtn">${t ? 'Trocar o time' : 'Montar time'}</button></div>`;
     $('#dubuildbtn').addEventListener('click', openBuild);
@@ -81,7 +87,7 @@ const Duel = (() => {
     const box = $('#dubuild'); box.hidden = false;
     if (!Safari.loaded) { box.innerHTML = '<div class="rnote">Abrindo o PC...</div>'; await Safari.load(); }
     const have = new Set(Safari.catches.map(c => c.id));
-    D.build = { sel: full(D.team) ? D.team.catches.filter(id => have.has(id)) : [], q: '' };
+    D.build = { sel: full(D.team) ? D.team.catches.filter(id => have.has(id)) : [], q: '', sort: 'new' };
     drawBuild();
     box.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   }
@@ -89,15 +95,22 @@ const Duel = (() => {
     const box = $('#dubuild'), b = D.build, all = Safari.catches;
     if (!all.length) { box.innerHTML = '<div class="rnote">Seu PC está vazio. Capture Pokémon na Captura ou choque o Ovo diário para montar um time.</div><div class="fbtns"><button class="btn" data-db="close">Fechar</button></div>'; return; }
     const q = b.q.trim().toLowerCase();
-    const list = all.filter(c => !q || nm(c.species).toLowerCase().includes(q) || (c.nickname || '').toLowerCase().includes(q)).slice(0, 300);
+    const list = all.filter(c => !q || nm(c.species).toLowerCase().includes(q) || (c.nickname || '').toLowerCase().includes(q));
+    if (b.sort === 'iv') list.sort((x, y) => IV.sum(ivc(y.id)) - IV.sum(ivc(x.id)) || y.id - x.id);
+    else if (b.sort === 'pow') list.sort((x, y) => power(y) - power(x) || y.id - x.id);
+    list.splice(300);
     const byId = new Map(all.map(c => [c.id, c]));
     box.innerHTML = `<div class="du-bhead"><b>MONTE SEU TIME (${b.sel.length}/5)</b>
         <div class="du-slots">${Array.from({ length: 5 }, (_, i) => { const c = byId.get(b.sel[i]); return c ? `<button class="du-slot" data-rm="${c.id}" aria-label="Tirar ${esc(Safari.label(c))}">${sprite(c.species, c.shiny)}</button>` : '<span class="du-slot empty">?</span>'; }).join('')}</div>
-        <div class="du-bact"><input type="search" id="dubq" placeholder="Filtrar o PC" value="${esc(b.q)}" aria-label="Filtrar Pokémon do PC"><button class="btn" data-db="auto">Sugerir os 5 mais fortes</button></div></div>
-      <div class="du-pc">${list.map(c => `<button class="du-mon${b.sel.includes(c.id) ? ' on' : ''}" data-c="${c.id}" aria-pressed="${b.sel.includes(c.id)}">${sprite(c.species, c.shiny)}<span>${esc(Safari.label(c))}</span>${c.shiny ? '<i class="du-sh">★</i>' : ''}</button>`).join('')}</div>
+        <div class="du-bact"><input type="search" id="dubq" placeholder="Filtrar o PC" value="${esc(b.q)}" aria-label="Filtrar Pokémon do PC">
+          <select id="dubsort" aria-label="Ordenar"><option value="new"${b.sort === 'new' ? ' selected' : ''}>Mais recentes</option><option value="iv"${b.sort === 'iv' ? ' selected' : ''}>Melhores IVs</option><option value="pow"${b.sort === 'pow' ? ' selected' : ''}>Mais fortes (espécie + IVs)</option></select>
+          <button class="btn" data-db="auto">Sugerir os 5 mais fortes</button></div>
+        ${b.sel.length ? (z => `<small class="pf-tiv">IVs do time: <b class="${z.g.c}">${z.g.n}</b> · média ${z.n} de 186. Os IVs de cada Pokémon do PC valem no duelo, nos dois lados.</small>`)(teamIv(b.sel)) : '<small class="pf-tiv">Os IVs de cada Pokémon do PC valem no duelo, nos dois lados. Toque num Pokémon para ver os IVs dele.</small>'}</div>
+      <div class="du-pc">${list.map(c => `<button class="du-mon${b.sel.includes(c.id) ? ' on' : ''}" data-c="${c.id}" aria-pressed="${b.sel.includes(c.id)}" title="${esc(Safari.label(c))} · IVs ${IV.grade(ivc(c.id)).n} (${IV.sum(ivc(c.id))} de 186)">${sprite(c.species, c.shiny)}<span>${esc(Safari.label(c))}</span><small class="pf-mon-iv ${IV.grade(ivc(c.id)).c}">IV ${IV.sum(ivc(c.id))}</small>${c.shiny ? '<i class="du-sh">★</i>' : ''}</button>`).join('')}</div>
       ${all.length > list.length && !q ? `<div class="rnote">Mostrando 300 de ${all.length}. Use o filtro para achar os outros.</div>` : ''}
       <div class="perr" id="duerr" role="alert"></div>
       <div class="fbtns"><button class="btn" data-db="close">Cancelar</button><button class="btn primary" data-db="save" ${b.sel.length === 5 ? '' : 'disabled'}>Registrar time</button></div>`;
+    $('#dubsort').addEventListener('change', e => { b.sort = e.target.value; Music.blip(660, .04); drawBuild(); });
     const qi = $('#dubq'); qi.addEventListener('input', () => { b.q = qi.value; const pos = qi.selectionStart; drawBuild(); const n = $('#dubq'); n.focus(); n.setSelectionRange(pos, pos); });
   }
   $('#dubuild').addEventListener('click', async e => {
@@ -109,8 +122,9 @@ const Duel = (() => {
     if (a.dataset.db === 'close') { $('#dubuild').hidden = true; D.build = null; return; }
     if (a.dataset.db === 'auto') {
       const best = new Map();
-      for (const c of Safari.catches) { const cur = best.get(c.species); if (!cur || (c.shiny && !cur.shiny)) best.set(c.species, c); }
-      b.sel = [...best.values()].sort((x, y) => tot(y.species) - tot(x.species)).slice(0, 5).map(c => c.id);
+      // o melhor de cada espécie (força com IVs), depois os 5 mais fortes
+      for (const c of Safari.catches) { const cur = best.get(c.species); if (!cur || power(c) > power(cur)) best.set(c.species, c); }
+      b.sel = [...best.values()].sort((x, y) => power(y) - power(x)).slice(0, 5).map(c => c.id);
       if (b.sel.length < 5) for (const c of Safari.catches) { if (b.sel.length >= 5) break; if (!b.sel.includes(c.id)) b.sel.push(c.id); }
       Music.blip(990, .05); drawBuild(); return;
     }
@@ -140,7 +154,11 @@ const Duel = (() => {
     }
     D.loading = false;
     B.gym = null; B.league = null; B.tower = null; B.vil = null;
-    B.duel = { id: r.duel_id, opp, nickname: r.nickname, avatar: r.avatar, my: r.my_team, their: r.their_team };
+    // v75: os IVs de cada lado vêm do número do Pokémon no PC (iguais aos que o dono vê no PC dele)
+    const catchesOf = async pid => { try { const t = one(await api2(`pokehub_teams?select=catches,species&profile_id=eq.${pid}`)); return t && t.catches ? t : null; } catch (e) { return null; } };
+    const [mt, tt] = await Promise.all([catchesOf(Rank.me.id), catchesOf(opp)]);
+    const align = (t, sp) => t && t.species && sp && t.species.length === sp.length && t.species.every((x, i) => x === sp[i]) ? t.catches : null;
+    B.duel = { id: r.duel_id, opp, nickname: r.nickname, avatar: r.avatar, my: r.my_team, their: r.their_team, myC: align(mt, r.my_team), theirC: align(tt, r.their_team) };
     Gym.mode = 'duel'; Gym.tabs(); Gym.showBt(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
     newMatch();
   }

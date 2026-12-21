@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="css/vender.css">
 <link rel="stylesheet" href="css/ivs.css">
 <link rel="stylesheet" href="css/golpes.css">
+<link rel="stylesheet" href="css/pcfiltros.css">
 <link rel="stylesheet" href="css/luxo.css">
 <link rel="stylesheet" href="css/bolsa.css">
 <link rel="stylesheet" href="css/batalha-celular.css">
@@ -657,6 +658,7 @@
     <a class="lx-banner" href="#loja"><span class="lx-crown" aria-hidden="true"></span><b>LOJA DE LUXO</b><span>Skins de Pokémon, molduras, cor do nome, troca de nome e Passe Premium. Tudo com Diamantes.</span><em class="gemv"><i class="gem" aria-hidden="true"></i><span class="gemval">0</span></em><i aria-hidden="true">→</i></a>
     <div class="mk-store"><div class="mk-awning"></div><div class="mk-sign">POKE MARKET</div><div class="mk-shelf" id="mkshelf"></div></div>
     <div class="mk-store"><div class="mk-awning green"></div><div class="mk-sign">ITENS DE BATALHA</div><div class="mk-shelf items" id="mkitems"></div></div>
+    <div class="mk-store"><div class="mk-awning green"></div><div class="mk-sign">DOCE RARO</div><div class="mk-shelf" id="mkrare"></div></div>
     <div class="mk-store"><div class="mk-awning purple"></div><div class="mk-sign">PEDRAS DE EVOLUÇÃO</div><div class="mk-shelf" id="mkstones"></div></div>
     <div class="mk-store"><div class="mk-awning blue"></div><div class="mk-sign">MTs E MOs</div><div id="mktms"></div></div>
     <div class="mk-store"><div class="mk-awning blue"></div><div class="mk-sign">VARAS DE PESCA</div><div class="mk-shelf" id="mkrods"></div></div>
@@ -989,7 +991,12 @@
       <div class="pc-head"><button class="icon" id="pcprev" aria-label="Caixa anterior">◀</button><div class="pc-box" id="pcbox">CAIXA 1</div><button class="icon" id="pcnext" aria-label="Próxima caixa">▶</button></div>
       <div class="pc-grid" id="pcgrid" role="listbox" aria-label="Pokémon da caixa"></div>
       <div class="pc-tools"><span id="pccount">0 POKEMON</span>
-        <select id="pcsort" aria-label="Ordenar o PC"><option value="new">Mais recentes</option><option value="dex">Nº da Pokédex</option><option value="name">Nome</option><option value="fr">Amizade</option><option value="lv">Nível</option></select></div>
+        <select id="pcsort" aria-label="Ordenar o PC"><option value="new">Mais recentes</option><option value="dex">Nº da Pokédex</option><option value="name">Nome</option><option value="fr">Amizade</option><option value="lv">Nível</option>
+          <optgroup label="IVs"><option value="iv">IVs (soma)</option><option value="iv0">IV de PS</option><option value="iv1">IV de Ataque</option><option value="iv2">IV de Defesa</option><option value="iv3">IV de At. Esp.</option><option value="iv4">IV de Def. Esp.</option><option value="iv5">IV de Velocidade</option></optgroup></select></div>
+      <div class="pc-tools pf-bar"><input type="search" id="pcq" placeholder="Buscar no PC" aria-label="Buscar no PC" autocomplete="off">
+        <select id="pcfilt" aria-label="Filtrar o PC"><option value="all">Todos</option>
+          <optgroup label="IVs"><option value="iv3">IV ★★★ Incrível</option><option value="iv2">IV ★★ ou mais</option><option value="iv1">IV ★ ou mais</option><option value="iv0">IV Comum</option><option value="perf">Com algum IV 31</option></optgroup>
+          <optgroup label="Outros"><option value="shiny">Brilhantes</option><option value="evo">Podem evoluir</option><option value="lv100">Nível 100</option><option value="team">No time contra amigos</option></optgroup></select></div>
     </div>
     <aside class="pc-side" id="pcside" aria-live="polite"></aside>
   </div>

@@ -9,6 +9,12 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v75 · 2026-12-21 · IVs no PC e Doce Raro
+
+- **Filtros do PC** (pedido do Gabriel). Busca por nome ou número, filtro por nota de IV (★★★ Incrível, ★★ ou mais, ★ ou mais, Comum), "com algum IV 31", brilhantes, quem pode evoluir, nível 100 e quem está no time contra amigos. Novas ordens: soma dos IVs e cada atributo (PS, Ataque, Defesa, At. Esp., Def. Esp., Velocidade). No modo IV, cada quadradinho mostra as estrelas ou o valor do atributo. Prefixo de CSS `pf-` (`css/pcfiltros.css`).
+- **IVs no duelo contra amigos.** Cada Pokémon do time luta com os IVs fixos do PC dele (os mesmos da Torre), nos dois lados. Antes, o duelo usava uma semente por jogador e espécie. Montar o time mostra os IVs de cada um, ordena por "Melhores IVs" ou "Mais fortes (espécie + IVs)", e "Sugerir os 5 mais fortes" agora soma os IVs. O cartão do time mostra a nota média.
+- **Doce Raro no Market** (migração 0053): 200 PokéMoedas, compra de 1 ou de 5, até 99 na bolsa. No PC, botão Doce Raro: usa 1, 5 ou 10 e sobe o nível na hora (até 100). Não se vende de volta. Desfazer: `supabase/desfazer/0053_doce_raro_desfazer.sql` (devolve em moedas os doces que sobrarem).
+
 ## v74 · 2026-12-21 · Golpes como nos jogos
 
 - **Batalha com cartas mais completa** (pedido do Gabriel). Novo `js/golpes.js` com as regras e `data/golpes.json` com o efeito de cada golpe (tabelas da PokéAPI: estado e chance, vários golpes, dreno, recuo, cura, crítico, mudança de atributo, alvo). O motor em `js/batalha.js` foi refeito:

@@ -1,0 +1,22 @@
+/* v75: filtros do PC por IVs, Doce Raro e IVs no time contra amigos (prefixo pf-) */
+.pf-bar{margin-top:6px}
+.pf-bar input{flex:1 1 160px;min-width:0;font:600 16px/1.2 var(--f-body);padding:8px 10px;border:3px solid #1a1a1a;background:#fff;color:#1a1a1a}
+.pf-bar select{font-size:16px;flex:1 1 150px;min-width:0}
+.pf-iv{position:absolute;left:2px;top:2px;padding:1px 4px 0;border-radius:3px;font:900 12px/1.3 var(--f-body);background:#4a5470;color:#fff;pointer-events:none;font-style:normal;letter-spacing:-1px}
+.pf-iv.g1{background:#3f7fe0}.pf-iv.g2{background:#9b55d6}.pf-iv.g3{background:#ffd34d;color:#1a1a1a}
+.pf-iv.max{outline:2px solid #ffd34d}
+.pf-none{grid-column:1/-1;grid-row:1;align-self:center;justify-self:center;z-index:1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;padding:10px 12px;background:var(--panel,#1d2547);border:3px solid #000;color:#fff;font:700 15px/1.3 var(--f-body);text-align:center}
+.pc-grid{position:relative}
+.pf-rc{display:flex;gap:10px;align-items:center;padding:8px 10px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.15);border-radius:8px}
+.pf-rc-ico img{width:40px;height:40px;image-rendering:pixelated}
+.pf-rc b{display:block;color:#fff;font:900 16px/1.2 var(--f-body)}
+.pf-rc small{display:block;color:var(--muted,#b9c2dd);font:600 14px/1.3 var(--f-body)}
+.btn.pf-rc-on{box-shadow:inset 0 0 0 2px #ff8fc8}
+.btn small{font-size:12px;opacity:.85}
+/* duelo contra amigos */
+.du-slot .pf-iv{left:50%;top:auto;bottom:-8px;transform:translateX(-50%);white-space:nowrap}
+.pf-tiv{display:block;font:600 14px/1.35 var(--f-body);color:inherit;opacity:.9}
+.pf-tiv b.g1{color:#3f7fe0}.pf-tiv b.g2{color:#9b55d6}.pf-tiv b.g3{color:#c99400}
+.pf-mon-iv{font:800 12px/1.2 var(--f-body);padding:0 4px;border-radius:3px;background:#4a5470;color:#fff}
+.pf-mon-iv.g1{background:#3f7fe0}.pf-mon-iv.g2{background:#9b55d6}.pf-mon-iv.g3{background:#ffd34d;color:#1a1a1a}
+#dubsort{font:600 15px/1.2 var(--f-body);padding:8px;border:3px solid #1a1a1a;background:#fff;color:#1a1a1a}

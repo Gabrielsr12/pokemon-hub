@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '75', data: '2026-12-21', nome: 'IVs no PC e Doce Raro', linhas: [
+    'PC com filtros: busca por nome, nota de IV (★★★, ★★, ★), algum IV 31, brilhantes, quem pode evoluir e quem está no time. Ordene pela soma dos IVs ou por um atributo.',
+    'Duelo contra amigos: cada Pokémon luta com os IVs que aparecem no PC. Ao montar o time, veja os IVs de cada um e use "Sugerir os 5 mais fortes", que agora conta os IVs.',
+    'Doce Raro no Market (200 PokéMoedas): no PC, cada um sobe 1 nível na hora. Use até 10 de uma vez.',
+  ] },
   { v: '74', data: '2026-12-21', nome: 'Golpes como nos jogos', linhas: [
     'Batalha com cartas renovada: paralisia, sono, veneno, queimadura, congelamento e confusão, cada um com as regras dos jogos.',
     'Cavar, Voar e Mergulho somem no 1º turno e o adversário erra. Raio Solar e outros carregam antes de atacar; Hiper Raio precisa recarregar.',

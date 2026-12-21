@@ -1,9 +1,20 @@
 const PC = (() => {
-  const P = { box: 0, sel: null, sort: 'new', booted: false, armed: 0 };
+  const P = { box: 0, sel: null, sort: 'new', filt: 'all', q: '', booted: false, armed: 0 };
   const PER = 30;
   const side = $('#pcside');
+  // v75: filtros do PC (busca, IVs, brilhantes, evolução) e ordem por IVs
+  const ivOf = c => IV.ofCatch(c.id);
+  const FILT = {
+    all: () => true,
+    iv3: c => IV.grade(ivOf(c)).s >= 3, iv2: c => IV.grade(ivOf(c)).s >= 2, iv1: c => IV.grade(ivOf(c)).s >= 1, iv0: c => IV.grade(ivOf(c)).s === 0,
+    perf: c => ivOf(c).includes(31), shiny: c => !!c.shiny, evo: c => Evo.ready(c), lv100: c => (c.level || 0) >= 100, team: c => inTeam(c.id) };
+  const inTeam = id => { try { const t = Duel.team; return !!(t && t.catches && t.catches.includes(id)); } catch (e) { return false; } };
+  const ivMode = () => /^iv/.test(P.sort) || /^(iv|perf)/.test(P.filt);
   function sorted(){
-    const l = Safari.catches.slice();
+    const q = P.q.trim().toLowerCase(), f = FILT[P.filt] || FILT.all;
+    const l = Safari.catches.filter(c => f(c) && (!q || Safari.label(c).toLowerCase().includes(q) || Safari.nameOf(c.species).toLowerCase().includes(q) || String(c.species) === q));
+    if (P.sort === 'iv') l.sort((a, b) => IV.sum(ivOf(b)) - IV.sum(ivOf(a)) || b.id - a.id);
+    else if (/^iv\d$/.test(P.sort)) { const k = +P.sort[2]; l.sort((a, b) => ivOf(b)[k] - ivOf(a)[k] || IV.sum(ivOf(b)) - IV.sum(ivOf(a)) || b.id - a.id); }
     if (P.sort === 'dex') l.sort((a, b) => a.species - b.species || a.id - b.id);
     else if (P.sort === 'name') l.sort((a, b) => Safari.label(a).localeCompare(Safari.label(b)));
     else if (P.sort === 'fr') l.sort((a, b) => b.friendship - a.friendship || b.id - a.id);
@@ -15,11 +26,19 @@ const PC = (() => {
     const l = sorted(), boxes = Math.max(1, Math.ceil(l.length / PER));
     P.box = Math.min(P.box, boxes - 1);
     $('#pcbox').textContent = `CAIXA ${P.box + 1} / ${boxes}`;
-    $('#pccount').textContent = `${l.length} POKEMON · ${Safari.count} ESPECIES`;
+    const all = Safari.catches.length, filtered = l.length !== all;
+    $('#pccount').textContent = filtered ? `${l.length} DE ${all} POKEMON` : `${l.length} POKEMON · ${Safari.count} ESPECIES`;
+    const iv = ivMode(), ivk = /^iv\d$/.test(P.sort) ? +P.sort[2] : -1;
     const page = l.slice(P.box * PER, P.box * PER + PER);
     $('#pcgrid').innerHTML = Array.from({ length: PER }, (_, k) => { const c = page[k];
-      return c ? `<button class="pc-slot" role="option" data-c="${c.id}" aria-selected="${c.id === P.sel}" aria-label="${esc(Safari.label(c))}" title="${esc(Safari.label(c))}"><img src="${sprite(c)}" alt=""${c.form ? ' class="lximg"' : ''}>${c.shiny ? '<span class="shiny"><i class="star">★</i></span>' : ''}${c.form ? '<span class="lxtag" aria-hidden="true">♛</span>' : ''}${c.level != null ? `<span class="lvtag" aria-hidden="true">${c.level}</span>` : ''}${Evo.ready(c) ? '<span class="evotag" title="Pode evoluir">EVO</span>' : ''}</button>`
+      return c ? `<button class="pc-slot" role="option" data-c="${c.id}" aria-selected="${c.id === P.sel}" aria-label="${esc(Safari.label(c))}" title="${esc(Safari.label(c))}"><img src="${sprite(c)}" alt=""${c.form ? ' class="lximg"' : ''}>${c.shiny ? '<span class="shiny"><i class="star">★</i></span>' : ''}${c.form ? '<span class="lxtag" aria-hidden="true">♛</span>' : ''}${c.level != null ? `<span class="lvtag" aria-hidden="true">${c.level}</span>` : ''}${Evo.ready(c) ? '<span class="evotag" title="Pode evoluir">EVO</span>' : ''}${iv ? ivTag(c, ivk) : ''}</button>`
                : '<div class="pc-slot empty" aria-hidden="true"></div>'; }).join('');
+    if (!l.length) $('#pcgrid').insertAdjacentHTML('afterbegin', `<p class="pf-none">Nenhum Pokémon com esse filtro. <button class="btn" type="button" id="pfclear">Limpar filtros</button></p>`);
+  }
+  // etiqueta de IV no quadradinho: estrelas da nota, ou o valor do atributo escolhido na ordem
+  function ivTag(c, k){
+    const v = ivOf(c), g = IV.grade(v);
+    return k >= 0 ? `<span class="pf-iv ${g.c}${v[k] === 31 ? ' max' : ''}" aria-hidden="true">${v[k]}</span>` : `<span class="pf-iv ${g.c}" aria-hidden="true">${'★'.repeat(g.s) || '·'}</span>`;
   }
   function hearts(f){ const n = Math.round(f / 51); return `<div class="hearts" aria-label="Amizade ${f} de 255">${Array.from({ length: 5 }, (_, k) => `<span class="${k < n ? '' : 'off'}">♥</span>`).join('')}<small>${f}/255</small></div>`; }
   function say(t){ const m = $('#pcmsg'); if (m) m.textContent = t; }
@@ -46,6 +65,7 @@ const PC = (() => {
         <button class="btn" data-a="rename">Apelido</button>
         <button class="btn${Evo.ready(c) ? ' primary evo-ready' : ''}" data-a="evolve">Evoluir</button>
         <button class="btn" data-a="moves">Golpes</button>
+        <button class="btn${EvoItems.count(EvoItems.RARE) ? ' pf-rc-on' : ''}" data-a="rare" title="Sobe 1 nível na hora">Doce Raro${EvoItems.count(EvoItems.RARE) ? ` <small>x${EvoItems.count(EvoItems.RARE)}</small>` : ''}</button>
         <button class="btn" data-a="trade">Trocar</button>
         <button class="btn" data-a="partner">Parceiro</button>
         <button class="btn" data-a="dex">Pokédex</button>
@@ -122,6 +142,17 @@ const PC = (() => {
         catch (err) { say(Evo.why(err)); Music.fx('nope'); setTimeout(() => draw(Evo.why(err)), 1400); return; }
         await evoAnim(from, c);
         draw(`Que incrível! ${n} evoluiu para ${toName}!`);
+      } else if (a === 'rare'){
+        await rarePanel(c);
+      } else if (a === 'rareuse'){
+        side.querySelectorAll('#pcact button').forEach(x => x.disabled = true);
+        const before = c.level;
+        try {
+          const res = await Rank.rpc('pokehub_rare_candy', { p_profile: Rank.me.id, p_secret: Rank.me.secret, p_catch: c.id, p_qty: +b.dataset.n }), r = Array.isArray(res) ? res[0] : res;
+          EvoItems.set(r); Safari.patchCatch(c.id, { level: r.level, xp: r.xp });
+          Music.fx('item'); lvAnim();
+          await rarePanel(c, `${n} subiu do nível ${before} para o ${r.level}!${Evo.ready(c) ? ' Ele já pode evoluir: toque em Evoluir.' : ''}`);
+        } catch (err) { Music.fx('nope'); await rarePanel(c, rareWhy(err)); }
       } else if (a === 'moves'){
         await Golpes.panel(c, $('#pcact'), say);
       } else if (a === 'tmpick'){
@@ -150,14 +181,41 @@ const PC = (() => {
     const l = sorted(); let i = l.findIndex(c => c.id === P.sel); i = Math.max(0, Math.min(l.length - 1, (i < 0 ? 0 : i + k)));
     P.sel = l[i].id; P.box = Math.floor(i / PER); draw(); const el = $(`#pcgrid [data-c="${P.sel}"]`); if (el) el.focus();
   });
-  $('#pcprev').addEventListener('click', () => { const n = Math.max(1, Math.ceil(Safari.catches.length / PER)); P.box = (P.box - 1 + n) % n; Music.blip(660); drawGrid(); });
-  $('#pcnext').addEventListener('click', () => { const n = Math.max(1, Math.ceil(Safari.catches.length / PER)); P.box = (P.box + 1) % n; Music.blip(660); drawGrid(); });
+  $('#pcprev').addEventListener('click', () => { const n = Math.max(1, Math.ceil(sorted().length / PER)); P.box = (P.box - 1 + n) % n; Music.blip(660); drawGrid(); });
+  $('#pcnext').addEventListener('click', () => { const n = Math.max(1, Math.ceil(sorted().length / PER)); P.box = (P.box + 1) % n; Music.blip(660); drawGrid(); });
   $('#pcsort').addEventListener('change', e => { P.sort = e.target.value; P.box = 0; drawGrid(); });
+  $('#pcfilt').addEventListener('change', async e => { P.filt = e.target.value; P.box = 0; Music.blip(660, .04); if (P.filt === 'team' && !Duel.team) { try { await Duel.loadTeam(); } catch (err) {} } drawGrid(); });
+  let qt = 0;
+  $('#pcq').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { P.q = e.target.value; P.box = 0; drawGrid(); }, 150); });
+  $('#pcgrid').addEventListener('click', e => { if (!e.target.closest('#pfclear')) return; P.q = ''; P.filt = 'all'; $('#pcq').value = ''; $('#pcfilt').value = 'all'; P.box = 0; Music.blip(660, .04); drawGrid(); });
+  // ----- v75: Doce Raro
+  async function rarePanel(c, text){
+    const n = Safari.label(c), box = $('#pcact');
+    if (!(Rank.online && Rank.me && Rank.me.secret)) { say('O Doce Raro precisa do servidor online.'); return; }
+    box.innerHTML = '<p class="pc-msg" style="grid-column:1/-1">Abrindo a bolsa...</p>';
+    try { await Promise.all([EvoItems.catalog(), EvoItems.load()]); } catch (e) {}
+    const have = EvoItems.count(EvoItems.RARE), L = c.level || 5, room = Math.max(0, 100 - L);
+    const top = Math.min(have, room, 10), opts = [...new Set([1, 5, 10, top])].filter(k => k <= top).sort((x, y) => x - y);
+    box.innerHTML = `<div class="pf-rc" style="grid-column:1/-1"><span class="pf-rc-ico" aria-hidden="true">${EvoItems.icon(EvoItems.RARE)}</span>
+        <div><b>Doce Raro</b><small>Você tem ${have}. ${n} está no nível ${L}${L >= 100 ? ' (máximo)' : ''}.</small></div></div>
+      ${have && room ? opts.map(k => `<button class="btn primary" data-a="rareuse" data-n="${k}">Usar ${k} (nível ${Math.min(100, L + k)})</button>`).join('') : `<p class="gl-none" style="grid-column:1/-1">${room ? 'Você não tem Doce Raro. Compre no <a href="#market">Market</a>.' : `${esc(n)} já está no nível 100.`}</p>`}
+      <button class="btn" data-a="cancel" style="grid-column:1/-1">Voltar</button>`;
+    say(text || `Cada Doce Raro sobe 1 nível de ${n} na hora.`);
+  }
+  function rareWhy(e){
+    const m = String(e && e.message || '');
+    return /nivel maximo/.test(m) ? 'Ele já está no nível 100.' : /sem item/.test(m) ? 'Você não tem mais Doce Raro.' : /nao encontrado/.test(m) ? 'Esse Pokémon não está mais no seu PC.' : /function|404/.test(m) ? 'O servidor ainda não tem o Doce Raro (falta a migração 0053).' : 'Não foi possível agora. Tente de novo.';
+  }
+  function lvAnim(){
+    const img = $('#pcimg'); if (!img || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    img.animate([{ transform: 'translateY(0)', filter: 'none' }, { transform: 'translateY(-10%)', filter: 'brightness(1.8)' }, { transform: 'translateY(0)', filter: 'none' }], { duration: 520, iterations: 2 });
+  }
   async function enter(){
     if (!Safari.loaded) await Safari.load();
     if (!Partner._p.loaded) await Partner.load();
     if (Safari.catches.some(c => c.shiny)) { try { await getShiny(); } catch (e) {} }
     if (!P.booted){ P.booted = true; Music.fx('pc'); }
+    if (Rank.online && Rank.me && Rank.me.secret) EvoItems.load().then(() => { if (!$('#pcview').hidden && P.sel != null && !$('#pcact .gl, #pcact .pf-rc, #pcact .pc-rename')) drawSide(); }).catch(() => {});
     Evo.load().then(() => { if (!$('#pcview').hidden) drawGrid(); }).catch(() => {});
     if (P.sel == null && Safari.catches[0]) P.sel = Safari.catches[0].id;
     const l = sorted(), i = l.findIndex(c => c.id === P.sel); if (i >= 0) P.box = Math.floor(i / PER);
