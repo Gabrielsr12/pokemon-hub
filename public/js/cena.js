@@ -30,7 +30,7 @@ const Cena = (() => {
     if (st.kind === 'trainer') { const src = (window.TRAINER_PNG || {})[st.trainer] || `https://play.pokemonshowdown.com/sprites/trainers/${st.trainer}.png`; return `<img class="cn-tr" src="${src}" alt="" draggable="false">`; }
     if (st.kind === 'npc') return `<span class="cn-npc" style="--n:${+st.npc || 0};--r:${+st.row || 0}"></span>`;
     const a = typeof Rank !== 'undefined' && Rank.me ? Rank.me.avatar : 0;
-    // v64: personagens 32x32 (assets/personagens). "char": número 1-11 (NPC 01 a 10 e 11 = Comandante), "rival" ou "prof"; "row": 0 frente, 1 esquerda, 2 direita, 3 costas
+    // v64: personagens 32x32 (assets/personagens). "char": número 1-12 (NPC 01 a 10, 11 = Comandante, 12 = Imperatriz Astra, v78), "rival" ou "prof"; "row": 0 frente, 1 esquerda, 2 direita, 3 costas
     if (st.kind === 'char') return charHtml(st.char === 'rival' ? rivalChar() : st.char === 'prof' ? 7 : (+st.char || 1) - 1, +st.row || 0);
     if (st.kind === 'player' && typeof isPhotoAv === 'function' && isPhotoAv(a)) return charHtml(a - 3001, st.row != null ? +st.row : 2);
     // foto de perfil ou treinador: usa o próprio; avatar de Pokémon: o jogador aparece como um treinador do Tuxemon
@@ -38,7 +38,8 @@ const Cena = (() => {
     return h || `<span class="cn-npc" style="--n:0;--r:2"></span>`;
   }
   // um personagem 32x32 em escala inteira (4x no PC, 3x no celular; ver .cn-ch em css/cena.css). De frente usa o retrato parado (frente32.png).
-  const charHtml = (k, r) => `<span class="cn-ch${r ? '' : ' fr'}" style="--k:${k};--r:${r}"></span>`;
+  // v78: a Imperatriz (índice 11) tem folha própria, imperatriz32.png, com o retrato de frente na linha 4.
+  const charHtml = (k, r) => k === 11 ? `<span class="cn-ch imp" style="--k:0;--r:${r || 4}"></span>` : `<span class="cn-ch${r ? '' : ' fr'}" style="--k:${k};--r:${r}"></span>`;
   function build(){
     const el = document.createElement('div'); el.className = 'cena'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Cena');
     el.innerHTML = `<div class="cn-bg"></div><div class="cn-bg cn-bg2"></div><div class="cn-stage"></div>

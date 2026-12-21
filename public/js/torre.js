@@ -140,5 +140,5 @@ const Tower = (() => {
   $('#bmtower').addEventListener('click', () => { if (location.hash === '#torre') { Gym.mode = 'tower'; Gym.enter(); } else location.hash = 'torre'; });
   // v13: só o recorde/andar atual, para o menu da Batalha (#arena)
   async function peek(){ if (!online()) return null; try { Q.st = one(await Rank.rpc('pokehub_tower_state', ids())); } catch (e) {} return Q.st; }
-  return { peek, show, start, team, fighters, stageStart, end, lost, cpuLv, foeName, foeSprite, boss };
+  return { peek, show, start, team, fighters, stageStart, end, lost, cpuLv, youLv, foeName, foeSprite, boss };
 })();

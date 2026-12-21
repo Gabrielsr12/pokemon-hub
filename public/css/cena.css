@@ -24,17 +24,19 @@
 .cn-txt{margin:6px 0 0;font-size:clamp(16px,2.2vw,19px);line-height:1.5;font-weight:700;min-height:2.9em}
 .cn-more{position:absolute;right:16px;bottom:8px;color:#d6312b;font-style:normal;font-size:14px;animation:cnmore .8s steps(2) infinite}
 @keyframes cnmore{50%{transform:translateY(3px)}}
-@media (max-width:600px){.cn-tr{height:min(22vh,130px)}.cn-stage{bottom:calc(170px + env(safe-area-inset-bottom,0px));height:38vh}.cn-npc{width:64px;height:128px;background-size:192px 4096px;background-position:0 calc(var(--n,0) * -512px + var(--r,0) * -128px)}}
+@media (max-width:600px){.cn-tr{height:min(22vh,130px)}.cn-pk{height:min(11vh,88px)}.cn-stage{bottom:calc(170px + env(safe-area-inset-bottom,0px));height:38vh}.cn-npc{width:64px;height:128px;background-size:192px 4096px;background-position:0 calc(var(--n,0) * -512px + var(--r,0) * -128px)}}
 /* v64: personagens 32x32 (assets/personagens/sprites32.png: 11 x 4 linhas x 3 quadros; frente32.png: 11 retratos de frente).
    Escala inteira e sem suavização: 4x (128 px) no PC e 3x (96 px) no celular; os pés ficam na base do ator. */
 .cn-ch{display:block;width:128px;height:128px;image-rendering:pixelated;image-rendering:crisp-edges;
   background:url("../assets/personagens/sprites32.png") 0 calc((var(--k,0) * 4 + var(--r,0)) * -128px)/384px 5632px no-repeat}
 .cn-ch.fr{background:url("../assets/personagens/frente32.png") calc(var(--k,0) * -128px) 0/1408px 128px no-repeat}
+.cn-ch.imp{background-image:url("../assets/personagens/imperatriz32.png");background-size:384px 640px}
 .cn-actor:has(.cn-ch){filter:none}
 .cn-actor.talk:has(.cn-ch) .cn-ch{outline:0}
 .cn-actor:has(.cn-ch)::after{content:"";position:absolute;z-index:-1;left:50%;bottom:-4px;width:72%;height:12px;translate:-50% 0;border-radius:50%;background:rgba(0,0,0,.28)}
 .cn-actor.talk:has(.cn-ch)::before{content:"";position:absolute;z-index:-1;left:50%;bottom:-2px;width:86%;height:18px;translate:-50% 0;border-radius:50%;background:rgba(255,211,77,.45)}
 @media (max-width:600px){
   .cn-ch{width:96px;height:96px;background-size:288px 4224px;background-position:0 calc((var(--k,0) * 4 + var(--r,0)) * -96px)}
+  .cn-ch.imp{background-size:288px 480px}
   .cn-ch.fr{background-size:1056px 96px;background-position:calc(var(--k,0) * -96px) 0}
 }

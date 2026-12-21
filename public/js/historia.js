@@ -2,6 +2,7 @@
 // pela Equipe Eclipse e o Comandante Nox no Bosque. Cada parte é uma cena (data/cenas/historia-1-N.json, motor js/cena.js);
 // as partes 1, 2 e 4 terminam numa batalha (usa o modo B.vil de batalha.js com B.vil.story = parte) e têm uma cena depois
 // da vitória (historia-1-Nb). O servidor guarda as partes feitas e paga cada prêmio uma vez (migração 0042).
+const storyDex = S;   // a Pokédex (dentro de Story, S é o estado da história)
 const Story = (() => {
   // v63: capítulo 2, "A Torre Antiga" (cenas data/cenas/historia-2-*.json, migração 0044). O servidor guarda o capítulo atual e as partes
   // feitas nele; terminar as 4 partes de um capítulo libera o seguinte.
@@ -23,6 +24,17 @@ const Story = (() => {
       { n: 3, name: 'O plano do Dr. Vulto', desc: 'Dentro da torre, o Oficial Tadeu descobre a máquina da Equipe Eclipse.', prize: '200 PokéMoedas', foe: null },
       { n: 4, name: 'O topo da torre', desc: 'O Dr. Vulto liga o Amplificador Sombrio. Só você pode pará-lo.', prize: '700 PokéMoedas + 1 Revive + 2 Diamantes',
         foe: { name: 'Dr. Vulto', short: 'Vulto', spr: 'scientist', team: [462, 474, 601, 437, 579], lv: 56 } },
+    ] },
+    // v78: capítulo 3 (cenas historia-3-*.json, migração 0054). bg = cenário da batalha; own = a luta usa o time de batalha do jogador
+    // (o mesmo dos duelos contra amigos), no nível do oponente ou acima; sem time completo, valem 5 cartas sorteadas nesse nível.
+    { n: 3, name: 'A Imperatriz do Eclipse', sub: 'O sol sumiu do céu da Vila Aurora. A Imperatriz da Equipe Eclipse enfim apareceu.', parts: [
+      { n: 1, name: 'O rival nas sombras', desc: 'Ravi sumiu e voltou diferente. Vença a batalha para trazer seu amigo de volta.', prize: '300 PokéMoedas + 4 Ultra Balls',
+        foe: { name: 'Rival Ravi', short: 'Ravi', spr: 'acetrainer', team: [196, 398, 260, 181, 59], lv: 58, bg: 'assets/cenas/vila-eclipse.webp', own: true }, video: 'rival' },
+      { n: 2, name: 'O portão da fortaleza', desc: 'O Comandante Nox guarda a entrada, mas parece ter dúvidas.', prize: '450 PokéMoedas + 1 Revive',
+        foe: { name: 'Comandante Nox', short: 'Nox', spr: 'psychic', team: [197, 359, 430, 229, 635], lv: 59, bg: 'assets/cenas/arena-eclipse.webp', own: true } },
+      { n: 3, name: 'As duas irmãs', desc: 'A Professora Celeste conta quem é a Imperatriz.', prize: '250 PokéMoedas', foe: null },
+      { n: 4, name: 'O último eclipse', desc: 'A Imperatriz Astra e Darkrai esperam no salão do trono.', prize: '1.000 PokéMoedas + 2 Revives + 3 Diamantes',
+        foe: { name: 'Imperatriz Astra', short: 'Astra', spr: 'hexmaniac-gen6', team: [609, 429, 282, 461, 491], lv: 60, bg: 'assets/cenas/trono-eclipse.webp', own: true } },
     ] },
   ];
   const NP = 4;
@@ -49,6 +61,24 @@ const Story = (() => {
     return S.st;
   }
 
+  // ----- v78: batalha com o time do jogador (parte com foe.own)
+  const teamFull = () => !!(online() && Duel.team && Duel.team.catches && Duel.team.catches.length === 5);
+  async function loadTeam(){
+    if (!online()) return;
+    try { await Promise.all([Duel.loadTeam(), Safari.loaded ? null : Safari.load()]); } catch (e) { console.warn('historia', e.message); }
+  }
+  // os 5 do time (IVs e golpes do PC), ou 5 cartas sorteadas; o brilho da Pedra Aurora põe todos pelo menos no nível do oponente
+  async function fighters(){
+    const f = foe(); if (!f || !f.own) return null;
+    await loadTeam();
+    if (!teamFull()) return Promise.all(randomHand(5, new Set(f.team)).map(id => fighter(id, f.lv)));
+    const t = Duel.team, mv = new Map((await teamMoves(Rank.me.id)).map(x => [x.id, x.moves])), pc = new Map(Safari.catches.map(c => [c.id, c]));
+    return Promise.all(t.catches.map((id, i) => fighter(t.species[i], Math.max(f.lv, Tower.youLv((pc.get(id) || {}).level)), mv.get(id) || null, IV.ofCatch(id))));
+  }
+  const teamHtml = () => teamFull()
+    ? `<span class="st-team"><b>Você luta com o Meu Time</b><span>${Duel.team.species.map((s, i) => `<img src="${(Duel.team.shiny && Duel.team.shiny[i] && storyDex.shiny[s]) || storyDex.front[s] || ''}" alt="${esc((storyDex.byId.get(s) || [0, 'Pokémon'])[1])}">`).join('')}</span><button type="button" class="btn" data-st-time>Ver time</button></span>`
+    : online() ? '<span class="st-team"><b>Aqui você luta com o Meu Time. Sem um time de 5, valem cartas sorteadas.</b><button type="button" class="btn" data-st-time>Montar time</button></span>' : '';
+
   // ----- janela do capítulo
   function html(){
     const c = chap(), P = c.parts, d = done(), pct = d / P.length * 100;
@@ -59,7 +89,7 @@ const Story = (() => {
       const ok = p.n <= d, now = p.n === d + 1;
       return `<li class="st-part${ok ? ' ok' : now ? ' now' : ' lock'}">
         <span class="st-n" aria-hidden="true">${ok ? '✓' : p.n}</span>
-        <span class="st-tx"><b>Parte ${p.n} · ${esc(p.name)}</b><small>${esc(p.desc)}</small><em>${p.foe ? 'Cena e batalha' : 'Cena'} · Prêmio: ${esc(p.prize)}</em></span>
+        <span class="st-tx"><b>Parte ${p.n} · ${esc(p.name)}</b><small>${esc(p.desc)}</small><em>${p.foe ? 'Cena e batalha' : 'Cena'} · Prêmio: ${esc(p.prize)}</em>${now && p.foe && p.foe.own ? teamHtml() : ''}</span>
         ${ok ? `<button type="button" class="btn" data-st-rever="${p.n}">Rever cena</button>`
           : now ? `<button type="button" class="btn primary" data-st-play="${p.n}" ${S.busy ? 'disabled' : ''}>Jogar</button>`
           : '<span class="st-lock">Bloqueada</span>'}</li>`; }).join('');
@@ -70,7 +100,7 @@ const Story = (() => {
         <span class="st-cnt">${d} de ${P.length} partes</span></div>
       <div class="rw-msg" aria-live="polite">${S.msg || ''}</div>
       <ol class="st-list">${cards}</ol>
-      ${d >= P.length ? `<p class="rw-foot"><b>Capítulo ${c.n} completo!</b> ${last ? 'O próximo capítulo chega numa próxima versão.' : `O capítulo ${c.n + 1} já está liberado.`}</p>` : ''}
+      ${d >= P.length ? `<p class="rw-foot"><b>Capítulo ${c.n} completo!</b> ${last ? 'Você terminou a saga da Equipe Eclipse. Obrigado por jogar!' : `O capítulo ${c.n + 1} já está liberado.`}</p>` : ''}
       ${S.st && S.st.local ? '<p class="rw-foot">Sem conexão com o servidor: o progresso fica só neste aparelho e os prêmios não são pagos.</p>' : ''}`;
   }
   function draw(){ const m = Pop.el; if (!m || m.id !== 'stpop') return; m.querySelector('.rwin').innerHTML = html(); }
@@ -79,12 +109,13 @@ const Story = (() => {
     Pop.open('stpop', '<div class="rnote">Carregando...</div>', 'Modo História');
     const m = Pop.el;
     m.addEventListener('click', e => {
+      if (e.target.closest('[data-st-time]')) { location.hash = 'time'; return; }
       const p = e.target.closest('[data-st-play]'), r = e.target.closest('[data-st-rever]'), t = e.target.closest('[data-st-ch]');
       if (p && !p.disabled) play(+p.dataset.stPlay); else if (r) rever(+r.dataset.stRever);
       else if (t && !t.disabled && +t.dataset.stCh !== S.ch) { S.ch = +t.dataset.stCh; S.msg = ''; Music.blip(880, .05); draw(); }
     });
     if (S.pending) { try { await S.pending; } catch (e) {} S.pending = null; }
-    await load(); if (!S.ch || !open_(S.ch)) S.ch = pickCh(); draw();
+    await Promise.all([load(), loadTeam()]); if (!S.ch || !open_(S.ch)) S.ch = pickCh(); draw();
     S.msg = '';
   }
   const reopen = msg => { S.msg = msg || ''; if (location.hash === '#historia') open(); else location.hash = 'historia'; };
@@ -149,7 +180,7 @@ const Story = (() => {
     box.innerHTML = `<div class="final"><h2 style="color:${won ? 'var(--good)' : 'var(--bad)'}">${won ? `Você venceu ${esc(p.foe.name)}!` : `${esc(p.foe.name)} venceu...`}</h2>
       <span>${won ? 'A história continua.' : 'Cure seus Pokémon e tente de novo. A cena não precisa ser vista outra vez.'}</span>
       <span class="eggline" id="begg"></span>
-      <div class="fbtns">${won ? '<button class="btn primary" id="stgo">Continuar a história</button>' : '<button class="btn primary" id="stagain">Tentar de novo</button><button class="btn" id="stback">Voltar à história</button>'}</div></div>`;
+      <div class="fbtns">${won ? '<button class="btn primary" id="stgo">Continuar a história</button>' : '<button class="btn primary" id="stagain">Tentar de novo</button>' + (p.foe.own ? '<button class="btn" id="sttime">Cuidar do meu time</button>' : '') + '<button class="btn" id="stback">Voltar à história</button>'}</div></div>`;
     const go = $('#stgo'), again = $('#stagain'), back = $('#stback');
     if (go) go.addEventListener('click', async () => {
       go.disabled = true; B.vil = null;
@@ -159,8 +190,9 @@ const Story = (() => {
     });
     if (again) again.addEventListener('click', () => { B.vil = null; S.ch = c; fight(n); });
     if (back) back.addEventListener('click', () => { B.vil = null; location.hash = 'historia'; });
+    const tm = $('#sttime'); if (tm) tm.addEventListener('click', () => { B.vil = null; location.hash = 'time'; });
     Music.fx(won ? 'catch' : 'escape');
   }
   Rank.onProfile(() => { S.st = null; });
-  return { open, load, team, end, foe, get st(){ return S.st; }, CHS };
+  return { open, load, team, fighters, end, foe, get st(){ return S.st; }, CHS };
 })();

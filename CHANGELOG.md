@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v78 · 2026-12-21 · História: capítulo 3
+
+- **Modo História, capítulo 3 "A Imperatriz do Eclipse"**, liberado ao terminar o capítulo 2. Fecha a saga da Equipe Eclipse: um eclipse cobre a Vila Aurora, Ravi cai no controle da Imperatriz e a Professora Celeste revela quem ela é.
+- 4 partes: (1) Ravi sob o eclipse, com o vídeo de abertura de rivais (nível 58; 300 PokéMoedas + 4 Ultra Balls); (2) o Comandante Nox no portão da fortaleza (nível 59; 450 + 1 Revive); (3) cena com a Professora Celeste (250); (4) a Imperatriz Astra, com Darkrai (nível 60; 1.000 + 2 Revives + 3 Diamantes).
+- **As três lutas usam o Meu Time**, o mesmo das batalhas entre amigos, com os IVs e golpes do PC. Cada um luta no nível do oponente ou no nível da Torre, o que for maior. Sem um time de 5, valem cartas sorteadas no nível do oponente. A janela mostra o time antes da luta, e quem perde tem o botão Cuidar do meu time.
+- Arte nova feita com o que o site já tinha (`scripts/eclipse-arte.py`): vila, arena e salão do trono durante o eclipse (`assets/cenas/`) e a Imperatriz (`assets/personagens/imperatriz32.png`, ator `char` 12). As batalhas da história podem ter cenário próprio (`foe.bg`).
+- Migração **0054** (`pokehub_story_open`, `pokehub_story_done` e `pokehub_story_json` com o capítulo 3). Para desfazer: `supabase/desfazer/0054_historia_cap3_desfazer.sql` (quem estava no capítulo 3 volta ao fim do capítulo 2) e voltar o merge.
+
 ## v77 · 2026-12-21 · Abertura de batalha de rivais
 
 - **Vídeo de abertura antes das batalhas contra o rival Ravi** no Modo História (capítulo 1 e capítulo 2), pedido do Gabriel. Módulo `js/abertura.js` (`Abertura.play('rival')`, devolve uma Promise) e `css/abertura.css` (prefixo `abv-`). Pode ser reusado depois em outras cenas.

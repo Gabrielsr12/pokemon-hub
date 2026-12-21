@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '78', data: '2026-12-21', nome: 'História: capítulo 3', linhas: [
+    'Saiu o capítulo 3 do Modo História, A Imperatriz do Eclipse, o final da saga da Equipe Eclipse.',
+    'Nas lutas do capítulo 3 você usa o Meu Time, o mesmo das batalhas entre amigos. Prepare bem os cinco!',
+    'Termine o capítulo 2 para liberar o 3. São 4 partes, com prêmios de até 1.000 PokéMoedas e 3 Diamantes.',
+  ] },
   { v: '77', data: '2026-12-21', nome: 'Abertura de batalha de rivais', linhas: [
     'No Modo História, as batalhas contra o rival Ravi agora começam com um vídeo de abertura.',
     'No PC e no tablet o vídeo enche a tela larga sem esticar; no celular aparece em pé.',
