@@ -65,10 +65,10 @@ const Requests = (() => {
       <div class="ms-card bonus${s.all_done ? ' done' : ''}"><div class="ms-txt"><b>BÔNUS: atenda os 3 pedidos de hoje</b><span class="ms-bar"><i style="width:${Math.round(done / 3 * 100)}%"></i></span><small>${done} / 3</small></div>
         <div class="ms-act">${s.all_done ? '<span class="ms-ok">GANHO</span>' : '<span class="rq-ub">+1 Ultra Ball</span>'}</div></div>`;
   }
-  async function draw(box){
+  async function draw(box, live){
     box.innerHTML = '<div class="rnote">Carregando...</div>';
-    try { await load(true); box.innerHTML = html(); }
-    catch (e) { console.warn('pedidos', e.message); box.innerHTML = `<div class="rnote">${/function|404|PGRST202|does not exist/i.test(String(e.message)) ? 'O servidor ainda não tem os pedidos (falta rodar a migração 0043 no Supabase).' : 'Sem conexão com o servidor. Tente de novo.'}</div>`; }
+    try { await load(true); if (!live || live()) box.innerHTML = html(); }
+    catch (e) { console.warn('pedidos', e.message); if (!live || live()) box.innerHTML = `<div class="rnote">${/function|404|PGRST202|does not exist/i.test(String(e.message)) ? 'O servidor ainda não tem os pedidos (falta rodar a migração 0043 no Supabase).' : 'Sem conexão com o servidor. Tente de novo.'}</div>`; }
     R.msg = '';
   }
   async function done(slot, box){

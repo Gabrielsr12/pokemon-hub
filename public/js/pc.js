@@ -218,10 +218,15 @@ const PC = (() => {
     if (Rank.online && Rank.me && Rank.me.secret) EvoItems.load().then(() => { if (!$('#pcview').hidden && P.sel != null && !$('#pcact .gl, #pcact .pf-rc, #pcact .pc-rename')) drawSide(); }).catch(() => {});
     Evo.load().then(() => { if (!$('#pcview').hidden) drawGrid(); }).catch(() => {});
     if (P.sel == null && Safari.catches[0]) P.sel = Safari.catches[0].id;
-    const l = sorted(), i = l.findIndex(c => c.id === P.sel); if (i >= 0) P.box = Math.floor(i / PER);
+    let l = sorted(), i = l.findIndex(c => c.id === P.sel);
+    if (i < 0 && P.sel != null && Safari.catches.some(c => c.id === P.sel)) { P.q = ''; P.filt = 'all'; $('#pcq').value = ''; $('#pcfilt').value = 'all'; l = sorted(); i = l.findIndex(c => c.id === P.sel); }
+    if (i >= 0) P.box = Math.floor(i / PER);
     draw(P.sel != null && !P.text ? `${Rank.me ? Rank.me.nickname : 'Você'} ligou o PC. Escolha um Pokémon para interagir.` : undefined);
+    if (P.act) { const a = P.act; P.act = null; setTimeout(() => { const b = side.querySelector(`[data-a="${a}"]`); if (b) { b.click(); side.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 80); }
   }
   function refresh(){ if (!$('#pcview').hidden) draw(); }
-  return { enter, refresh, select(id){ P.sel = id; } };
+  // v76: a tela Meu Time abre o PC num Pokémon (e já no painel pedido: golpes, evoluir) ou ordenado por IVs
+  function select(id, act, o){ if (id != null) P.sel = id; P.act = act || null; if (o && o.sort) { P.sort = o.sort; P.filt = 'all'; P.q = ''; const s = $('#pcsort'), f = $('#pcfilt'), q = $('#pcq'); if (s) s.value = o.sort; if (f) f.value = 'all'; if (q) q.value = ''; } }
+  return { enter, refresh, select };
 })();
 
