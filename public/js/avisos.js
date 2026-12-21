@@ -3,6 +3,12 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '71', data: '2026-12-21', nome: 'Carinho e amizade', linhas: [
+    'Minijogo novo no painel Aventuras: o Carinho. Escolha um Pokémon do PC para fazer carinho, brincar e dar petiscos.',
+    'Cada mimo sobe a amizade, que aparece em 5 corações. As frutas do Pomar viram petiscos.',
+    'Com 2 corações ou mais, o Pokémon traz um presente por dia: PokéMoedas e, com 5 corações, uma Ultra Ball.',
+    'O vídeo de introdução saiu: o site agora abre mais rápido, direto no carregamento.',
+  ] },
   { v: '70', data: '2026-12-21', nome: 'Café da Vila', linhas: [
     'Minijogo novo no painel Aventuras: o Café da Vila. São 90 segundos atrás do balcão servindo os Pokémon clientes.',
     'Cada pedido tem base, extra e cobertura. Monte o copo e sirva antes que a paciência do cliente acabe.',

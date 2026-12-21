@@ -15,7 +15,6 @@
 <meta property="og:description" content="Pokédex, batalhas de cartas, captura, ginásios, Liga e Safari fujão.">
 <meta property="og:image" content="assets/marca/compartilhar.jpg">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="css/intro.css">
 <link rel="stylesheet" href="css/loading.css">
 <link rel="preload" as="image" href="assets/marca/logo.webp">
 <link rel="preload" as="font" type="font/woff2" href="assets/fontes/nunito-latin-v32.woff2" crossorigin>
@@ -59,6 +58,7 @@
 <link rel="stylesheet" href="css/insetos.css">
 <link rel="stylesheet" href="css/pinball.css">
 <link rel="stylesheet" href="css/cafe.css">
+<link rel="stylesheet" href="css/carinho.css">
 <link rel="stylesheet" href="css/evento.css">
 <link rel="stylesheet" href="css/config.css">
 <link rel="stylesheet" href="css/cena.css">
@@ -70,11 +70,7 @@
 <link rel="stylesheet" href="css/menu-rpg.css">
 </head>
 <body>
-<div class="ab" id="intro" aria-label="Vídeo de introdução">
-  <video muted playsinline preload="auto" disablepictureinpicture></video>
-  <i class="ab-bar" aria-hidden="true"></i>
-  <div class="ab-bt"><button type="button" data-intro="som">🔊 Ativar som</button><button type="button" data-intro="pular">Pular ⏭</button></div>
-</div>
+<!-- v71: o vídeo de introdução saiu (pedido do Gabriel). js/intro.js continua e só libera o loader. -->
 <script src="js/intro.js"></script>
 <div class="ld" id="loader" role="status" aria-live="polite">
   <div class="ld-in">
@@ -279,6 +275,15 @@
         <rect x="23" y="12" width="4" height="2" fill="#1a1a1a"/><rect x="25" y="14" width="2" height="4" fill="#1a1a1a"/><rect x="23" y="18" width="4" height="2" fill="#1a1a1a"/>
         <rect x="12" y="16" width="6" height="2" fill="#e23b3b"/>
       </svg></span><span class="hb-it-tx"><b>Café</b><small>Sirva os pedidos</small></span></button>
+    <button class="mitem hb-it" data-go="carinho" type="button" aria-label="Carinho: cuide de um Pokémon e suba a amizade"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" fill="#1a1a1a"/><rect x="2" y="2" width="28" height="28" fill="#ffe3ec"/><rect x="2" y="24" width="28" height="6" fill="#7cc35a"/>
+        <rect x="6" y="6" width="8" height="2" fill="#1a1a1a"/><rect x="18" y="6" width="8" height="2" fill="#1a1a1a"/><rect x="4" y="8" width="2" height="8" fill="#1a1a1a"/><rect x="26" y="8" width="2" height="8" fill="#1a1a1a"/><rect x="14" y="8" width="4" height="2" fill="#1a1a1a"/>
+        <rect x="6" y="8" width="8" height="2" fill="#ff5a8a"/><rect x="18" y="8" width="8" height="2" fill="#ff5a8a"/><rect x="6" y="10" width="20" height="6" fill="#ff5a8a"/><rect x="8" y="9" width="3" height="3" fill="#ffd0e0"/>
+        <rect x="6" y="16" width="2" height="2" fill="#1a1a1a"/><rect x="24" y="16" width="2" height="2" fill="#1a1a1a"/><rect x="8" y="16" width="16" height="2" fill="#ff5a8a"/>
+        <rect x="8" y="18" width="2" height="2" fill="#1a1a1a"/><rect x="22" y="18" width="2" height="2" fill="#1a1a1a"/><rect x="10" y="18" width="12" height="2" fill="#ff5a8a"/>
+        <rect x="10" y="20" width="2" height="2" fill="#1a1a1a"/><rect x="20" y="20" width="2" height="2" fill="#1a1a1a"/><rect x="12" y="20" width="8" height="2" fill="#ff5a8a"/>
+        <rect x="12" y="22" width="8" height="2" fill="#1a1a1a"/>
+      </svg></span><span class="hb-it-tx"><b>Carinho</b><small>Amizade e presentes</small></span></button>
     </nav>
   </div>
   <div class="hb-sheet" id="hbs-pokemon" role="dialog" aria-modal="false" aria-labelledby="hbs-pokemon-t" hidden>
@@ -795,6 +800,18 @@
   </div>
 </main>
 
+<main class="wrap" id="kiview" hidden>
+  <div class="ki">
+    <div class="ki-top gtop" data-tip-anchor>
+      <button class="gback" aria-label="Sair"><span aria-hidden="true">←</span> Sair</button>
+      <span class="ki-day" id="kiday">PRESENTE: HOJE</span>
+      <span class="ki-bst" id="kibest">Mimos <b>0</b></span>
+    </div>
+    <div class="ki-body" id="kibody"></div>
+    <div class="ki-msg" id="kimsg" aria-live="polite"></div>
+    <p class="note">Escolha um Pokémon do <b>PC</b> e cuide dele. <b>Carinho</b>: passe o dedo (ou arraste o mouse) em cima dele até encher a barra, +3 de amizade, 3 por dia. <b>Brincar</b>: pegue os corações que sobem por 10 segundos (os dourados valem 2); de +1 a +5, 3 por dia. <b>Petisco</b>: dê uma fruta do <b>Pomar</b> (Lum +8, Sitrus +6, as outras +4), 5 por dia. Os limites somam todos os Pokémon e voltam à meia-noite de Brasília. A amizade vai até 255, que são <b>5 corações</b>. Com <b>2 corações</b> ou mais, o Pokémon traz um <b>presente</b> 1 vez por dia: 15 PokéMoedas por coração e, com 5 corações, também 1 Ultra Ball.</p>
+  </div>
+</main>
 <main class="wrap" id="kfview" hidden>
   <div class="kf">
     <div class="kf-top gtop" data-tip-anchor>
@@ -1034,6 +1051,7 @@
 <script src="js/insetos.js"></script>
 <script src="js/pinball.js"></script>
 <script src="js/cafe.js"></script>
+<script src="js/carinho.js"></script>
 <script src="js/evento.js"></script>
 <script src="js/missoes.js"></script>
 <script src="js/pedidos.js"></script>
