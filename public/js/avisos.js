@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '70', data: '2026-12-21', nome: 'Café da Vila', linhas: [
+    'Minijogo novo no painel Aventuras: o Café da Vila. São 90 segundos atrás do balcão servindo os Pokémon clientes.',
+    'Cada pedido tem base, extra e cobertura. Monte o copo e sirva antes que a paciência do cliente acabe.',
+    'Cada pedido vale PokéMoedas, com bônus para os perfeitos, e 12 pedidos num turno dão 1 doce. São 3 turnos por dia.',
+  ] },
   { v: '69', data: '2026-12-21', nome: 'Pinball da Vila', linhas: [
     'Minijogo novo no painel Aventuras: o Pinball da Vila, com 3 bolas por partida.',
     'Bata nos pára-choques para acender o Ninho. Quando um Pokémon aparecer lá, acerte o Ninho 3 vezes para capturar.',

@@ -9,6 +9,13 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v70 · 2026-12-21 · Café da Vila
+
+- **Minijogo novo: Café da Vila** (`#cafe`, no painel Aventuras do menu). Um turno de 90 s atrás do balcão: os Pokémon clientes sentam nas 3 mesas e pedem uma bebida com base (café, chá, chocolate, leite), extra (mel, gelo, canela; só depois dos primeiros 20 s) e cobertura (chantili, Fruta Oran, biscoito). Ícones em pixel art 12x12.
+- Toque nos ingredientes (ou 1-4, Q W E, A S D no teclado) e em Servir (espaço): o copo vai para quem pediu exatamente aquilo. A paciência de cada cliente vai acabando; com 3 clientes indo embora, o turno fecha.
+- Prêmio: 6 PokéMoedas por pedido, +3 se o cliente tinha mais da metade da paciência, e 1 doce com 12 pedidos no turno. São 3 turnos por dia.
+- Migração **0050** (`pokehub_cafe_state`, `pokehub_cafe_start`, `pokehub_cafe_end`; o servidor limita a 1 pedido a cada 3 s de turno, até 30). Para desfazer: `supabase/desfazer/0050_cafe_desfazer.sql` e voltar o merge.
+
 ## v69 · 2026-12-21 · Pinball da Vila
 
 - **Minijogo novo: Pinball da Vila** (`#pinball`, no painel Aventuras do menu). Mesa de pinball em canvas com 3 bolas, palhetas no toque (lado esquerdo ou direito da mesa) ou no teclado (setas, A e D; espaço lança).
