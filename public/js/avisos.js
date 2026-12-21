@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '68', data: '2026-12-21', nome: 'Concurso de Insetos', linhas: [
+    'Minijogo novo no painel Aventuras: o Concurso de Insetos. São 3 minutos no Bosque com 20 Bolas do Concurso.',
+    'Toque no mato que balança e arremesse quando o anel ficar pequeno e verde. No fim, inscreva o inseto mais forte: ele vai para o PC.',
+    'A força do inscrito entra no placar da semana. Os 3 primeiros ganham PokéMoedas e Ultra Balls quando a semana vira.',
+  ] },
   { v: '67', data: '2026-12-21', nome: 'Pomar de Frutas', linhas: [
     'Minijogo novo no painel Aventuras: o Pomar. Plante frutas em 6 canteiros e volte para colher; o tempo corre mesmo com o site fechado.',
     'Regue 1 vez em cada fase da planta: cada rega dá +1 fruta, e a colheita vai de 2 a 6 frutas.',

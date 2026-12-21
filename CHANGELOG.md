@@ -9,6 +9,12 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v68 · 2026-12-21 · Concurso de Insetos
+
+- **Minijogo novo: Concurso de Insetos** (`#insetos`, no painel Aventuras do menu). São 3 minutos no Bosque com 20 Bolas do Concurso. O mato que balança esconde um inseto: toque nele e arremesse quando o anel em volta estiver pequeno e verde (a mira aumenta a chance). Se ele sair da bola, dá para tentar de novo, mas às vezes ele voa para longe.
+- 15 insetos com força diferente (força = pontos da espécie + 4 por nível + vigor; brilhante, 1 em 128, vale +50). No fim, o jogador inscreve um: ele vai para o PC e a força entra no placar da semana (vale a melhor). Na hora: 10 PokéMoedas + força ÷ 5. Quando a semana vira, 1º 400 PokéMoedas e 3 Ultra Balls, 2º 250 e 2, 3º 150 e 1 (entregue ao abrir o concurso). 1 participação por dia.
+- Migração **0048** (`pokehub_bug_state`, `pokehub_bug_start`, `pokehub_bug_throw`, `pokehub_bug_end`; o servidor sorteia os 12 insetos da rodada, decide cada arremesso, confere o tempo e guarda o placar). Para desfazer: `supabase/desfazer/0048_insetos_desfazer.sql` e voltar o merge.
+
 ## v67 · 2026-12-21 · Pomar de Frutas
 
 - **Minijogo novo: Pomar de Frutas** (`#pomar`, no painel Aventuras do menu). São 6 canteiros para plantar Oran (2 h), Pecha (3 h), Rawst (4 h), Sitrus (6 h) ou Lum (8 h). O tempo corre no servidor, mesmo com o site fechado.
