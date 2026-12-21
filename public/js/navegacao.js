@@ -1,8 +1,8 @@
 // ---------- game
 const G = { score:0, streak:0, answer:null, done:false };
-const VIEWS = { town:'#townview', dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview', egg:'#eggview', fuga:'#fugaview', luxo:'#luxoview', missions:'#missionview', trade:'#tradeview', pass:'#passview', fish:'#fishview', photo:'#fotoview', contest:'#contestview', raid:'#raidview', dig:'#digview', lasso:'#lcview', dungeon:'#mzview', orchard:'#pmview', daycare:'#dcview', event:'#evview' };
-const TITLES = { town:'MAPA DA CIDADE', dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKE MARKET', bag:'BAG', egg:'OVO DIARIO', fuga:'SAFARI FUJAO', luxo:'LOJA DE LUXO', missions:'MISSOES E CONQUISTAS', trade:'TROCAS', pass:'PASSE DE BATALHA', fish:'PESCA NO LAGO', photo:'FOTOGRAFO DO BOSQUE', contest:'CONCURSO POKEMON', raid:'REIDE DA SEMANA', dig:'ESCAVACAO', lasso:'LACO AMIGO', dungeon:'MASMORRA', orchard:'POMAR', daycare:'CRECHE POKEMON', event:'EVENTO DO MES' };
-const TRACK = { town:'town', hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc', egg:'pc', fuga:'fuga', luxo:'pc', missions:'pc', trade:'pc', pass:'pc', fish:'town', photo:'town', contest:'town', raid:'battle', dig:'town', lasso:'town', dungeon:'battle', orchard:'town' };
+const VIEWS = { town:'#townview', dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview', egg:'#eggview', fuga:'#fugaview', luxo:'#luxoview', missions:'#missionview', trade:'#tradeview', pass:'#passview', fish:'#fishview', photo:'#fotoview', contest:'#contestview', raid:'#raidview', dig:'#digview', lasso:'#lcview', dungeon:'#mzview', orchard:'#pmview', bugs:'#isview', daycare:'#dcview', event:'#evview' };
+const TITLES = { town:'MAPA DA CIDADE', dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKE MARKET', bag:'BAG', egg:'OVO DIARIO', fuga:'SAFARI FUJAO', luxo:'LOJA DE LUXO', missions:'MISSOES E CONQUISTAS', trade:'TROCAS', pass:'PASSE DE BATALHA', fish:'PESCA NO LAGO', photo:'FOTOGRAFO DO BOSQUE', contest:'CONCURSO POKEMON', raid:'REIDE DA SEMANA', dig:'ESCAVACAO', lasso:'LACO AMIGO', dungeon:'MASMORRA', orchard:'POMAR', bugs:'CONCURSO DE INSETOS', daycare:'CRECHE POKEMON', event:'EVENTO DO MES' };
+const TRACK = { town:'town', hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc', egg:'pc', fuga:'fuga', luxo:'pc', missions:'pc', trade:'pc', pass:'pc', fish:'town', photo:'town', contest:'town', raid:'battle', dig:'town', lasso:'town', dungeon:'battle', orchard:'town', bugs:'town' };
 function setMode(m){
   if (m !== 'hub' && m !== 'ranking' && !Rank.me) { setMode('hub'); Rank.ask(() => setMode(m)); return; }
   const hub = m === 'hub';
@@ -14,7 +14,7 @@ function setMode(m){
   if (m !== 'town') Town.leave();
   if (m === 'hub') Town.from = false;
   $('#m-back').hidden = !(Town.from && m !== 'town' && m !== 'hub');
-  if (hub) { Market.leave(); Luxo.leave(); Bag.leave(); Egg.leave(); Fuga.leave(); Missions.leave(); Trade.leave(); Pass.leave(); Fish.leave(); Photo.leave(); Contest.leave(); Raid.leave(); Dig.leave(); Lasso.leave(); Dungeon.leave(); Orchard.leave(); Daycare.leave(); MonthEvent.leave(); closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
+  if (hub) { Market.leave(); Luxo.leave(); Bag.leave(); Egg.leave(); Fuga.leave(); Missions.leave(); Trade.leave(); Pass.leave(); Fish.leave(); Photo.leave(); Contest.leave(); Raid.leave(); Dig.leave(); Lasso.leave(); Dungeon.leave(); Orchard.leave(); Bugs.leave(); Daycare.leave(); MonthEvent.leave(); closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
   $('#modeTitle').textContent = TITLES[m];
   $('#ctl').hidden = $('#typechips').hidden = m !== 'dex';
   if (m !== 'dex') closeDetail(true);
@@ -40,6 +40,7 @@ function setMode(m){
   if (m === 'lasso') Lasso.enter(); else Lasso.leave();
   if (m === 'dungeon') Dungeon.enter(); else Dungeon.leave();
   if (m === 'orchard') Orchard.enter(); else Orchard.leave();
+  if (m === 'bugs') Bugs.enter(); else Bugs.leave();
   if (m === 'daycare') Daycare.enter(); else Daycare.leave();
   if (m === 'event') MonthEvent.enter(); else MonthEvent.leave();
   if (typeof Pop !== 'undefined') Pop.close(true);
@@ -47,7 +48,7 @@ function setMode(m){
 
 // ---------- v3: telas de jogo em tela cheia + dicas no ícone "i"
 // Batalha, Captura, Mapa e Safari fujão ocupam a tela inteira (classe .gfs no contêiner, body.gfull).
-const GFS_SEL = ['#battleview .bt', '#battleview .amenu', '#safariview .sf', '#townview .tw', '#fugaview .fg', '#fishview .fs', '#fotoview .ft', '#contestview .ct', '#raidview .rd', '#digview .dg', '#lcview .lc', '#mzview .mz', '#pmview .pm', '#dcview .dc', '#evview .ev'];
+const GFS_SEL = ['#battleview .bt', '#battleview .amenu', '#safariview .sf', '#townview .tw', '#fugaview .fg', '#fishview .fs', '#fotoview .ft', '#contestview .ct', '#raidview .rd', '#digview .dg', '#lcview .lc', '#mzview .mz', '#pmview .pm', '#isview .is', '#dcview .dc', '#evview .ev'];
 function gfsSync(){
   let on = null;
   for (const sel of GFS_SEL) {

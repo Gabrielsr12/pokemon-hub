@@ -56,6 +56,7 @@
 <link rel="stylesheet" href="css/laco.css">
 <link rel="stylesheet" href="css/masmorra.css">
 <link rel="stylesheet" href="css/pomar.css">
+<link rel="stylesheet" href="css/insetos.css">
 <link rel="stylesheet" href="css/evento.css">
 <link rel="stylesheet" href="css/config.css">
 <link rel="stylesheet" href="css/cena.css">
@@ -255,6 +256,13 @@
         <rect x="15" y="12" width="2" height="10" fill="#2f7a2c"/><rect x="8" y="5" width="16" height="11" fill="#1f5a1c"/><rect x="9" y="6" width="14" height="9" fill="#4fb84a"/><rect x="11" y="7" width="4" height="2" fill="#7fdc6a"/>
         <rect x="10" y="9" width="4" height="4" fill="#22489a"/><rect x="10" y="9" width="3" height="3" fill="#3f7fe0"/><rect x="18" y="7" width="4" height="4" fill="#b8861a"/><rect x="18" y="7" width="3" height="3" fill="#ffd34d"/><rect x="16" y="12" width="4" height="4" fill="#c0567e"/><rect x="16" y="12" width="3" height="3" fill="#ff9ec0"/>
       </svg></span><span class="hb-it-tx"><b>Pomar</b><small>Plante e colha</small></span></button>
+    <button class="mitem hb-it" data-go="insetos" type="button" aria-label="Insetos: concurso de insetos no Bosque"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" fill="#1a1a1a"/><rect x="2" y="2" width="28" height="28" fill="#6dbf5a"/><rect x="2" y="24" width="28" height="6" fill="#3f9a3c"/>
+        <rect x="5" y="18" width="2" height="8" fill="#2e7a32"/><rect x="9" y="20" width="2" height="6" fill="#4fb84a"/><rect x="23" y="19" width="2" height="7" fill="#2e7a32"/><rect x="27" y="21" width="2" height="5" fill="#4fb84a"/>
+        <rect x="11" y="6" width="2" height="4" fill="#1a1a1a"/><rect x="19" y="6" width="2" height="4" fill="#1a1a1a"/><rect x="12" y="9" width="8" height="2" fill="#1a1a1a"/>
+        <rect x="10" y="11" width="12" height="11" fill="#1a1a1a"/><rect x="11" y="12" width="10" height="9" fill="#e23b3b"/><rect x="15" y="12" width="2" height="9" fill="#1a1a1a"/>
+        <rect x="12" y="14" width="2" height="2" fill="#1a1a1a"/><rect x="18" y="16" width="2" height="2" fill="#1a1a1a"/><rect x="12" y="18" width="2" height="2" fill="#1a1a1a"/><rect x="12" y="12" width="2" height="1" fill="#ff8a7a"/>
+      </svg></span><span class="hb-it-tx"><b>Insetos</b><small>Concurso no Bosque</small></span></button>
     </nav>
   </div>
   <div class="hb-sheet" id="hbs-pokemon" role="dialog" aria-modal="false" aria-labelledby="hbs-pokemon-t" hidden>
@@ -771,6 +779,19 @@
   </div>
 </main>
 
+<main class="wrap" id="isview" hidden>
+  <div class="is">
+    <div class="is-top gtop" data-tip-anchor>
+      <button class="gback" aria-label="Sair"><span aria-hidden="true">←</span> Sair</button>
+      <span class="is-day" id="isday">HOJE 0/1</span>
+      <span class="is-bst" id="isbest">Recorde <b>0</b></span>
+    </div>
+    <div class="is-body" id="isbody"></div>
+    <div class="is-msg" id="ismsg" aria-live="polite"></div>
+    <p class="note">No <b>Concurso de Insetos</b> você tem <b>3 minutos</b> e <b>20 Bolas do Concurso</b> no Bosque. Quando um mato <b>balançar</b>, toque nele para ver o inseto escondido. Um anel em volta dele encolhe e cresce: arremesse (no botão ou tocando no inseto) quando o anel estiver <b>pequeno e verde</b>, que a chance de pegar é maior. Se ele sair da bola, dá para tentar de novo, mas às vezes ele voa para longe. Insetos maiores e mais raros valem mais força. No fim, escolha <b>um</b> para inscrever: ele vai para o seu <b>PC</b> e a força dele entra no <b>placar da semana</b> (vale a melhor da semana). Na hora você ganha 10 PokéMoedas + força ÷ 5. Quando a semana vira, os 3 primeiros ganham: 1º 400 PokéMoedas e 3 Ultra Balls, 2º 250 e 2, 3º 150 e 1. É 1 participação por dia.</p>
+  </div>
+</main>
+
 <main class="wrap" id="pmview" hidden>
   <div class="pm">
     <div class="pm-top gtop" data-tip-anchor>
@@ -968,6 +989,7 @@
 <script src="js/laco.js"></script>
 <script src="js/masmorra.js"></script>
 <script src="js/pomar.js"></script>
+<script src="js/insetos.js"></script>
 <script src="js/evento.js"></script>
 <script src="js/missoes.js"></script>
 <script src="js/pedidos.js"></script>
