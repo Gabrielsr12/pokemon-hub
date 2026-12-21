@@ -9,6 +9,13 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v67 · 2026-12-21 · Pomar de Frutas
+
+- **Minijogo novo: Pomar de Frutas** (`#pomar`, no painel Aventuras do menu). São 6 canteiros para plantar Oran (2 h), Pecha (3 h), Rawst (4 h), Sitrus (6 h) ou Lum (8 h). O tempo corre no servidor, mesmo com o site fechado.
+- A planta passa por 4 fases (semente, broto, muda, flor), desenhadas em pixel art 32x32 em escala inteira. Dá para regar 1 vez em cada fase, e cada rega rende +1 fruta (colheita de 2 a 6).
+- Fruteira: 3 frutas viram 1 doce; qualquer fruta pode ser vendida (6 a 30 PokéMoedas cada); a Oran e a Sitrus podem ir para a bolsa de batalha (até 10 de cada).
+- Migração **0047** (`pokehub_orchard_state`, `_plant`, `_water`, `_harvest`, `_use`). Para desfazer: `supabase/desfazer/0047_pomar_desfazer.sql` e voltar o merge.
+
 ## v66 · 2026-12-20 · Masmorra Misteriosa
 
 - **Minijogo novo: Masmorra Misteriosa** (`#masmorra`, no painel Aventuras do menu). Um Pokémon do PC explora 5 andares gerados ao acaso (salas, corredores e névoa no que ainda não foi visto). Cada passo é um turno: os Pokémon selvagens andam junto, seguem e atacam quando ficam ao lado; para atacar, ande na direção deles. A barriga cai 1 a cada 2 passos e, vazia, gasta vida.

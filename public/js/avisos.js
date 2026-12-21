@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '67', data: '2026-12-21', nome: 'Pomar de Frutas', linhas: [
+    'Minijogo novo no painel Aventuras: o Pomar. Plante frutas em 6 canteiros e volte para colher; o tempo corre mesmo com o site fechado.',
+    'Regue 1 vez em cada fase da planta: cada rega dá +1 fruta, e a colheita vai de 2 a 6 frutas.',
+    'Na Fruteira, 3 frutas viram 1 doce, dá para vender e a Oran e a Sitrus vão para a bolsa de batalha.',
+  ] },
   { v: '66', data: '2026-12-20', nome: 'Masmorra Misteriosa', linhas: [
     'Minijogo novo no painel Aventuras: a Masmorra Misteriosa. Escolha um Pokémon do PC e desça 5 andares que mudam a cada expedição.',
     'Cada passo é um turno: os Pokémon selvagens andam junto com você. Cuide da vida e da barriga com frutas e maçãs.',

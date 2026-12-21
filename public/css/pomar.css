@@ -1,0 +1,57 @@
+/* v67 (2026-12-21): Pomar de Frutas (#pomar, js/pomar.js). Tela cheia como a Escavação. */
+.pm{display:grid;gap:10px;justify-items:center}
+.pm-top{display:flex;align-items:center;gap:8px;width:100%}
+.pm-tag{flex:none;font:800 12px/1 var(--f-body);color:#1a1a1a;background:#9be34f;padding:8px 12px;border-radius:999px;white-space:nowrap}
+.pm-hv{margin-left:auto;font:800 13px/1 var(--f-body);padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff}
+.pm-hv b{color:#ffd34d}
+.pm-body{width:100%;max-width:980px;box-sizing:border-box;padding:0 8px;margin:0 auto}
+.pm-msg{font-size:15px;line-height:1.45;text-align:center;min-height:2.9em;max-width:680px;padding:6px 14px;color:#fff6e6}
+.pm-msg b{color:#ffd34d}
+.pm-wrap{display:grid;gap:12px}
+.pm-garden{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px;border-radius:16px;background:#4f8f3a;border:3px solid #2f5a22;box-shadow:inset 0 0 0 3px #6aa84a}
+.pm-plot{display:grid;justify-items:center;align-content:start;gap:4px;padding:10px 8px 12px;border-radius:12px;background:rgba(0,0,0,.18);text-align:center}
+.pm-plot canvas{width:128px;height:128px;image-rendering:pixelated;border-radius:8px}
+.pm-plot b{font-size:14px;color:#fff}
+.pm-plot small{font-size:12px;opacity:.9;display:flex;align-items:center;gap:6px;justify-content:center}
+.pm-plot .btn{font-size:14px;padding:8px 16px;margin-top:2px}
+.pm-plot.ripe{background:rgba(255,211,77,.16);box-shadow:0 0 0 2px #ffd34d inset}
+.pm-plot.empty canvas{opacity:.85}
+.pm-plot.splash canvas{animation:pmsplash .6s ease}
+@keyframes pmsplash{0%{filter:brightness(1)}40%{filter:brightness(1.25) saturate(1.2)}100%{filter:none}}
+.pm-drops{display:inline-flex;gap:2px}
+.pm-drops i{width:8px;height:10px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:rgba(255,255,255,.25)}
+.pm-drops i.on{background:#6ac4ff}
+.pm-water{background:#2f7fc0!important;color:#fff!important}
+.pm-water:disabled{opacity:.55}
+.pm-time{font-weight:800;color:#fff3b0}
+.pm-next{opacity:.75!important}
+.pm-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px}
+.pm-box h3{margin:0 0 8px;font:900 13px/1.2 var(--f-body);letter-spacing:.06em;color:#bfe3ff}
+.pm-fl{display:grid;gap:6px}
+.pm-f{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:rgba(0,0,0,.28)}
+.pm-f img{width:30px;height:30px;image-rendering:pixelated}
+.pm-fn{display:grid}.pm-fn b{font-size:14px}.pm-fn small{font-size:12px;opacity:.8}
+.pm-fa{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pm-fa .btn{font-size:12px;padding:8px 10px}
+.pm-empty,.pm-tip{margin:0;font-size:13px;opacity:.85}
+.pm-tip{margin-top:8px}
+.pm-seeds{display:grid;gap:6px;margin-top:8px}
+.pm-seed{display:grid;grid-template-columns:36px 1fr;align-items:center;gap:10px;text-align:left;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#fff;font:inherit;cursor:pointer}
+.pm-seed:hover,.pm-seed:focus-visible{border-color:#ffd34d}
+.pm-seed img{width:30px;height:30px;image-rendering:pixelated}
+.pm-seed span{display:grid}.pm-seed b{font-size:15px}.pm-seed small{font-size:12px;opacity:.85}
+body.gfull #pmview .pm{align-items:center;background:radial-gradient(120% 90% at 50% 15%,#2c5a24,#0b160a 75%)}
+body.gfull #pmview .pm-top{align-self:stretch}
+body.gfull #pmview .pm-body{overflow:auto;max-height:calc(100dvh - 150px)}
+@media (min-width:1100px){
+  .pm-body{max-width:1200px}
+  .pm-wrap{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+  .pm-f{grid-template-columns:32px 1fr}.pm-fa{grid-column:1/-1;justify-content:flex-start}
+}
+@media (max-width:700px){
+  .pm-garden{grid-template-columns:repeat(2,1fr);padding:8px;gap:8px}
+  .pm-plot canvas{width:96px;height:96px}
+  .pm-f{grid-template-columns:32px 1fr}.pm-fa{grid-column:1/-1;justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){.pm-plot.splash canvas{animation:none}}
+.pm-fa .btn:disabled{opacity:.45;cursor:default}
