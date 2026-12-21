@@ -28,6 +28,7 @@ const Market = (() => {
     document.querySelectorAll('.coinval').forEach(e => { e.textContent = t; });
     if (M.active) draw();
     if (typeof Luxo !== 'undefined') Luxo.paint();
+    if (typeof Sell !== 'undefined' && Sell.on) Sell.draw();
   }
   function toast(n, text){
     const t = document.createElement('div'); t.className = 'cointoast'; t.setAttribute('role', 'status');
@@ -272,7 +273,7 @@ const Market = (() => {
   }
 
   async function enter(){
-    M.active = true; draw();
+    M.active = true; if (typeof Sell !== 'undefined' && Sell.on) Sell.show(false); draw();
     msg('Bem-vindo ao Market! Escolha o item e a quantidade.');
     if (Rank.me) await Promise.all([Safari.load(), Bag.load()]);   // bolsa sempre atualizada ao abrir a loja
     await load();

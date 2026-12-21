@@ -24,7 +24,10 @@ function randomHand(n, exclude){
   const pool = S.index.filter(r => !r[6].includes('F') && S.front[r[0]] && !exclude.has(r[0]));
   const out = new Set(); while (out.size < n) out.add(pool[Math.floor(Math.random()*pool.length)][0]); return [...out];
 }
-const lvStat = (b, i, L = 50) => i === 0 ? Math.floor((2*b+31)*L/100) + L + 10 : Math.floor((2*b+31)*L/100) + 5;
+// v73: IVs (0 a 31 por atributo) no lugar do 31 fixo; iv = os 6 IVs do Pokémon (ver js/ivs.js)
+const lvStat = (b, i, L = 50, iv = 31) => i === 0 ? Math.floor((2*b+iv)*L/100) + L + 10 : Math.floor((2*b+iv)*L/100) + 5;
+// IV mínimo dos oponentes: líderes, Liga e andares altos da Torre vêm mais fortes
+const cpuIv = () => IV.roll(B.gym ? Math.min(20, 4 + B.gym * 2) : B.league ? 20 : B.tower ? Math.min(24, B.tower.floor) : B.vil ? 6 : 0);
 // golpes padrão: os 4 golpes de ataque mais recentes aprendidos por nível até o 50
 async function baseMoves(id){
   const d = await getDetail(id);
@@ -40,10 +43,11 @@ function applyMoves(ids, over){
   if (Array.isArray(over)) over.forEach((m, i) => { if (m && S.dict.moves[m] && !out.includes(m)) { if (i < out.length) out[i] = m; else out.push(m); } });
   return out.slice(0, 4);
 }
-async function fighter(id, lv = 50, over = null){
+async function fighter(id, lv = 50, over = null, iv = null){
   const r = S.byId.get(id); const ids = applyMoves(await baseMoves(id), over);
-  const st = r[4].map((b, i) => lvStat(b, i, lv));
-  return { id, base: id, lv, name: r[1], types: r[3], st, raw: r[4], hp: st[0], max: st[0], moves: ids.map(m => ({ id: m, ...S.dict.moves[m] })) };
+  iv = iv || IV.roll();
+  const st = r[4].map((b, i) => lvStat(b, i, lv, iv[i]));
+  return { id, base: id, lv, iv, name: r[1], types: r[3], st, raw: r[4], hp: st[0], max: st[0], moves: ids.map(m => ({ id: m, ...S.dict.moves[m] })) };
 }
 // ----- v31: Mega Evolução e Dynamax (um dos dois por batalha, para cada lado)
 const MAXNAME = { normal: 'Max Strike', fire: 'Max Flare', water: 'Max Geyser', electric: 'Max Lightning', grass: 'Max Overgrowth', ice: 'Max Hailstorm',
@@ -67,7 +71,7 @@ async function gimmickFx(side, col){
 async function doMega(side, f, r){
   B.gmk[side] = 'mega';
   const old = f.name; if (!f.orig) f.orig = { name: f.name, types: f.types, st: f.st, raw: f.raw }; f.mega = r[0]; f.id = r[0]; f.name = megaName(f, r); f.types = r[3]; f.raw = r[4];
-  const st = r[4].map((b, i) => lvStat(b, i, f.lv)); st[0] = f.max; f.st = st;
+  const st = r[4].map((b, i) => lvStat(b, i, f.lv, f.iv ? f.iv[i] : 31)); st[0] = f.max; f.st = st;
   say(`${side === 'cpu' ? `${foe()}: ` : ''}${old} está reagindo à Pedra-chave!`); log(`<strong>${esc(old)} Mega Evoluiu em ${esc(f.name)}!</strong>`);
   await gimmickFx(side, '#ffd34d');
   showMon(side, f); if (!reduced) PokeAnim.act(sideEl(side), 'win');
@@ -229,8 +233,8 @@ function showMon(side, f){
   const img = side === 'you' ? $('#bmy') : $('#bmc');
   img.getAnimations().forEach(a => a.cancel()); img.style.opacity = '';
   img.classList.remove('faint', 'hit');
-  if (side === 'you') { const bk = B.back[f.id]; img.src = bk || S.front[f.id]; img.dataset.flip = bk ? '' : '1'; img.style.transform = bk ? '' : 'scaleX(-1)'; $('#bny').textContent = f.name; $('#blvy').textContent = `Nv. ${f.lv || 50}`; }
-  else { img.src = S.front[f.id]; img.dataset.flip = ''; img.style.transform = ''; $('#bnc').textContent = f.name; $('#blvc').textContent = `Nv. ${f.lv || 50}`; }
+  if (side === 'you') { const bk = B.back[f.id]; img.src = bk || S.front[f.id]; img.dataset.flip = bk ? '' : '1'; img.style.transform = bk ? '' : 'scaleX(-1)'; $('#bny').textContent = f.name; $('#blvy').innerHTML = `${f.iv ? IV.badge(f.iv, 'role="button" tabindex="0" data-ivs') : ''}Nv. ${f.lv || 50}`; }
+  else { img.src = S.front[f.id]; img.dataset.flip = ''; img.style.transform = ''; $('#bnc').textContent = f.name; $('#blvc').innerHTML = `${f.iv ? IV.badge(f.iv) : ''}Nv. ${f.lv || 50}`; }
   img.hidden = false; $(side === 'you' ? '#bhy' : '#bhc').hidden = false; setHP(side, f);
   PokeAnim.attach(img, f.id, { back: side === 'you' && !!B.back[f.id], dir: side === 'you' ? -1 : 1 });
 }
@@ -253,22 +257,22 @@ async function newMatch(){
     // Liga: as mesmas 5 cartas nas 5 lutas, sem curar (a vida e os desmaios continuam)
     if (!B.league.you) B.league.you = await Promise.all(B.league.hand.map(id => fighter(id, League.YOU_LV)));
     const ci = League.team(B.league.stage, new Set(B.league.hand));
-    [cpu, back] = await Promise.all([Promise.all(ci.map(id => fighter(id, L.lv))), getBack()]); you = B.league.you;
+    [cpu, back] = await Promise.all([Promise.all(ci.map(id => fighter(id, L.lv, null, cpuIv()))), getBack()]); you = B.league.you;
   } else if (TW) {
     // Torre: o time de batalha (curado a cada andar) contra a CPU do andar
     const ex = new Set(TW.team.map(c => c.species)), ci = Tower.team(TW.floor, ex);
-    [you, cpu, back] = await Promise.all([Tower.fighters(), Promise.all(ci.map(id => fighter(id, Tower.cpuLv(TW.floor)))), getBack()]);
+    [you, cpu, back] = await Promise.all([Tower.fighters(), Promise.all(ci.map(id => fighter(id, Tower.cpuLv(TW.floor), null, cpuIv()))), getBack()]);
   } else if (VL) {
     // v36: Equipe Eclipse (o seu lado são 5 cartas sorteadas, como na batalha livre)
     const vt = Vil.team(), yi = randomHand(5, new Set(vt.list));
-    [you, cpu, back] = await Promise.all([Promise.all(yi.map(id => fighter(id))), Promise.all(vt.list.map(id => fighter(id, vt.lv))), getBack()]);
+    [you, cpu, back] = await Promise.all([Promise.all(yi.map(id => fighter(id))), Promise.all(vt.list.map(id => fighter(id, vt.lv, null, cpuIv()))), getBack()]);
   } else if (D) {
     const [mm, tm] = await Promise.all([teamMoves(Rank.me && Rank.me.id), teamMoves(D.opp)]);
     const ov = (list, i, sp) => list[i] && list[i].species === sp ? list[i].moves : null;
-    [you, cpu, back] = await Promise.all([Promise.all(D.my.map((id, i) => fighter(id, 50, ov(mm, i, id)))), Promise.all(D.their.map((id, i) => fighter(id, 50, ov(tm, i, id)))), getBack()]);
+    [you, cpu, back] = await Promise.all([Promise.all(D.my.map((id, i) => fighter(id, 50, ov(mm, i, id), IV.ofKey(`${Rank.me && Rank.me.id}:${id}`)))), Promise.all(D.their.map((id, i) => fighter(id, 50, ov(tm, i, id), IV.ofKey(`${D.opp}:${id}`)))), getBack()]);
   } else {
     const yi = g ? Gym.hand(g) : randomHand(5, new Set()), ci = g ? Gym.team(B.gym, new Set(yi)) : randomHand(5, new Set(yi)), cpuLv = g ? Gym.level(B.gym) : 50;
-    [you, cpu, back] = await Promise.all([Promise.all(yi.map(id => fighter(id))), Promise.all(ci.map(id => fighter(id, cpuLv))), getBack()]);
+    [you, cpu, back] = await Promise.all([Promise.all(yi.map(id => fighter(id))), Promise.all(ci.map(id => fighter(id, cpuLv, null, cpuIv()))), getBack()]);
   }
   if (stale()) return;
   B.you = you; B.cpu = cpu; B.back = back;
@@ -279,6 +283,7 @@ async function newMatch(){
   B.ac = B.cpu[Math.floor(Math.random() * B.cpu.length)]; say(`${foe()} mandou ${B.ac.name}!`); await sendOut('cpu', B.ac);
   if (stale()) return;
   log(`<strong>${g ? `Ginásio ${B.gym} · ${esc(g.city)}!` : L ? `Liga Pokémon · luta ${B.league.stage} de 5!` : D ? `Duelo contra o time de ${esc(D.nickname)}!` : TW ? `Torre de Batalha · andar ${TW.floor}${Tower.boss(TW.floor) ? ' · CHEFE' : ''}!` : VL ? (VL.story ? `Modo História · parte ${VL.story}!` : `Equipe Eclipse · round ${VL.round} de 3!`) : 'Nova partida!'}</strong> ${esc(foe())} mandou ${esc(B.ac.name)} para o campo.`);
+  if (B.you.every(f => f.iv)) log(`IVs da sua mão: ${B.you.map(f => `${esc(f.name)} <span class="iv-t ${IV.grade(f.iv).c}">${IV.grade(f.iv).n}</span>`).join(' · ')}. Toque no <b>IV</b> do seu Pokémon para ver os detalhes.`);
   if (L && B.league.stage > 1) log(`Seus Pokémon continuam com a vida da luta anterior: ${B.you.map(f => `${esc(f.name)} ${Math.max(0, f.hp)}/${f.max}`).join(' · ')}.`);
   say(`${foe()} mandou ${B.ac.name}! Escolha o seu Pokémon.`);
   B.busy = false; B.phase = 'pick'; drawAll();
@@ -411,3 +416,13 @@ function endMatch(won){
   say(msg[0]);
 }
 
+
+// v73: tocar no IV do seu Pokémon abre os IVs da mão inteira
+function showIvs(){
+  if (!B.you || !B.you.length) return;
+  Music.blip(880, .04);
+  Pop.open('ivs', `<h2 class="rw-h">IVs DA SUA MÃO</h2><p class="rw-sub">Cada atributo tem um IV de 0 a 31. Quanto maior, mais forte: um 31 vale até +15 no atributo no nível 50. As cartas sorteadas ganham IVs novos a cada partida.</p>
+    <div class="iv-list">${B.you.map(f => `<div class="iv-card${f === B.ay ? ' on' : ''}"><div class="iv-who"><img src="${S.front[f.id]}" alt=""><b>${esc(f.name)}</b></div>${IV.bars(f.iv || [31, 31, 31, 31, 31, 31])}</div>`).join('')}</div>`, 'IVs da sua mão');
+}
+$('#bhy').addEventListener('click', e => { if (e.target.closest('[data-ivs]')) showIvs(); });
+$('#bhy').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-ivs]')) { e.preventDefault(); showIvs(); } });

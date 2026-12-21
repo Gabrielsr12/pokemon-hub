@@ -39,6 +39,7 @@ const PC = (() => {
       ${when}
       ${Evo.lvHtml(c)}
       ${hearts(c.friendship)}
+      <details class="iv-pc"><summary>IVs: ${IV.badge(IV.ofCatch(c.id))} <small>${esc(IV.judge(IV.ofCatch(c.id)))}</small></summary>${IV.bars(IV.ofCatch(c.id))}<p class="iv-note">Os IVs deste Pokémon são fixos e valem na Torre de Batalha.</p></details>
       <div class="pc-act" id="pcact">
         <button class="btn primary" data-a="pet">Afagar</button>
         <button class="btn${Partner.is(c) ? ' on' : ''}" data-a="walk" title="O parceiro anda atrás de você no mapa e acha coisas no chão">${Partner.is(c) ? 'Guardar' : 'Passear'}</button>

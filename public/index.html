@@ -24,6 +24,8 @@
 <link rel="stylesheet" href="css/tema.css">
 <link rel="stylesheet" href="css/telas.css">
 <link rel="stylesheet" href="css/market.css">
+<link rel="stylesheet" href="css/vender.css">
+<link rel="stylesheet" href="css/ivs.css">
 <link rel="stylesheet" href="css/luxo.css">
 <link rel="stylesheet" href="css/bolsa.css">
 <link rel="stylesheet" href="css/batalha-celular.css">
@@ -648,6 +650,9 @@
         <div class="mk-baginfo"><span id="mkbagtxt">30 / 30 BOLAS</span><span id="mktimer"></span></div></div>
     </div>
     <div class="mk-msg" id="mkmsg" aria-live="polite">Bem-vindo ao Market! Escolha o item e a quantidade.</div>
+    <div class="vd-tabs" role="tablist" aria-label="Comprar ou vender"><button type="button" role="tab" class="on" aria-selected="true" data-vtab="buy">Comprar</button><button type="button" role="tab" aria-selected="false" data-vtab="sell">Vender</button></div>
+    <div class="mk-store vd-store"><div class="mk-awning orange"></div><div class="mk-sign">O MARKET COMPRA</div><div class="vd-head" id="vdhead"></div><div class="mk-shelf vd-shelf" id="vdshelf"></div>
+      <p class="vd-note">O Market paga a metade do preço da loja. A Poké Bola vale 5, porque as bolas voltam de graça. MOs e varas de pesca não se vendem. O limite é de 500 PokéMoedas por dia em vendas e volta à meia-noite de Brasília.</p></div>
     <a class="lx-banner" href="#loja"><span class="lx-crown" aria-hidden="true"></span><b>LOJA DE LUXO</b><span>Skins de Pokémon, molduras, cor do nome, troca de nome e Passe Premium. Tudo com Diamantes.</span><em class="gemv"><i class="gem" aria-hidden="true"></i><span class="gemval">0</span></em><i aria-hidden="true">→</i></a>
     <div class="mk-store"><div class="mk-awning"></div><div class="mk-sign">POKE MARKET</div><div class="mk-shelf" id="mkshelf"></div></div>
     <div class="mk-store"><div class="mk-awning green"></div><div class="mk-sign">ITENS DE BATALHA</div><div class="mk-shelf items" id="mkitems"></div></div>
@@ -1011,6 +1016,7 @@
 <script src="js/navegacao.js"></script>
 <script src="js/hub.js"></script>
 <script src="js/quiz.js"></script>
+<script src="js/ivs.js"></script>
 <script src="js/batalha.js"></script>
 <script src="js/efeitos.js"></script>
 <script src="js/musica.js"></script>
@@ -1022,6 +1028,7 @@
 <script src="js/evo-itens.js"></script>
 <script src="js/itens-bolsa.js"></script>
 <script src="js/market.js"></script>
+<script src="js/vender.js"></script>
 <script src="js/luxo.js"></script>
 <script src="js/ginasios.js"></script>
 <script src="js/liga.js"></script>
