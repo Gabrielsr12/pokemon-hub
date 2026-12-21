@@ -9,6 +9,20 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v73 · 2026-12-21 · IVs nas batalhas
+
+- **IVs nas batalhas com cartas** (`js/ivs.js`): cada Pokémon tem 6 IVs de 0 a 31 (PS, Ataque, Defesa, At. Esp., Def. Esp., Velocidade) que entram na conta dos atributos no lugar do 31 fixo de antes. Um 31 vale até +15 no atributo no nível 50.
+- As cartas sorteadas ganham IVs novos a cada partida. Os Pokémon do PC têm IVs fixos (tirados do número dele no PC), que valem na Torre de Batalha e aparecem no PC com o juiz (Comum, Bom, Muito bom, Incrível). No Duelo, os IVs de cada espécie são fixos por treinador.
+- Oponentes: líderes de ginásio com IV mínimo de 6 a 20, Liga com 20, Torre sobe com o andar, Equipe Eclipse com 6.
+- Na batalha, o HUD mostra a etiqueta IV com estrelas; tocar na sua abre as barras dos IVs da mão inteira. O registro da batalha diz o juiz de cada carta.
+- Sem migração. Para desfazer: voltar o merge.
+
+## v72 · 2026-12-21 · O Market também compra
+
+- **Aba Vender no Market** (`js/vender.js`, `css/vender.css`): os itens da bolsa viram PokéMoedas. Poké Bola 5 (as bolas voltam de graça), Great Ball 25, Ultra Ball 50, Doce 5, itens de batalha e pedras, Cabo de Ligação e MTs pela metade do preço da loja. MOs e varas não se vendem.
+- Venda de 50 PokéMoedas ou mais, ou de pedra e MT, pede um segundo toque. Limite de 500 PokéMoedas por dia em vendas. Vender a última bola começa a recarga grátis de 12 h.
+- Migração **0052** (`pokehub_sell_state`, `pokehub_market_sell`). Para desfazer: `supabase/desfazer/0052_vender_desfazer.sql` e voltar o merge.
+
 ## v71 · 2026-12-21 · Carinho e amizade
 
 - **Minijogo novo: Carinho** (`#carinho`, no painel Aventuras do menu). Escolha um Pokémon do PC e cuide dele. Carinho: esfregar o dedo ou o mouse em cima dele até encher a barra (+3 de amizade, 3 por dia). Brincar: pegar os corações que sobem por 10 s, os dourados valem 2 (+1 a +5, 3 por dia). Petisco: dar uma fruta do Pomar (Lum +8, Sitrus +6, as outras +4; 5 por dia).

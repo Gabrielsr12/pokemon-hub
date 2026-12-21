@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '73', data: '2026-12-21', nome: 'IVs nas batalhas', linhas: [
+    'O Market agora também compra: na aba Vender, os itens da bolsa viram PokéMoedas (até 500 por dia).',
+    'Batalhas com cartas com IVs: cada Pokémon tem 6 IVs, de 0 a 31, que deixam os atributos mais fortes ou mais fracos.',
+    'Na batalha, toque no IV do seu Pokémon para ver as barras da mão inteira. Os Pokémon do PC têm IVs fixos, que valem na Torre.',
+  ] },
   { v: '71', data: '2026-12-21', nome: 'Carinho e amizade', linhas: [
     'Minijogo novo no painel Aventuras: o Carinho. Escolha um Pokémon do PC para fazer carinho, brincar e dar petiscos.',
     'Cada mimo sobe a amizade, que aparece em 5 corações. As frutas do Pomar viram petiscos.',

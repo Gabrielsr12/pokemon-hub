@@ -1,0 +1,24 @@
+/* v72 (2026-12-21): aba Vender do Market (js/vender.js). Prefixo vd-. */
+.vd-tabs{display:flex;gap:0;justify-self:center;align-self:center;margin:0 auto;border:3px solid #000;border-radius:12px;overflow:hidden;box-shadow:4px 4px 0 #000;width:max-content}
+.vd-tabs button{font:800 15px/1 var(--f-body);padding:12px 28px;background:var(--panel);color:var(--fg);border:0;cursor:pointer;min-width:130px}
+.vd-tabs button + button{border-left:3px solid #000}
+.vd-tabs button.on{background:#ffd34d;color:#1a1a1a}
+.vd-tabs button:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+.mk:not(.vd-on) .vd-store{display:none}
+.mk.vd-on .mk-store:not(.vd-store),.mk.vd-on .lx-banner,.mk.vd-on .mk-how{display:none!important}
+.mk-awning.orange{background:repeating-linear-gradient(90deg,#ef8a22 0 34px,#f3f3f3 34px 68px)}
+.mk-awning.orange::after{background:radial-gradient(circle at 17px 0,#ef8a22 0 10px,transparent 11px) 0 0/68px 10px repeat-x,radial-gradient(circle at 51px 0,#f3f3f3 0 10px,transparent 11px) 0 0/68px 10px repeat-x}
+.vd-head{display:grid;gap:6px;justify-items:center;padding:34px 16px 0;font-size:14px;color:var(--muted)}
+.vd-head:empty{display:none}
+.vd-head b{color:#ffd34d;font-size:16px}
+.vd-bar{width:min(320px,90%);height:12px;border:2px solid #000;border-radius:999px;background:rgba(0,0,0,.35);overflow:hidden}
+.vd-bar i{display:block;height:100%;background:#ffd34d}
+.vd-shelf{padding-top:16px}
+.vd-head:empty + .vd-shelf{padding-top:34px}
+.vd-empty{grid-column:1/-1;text-align:center;color:var(--muted);font-size:15px;margin:8px 0}
+.vd-item .ev-ico img{width:44px;height:44px;image-rendering:pixelated}
+.vd-price{color:#7dff7a}
+.vd-sell{background:#ef8a22;color:#1a1a1a;font-weight:800}
+.vd-sell.armed{background:var(--red);color:#fff}
+.vd-note{margin:0;padding:0 16px 16px;text-align:center;font-size:13px;color:var(--muted);line-height:1.5}
+@media (max-width:700px){.vd-tabs button{padding:11px 18px;min-width:110px}}
