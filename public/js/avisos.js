@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '66', data: '2026-12-20', nome: 'Masmorra Misteriosa', linhas: [
+    'Minijogo novo no painel Aventuras: a Masmorra Misteriosa. Escolha um Pokémon do PC e desça 5 andares que mudam a cada expedição.',
+    'Cada passo é um turno: os Pokémon selvagens andam junto com você. Cuide da vida e da barriga com frutas e maçãs.',
+    'No fim do 5º andar está o tesouro: PokéMoedas, 2 Ultra Balls e +1 nível para o explorador. São 2 expedições por dia.',
+  ] },
   { v: '65', data: '2026-12-20', nome: 'Laço Amigo', linhas: [
     'Minijogo novo no painel Aventuras: o Laço Amigo. Desenhe voltas em volta de um Pokémon selvagem até ele confiar em você.',
     'Cuidado com o "!": a onda de energia do Pokémon corta o laço. Se ele encostar na linha, o laço também quebra.',

@@ -54,6 +54,7 @@
 <link rel="stylesheet" href="css/escavacao.css">
 <link rel="stylesheet" href="css/creche.css">
 <link rel="stylesheet" href="css/laco.css">
+<link rel="stylesheet" href="css/masmorra.css">
 <link rel="stylesheet" href="css/evento.css">
 <link rel="stylesheet" href="css/config.css">
 <link rel="stylesheet" href="css/cena.css">
@@ -240,6 +241,13 @@
         <rect x="6" y="21" width="3" height="2" fill="#ffe680"/><rect x="23" y="21" width="3" height="2" fill="#ffe680"/><rect x="9" y="23" width="14" height="2" fill="#ffe680"/>
         <rect x="11" y="11" width="4" height="2" fill="#ff5a8a"/><rect x="17" y="11" width="4" height="2" fill="#ff5a8a"/><rect x="10" y="13" width="12" height="3" fill="#ff5a8a"/><rect x="12" y="16" width="8" height="2" fill="#ff5a8a"/><rect x="14" y="18" width="4" height="2" fill="#ff5a8a"/><rect x="12" y="12" width="2" height="1" fill="#ffd0de"/>
       </svg></span><span class="hb-it-tx"><b>Laço Amigo</b><small>Faça amizade</small></span></button>
+    <button class="mitem hb-it" data-go="masmorra" type="button" aria-label="Masmorra: explore 5 andares"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" fill="#1a1a1a"/><rect x="2" y="2" width="28" height="28" fill="#4a3f6a"/><rect x="2" y="2" width="28" height="4" fill="#5b507c"/>
+        <rect x="4" y="8" width="6" height="4" fill="#3a3058"/><rect x="22" y="8" width="6" height="4" fill="#3a3058"/><rect x="4" y="16" width="4" height="4" fill="#3a3058"/><rect x="24" y="18" width="4" height="4" fill="#3a3058"/>
+        <rect x="11" y="9" width="10" height="2" fill="#1a1a1a"/><rect x="9" y="11" width="14" height="19" fill="#1a1a1a"/><rect x="11" y="11" width="10" height="19" fill="#08060f"/>
+        <rect x="12" y="24" width="8" height="2" fill="#6a5e8e"/><rect x="13" y="27" width="6" height="2" fill="#6a5e8e"/>
+        <rect x="5" y="22" width="2" height="5" fill="#ffb347"/><rect x="25" y="22" width="2" height="5" fill="#ffb347"/><rect x="5" y="21" width="2" height="1" fill="#fff3b0"/><rect x="25" y="21" width="2" height="1" fill="#fff3b0"/>
+      </svg></span><span class="hb-it-tx"><b>Masmorra</b><small>5 andares</small></span></button>
     </nav>
   </div>
   <div class="hb-sheet" id="hbs-pokemon" role="dialog" aria-modal="false" aria-labelledby="hbs-pokemon-t" hidden>
@@ -743,6 +751,19 @@
   </div>
 </main>
 
+<main class="wrap" id="mzview" hidden>
+  <div class="mz">
+    <div class="mz-top gtop" data-tip-anchor>
+      <button class="gback" aria-label="Sair"><span aria-hidden="true">←</span> Sair</button>
+      <span class="mz-day" id="mzday">HOJE 0/2</span>
+      <span class="mz-best" id="mzbest">Tesouros <b>0</b></span>
+    </div>
+    <div class="mz-body" id="mzbody"></div>
+    <div class="mz-msg" id="mzmsg" aria-live="polite"></div>
+    <p class="note">Escolha um Pokémon do <b>PC</b> para explorar a <b>Masmorra Misteriosa</b>: são <b>5 andares</b> que mudam a cada expedição. Ande com as setas (ou W, A, S, D; Q, E, Z e C andam na diagonal; espaço espera 1 turno), com os botões da tela ou tocando ao lado do explorador. <b>Cada passo é um turno</b>: os Pokémon selvagens andam junto e atacam quando estão ao seu lado; para atacar, ande na direção deles. A <b>barriga</b> cai 1 a cada 2 passos; vazia, a vida cai. A vida volta devagar enquanto a barriga tem comida. Pelo chão há <b>PokéMoedas</b>, <b>Frutas Oran</b> (+15 de vida), <b>Maçãs</b> (+50 de barriga) e a <b>Corda de fuga</b> (leva direto à escada). Ache a escada para descer; no fim do 5º andar está o <b>tesouro</b>: as moedas juntadas + 150, 2 Ultra Balls e +1 nível para o explorador. Se ele desmaiar ou você sair, leva metade das moedas. São 2 expedições por dia, contadas quando a expedição começa.</p>
+  </div>
+</main>
+
 <main class="wrap" id="dcview" hidden>
   <div class="dc">
     <div class="dc-top gtop" data-tip-anchor>
@@ -925,6 +946,7 @@
 <script src="js/escavacao.js"></script>
 <script src="js/creche.js"></script>
 <script src="js/laco.js"></script>
+<script src="js/masmorra.js"></script>
 <script src="js/evento.js"></script>
 <script src="js/missoes.js"></script>
 <script src="js/pedidos.js"></script>

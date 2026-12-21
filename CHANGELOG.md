@@ -9,6 +9,13 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v66 · 2026-12-20 · Masmorra Misteriosa
+
+- **Minijogo novo: Masmorra Misteriosa** (`#masmorra`, no painel Aventuras do menu). Um Pokémon do PC explora 5 andares gerados ao acaso (salas, corredores e névoa no que ainda não foi visto). Cada passo é um turno: os Pokémon selvagens andam junto, seguem e atacam quando ficam ao lado; para atacar, ande na direção deles. A barriga cai 1 a cada 2 passos e, vazia, gasta vida.
+- Pelo chão: PokéMoedas, Fruta Oran (+15 de vida), Maçã (+50 de barriga) e Corda de fuga (leva à escada). Controles: setas ou WASD (Q/E/Z/C na diagonal, espaço espera), botões na tela e toque ao lado do explorador.
+- Tesouro no fim do 5º andar: moedas juntadas + 150, 2 Ultra Balls e +1 nível para o explorador. Se desmaiar ou sair, leva metade das moedas. São 2 expedições por dia.
+- Migração **0046** (`pokehub_dungeon_state`, `pokehub_dungeon_start`, `pokehub_dungeon_end`; o servidor sorteia a semente dos andares, confere o explorador e o tempo mínimo de 15 s por andar e limita as moedas a 45 por andar). Para desfazer: `supabase/desfazer/0046_masmorra_desfazer.sql` e voltar o merge.
+
 ## v65 · 2026-12-20 · Laço Amigo
 
 - **Minijogo novo: Laço Amigo** (`#laco`, no painel Aventuras do menu). Com o dedo ou o mouse, desenhe voltas fechadas em volta de um Pokémon selvagem até ele confiar em você. Se ele encostar na linha, ou se a onda de energia dele (avisada com um "!") cruzar a linha, o laço quebra e gasta energia. Ficar 5 s sem fechar outra volta derruba um pouco a confiança. Cada saída dura 75 s.
