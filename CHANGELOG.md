@@ -9,6 +9,13 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v71 · 2026-12-21 · Carinho e amizade
+
+- **Minijogo novo: Carinho** (`#carinho`, no painel Aventuras do menu). Escolha um Pokémon do PC e cuide dele. Carinho: esfregar o dedo ou o mouse em cima dele até encher a barra (+3 de amizade, 3 por dia). Brincar: pegar os corações que sobem por 10 s, os dourados valem 2 (+1 a +5, 3 por dia). Petisco: dar uma fruta do Pomar (Lum +8, Sitrus +6, as outras +4; 5 por dia).
+- A amizade (0 a 255) aparece como 5 corações em pixel art. Com 2 corações ou mais, o Pokémon traz um presente 1 vez por dia: 15 PokéMoedas por coração e, com 5 corações, 1 Ultra Ball.
+- **O vídeo de introdução saiu** (pedido do Gabriel): o site abre direto na tela de carregamento. `js/intro.js` continua e só libera o carregamento; os arquivos de `assets/intro` ficaram no repositório.
+- Migração **0051** (`pokehub_amie_state`, `pokehub_amie_act`, `pokehub_amie_gift`; o servidor guarda os limites do dia, gasta as frutas e pede 4 s entre um mimo e outro). Para desfazer: `supabase/desfazer/0051_carinho_desfazer.sql` e voltar o merge.
+
 ## v70 · 2026-12-21 · Café da Vila
 
 - **Minijogo novo: Café da Vila** (`#cafe`, no painel Aventuras do menu). Um turno de 90 s atrás do balcão: os Pokémon clientes sentam nas 3 mesas e pedem uma bebida com base (café, chá, chocolate, leite), extra (mel, gelo, canela; só depois dos primeiros 20 s) e cobertura (chantili, Fruta Oran, biscoito). Ícones em pixel art 12x12.
