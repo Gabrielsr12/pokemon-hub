@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '77', data: '2026-12-21', nome: 'Abertura de batalha de rivais', linhas: [
+    'No Modo História, as batalhas contra o rival Ravi agora começam com um vídeo de abertura.',
+    'No PC e no tablet o vídeo enche a tela larga sem esticar; no celular aparece em pé.',
+    'Dá para pular ou ligar o som pelos botões no canto.',
+  ] },
   { v: '76', data: '2026-12-21', nome: 'Meu Time em destaque', linhas: [
     'Novo botão MEU TIME no menu, logo abaixo de JOGAR: o time da batalha entre amigos, que é o coração do jogo, com pontos e placar.',
     'A tela Meu Time mostra os 5 Pokémon com IVs, golpes e força, o que dá para melhorar agora (evoluir, IVs, MTs) e os últimos duelos.',

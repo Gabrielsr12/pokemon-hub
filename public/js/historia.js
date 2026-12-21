@@ -8,7 +8,7 @@ const Story = (() => {
   const CHS = [
     { n: 1, name: 'A Pedra Aurora', sub: 'A Equipe Eclipse quer roubar a pedra que acalma os Pokémon da Vila Aurora.', parts: [
       { n: 1, name: 'O rival', desc: 'Ravi, o ajudante da Professora Celeste, quer testar você numa batalha.', prize: '200 PokéMoedas + 3 Great Balls',
-        foe: { name: 'Rival Ravi', short: 'Ravi', spr: 'acetrainer', team: [133, 396, 258, 179, 58], lv: 44 } },
+        foe: { name: 'Rival Ravi', short: 'Ravi', spr: 'acetrainer', team: [133, 396, 258, 179, 58], lv: 44 }, video: 'rival' },
       { n: 2, name: 'O roubo', desc: 'A Equipe Eclipse invade o laboratório atrás da Pedra Aurora.', prize: '300 PokéMoedas + 2 Ultra Balls',
         foe: { name: 'Equipe Eclipse', short: 'Eclipse', spr: 'rocketgruntf', team: [23, 109, 41, 261, 509], lv: 47 } },
       { n: 3, name: 'Pistas no Bosque', desc: 'Siga as pegadas do Bigode com o Ravi.', prize: '150 PokéMoedas', foe: null },
@@ -17,7 +17,7 @@ const Story = (() => {
     ] },
     { n: 2, name: 'A Torre Antiga', sub: 'Uma luz roxa pisca no alto da torre abandonada do lago. A Equipe Eclipse voltou.', parts: [
       { n: 1, name: 'Revanche', desc: 'Ravi treinou a semana inteira e seus Pokémon evoluíram.', prize: '250 PokéMoedas + 3 Ultra Balls',
-        foe: { name: 'Rival Ravi', short: 'Ravi', spr: 'acetrainer', team: [196, 398, 260, 181, 59], lv: 52 } },
+        foe: { name: 'Rival Ravi', short: 'Ravi', spr: 'acetrainer', team: [196, 398, 260, 181, 59], lv: 52 }, video: 'rival' },
       { n: 2, name: 'Guardas da torre', desc: 'Vera, Dante e o Bigodão bloqueiam a porta da Torre Antiga.', prize: '350 PokéMoedas + 1 Revive',
         foe: { name: 'Vera e Dante', short: 'Vera', spr: 'rocketgruntf', team: [24, 110, 42, 262, 510], lv: 54 } },
       { n: 3, name: 'O plano do Dr. Vulto', desc: 'Dentro da torre, o Oficial Tadeu descobre a máquina da Equipe Eclipse.', prize: '200 PokéMoedas', foe: null },
@@ -109,7 +109,9 @@ const Story = (() => {
     try {
       if (online() && !(S.st && S.st.local)) { try { await Rank.rpc('pokehub_story_start', { ...ids(), p_part: n, p_chapter: S.ch }); } catch (e) { console.warn('historia', e.message); } }
       await whenIdle();
-      B.gym = null; B.league = null; B.duel = null; B.tower = null; B.vil = { round: 1, at: Date.now(), story: n, ch: S.ch };
+      // v77: batalha de rivais abre com o vídeo do duelo (os dois de boné se encarando)
+      const vid = part(n).video && typeof Abertura !== 'undefined' ? await Abertura.play(part(n).video) : false;
+      B.gym = null; B.league = null; B.duel = null; B.tower = null; B.vil = { round: 1, at: Date.now(), story: n, ch: S.ch, vid };
       Gym.mode = 'villain'; Gym.tabs(); Gym.showBt();
       Music.blip(330, .1); setTimeout(() => Music.blip(260, .12), 120);
       newMatch();
