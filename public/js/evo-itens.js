@@ -18,15 +18,18 @@ const EvoItems = (() => {
   const RODD = { 'good-rod': 'Pesca Pokémon médios do lago e Dratini, com uma faixa verde maior. Para sempre.',
     'super-rod': 'Pesca os grandes, como Gyarados, Lapras e Milotic. Brilhantes 2x mais fáceis e a maior faixa verde. Para sempre.' };
   const STONE_KEYS = Object.keys(STONES);
+  // v75: Doce Raro (sobe 1 nível na hora, usado no PC)
+  const RARE = 'rare-candy', RARE_NAME = 'Doce Raro';
   const count = k => X.items[k] || 0;
   const moveOf = code => { const c = X.cat && X.cat.get(code); return c && S.dict && S.dict.moves[c.move] ? { id: c.move, ...S.dict.moves[c.move] } : null; };
   const label = code => {
     if (STONES[code]) return STONES[code];
     if (RODS[code]) return RODS[code];
+    if (code === RARE) return RARE_NAME;
     const m = moveOf(code); return m ? `${code.slice(0, 2).toUpperCase().replace('TM', 'MT').replace('HM', 'MO')}${code.slice(2)} ${m.n}` : code;
   };
   const icon = code => {
-    if (STONES[code] || RODS[code]) return `<img src="${IMG(code)}" alt="" width="30" height="30" decoding="async">`;
+    if (STONES[code] || RODS[code] || code === RARE) return `<img src="${IMG(code)}" alt="" width="30" height="30" decoding="async">`;
     const c = X.cat && X.cat.get(code), m = moveOf(code);
     return `<img src="${IMG(c && c.kind === 'hm' ? 'hm-normal' : 'tm-' + (m ? m.t : 'normal'))}" alt="" width="30" height="30" decoding="async">`;
   };
@@ -54,15 +57,16 @@ const EvoItems = (() => {
   function card(code){
     const c = X.cat.get(code), have = count(code), hm = c.kind === 'hm' || c.kind === 'rod', coins = Market.coins ?? 0;
     const m = moveOf(code);
-    const desc = c.kind === 'rod' ? RODD[code] : c.kind === 'stone' ? whoStone(code) : c.kind === 'cord' ? 'Evolui na hora quem só evolui por troca (Kadabra, Machoke, Haunter...). Sem precisar trocar.'
+    const desc = c.kind === 'level' ? 'Sobe 1 nível de um Pokémon do PC na hora. Use no PC, no botão Doce Raro. Vale na Torre e na evolução por nível.' : c.kind === 'rod' ? RODD[code] : c.kind === 'stone' ? whoStone(code) : c.kind === 'cord' ? 'Evolui na hora quem só evolui por troca (Kadabra, Machoke, Haunter...). Sem precisar trocar.'
       : m ? `${typeTag(m.t)} Poder ${m.p} · ${m.c === 'physical' ? 'Físico' : 'Especial'}. ${hm ? 'MO: ensina quantas vezes quiser.' : 'MT: some depois de usar.'} ${c.compat.size} Pokémon aprendem.` : '';
     const owned = hm && have > 0, can = !X.busy && !owned && coins >= c.price && have < 99;
+    const five = c.kind === 'level' ? `<button class="btn mk-buy" data-evbuy="${code}" data-qty="5" ${!X.busy && coins >= c.price * 5 && have <= 94 ? '' : 'disabled'}>Comprar 5 por <i class="coin" aria-hidden="true"></i>${fmtN(c.price * 5)}</button>` : '';
     return `<div class="mk-item ev-item" data-ev="${code}">
       <span class="mk-ico ev-ico" aria-hidden="true">${icon(code)}</span>
       <h3>${esc(label(code))}</h3><p>${desc}</p>
       <div class="mk-price"><i class="coin" aria-hidden="true"></i>${fmtN(c.price)}</div>
       <div class="mk-own">${hm ? (owned ? 'VOCÊ JÁ TEM' : 'VOCÊ NÃO TEM') : `NA BOLSA: ${have}`}</div>
-      <button class="btn primary mk-buy" data-evbuy="${code}" ${can ? '' : 'disabled'}>${owned ? 'Já é sua' : `Comprar por <i class="coin" aria-hidden="true"></i>${fmtN(c.price)}`}</button>
+      <button class="btn primary mk-buy" data-evbuy="${code}" ${can ? '' : 'disabled'}>${owned ? 'Já é sua' : `Comprar por <i class="coin" aria-hidden="true"></i>${fmtN(c.price)}`}</button>${five}
     </div>`;
   }
   // quem evolui com a pedra (até 6 nomes)
@@ -73,10 +77,11 @@ const EvoItems = (() => {
     return `Evolui: ${names.slice(0, 6).map(esc).join(', ')}${names.length > 6 ? ` e mais ${names.length - 6}` : ''}.`;
   }
   function draw(){
-    const st = $('#mkstones'), tm = $('#mktms'), rd = $('#mkrods'); if (!st || !tm || $('#marketview').hidden) return;
+    const st = $('#mkstones'), tm = $('#mktms'), rd = $('#mkrods'), rc = $('#mkrare'); if (!st || !tm || $('#marketview').hidden) return;
     const box = st.closest('.mk-store'), box2 = tm.closest('.mk-store');
-    if (!online()) { box.hidden = box2.hidden = false; st.innerHTML = tm.innerHTML = '<p class="ev-off">Pedras, MTs e MOs precisam do servidor online. Entre com o seu perfil.</p>'; if (rd) rd.innerHTML = '<p class="ev-off">As varas precisam do servidor online. Sem ele, a pesca usa a Vara Velha.</p>'; return; }
-    if (!X.cat || !X.loaded) { st.innerHTML = tm.innerHTML = '<p class="ev-off">Abrindo a prateleira...</p>'; if (rd) rd.innerHTML = ''; return; }
+    if (!online()) { box.hidden = box2.hidden = false; st.innerHTML = tm.innerHTML = '<p class="ev-off">Pedras, MTs e MOs precisam do servidor online. Entre com o seu perfil.</p>'; if (rd) rd.innerHTML = '<p class="ev-off">As varas precisam do servidor online. Sem ele, a pesca usa a Vara Velha.</p>'; if (rc) rc.innerHTML = '<p class="ev-off">O Doce Raro precisa do servidor online. Entre com o seu perfil.</p>'; return; }
+    if (!X.cat || !X.loaded) { st.innerHTML = tm.innerHTML = '<p class="ev-off">Abrindo a prateleira...</p>'; if (rd) rd.innerHTML = ''; if (rc) rc.innerHTML = ''; return; }
+    if (rc) rc.innerHTML = X.cat.has(RARE) ? card(RARE) : '<p class="ev-off">O Doce Raro chega com a atualização do servidor (migração 0053).</p>';
     if (rd) rd.innerHTML = Object.keys(RODS).filter(k => X.cat.has(k)).map(card).join('') || '<p class="ev-off">As varas chegam com a atualização do servidor (migração 0029).</p>';
     st.innerHTML = STONE_KEYS.filter(k => X.cat.has(k)).map(card).join('');
     const codes = [...X.cat.keys()].filter(k => /^(tm|hm)/.test(k)).sort((a, b) => (a[0] === 'h') - (b[0] === 'h') || a.localeCompare(b));
@@ -84,22 +89,22 @@ const EvoItems = (() => {
       + `<div class="mk-shelf ev-shelf">${codes.filter(k => k.startsWith(X.tab || 'tm')).map(card).join('')}</div>`;
   }
   X.tab = 'tm';
-  async function buy(code){
+  async function buy(code, qty = 1){
     if (X.busy) return;
     X.busy = true; draw();
     try {
-      const r = one(await Rank.rpc('pokehub_item_buy', { ...ids(), p_item: code, p_qty: 1 }));
+      const r = one(await Rank.rpc('pokehub_item_buy', { ...ids(), p_item: code, p_qty: qty }));
       X.busy = false; set(r); Music.fx('item');
-      $('#mkmsg').textContent = `Você comprou ${label(code)}! ${RODS[code] ? 'Escolha a vara na Pesca.' : STONES[code] ? 'Use no PC, em Evoluir.' : 'Use no PC, em Golpes.'}`;
+      $('#mkmsg').textContent = `Você comprou ${qty > 1 ? qty + ' ' : ''}${label(code)}${qty > 1 ? 's' : ''}! ${RODS[code] ? 'Escolha a vara na Pesca.' : STONES[code] ? 'Use no PC, em Evoluir.' : code === RARE ? 'Use no PC, no botão Doce Raro.' : 'Use no PC, em Golpes.'}`;
       if (RODS[code] && typeof Fish !== 'undefined') Fish.load();
       const el = document.querySelector(`[data-ev="${code}"]`); if (el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
     } catch (e) {
       X.busy = false; draw(); Music.fx('nope'); const m = String(e.message || '');
-      $('#mkmsg').textContent = /moedas/.test(m) ? 'PokéMoedas insuficientes.' : /ja tem/.test(m) ? (RODS[code] ? 'Você já tem essa vara.' : 'Você já tem essa MO. Ela não acaba.') : /cheia/.test(m) ? 'Você já tem 99 desse item.' : /function|404/.test(m) ? 'O servidor ainda não tem a loja de pedras (falta a migração 0028).' : 'Sem conexão com o servidor. Tente de novo.';
+      $('#mkmsg').textContent = /moedas/.test(m) ? 'PokéMoedas insuficientes.' : /ja tem/.test(m) ? (RODS[code] ? 'Você já tem essa vara.' : 'Você já tem essa MO. Ela não acaba.') : /cheia/.test(m) ? `Cabem no máximo 99 desse item na bolsa${qty > 1 ? '. Compre menos de uma vez' : ''}.` : /function|404/.test(m) ? (code === RARE ? 'O servidor ainda não tem o Doce Raro (falta a migração 0053).' : 'O servidor ainda não tem a loja de pedras (falta a migração 0028).') : 'Sem conexão com o servidor. Tente de novo.';
     }
   }
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-evbuy]'); if (b && !b.disabled) { buy(b.dataset.evbuy); return; }
+    const b = e.target.closest('[data-evbuy]'); if (b && !b.disabled) { buy(b.dataset.evbuy, +(b.dataset.qty || 1)); return; }
     const t = e.target.closest('[data-evtab]'); if (t) { X.tab = t.dataset.evtab; Music.blip(660, .04); draw(); }
   });
   async function enterMarket(){ draw(); if (online()) { try { await Evo.load(); } catch (e) {} await load(); } }
@@ -135,7 +140,7 @@ const EvoItems = (() => {
   addEventListener('hashchange', () => { if (/^#?(menu|hub|mapa|pc|arena|bmtower|torre|amigos|trocas)?$/.test(location.hash)) setTimeout(() => check(), 600); });
   setInterval(() => { if (!document.hidden) check(); }, 90000);
 
-  return { load, catalog, count, label, icon, moveOf, draw, enterMarket, check, notice, STONES, set, get cat(){ return X.cat; }, get items(){ return X.items; } };
+  return { load, catalog, count, label, icon, moveOf, draw, enterMarket, check, notice, STONES, RARE, set, get cat(){ return X.cat; }, get items(){ return X.items; } };
 })();
 
 // ---------- v31: Golpes (MT/MO) no PC

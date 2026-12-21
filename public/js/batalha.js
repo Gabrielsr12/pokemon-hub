@@ -341,7 +341,9 @@ async function newMatch(){
   } else if (D) {
     const [mm, tm] = await Promise.all([teamMoves(Rank.me && Rank.me.id), teamMoves(D.opp)]);
     const ov = (list, i, sp) => list[i] && list[i].species === sp ? list[i].moves : null;
-    [you, cpu, back] = await Promise.all([Promise.all(D.my.map((id, i) => fighter(id, 50, ov(mm, i, id), IV.ofKey(`${Rank.me && Rank.me.id}:${id}`)))), Promise.all(D.their.map((id, i) => fighter(id, 50, ov(tm, i, id), IV.ofKey(`${D.opp}:${id}`)))), getBack()]);
+    // v75: IVs fixos do PC de cada dono (antes da v75: uma semente por jogador e espécie)
+    const ivAt = (cs, i, key) => cs && cs[i] ? IV.ofCatch(cs[i]) : IV.ofKey(key);
+    [you, cpu, back] = await Promise.all([Promise.all(D.my.map((id, i) => fighter(id, 50, ov(mm, i, id), ivAt(D.myC, i, `${Rank.me && Rank.me.id}:${id}`)))), Promise.all(D.their.map((id, i) => fighter(id, 50, ov(tm, i, id), ivAt(D.theirC, i, `${D.opp}:${id}`)))), getBack()]);
   } else {
     const yi = g ? Gym.hand(g) : randomHand(5, new Set()), ci = g ? Gym.team(B.gym, new Set(yi)) : randomHand(5, new Set(yi)), cpuLv = g ? Gym.level(B.gym) : 50;
     [you, cpu, back] = await Promise.all([Promise.all(yi.map(id => fighter(id))), Promise.all(ci.map(id => fighter(id, cpuLv, null, cpuIv()))), getBack()]);
