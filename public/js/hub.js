@@ -83,6 +83,7 @@ function hubEnter(){
   try { Missions.check(); Trade.check(); } catch (e) {}
   try { Side.enter(); } catch (e) {}
   try { Notice.enter(); } catch (e) {}
+  try { Keep.check(); } catch (e) {}
   const ids = S.index.filter(r => !r[6].includes('F') && S.front[r[0]]);
   if (ids.length) $('#hubsil').src = S.front[ids[Math.floor(Math.random() * ids.length)][0]];
   hubDots();

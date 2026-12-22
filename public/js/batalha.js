@@ -292,6 +292,12 @@ async function useItem(f){
   B.busy = true; B.item = null; B.bagOpen = false; drawAll();
   try { await Bag.use(k); Replay.rec.turn(); }
   catch (e) { Music.fx('nope'); say(/sem item/.test(e.message || '') ? `Você não tem mais ${it.name}.` : 'Sem conexão com o servidor. O item não foi gasto.'); B.busy = false; drawAll(); return; }
+  Keep.mark({ k: 'i', it: k, i: B.you.indexOf(f) });
+  await applyItem(k, f);
+}
+// o efeito do item já gasto (separado para o duelo retomado, retomar.js)
+async function applyItem(k, f){
+  const it = ITEMS[k]; B.busy = true;
   const before = Math.max(0, f.hp);
   f.hp = it.revive ? Math.max(1, Math.floor(f.max * it.revive)) : Math.min(f.max, f.hp + (it.heal || Math.max(1, Math.floor(f.max * it.pct))));
   if (it.revive) { f.fainted = false; f.status = null; Replay.rec.add('u', 'you', B.you.indexOf(f)); }
@@ -370,7 +376,7 @@ async function newMatch(){
   }
   if (stale()) return;
   B.you = you; B.cpu = cpu; B.back = back; Replay.rec.start();
-  if (g) Gym.serverStart(B.gym); else if (L) League.stageStart(); else if (D) Duel.stageStart(); else if (TW) Tower.stageStart(); else if (!VL) Market.battleStart();
+  if (g) Gym.serverStart(B.gym); else if (L) League.stageStart(); else if (D) { Duel.stageStart(); Keep.mark(); } else if (TW) Tower.stageStart(); else if (!VL) Market.battleStart();
   say(g ? `${foe()}: “${g.q}”` : L ? `${foe()} quer batalhar!` : D ? D.train ? D.info.self ? 'Teste da sua defesa!' : `Treino contra o time de ${D.nickname}!` : D.cup ? `Copa dos Amigos: ${D.nickname} quer batalhar!` : `Duelo: ${D.nickname} quer batalhar!` : TW ? `Torre, andar ${TW.floor}: ${foe()} quer batalhar!` : VL ? (VL.story ? `Modo História: ${foe()} desafia você!` : `A ${foe()} quer batalhar! (round ${VL.round} de 3)`) : 'Uma batalha vai começar!');
   if (!reduced && !(VL && VL.vid)) await FX.intro({ cpu: foeImg('itr'), cpuName: g ? g.leader : L ? `${L.title} ${L.name}` : D ? D.nickname : TW || VL ? foe() : B.foeT.name, you: Rank.me ? avatarBody(Rank.me.avatar, 'itr') : '', youName: Rank.me ? Rank.me.nickname : 'Você' });
   if (stale()) return;
@@ -381,7 +387,7 @@ async function newMatch(){
   if (B.you.every(f => f.iv)) log(`IVs da sua mão: ${B.you.map(f => `${esc(f.name)} <span class="iv-t ${IV.grade(f.iv).c}">${IV.grade(f.iv).n}</span>`).join(' · ')}. Toque no <b>IV</b> do seu Pokémon para ver os detalhes.`);
   if (L && B.league.stage > 1) log(`Seus Pokémon continuam com a vida da luta anterior: ${B.you.map(f => `${esc(f.name)} ${Math.max(0, f.hp)}/${f.max}`).join(' · ')}.`);
   say(`${foe()} mandou ${B.ac.name}! Escolha o seu Pokémon.${g ? ' A ★ marca quem tem vantagem.' : ''}`);
-  B.busy = false; B.phase = 'pick'; drawAll();
+  B.busy = false; B.phase = 'pick'; Keep.mark(); drawAll();
 }
 $('#bnew').addEventListener('click', () => {
   if (B.busy) return;
@@ -398,7 +404,7 @@ $('#bnew').addEventListener('click', () => {
   }
   else if (B.duel && B.duel.cup) {
     const b = $('#bnew');
-    if (B.phase !== 'over' && !b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Toque de novo para sair'; say('Toque em Sair de novo para interromper a luta da Copa. Só dá para recomeçar uma vez.'); setTimeout(() => { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = 'Sair da luta da Copa'; } }, 3500); return; }
+    if (B.phase !== 'over' && !b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Toque de novo para sair'; say(`Toque em Sair de novo para interromper a luta da Copa. ${B.duel.id ? 'Você pode continuar depois, por até 3 horas.' : 'Só dá para recomeçar uma vez.'}`); setTimeout(() => { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = 'Sair da luta da Copa'; } }, 3500); return; }
     Cup.back();
   }
   else if (B.duel) Duel.show();
@@ -413,17 +419,17 @@ $('#bmoves').addEventListener('click', async e => {
     B.busy = true; drawAll();
     if (g.dataset.g === 'mega') { const r = S.byId.get(+g.dataset.f); if (r) await doMega('you', B.ay, r); }
     else await doDmax('you', B.ay);
-    B.busy = false; B.ui = 'fight'; drawAll(); say(`O que ${B.ay.name} vai fazer?`); return;
+    B.busy = false; B.ui = 'fight'; Keep.mark(); drawAll(); say(`O que ${B.ay.name} vai fazer?`); return;
   }
   const b = e.target.closest('[data-m]'); if (b && !b.disabled && !B.busy) { B.item = null; B.bagOpen = false; playTurn(B.ay.moves[+b.dataset.m]); }
 });
 
 async function chooseCard(f){
-  B.bagOpen = false;
+  B.bagOpen = false; Keep.mark({ k: 'c', i: B.you.indexOf(f) });
   if (B.phase === 'pick') {
     B.busy = true; B.ay = f; drawAll();
     say(`Vai, ${f.name}!`); log(`Você mandou ${esc(f.name)} para o campo.`); await sendOut('you', f);
-    await sleep(300); await Hab.enter(); if (B.ay.hp <= 0 || B.ac.hp <= 0) return afterTurn(); B.busy = false; B.phase = 'move'; drawAll();
+    await sleep(300); await Hab.enter(); if (B.ay.hp <= 0 || B.ac.hp <= 0) return afterTurn(); B.busy = false; B.phase = 'move'; Keep.mark(); drawAll();
   } else if (B.phase === 'move') {
     B.busy = true; const old = B.ay; Replay.rec.turn();
     say(`Volte, ${old.name}! Vai, ${f.name}!`); log(`Você recolheu ${esc(old.name)} e mandou ${esc(f.name)}.`);
@@ -437,7 +443,7 @@ async function chooseCard(f){
   }
 }
 async function playTurn(myMove){
-  B.busy = true; Replay.rec.turn(); drawAll();
+  B.busy = true; Keep.mark({ k: 'm', id: myMove.id }); Replay.rec.turn(); drawAll();
   await cpuGimmick();
   const Y = B.ay, C = B.ac, cm = pickMove(C, Y);
   if (Y.charging) myMove = Y.charging;
@@ -475,14 +481,14 @@ async function afterTurn(){
   }
   if (B.ay.hp <= 0) {
     if (!alive(B.you).length) return endMatch(false);
-    B.phase = 'pick'; B.busy = false; say(`${B.ay.name} desmaiou. Escolha o próximo no Disco de Duelo.`); drawAll(); return;
+    B.phase = 'pick'; B.busy = false; Keep.mark(); say(`${B.ay.name} desmaiou. Escolha o próximo no Disco de Duelo.`); drawAll(); return;
   }
   // v74: no 2º turno de Cavar/Voar, ou recarregando, o seu Pokémon age sozinho
   if (B.ay.charging || B.ay.recharge) {
     say(B.ay.charging ? `${B.ay.name} vai terminar ${B.ay.charging.n}!` : `${B.ay.name} precisa recarregar.`); drawAll(); await sleep(700);
     return playTurn(B.ay.charging || B.ay.moves[0]);
   }
-  B.phase = 'move'; B.busy = false; say(`O que ${B.ay.name} vai fazer?`); drawAll();
+  B.phase = 'move'; B.busy = false; Keep.mark(); say(`O que ${B.ay.name} vai fazer?`); drawAll();
 }
 // ---------- v74: motor de golpes como nos jogos (estados, 2 turnos, recarga, atributos, vários golpes, dreno, recuo)
 const sideOf = f => f === B.ay ? 'you' : 'cpu';
@@ -747,7 +753,7 @@ async function endOfTurn(){
 }
 function endMatch(won){
   Replay.rec.stop(won);
-  resetGimmicks();
+  resetGimmicks(); Keep.over(won);
   if (won && !reduced) PokeAnim.act($('#bmy'), 'win');
   B.phase = 'over'; B.busy = false; drawAll();
   const f = $('#bfinal'); f.hidden = false;

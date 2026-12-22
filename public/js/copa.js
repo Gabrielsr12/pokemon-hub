@@ -180,9 +180,13 @@ const Cup = (() => {
     return r;
   }
   async function back(){ if (B.duel && B.duel.cup) B.duel = null; location.hash = 'copa'; const m = C.last; C.last = null; if (m) { await new Promise(z => setTimeout(z, 60)); try { await load(); } catch (e) {} draw(m); } }
+  // os números que decidem o desempate (v88: também guardados por retomar.js)
+  function score(){
+    const sum = (l, f) => l.reduce((a, x) => a + f(x), 0), pct = l => Math.round(sum(l, x => Math.max(0, x.hp)) / sum(l, x => x.max) * 100);
+    return { p_standing: alive(B.you).length, p_hp: pct(B.you), p_kos: B.cpu.length - alive(B.cpu).length, p_dmg: 100 - pct(B.cpu) };
+  }
   function end(won, box){
-    const d = B.duel, sum = (l, f) => l.reduce((a, x) => a + f(x), 0), pct = l => Math.round(sum(l, x => Math.max(0, x.hp)) / sum(l, x => x.max) * 100);
-    const st = alive(B.you).length, hp = pct(B.you), kos = B.cpu.length - alive(B.cpu).length, dmg = 100 - pct(B.cpu), wait = won ? 21000 - (Date.now() - Duel.startAt) : 0;
+    const d = B.duel, sc = score(), { p_standing: st, p_hp: hp, p_kos: kos, p_dmg: dmg } = sc, wait = won ? 21000 - (Date.now() - Duel.startAt) : 0;
     const title = won ? `Você venceu ${d.opp ? 'o time de ' : ''}${d.nickname}!` : `${d.opp ? 'O time de ' : ''}${d.nickname} venceu`;
     box.innerHTML = `<div class="final"><h2 style="color:${won ? 'var(--good)' : 'var(--bad)'}">${esc(title)}</h2>
       <span>Copa dos Amigos, ${ROUND[d.round].toLowerCase()}. ${won ? `${st} de pé, com ${hp}% de vida.` : `${kos} ${kos === 1 ? 'nocaute' : 'nocautes'}, com ${dmg}% de dano.`}</span>
@@ -190,7 +194,7 @@ const Cup = (() => {
       <div class="fbtns"><button class="btn" id="cpretry" hidden>Tentar registrar de novo</button><button class="btn primary" id="cpback">Voltar à Copa</button></div></div>`;
     const send = async () => {
       const el = $('#cpres'), rt = $('#cpretry'); rt.hidden = true; el.textContent = 'Registrando a luta...';
-      let r; try { r = one(await Rank.rpc('pokehub_cup_end', { ...ids(), p_match: d.cup, p_duel: d.id, p_won: !!won, p_standing: st, p_hp: hp, p_kos: kos, p_dmg: dmg })); }
+      let r; try { const p = Rank.rpc('pokehub_cup_end', { ...ids(), p_match: d.cup, p_duel: d.id, p_won: !!won, ...sc }); r = one(await (d.id ? Keep.track(d.id, p) : p)); }
       catch (e) { console.warn('copa', e.message); if (el.isConnected) { el.textContent = 'Sem conexão: a luta ainda não foi registrada.'; rt.hidden = false; } return; }
       const u = r.duel || {}; if (u.gained) Market.credit(u.gained, u.coins);
       if (d.id && !(r.duel || {}).reason) Replay.save(d.id, el);
@@ -236,5 +240,5 @@ const Cup = (() => {
     paint();
   }
   Rank.onProfile(() => { C.data = null; badge(); });
-  return { enter, leave, load, strip, begin, end, back, play, status, get data(){ return C.data; } };
+  return { enter, leave, load, strip, begin, end, score, back, play, status, get data(){ return C.data; } };
 })();

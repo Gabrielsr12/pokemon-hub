@@ -3,6 +3,12 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '88', data: '2026-12-22', nome: 'Continuar o duelo', linhas: [
+    'A página fechou ou a internet caiu no meio de um duelo? Agora dá para continuar de onde parou: mesmos Pokémon, mesma vida, mesmo turno.',
+    'O botão CONTINUAR DUELO aparece no menu e em Batalha contra amigos. Você tem 3 horas e pode voltar até 3 vezes. Depois disso, conta como derrota.',
+    'Duelo abandonado agora conta no dia em que começou e não gasta mais o duelo valendo pontos de outro dia.',
+    'Se a internet cair bem no fim da luta, o resultado fica guardado e é enviado sozinho.',
+  ] },
   { v: '87', data: '2026-12-22', nome: 'Time de defesa', linhas: [
     'Agora você pode ter dois times: um para atacar, que você joga, e outro para defender quando um amigo desafia você.',
     'Em Meu Time, toque em DEFESA. O jogo mostra como ela se sai contra o ataque de cada amigo e monta a melhor defesa com os Pokémon do seu PC.',
@@ -231,6 +237,8 @@ const Notice = (() => {
   }
   function list(){
     const out = [];
+    const kp = typeof Keep !== 'undefined' && Keep.card();
+    if (kp) out.push({ k: 'du', ico: 'raid', go: 'amigos', t: `Duelo em andamento contra ${kp.o.nickname}`, s: kp.note });
     if (tagN('.dltag')) out.push({ k: 'dl', ico: 'gift', go: 'diario', t: 'Prêmio do login diário pronto', s: 'Resgate o prêmio de hoje.' });
     const egg = document.querySelector('#hubview .eggtag');
     if (egg && !egg.hidden && egg.classList.contains('ready')) out.push({ k: 'egg', ico: 'egg', go: 'ovo', t: 'Seu ovo vai chocar!', s: 'Abra o Ovo diário para ver quem nasceu.' });

@@ -1,0 +1,23 @@
+/* v88 (2026-12-22): duelo em andamento (js/retomar.js): cartão em Batalha contra amigos, botão no menu e janela. Prefixo rt-. */
+.rt-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:center;margin-bottom:14px;padding:14px 16px;background:#13224f;color:#fff;border:4px solid #ffd34d;box-shadow:5px 5px 0 #000}
+.rt-av{display:inline-grid;flex:none}
+.rt-av img,.rt-av svg{width:52px;height:52px;object-fit:cover;image-rendering:pixelated}
+.rt-tx{display:grid;gap:2px;min-width:0}
+.rt-tx b{font:900 14px/1.2 var(--f-body);letter-spacing:.04em;color:#ffd34d}
+.rt-tx strong{font:900 20px/1.2 var(--f-body);overflow-wrap:anywhere}
+.rt-tx small{font:600 15px/1.4 var(--f-body);color:#dfe6ff}
+.rt-act{display:flex;gap:8px}
+.rt-act .armed{background:#b3241c;color:#fff}
+.rt-err{grid-column:1 / -1;font:700 14px/1.4 var(--f-body);color:#ffb3ab}
+.rt-err:empty{display:none}
+#hubview .rt-hub .rt-av img,#hubview .rt-hub .rt-av svg{width:38px;height:38px}
+#hubview .rt-hub .hb-play-arr{margin-left:auto}
+/* com o botão a mais, o menu continua cabendo em telas baixas */
+#hubview:has(.rt-hub) .hb-hint{display:none}
+@media (max-height:820px){#hubview:has(.rt-hub) .hb-logo img{max-height:27vh;width:auto}}
+.rt-pact{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.rt-toast{position:fixed;left:50%;top:86px;transform:translateX(-50%);z-index:90;width:max-content;max-width:min(480px,92vw);padding:12px 16px;background:#0b1530;color:#fff;border:3px solid #ffd34d;font:700 15px/1.4 var(--f-body);box-shadow:4px 4px 0 #000}
+@media (max-width:620px){
+  .rt-card{grid-template-columns:auto minmax(0,1fr)}
+  .rt-act{grid-column:1 / -1}.rt-act .btn,.rt-pact .btn{flex:1 1 100%;min-height:44px}.rt-act .btn{flex:1}
+}

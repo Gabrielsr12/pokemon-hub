@@ -51,11 +51,11 @@ const Duel = (() => {
     }
     $('#dumy').innerHTML = '<div class="rnote">Carregando o seu time...</div>'; $('#dulist').innerHTML = '<div class="rnote">Carregando treinadores...</div>';
     await Promise.all([loadMine(), loadList(), loadLog()]);
-    drawMine(); drawList(); drawLog(); Duels.decorate(); Cup.strip('#ducp'); Season.strip('#dusn');
+    drawMine(); drawList(); drawLog(); Duels.decorate(); Keep.paint(); Keep.check(); Cup.strip('#ducp'); Season.strip('#dusn');
     if (D.wantBuild) { const w = D.wantBuild; D.wantBuild = null; openBuild(w.ids, w.side); }
     // v79: desafio pedido pela tela da temporada (só vale logo depois do toque)
     const w = D.wantDuel; D.wantDuel = null;
-    if (w && Date.now() - w.at < 15000) { if (w.cup) { cupStart(w.cup); return; } if (w.raw) { train(w.info, w.raw); return; } if (full(D.team)) challenge(w.opp); else openBuild(); }
+    if (w && Date.now() - w.at < 15000) { if (w.keep) { Keep.go(); return; } if (w.cup) { cupStart(w.cup); return; } if (w.raw) { train(w.info, w.raw); return; } if (full(D.team)) challenge(w.opp); else openBuild(); }
   }
   // v87: o cartão do time que defende
   function defCard(){
@@ -174,11 +174,14 @@ const Duel = (() => {
   // v82: Raio X do duelo (raiox.js)
   $('#dulist').addEventListener('click', e => { const x = e.target.closest('[data-raiox]'); if (x && !x.disabled) { const r = D.list.find(r => r.profile_id === x.dataset.raiox); Music.blip(880, .05); RaioX.open({ id: r.profile_id, nickname: r.nickname, avatar: r.avatar }); return; } const b = e.target.closest('[data-duel]'); if (b && !b.disabled) challenge(b.dataset.duel, b); });
 
-  async function challenge(opp, btn){
+  // force = o treinador já decidiu largar o duelo que estava aberto (v88, retomar.js)
+  async function challenge(opp, btn, force){
     if (!online() || D.loading) return;
     if (D.team !== null && !full(D.team) || D.team === null && !$('#duelview').hidden) { openBuild(); return; }   // sem time completo: abre o registro em vez do erro do servidor
     D.loading = true; if (btn) { btn.disabled = true; btn.textContent = 'Abrindo...'; }
     await whenIdle();
+    const rv = (D.list || []).find(x => x.profile_id === opp);
+    if (!force && await Keep.guard({ name: rv && rv.nickname, go: () => challenge(opp, null, true) })) { D.loading = false; if (btn) { btn.disabled = false; btn.textContent = 'Desafiar'; } return; }
     let r;
     try { r = one(await Rank.rpc('pokehub_duel_start', { ...ids(), p_opponent: opp })); }
     catch (e) {
@@ -190,8 +193,9 @@ const Duel = (() => {
     await openMatch(r, opp);
   }
   // v84: a luta da Copa é o mesmo duelo, aberto por pokehub_cup_start e fechado em copa.js
-  async function cupStart(id){
+  async function cupStart(id, force){
     if (D.loading) return; D.loading = true; await whenIdle();
+    if (!force && await Keep.guard({ name: 'o rival da Copa', cup: id, go: () => cupStart(id, true) })) { D.loading = false; return; }
     const r = await Cup.begin(id); D.loading = false;
     if (r) await openMatch(r, r.opp, { cup: r.match, round: r.round });
   }
@@ -203,7 +207,7 @@ const Duel = (() => {
     const catchesOf = async (pid, def) => { const l = await teamMoves(pid, def); return l.length ? { catches: l.map(x => x.id), species: l.map(x => x.species) } : null; };
     const [mt, tt] = await Promise.all([catchesOf(Rank.me.id), catchesOf(opp, true)]);
     const align = (t, sp) => t && t.species && sp && t.species.length === sp.length && t.species.every((x, i) => x === sp[i]) ? t.catches : null;
-    B.duel = { id: r.duel_id, opp, nickname: r.nickname, avatar: r.avatar, my: r.my_team, their: r.their_team, myC: align(mt, r.my_team), theirC: align(tt, r.their_team), ...extra };
+    B.duel = { id: r.duel_id, opp, nickname: r.nickname, avatar: r.avatar, my: r.my_team, their: r.their_team, myC: align(mt, r.my_team), theirC: align(tt, r.their_team), ...extra }; Keep.begin();
     Gym.mode = 'duel'; Gym.tabs(); Gym.showBt(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
     newMatch();
   }
@@ -224,10 +228,12 @@ const Duel = (() => {
     $('#duback').addEventListener('click', () => { if (!B.busy) { B.duel = null; if (self) location.hash = 'defesa'; else show(); } });
     say(title);
   }
-  function stageStart(){ D.startAt = Date.now(); }
-  async function finish(won){
+  function stageStart(at){ D.startAt = at || Date.now(); }
+  // o duelo é guardado aqui: quem sai da tela durante a espera de uma vitória rápida não perde mais o resultado
+  const finish = won => Keep.track(B.duel.id, send(won, B.duel.id));
+  async function send(won, id){
     if (won) { const left = 21000 - (Date.now() - D.startAt); if (left > 0) await new Promise(z => setTimeout(z, left)); }
-    try { return one(await Rank.rpc('pokehub_duel_end', { ...ids(), p_duel: B.duel.id, p_won: !!won })); } catch (e) { console.warn('amigos', e.message); return null; }
+    try { return one(await Rank.rpc('pokehub_duel_end', { ...ids(), p_duel: id, p_won: !!won })); } catch (e) { console.warn('amigos', e.message); return null; }
   }
   function end(won, box){
     if (B.duel.train) return endTrain(won, box);
@@ -240,7 +246,7 @@ const Duel = (() => {
       <div class="fbtns"><button class="btn${won ? '' : ' primary'}" id="duagain">Revanche</button><button class="btn${won ? ' primary' : ''}" id="duback">Voltar aos amigos</button></div></div>`;
     finish(won).then(r => {
       const el = $('#dures'); if (!el) return;
-      if (!r) { el.textContent = 'Sem conexão com o servidor: o duelo não foi registrado.'; return; }
+      if (!r) { el.textContent = 'Sem conexão com o servidor. O resultado ficou guardado neste aparelho e vai sozinho quando a internet voltar (em até 3 horas).'; return; }
       if (r.reason) { el.textContent = { rapido: 'Vitória rápida demais: este duelo não valeu.', sem_partida: 'Este duelo não está mais aberto no servidor.' }[r.reason] || 'O duelo não valeu.'; return; }
       if (r.gained) Market.credit(r.gained, r.coins);
       if (D.team) { D.team.atk_wins = r.atk_wins; D.team.atk_losses = r.atk_losses; if (r.rating != null) D.team.rating = r.rating; }
@@ -252,6 +258,6 @@ const Duel = (() => {
     Egg.step('battle').then(r => { const el = $('#begg'); if (el && r) el.innerHTML = Egg.line(r, 'Duelo terminado'); });
     say(title);
   }
-  return { show, end, stageStart, challenge, train, build: openBuild, saveDefense, loadTeam: loadMine, wantBuild(ids, side){ D.wantBuild = { ids: Array.isArray(ids) ? ids : null, side }; }, from(opp){ D.wantDuel = { opp, at: Date.now() }; location.hash = 'amigos'; }, fromCup(id){ D.wantDuel = { cup: id, at: Date.now() }; location.hash = 'amigos'; }, fromTrain(info, raw){ D.wantDuel = { info, raw, at: Date.now() }; location.hash = 'amigos'; }, get startAt(){ return D.startAt; }, get team(){ return D.team; } };
+  return { show, end, stageStart, wantKeep(){ D.wantDuel = { keep: true, at: Date.now() }; }, challenge, train, build: openBuild, saveDefense, loadTeam: loadMine, wantBuild(ids, side){ D.wantBuild = { ids: Array.isArray(ids) ? ids : null, side }; }, from(opp){ D.wantDuel = { opp, at: Date.now() }; location.hash = 'amigos'; }, fromCup(id){ D.wantDuel = { cup: id, at: Date.now() }; location.hash = 'amigos'; }, fromTrain(info, raw){ D.wantDuel = { info, raw, at: Date.now() }; location.hash = 'amigos'; }, get startAt(){ return D.startAt; }, get team(){ return D.team; } };
 })();
 

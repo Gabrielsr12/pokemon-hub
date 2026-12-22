@@ -36,6 +36,7 @@
 <link rel="stylesheet" href="css/temporada.css">
 <link rel="stylesheet" href="css/copa.css">
 <link rel="stylesheet" href="css/duelos.css">
+<link rel="stylesheet" href="css/retomar.css">
 <link rel="stylesheet" href="css/ginasios-novo.css">
 <link rel="stylesheet" href="css/guia.css">
 <link rel="stylesheet" href="css/abertura.css">
@@ -532,6 +533,7 @@
   </section>
   <section class="duel" id="duelview" hidden aria-label="Batalha contra amigos">
     <div class="gym-head"><h2>BATALHA CONTRA AMIGOS</h2><p>Com o time de ataque você desafia os amigos. O time de defesa luta por você, controlado pela CPU, quando eles desafiam. Monte os dois com 5 Pokémon do seu PC, todos no nível 50.</p></div>
+    <div id="dukeep"></div>
     <div id="ducp"></div>
     <div id="dusn"></div>
     <div class="du-my" id="dumy"></div>
@@ -540,7 +542,7 @@
       <input class="du-search" id="dusearch" type="search" placeholder="Buscar pelo apelido" maxlength="16" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Buscar treinador pelo apelido">
       <div class="du-list" id="dulist" aria-live="polite"></div></div>
     <div class="du-sec"><h3>ÚLTIMOS DUELOS</h3><div class="du-log" id="dulog"></div><button type="button" class="btn hd-all" data-hd="open">Histórico completo e replays</button></div>
-    <p class="note">O duelo é aberto no servidor, que entrega os dois times: o seu de ataque e o de defesa do adversário, exatamente como foram registrados. Vencer dá 50 PokéMoedas (até 5 vitórias pagas por dia, 1 por adversário por dia). Uma vitória em menos de 20 s não vale, e sair no meio de um duelo conta como derrota. O seu time ganha pontos de defesa quando alguém perde para ele. Soltar um Pokémon do time no PC deixa o time incompleto até você montar de novo.</p>
+    <p class="note">O duelo é aberto no servidor, que entrega os dois times: o seu de ataque e o de defesa do adversário, exatamente como foram registrados. Vencer dá 50 PokéMoedas (até 5 vitórias pagas por dia, 1 por adversário por dia). Uma vitória em menos de 20 s não vale, e um duelo interrompido pode ser continuado por até 3 horas, no máximo 3 vezes; depois disso conta como derrota. O seu time ganha pontos de defesa quando alguém perde para ele. Soltar um Pokémon do time no PC deixa o time incompleto até você montar de novo.</p>
   </section>
   <section class="duel tower" id="towerview" hidden aria-label="Torre de Batalha">
     <div class="gym-head"><h2>TORRE DE BATALHA</h2><p>Suba andar por andar contra times da CPU, cada vez mais fortes, usando o seu time de batalha. Seus Pokémon são curados a cada andar. Perdeu, a subida acaba.</p></div>
@@ -1105,6 +1107,7 @@
 <script src="js/temporada.js"></script>
 <script src="js/copa.js"></script>
 <script src="js/duelos.js"></script>
+<script src="js/retomar.js"></script>
 <script src="js/guia-calc.js"></script>
 <script src="js/guia.js"></script>
 <script src="js/raiox.js"></script>
