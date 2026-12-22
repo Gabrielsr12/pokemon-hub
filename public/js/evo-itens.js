@@ -26,10 +26,11 @@ const EvoItems = (() => {
     if (STONES[code]) return STONES[code];
     if (RODS[code]) return RODS[code];
     if (code === RARE) return RARE_NAME;
+    if (Held.name(code)) return Held.name(code);
     const m = moveOf(code); return m ? `${code.slice(0, 2).toUpperCase().replace('TM', 'MT').replace('HM', 'MO')}${code.slice(2)} ${m.n}` : code;
   };
   const icon = code => {
-    if (STONES[code] || RODS[code] || code === RARE) return `<img src="${IMG(code)}" alt="" width="30" height="30" decoding="async">`;
+    if (STONES[code] || RODS[code] || code === RARE || Held.name(code)) return `<img src="${IMG(code)}" alt="" width="30" height="30" decoding="async">`;
     const c = X.cat && X.cat.get(code), m = moveOf(code);
     return `<img src="${IMG(c && c.kind === 'hm' ? 'hm-normal' : 'tm-' + (m ? m.t : 'normal'))}" alt="" width="30" height="30" decoding="async">`;
   };
@@ -57,7 +58,7 @@ const EvoItems = (() => {
   function card(code){
     const c = X.cat.get(code), have = count(code), hm = c.kind === 'hm' || c.kind === 'rod', coins = Market.coins ?? 0;
     const m = moveOf(code);
-    const desc = c.kind === 'level' ? 'Sobe 1 nível de um Pokémon do PC na hora. Use no PC, no botão Doce Raro. Vale na Torre e na evolução por nível.' : c.kind === 'rod' ? RODD[code] : c.kind === 'stone' ? whoStone(code) : c.kind === 'cord' ? 'Evolui na hora quem só evolui por troca (Kadabra, Machoke, Haunter...). Sem precisar trocar.'
+    const desc = c.kind === 'held' ? Held.text(code) : c.kind === 'level' ? 'Sobe 1 nível de um Pokémon do PC na hora. Use no PC, no botão Doce Raro. Vale na Torre e na evolução por nível.' : c.kind === 'rod' ? RODD[code] : c.kind === 'stone' ? whoStone(code) : c.kind === 'cord' ? 'Evolui na hora quem só evolui por troca (Kadabra, Machoke, Haunter...). Sem precisar trocar.'
       : m ? `${typeTag(m.t)} Poder ${m.p} · ${m.c === 'physical' ? 'Físico' : 'Especial'}. ${hm ? 'MO: ensina quantas vezes quiser.' : 'MT: some depois de usar.'} ${c.compat.size} Pokémon aprendem.` : '';
     const owned = hm && have > 0, can = !X.busy && !owned && coins >= c.price && have < 99;
     const five = c.kind === 'level' ? `<button class="btn mk-buy" data-evbuy="${code}" data-qty="5" ${!X.busy && coins >= c.price * 5 && have <= 94 ? '' : 'disabled'}>Comprar 5 por <i class="coin" aria-hidden="true"></i>${fmtN(c.price * 5)}</button>` : '';
@@ -77,11 +78,13 @@ const EvoItems = (() => {
     return `Evolui: ${names.slice(0, 6).map(esc).join(', ')}${names.length > 6 ? ` e mais ${names.length - 6}` : ''}.`;
   }
   function draw(){
-    const st = $('#mkstones'), tm = $('#mktms'), rd = $('#mkrods'), rc = $('#mkrare'); if (!st || !tm || $('#marketview').hidden) return;
+    const st = $('#mkstones'), tm = $('#mktms'), rd = $('#mkrods'), rc = $('#mkrare'), hd = $('#mkheld'); if (!st || !tm || $('#marketview').hidden) return;
     const box = st.closest('.mk-store'), box2 = tm.closest('.mk-store');
-    if (!online()) { box.hidden = box2.hidden = false; st.innerHTML = tm.innerHTML = '<p class="ev-off">Pedras, MTs e MOs precisam do servidor online. Entre com o seu perfil.</p>'; if (rd) rd.innerHTML = '<p class="ev-off">As varas precisam do servidor online. Sem ele, a pesca usa a Vara Velha.</p>'; if (rc) rc.innerHTML = '<p class="ev-off">O Doce Raro precisa do servidor online. Entre com o seu perfil.</p>'; return; }
-    if (!X.cat || !X.loaded) { st.innerHTML = tm.innerHTML = '<p class="ev-off">Abrindo a prateleira...</p>'; if (rd) rd.innerHTML = ''; if (rc) rc.innerHTML = ''; return; }
+    if (!online()) { box.hidden = box2.hidden = false; st.innerHTML = tm.innerHTML = '<p class="ev-off">Pedras, MTs e MOs precisam do servidor online. Entre com o seu perfil.</p>'; if (rd) rd.innerHTML = '<p class="ev-off">As varas precisam do servidor online. Sem ele, a pesca usa a Vara Velha.</p>'; if (rc) rc.innerHTML = '<p class="ev-off">O Doce Raro precisa do servidor online. Entre com o seu perfil.</p>'; if (hd) hd.innerHTML = '<p class="ev-off">Os itens para segurar precisam do servidor online. Entre com o seu perfil.</p>'; return; }
+    if (!X.cat || !X.loaded) { st.innerHTML = tm.innerHTML = '<p class="ev-off">Abrindo a prateleira...</p>'; if (rd) rd.innerHTML = ''; if (rc) rc.innerHTML = ''; if (hd) hd.innerHTML = ''; return; }
     if (rc) rc.innerHTML = X.cat.has(RARE) ? card(RARE) : '<p class="ev-off">O Doce Raro chega com a atualização do servidor (migração 0053).</p>';
+    if (hd) { const l = Held.KEYS.filter(k => X.cat.has(k)), part = f => l.filter(f).map(card).join('');
+      hd.innerHTML = l.length ? `<p class="ev-off">Cada Pokémon segura um. O item nunca gasta e dá para trocar quando quiser. Não sabe qual comprar? <a href="#time">Meu Time</a> mostra o melhor para cada um.</p><div class="mk-shelf ev-shelf">${part(k => !Held.TYPE[k])}</div><h3 class="sg-h">FORÇA PARA UM TIPO DE GOLPE</h3><div class="mk-shelf ev-shelf">${part(k => Held.TYPE[k])}</div>` : '<p class="ev-off">Os itens para segurar chegam com a atualização do servidor (migração 0056).</p>'; }
     if (rd) rd.innerHTML = Object.keys(RODS).filter(k => X.cat.has(k)).map(card).join('') || '<p class="ev-off">As varas chegam com a atualização do servidor (migração 0029).</p>';
     st.innerHTML = STONE_KEYS.filter(k => X.cat.has(k)).map(card).join('');
     const codes = [...X.cat.keys()].filter(k => /^(tm|hm)/.test(k)).sort((a, b) => (a[0] === 'h') - (b[0] === 'h') || a.localeCompare(b));
@@ -95,7 +98,7 @@ const EvoItems = (() => {
     try {
       const r = one(await Rank.rpc('pokehub_item_buy', { ...ids(), p_item: code, p_qty: qty }));
       X.busy = false; set(r); Music.fx('item');
-      $('#mkmsg').textContent = `Você comprou ${qty > 1 ? qty + ' ' : ''}${label(code)}${qty > 1 ? 's' : ''}! ${RODS[code] ? 'Escolha a vara na Pesca.' : STONES[code] ? 'Use no PC, em Evoluir.' : code === RARE ? 'Use no PC, no botão Doce Raro.' : 'Use no PC, em Golpes.'}`;
+      $('#mkmsg').textContent = `Você comprou ${qty > 1 ? qty + ' ' : ''}${label(code)}${qty > 1 ? 's' : ''}! ${RODS[code] ? 'Escolha a vara na Pesca.' : STONES[code] ? 'Use no PC, em Evoluir.' : code === RARE ? 'Use no PC, no botão Doce Raro.' : Held.name(code) ? 'Dê para um Pokémon em Meu Time ou no PC.' : 'Use no PC, em Golpes.'}`;
       if (RODS[code] && typeof Fish !== 'undefined') Fish.load();
       const el = document.querySelector(`[data-ev="${code}"]`); if (el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
     } catch (e) {

@@ -72,8 +72,8 @@ const Story = (() => {
     const f = foe(); if (!f || !f.own) return null;
     await loadTeam();
     if (!teamFull()) return Promise.all(randomHand(5, new Set(f.team)).map(id => fighter(id, f.lv)));
-    const t = Duel.team, mv = new Map((await teamMoves(Rank.me.id)).map(x => [x.id, x.moves])), pc = new Map(Safari.catches.map(c => [c.id, c]));
-    return Promise.all(t.catches.map((id, i) => fighter(t.species[i], Math.max(f.lv, Tower.youLv((pc.get(id) || {}).level)), mv.get(id) || null, IV.ofCatch(id))));
+    const t = Duel.team, mv = new Map((await teamMoves(Rank.me.id)).map(x => [x.id, x])), pc = new Map(Safari.catches.map(c => [c.id, c]));
+    return Promise.all(t.catches.map((id, i) => fighter(t.species[i], Math.max(f.lv, Tower.youLv((pc.get(id) || {}).level)), (mv.get(id) || {}).moves || null, IV.ofCatch(id), (mv.get(id) || {}).held)));
   }
   const teamHtml = () => teamFull()
     ? `<span class="st-team"><b>Você luta com o Meu Time</b><span>${Duel.team.species.map((s, i) => `<img src="${(Duel.team.shiny && Duel.team.shiny[i] && storyDex.shiny[s]) || storyDex.front[s] || ''}" alt="${esc((storyDex.byId.get(s) || [0, 'Pokémon'])[1])}">`).join('')}</span><button type="button" class="btn" data-st-time>Ver time</button></span>`

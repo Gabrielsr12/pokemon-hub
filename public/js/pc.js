@@ -60,6 +60,7 @@ const PC = (() => {
       ${hearts(c.friendship)}
       <details class="iv-pc"><summary>IVs: ${IV.badge(IV.ofCatch(c.id))} <small>${esc(IV.judge(IV.ofCatch(c.id)))}</small></summary>${IV.bars(IV.ofCatch(c.id))}<p class="iv-note">Os IVs deste Pokémon são fixos e valem na Torre de Batalha.</p></details>
       <div class="ha-pc" id="habpc" hidden></div>
+      <div id="sgpc">${Rank.online && Rank.me && Rank.me.secret ? Held.slot(c.id) : ''}</div>
       <div class="pc-act" id="pcact">
         <button class="btn primary" data-a="pet">Afagar</button>
         <button class="btn${Partner.is(c) ? ' on' : ''}" data-a="walk" title="O parceiro anda atrás de você no mapa e acha coisas no chão">${Partner.is(c) ? 'Guardar' : 'Passear'}</button>
@@ -218,6 +219,7 @@ const PC = (() => {
     if (Safari.catches.some(c => c.shiny)) { try { await getShiny(); } catch (e) {} }
     if (!P.booted){ P.booted = true; Music.fx('pc'); }
     if (Rank.online && Rank.me && Rank.me.secret) EvoItems.load().then(() => { if (!$('#pcview').hidden && P.sel != null && !$('#pcact .gl, #pcact .pf-rc, #pcact .pc-rename')) drawSide(); }).catch(() => {});
+    Held.load().then(() => { const el = $('#sgpc'); if (el && P.sel != null && Rank.me && Rank.me.secret) el.innerHTML = Held.slot(P.sel); });
     Evo.load().then(() => { if (!$('#pcview').hidden) drawGrid(); }).catch(() => {});
     if (P.sel == null && Safari.catches[0]) P.sel = Safari.catches[0].id;
     let l = sorted(), i = l.findIndex(c => c.id === P.sel);
@@ -226,6 +228,7 @@ const PC = (() => {
     draw(P.sel != null && !P.text ? `${Rank.me ? Rank.me.nickname : 'Você'} ligou o PC. Escolha um Pokémon para interagir.` : undefined);
     if (P.act) { const a = P.act; P.act = null; setTimeout(() => { const b = side.querySelector(`[data-a="${a}"]`); if (b) { b.click(); side.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 80); }
   }
+  document.addEventListener('pokehub-held', e => { const el = $('#sgpc'); if (el && P.sel === e.detail.id) el.innerHTML = Held.slot(P.sel); });
   function refresh(){ if (!$('#pcview').hidden) draw(); }
   // v76: a tela Meu Time abre o PC num Pokémon (e já no painel pedido: golpes, evoluir) ou ordenado por IVs
   function select(id, act, o){ if (id != null) P.sel = id; P.act = act || null; if (o && o.sort) { P.sort = o.sort; P.filt = 'all'; P.q = ''; const s = $('#pcsort'), f = $('#pcfilt'), q = $('#pcq'); if (s) s.value = o.sort; if (f) f.value = 'all'; if (q) q.value = ''; } }

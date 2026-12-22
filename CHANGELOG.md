@@ -9,6 +9,17 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v83 · 2026-12-22 · Itens para segurar
+
+- **37 itens** (`js/segura.js`, `css/segura.css`, prefixo `sg-`), de 300 a 900 PokéMoedas, na prateleira nova do Market: Sobras, Faixa de Foco, Orbe da Vida, itens da Escolha, Colete Tático, Capacete Rochoso, um de força para cada tipo e outros. Um por Pokémon.
+- **O melhor item sem pesquisar:** em Meu Time e no PC, a janela do item ordena por quanto cada um aumenta as vitórias daquele Pokémon e compra e entrega ali mesmo. O Guia do Time mostra os 3 melhores itens de cada espécie.
+- **Onde valem:** duelo contra amigos (dos dois lados), treino, Torre e capítulo 3 da história. O item nunca gasta: o que é usado numa luta volta na seguinte.
+- Conferência em 248 lutas automáticas de 3 contra 3: o lado com o item recomendado venceu 156 (63%).
+- **Raio X** conta os itens dos dois times e mostra o que o rival segura. Na batalha, etiqueta no painel e faixa quando o item age.
+- Itens da Escolha travam no primeiro golpe, e a trava solta se o golpe não funcionar no alvo.
+- Pokémon solto ou trocado devolve o item para a bolsa do dono. O Market compra de volta pela metade.
+- Migração `0056_segurar_itens.sql`. Para desfazer: voltar o merge e rodar `supabase/desfazer/0056_segurar_itens_desfazer.sql` (devolve as PokéMoedas).
+
 ## v82 · 2026-12-22 · Raio X do duelo
 
 - **Raio X** (`js/raiox.js`, `css/raiox.css`, prefixo `rx-`), no botão ao lado de Desafiar em Batalha contra amigos. Compara os dois times como eles lutam (nível 50, IVs, golpes de MT e habilidades): favorito, equilibrado ou difícil, a melhor carta contra cada Pokémon do rival e a tabela dos 25 confrontos.

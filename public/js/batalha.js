@@ -50,11 +50,12 @@ function applyMoves(ids, over){
   if (Array.isArray(over)) over.forEach((m, i) => { if (m && S.dict.moves[m] && !out.includes(m)) { if (i < out.length) out[i] = m; else out.push(m); } });
   return out.slice(0, 4);
 }
-async function fighter(id, lv = 50, over = null, iv = null){
+// it = item que ele segura (v83, segura.js): it0 é o dele, it é o que ainda vale nesta luta
+async function fighter(id, lv = 50, over = null, iv = null, it = ''){
   const r = S.byId.get(id); const ids = applyMoves(await baseMoves(id), over);
   iv = iv || IV.roll(); await Hab.load(); const ab = Hab.of(id);
   const st = r[4].map((b, i) => lvStat(b, i, lv, iv[i]));
-  return { id, base: id, ab, ab0: ab, lv, iv, name: r[1], types: r[3], st, raw: r[4], hp: st[0], max: st[0], moves: ids.map(m => ({ id: m, ...S.dict.moves[m] })) };
+  return { id, base: id, ab, ab0: ab, it: it || '', it0: it || '', lv, iv, name: r[1], types: r[3], st, raw: r[4], hp: st[0], max: st[0], moves: ids.map(m => ({ id: m, ...S.dict.moves[m] })) };
 }
 // ----- v31: Mega Evolução e Dynamax (um dos dois por batalha, para cada lado)
 const MAXNAME = { normal: 'Max Strike', fire: 'Max Flare', water: 'Max Geyser', electric: 'Max Lightning', grass: 'Max Overgrowth', ice: 'Max Hailstorm',
@@ -163,6 +164,7 @@ function pickMove(a, d){
       if (i.drain < 0) v *= .9;
       return v;
     }
+    if (Held.choice(a)) return 0;
     // estado: vale mais no começo da luta e quando o alvo ainda está bem
     const keep = d.hp / d.max;
     if (Golpe.PROTECT.has(m.id)) return a.protChain ? 0 : d.charging ? a.max * .5 : 0;
@@ -202,6 +204,7 @@ function hudFx(side, f){
   const S2 = typeof Golpe !== 'undefined' ? Golpe : null; if (!S2) return;
   const st = f.status && S2.ST[f.status], g = f.stg || {}, bits = [];
   if (f.ab) bits.push(`<button type="button" class="ha-tag" data-ha="${side}" title="Habilidade: ${esc(Hab.text(f.ab))}">${esc(Hab.name(f.ab))}</button>`);
+  if (f.it) bits.push(`<button type="button" class="ha-tag sg-tag" data-ha="${side}" title="Item: ${esc(Held.text(f.it))}">${esc(Held.name(f.it))}</button>`);
   if (st) bits.push(`<b class="gp-tag" style="--c:${st.c}" title="${esc(f.name)} está ${st.n}">${st.tag}</b>`);
   if (f.conf) bits.push('<b class="gp-tag" style="--c:#ff8ad8" title="Confuso">CONF</b>');
   if (f.seed) bits.push('<b class="gp-tag" style="--c:#5cc85c" title="Semente">SEM</b>');
@@ -345,10 +348,10 @@ async function newMatch(){
     [you, cpu, back] = await Promise.all([own || Promise.all(yi.map(id => fighter(id))), Promise.all(vt.list.map(id => fighter(id, vt.lv, null, cpuIv()))), getBack()]);
   } else if (D) {
     const [mm, tm] = await Promise.all([teamMoves(Rank.me && Rank.me.id), teamMoves(D.opp)]);
-    const ov = (list, i, sp) => list[i] && list[i].species === sp ? list[i].moves : null;
+    const ov = (list, i, sp) => list[i] && list[i].species === sp ? list[i].moves : null, hd = (list, i, sp) => list[i] && list[i].species === sp ? list[i].held : '';
     // v75: IVs fixos do PC de cada dono (antes da v75: uma semente por jogador e espécie)
     const ivAt = (cs, i, key) => cs && cs[i] ? IV.ofCatch(cs[i]) : IV.ofKey(key);
-    [you, cpu, back] = await Promise.all([Promise.all(D.my.map((id, i) => fighter(id, 50, ov(mm, i, id), ivAt(D.myC, i, `${Rank.me && Rank.me.id}:${id}`)))), Promise.all(D.their.map((id, i) => fighter(id, 50, ov(tm, i, id), ivAt(D.theirC, i, `${D.opp}:${id}`)))), getBack()]);
+    [you, cpu, back] = await Promise.all([Promise.all(D.my.map((id, i) => fighter(id, 50, ov(mm, i, id), ivAt(D.myC, i, `${Rank.me && Rank.me.id}:${id}`), hd(mm, i, id)))), Promise.all(D.their.map((id, i) => fighter(id, 50, ov(tm, i, id), ivAt(D.theirC, i, `${D.opp}:${id}`), hd(tm, i, id)))), getBack()]);
   } else {
     const yi = g ? Gym.hand(g) : randomHand(5, new Set()), ci = g ? Gym.team(B.gym, new Set(yi)) : randomHand(5, new Set(yi)), cpuLv = g ? Gym.level(B.gym) : 50;
     [you, cpu, back] = await Promise.all([Promise.all(yi.map(id => fighter(id))), Promise.all(ci.map(id => fighter(id, cpuLv, null, cpuIv()))), getBack()]);
@@ -424,10 +427,11 @@ async function playTurn(myMove){
   // v74: prioridade do golpe, depois Velocidade com estágios e paralisia
   // v81: Prankster, Gale Wings, Swift Swim, Quick Draw, Stall...
   const pri = (f, m) => f.recharge ? 0 : Hab.prio(f, f === Y ? C : Y, m);
-  const bias = (f, m) => Hab.is(f, 'stall') || Hab.is(f, 'myceliummight') && m && m.c === 'status' ? -1 : Hab.is(f, 'quickdraw') && m && m.c !== 'status' && Math.random() < .3 ? 1 : 0;
+  const bias = (f, m) => Hab.is(f, 'stall') || Hab.is(f, 'myceliummight') && m && m.c === 'status' ? -1 : Hab.is(f, 'quickdraw') && m && m.c !== 'status' && Math.random() < .3 || f.it === 'quick-claw' && Math.random() < .2 ? 1 : 0;
   const yp = pri(Y, myMove), cp = pri(C, cm), ys = Hab.speed(Y, C), cs = Hab.speed(C, Y), yb = bias(Y, myMove), cb = bias(C, cm);
   const yFirst = yp !== cp ? yp > cp : yb !== cb ? yb > cb : ys !== cs ? ys > cs : Math.random() < .5;
   const order = yFirst ? [[Y, C, myMove, 'you'], [C, Y, cm, 'cpu']] : [[C, Y, cm, 'cpu'], [Y, C, myMove, 'you']];
+  if (yp === cp && yb !== cb) { const q = order[0][0]; if (q.it === 'quick-claw') await Held.tell(q, `${q.name} agiu primeiro!`, 'quick-claw', 600); }
   let k = 0;
   for (const [a, d, m, side] of order) { if (a.hp <= 0 || d.hp <= 0) break; await attack(a, d, m, side, k++ === 0); }
   await afterTurn();
@@ -486,6 +490,7 @@ async function inflict(d, st, m, quiet, by){
   if (st === 'frz' && d.charging) { d.charging = null; d.semi = null; unhide(d); }
   Music.fx('nope'); bump(d, Golpe.ST[st].c);
   await note(`${d.name} ${Golpe.ST[st].got}`, `<span class="gp-st" style="--c:${Golpe.ST[st].c}">${esc(d.name)} ${esc(Golpe.ST[st].got)}</span>`);
+  if (await Held.cure(d)) return true;
   // v81: Synchronize devolve o estado; Poison Puppeteer também confunde
   if (by && by !== d && by.hp > 0) {
     if ((st === 'psn' || st === 'tox') && Hab.is(by, 'poisonpuppeteer')) { Hab.pop(by); await confuse(d, true, by); }
@@ -498,7 +503,7 @@ async function confuse(d, quiet, by){
   if (Hab.noStatus(d, 'conf', by)) { if (!quiet) await note(`Não afeta ${d.name}...`); return; }
   if (d.conf) { if (!quiet) await note(`${d.name} já está confuso.`); return; }
   d.conf = 2 + Math.floor(Math.random() * 4); bump(d, '#ff8ad8');
-  await note(`${d.name} ficou confuso!`);
+  await note(`${d.name} ficou confuso!`); await Held.cure(d);
 }
 // by = quem causou, quando foi o adversário (Clear Body, Defiant, Contrary...)
 async function stats(f, list, by){
@@ -657,6 +662,7 @@ async function attack(a, d, m, side, first = true){
   }
   if (r.x.block) {
     log(`${side === 'cpu' ? 'CPU: ' : ''}${esc(a.name)} usou ${typeTag(r.x.t)} ${esc(m.n)}.`);
+    if (Held.choice(a)) a.lock = null;
     return Hab.blocked(d, r.x.block);
   }
   let tag = '';
@@ -666,7 +672,7 @@ async function attack(a, d, m, side, first = true){
   log(`${side === 'cpu' ? 'CPU: ' : ''}${esc(a.name)} usou ${typeTag(r.x.t)} ${esc(m.n)} e causou ${total} de dano${hits > 1 && r.e > 0 ? ` (${n} golpes)` : ''}.${anyCrit ? ' <strong>Golpe crítico!</strong>' : ''}${ohko && r.e > 0 ? ' <strong>Nocaute de um golpe!</strong>' : ''}${tag}`);
   if (r.e === 0) say('Não teve efeito…'); else if (hits > 1) say(`Acertou ${n} vez${n > 1 ? 'es' : ''}!`); else if (r.e > 1) say('É super efetivo!'); else if (r.e < 1) say('Não é muito efetivo…'); else if (anyCrit) say('Golpe crítico!');
   await sleep(1000);
-  if (r.e === 0) return;
+  if (r.e === 0) { if (Held.choice(a)) a.lock = null; return; }
   if (saved) await Hab.guarded(d, saved);
   // fogo descongela
   if (r.x.t === 'fire' && d.status === 'frz' && d.hp > 0) { d.status = null; await note(`${d.name} descongelou com o calor!`); }
@@ -695,6 +701,7 @@ async function attack(a, d, m, side, first = true){
     if (Golpe.RECHARGE.has(m.id) && a.hp > 0) a.recharge = true;
   }
   await Hab.after(a, d, m, r, r.x, total, was);
+  await Held.after(a, d, m, r, r.x, total, first);
   await faintCheck(d);
   await Hab.ko(a, d);
   if (!m.max && Golpe.SELFKO.has(m.id) && a.hp > 0) { a.hp = 0; setHP(side, a); await faintCheck(a); }
@@ -706,7 +713,7 @@ async function endOfTurn(){
   await Hab.turnEnd();
   for (const [f, foeF] of [[B.ay, B.ac], [B.ac, B.ay]]) {
     if (!f || f.hp <= 0) continue;
-    f.flinch = false;
+    f.flinch = false; await Held.turn(f);
     const free = Hab.safe(f), ven = f.status === 'psn' || f.status === 'tox';
     if (ven && Hab.is(f, 'poisonheal')) { if (f.hp < f.max) { Hab.pop(f); await heal(f, f.max / 8, 'recuperou PS com o veneno'); } }
     else if (free) { /* Magic Guard: só leva dano de golpes */ }
@@ -750,9 +757,9 @@ function endMatch(won){
 // v73: tocar no IV do seu Pokémon abre os IVs da mão inteira
 // v81: tocar na habilidade (sua ou do rival) mostra o que ela faz
 function showAbs(side){
-  const row = f => `<div class="iv-card ha-card${f === B.ay || f === B.ac ? ' on' : ''}"><div class="iv-who"><img src="${S.front[f.id]}" alt=""><b>${esc(f.name)}</b></div><p><b>${esc(f.ab ? Hab.name(f.ab) : (Hab.info(f.id) || { n: 'Sem habilidade' }).n)}</b>${esc(f.ab ? Hab.text(f.ab) : 'Sem efeito nas batalhas do POKE HUB.')}</p></div>`;
+  const row = f => `<div class="iv-card ha-card${f === B.ay || f === B.ac ? ' on' : ''}"><div class="iv-who"><img src="${S.front[f.id]}" alt=""><b>${esc(f.name)}</b></div><p><b>${esc(f.ab ? Hab.name(f.ab) : (Hab.info(f.id) || { n: 'Sem habilidade' }).n)}</b>${esc(f.ab ? Hab.text(f.ab) : 'Sem efeito nas batalhas do POKE HUB.')}</p>${f.it0 ? `<p class="sg-inf"><b>${esc(Held.name(f.it0))}${f.it ? '' : ' (já usado nesta luta)'}</b>${esc(Held.text(f.it0))}</p>` : ''}</div>`;
   if (!B.ay || !B.ac) return; Music.blip(880, .04);
-  Pop.open('habs', `<h2 class="rw-h">HABILIDADES</h2><p class="rw-sub">Cada Pokémon luta com a melhor habilidade da espécie dele. Ela funciona sozinha, dos dois lados.</p>
+  Pop.open('habs', `<h2 class="rw-h">HABILIDADES E ITENS</h2><p class="rw-sub">Cada Pokémon luta com a melhor habilidade da espécie dele. Ela funciona sozinha, dos dois lados.</p>
     <h3 class="ha-h">EM CAMPO</h3><div class="iv-list">${(side === 'cpu' ? [B.ac, B.ay] : [B.ay, B.ac]).map(row).join('')}</div><h3 class="ha-h">O RESTO DO SEU TIME</h3><div class="iv-list">${B.you.filter(f => f !== B.ay).map(row).join('')}</div>`, 'Habilidades na batalha');
 }
 document.addEventListener('click', e => { const b = e.target.closest('#bfield [data-ha]'); if (b) showAbs(b.dataset.ha); });

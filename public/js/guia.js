@@ -30,10 +30,10 @@ const Guide = (() => {
   // a melhor versão da espécie: IV 31 em tudo e os 4 melhores golpes
   const ideal = id => { const r = S.byId.get(id); return { id, t: r[3], s: GuideCalc.stats(r[4]), m: T.d.sp[id][1].map(mv), ab: Hab.of(id) }; };
   // um Pokémon do PC como ele está hoje: IVs dele e os golpes que ele tem
-  const now = c => { const r = S.byId.get(c.species); return { id: c.species, c, t: r[3], s: GuideCalc.stats(r[4], IV.ofCatch(c.id)), m: applyMoves(T.d.sp[c.species][0], c.moves).map(mv), ab: Hab.of(c.species) }; };
+  const now = c => { const r = S.byId.get(c.species); return { id: c.species, c, t: r[3], s: GuideCalc.stats(r[4], IV.ofCatch(c.id)), m: applyMoves(T.d.sp[c.species][0], c.moves).map(mv), ab: Hab.of(c.species), it: Held.of(c.id) }; };
   // resultado contra os 568 oponentes, guardado; warm() faz as contas aos poucos para a tela não travar no celular
   const rowCache = new Map();
-  const row = f => { const k = f.id + ':' + (f.c ? f.c.id : '') + ':' + f.m.map(m => m.id).join(); let r = rowCache.get(k); if (!r) rowCache.set(k, r = GuideCalc.row(S.dict.chart, f, T.pool)); return r; };
+  const row = f => { const k = f.id + ':' + (f.c ? f.c.id : '') + ':' + (f.it || '') + ':' + f.m.map(m => m.id).join(); let r = rowCache.get(k); if (!r) rowCache.set(k, r = GuideCalc.row(S.dict.chart, f, T.pool)); return r; };
   async function warm(list, run){ let t = performance.now(); for (const f of list) { row(f); if (performance.now() - t > 24) { await new Promise(r => setTimeout(r)); if (run !== T.busy) return; t = performance.now(); } } }
 
   // ----- família: raiz, caminho e a forma final mais forte
@@ -105,6 +105,7 @@ const Guide = (() => {
         <div class="gt-stats">${st.map((v, i) => `<div class="gt-st"><span>${IV.NAMES[i]}</span><span class="gt-bar"><i style="width:${(v / max * 100).toFixed(1)}%"></i>${mst ? `<em style="width:${(mst[i] / max * 100).toFixed(1)}%"></em>` : ''}</span><b class="num">${v}</b>${mst ? `<small class="num">o seu: ${mst[i]}</small>` : ''}</div>`).join('')}</div>
         <p class="gt-hint">Valores do duelo, no nível 50, com os 6 IVs em 31.${mg ? ' Na batalha, toque em MEGA EVOLUIR. Só dá para usar uma vez por luta.' : ''}</p></section>
       <section><h3>OS 4 MELHORES GOLPES</h3><div class="gt-mvs">${sp[1].map(m => moveCard(m, learnBy.get(m))).join('')}</div></section>
+      <section><h3>OS MELHORES ITENS PARA SEGURAR</h3><div class="gt-it" id="gtitems"><p class="gt-hint">Comparando os itens...</p></div></section>
       <section><h3>COMO DEIXAR O SEU ASSIM</h3><ol class="gt-steps">${steps.map(s => `<li><div><b>${s[0]}</b><span>${s[1]}</span></div>${s[2] ? `<button class="btn" type="button" data-gt="${s[2]}">${s[3]}</button>` : ''}</li>`).join('')}</ol></section>
       <section class="gt-two"><div><h3>FORTE CONTRA</h3><div class="gt-tags">${good.map(typeTag).join('') || 'Nenhum tipo'}</div><h3>RESISTE A</h3><div class="gt-tags">${res.map(typeTag).join('') || 'Nenhum tipo'}</div></div>
         <div><h3>CUIDADO COM</h3><div class="gt-tags">${weak.map(t => `<span class="gt-w">${typeTag(t)}${dm[t] > 2 ? '<b>4x</b>' : ''}</span>`).join('') || 'Nenhum tipo'}</div>
@@ -134,6 +135,15 @@ const Guide = (() => {
       el.innerHTML = `<div class="gt-team">${m.ids.map(x => `<button type="button" data-gt="exact:${x}">${spr(x)}<b>${esc(nm(x))}</b><small>${S.byId.get(x)[3].map(t => TYPE_PT[t] || t).join(' e ')}</small>${Safari.has(x) ? '<i class="gt-have">Você tem</i>' : ''}</button>`).join('')}</div>
         <p class="gt-hint">Sozinho, ${esc(nm(id))} vence ${pct(m.one)} das lutas contra ${T.pool.length} oponentes bem treinados. Com este time, alguém vence ${pct(m.all)}. Toque em cada um para ver a melhor versão.</p>`;
     }, 40);
+  }
+
+  // v83: os 3 melhores itens para a melhor versão dele (contas em segura.js)
+  const itemCache = new Map();
+  async function drawItems(id){
+    const live = () => T.id === id && !!$('#gtitems'); let l = itemCache.get(id);
+    if (!l) { await new Promise(r => setTimeout(r, 60)); if (!live()) return; l = await Held.rank(ideal(id), live); if (!l) return; itemCache.set(id, l); }
+    const el = $('#gtitems'); if (!live()) return; const own = mine(id)[0], ok = own && own.species === id && online();
+    el.innerHTML = l.slice(0, 3).map(x => `<div>${Held.icon(x.k)}<div><b>${esc(Held.name(x.k))}</b>${Held.gain(x.v)}<small>${esc(Held.text(x.k))}</small></div></div>`).join('') + (ok ? `<button class="btn" type="button" data-held="${own.id}">Dar um item para o meu ${esc(nm(id))}</button>` : '');
   }
 
   // ----- o melhor time com o que está no PC
@@ -177,7 +187,7 @@ const Guide = (() => {
 
   // ----- tela
   function drawFind(){
-    if (T.id) { $('#gtpane').innerHTML = detail(T.id); drawMates(T.id); return; }
+    if (T.id) { $('#gtpane').innerHTML = detail(T.id); drawItems(T.id); drawMates(T.id); return; }
     const t = (Duel.team && Duel.team.species) || [], top = T.rank.filter(x => !legend(x)).slice(0, 10);
     const line = (h, l) => `<section><h3>${h}</h3><div class="gt-team">${l.map(id => `<button type="button" data-gt="pick:${id}">${spr(id)}<b>${esc(nm(id))}</b></button>`).join('')}</div></section>`;
     $('#gtpane').innerHTML = `<article class="gt-card">${t.length ? line('DO SEU TIME', t) : ''}${line('FORTES E SEM SER LENDÁRIOS', top)}</article>`;
@@ -208,7 +218,7 @@ const Guide = (() => {
     T.id = want && T.d.sp[want] ? want : null; if (T.next !== T.id) T.from = null; T.next = null; T.form = 0; T.q = ''; if (T.id) T.tab = 'find'; else if (tab) T.tab = tab;
     draw();
     // bolsa, evoluções e time chegam depois e só atualizam os textos
-    if (online()) Promise.all([EvoItems.load(), Evo.load().catch(() => {}), Duel.team ? 0 : Duel.loadTeam()]).then(() => { if (!$('#gtview').hidden && !$('#gthits:not([hidden])')) pane(); }).catch(() => {});
+    if (online()) Promise.all([EvoItems.load(), Held.load(), Evo.load().catch(() => {}), Duel.team ? 0 : Duel.loadTeam()]).then(() => { if (!$('#gtview').hidden && !$('#gthits:not([hidden])')) pane(); }).catch(() => {});
   }
   function route(){ const m = /^#guia-(\d+)$/.exec(location.hash); if (T.d && $('#gtq') && m && T.d.sp[+m[1]]) show(+m[1]); else enter(); }
   function leave(){ T.busy++; }
