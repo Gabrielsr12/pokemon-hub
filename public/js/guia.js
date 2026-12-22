@@ -228,5 +228,5 @@ const Guide = (() => {
     else location.hash = k;
   });
   document.addEventListener('change', e => { const c = e.target.closest('#gtview [data-gtck]'); if (!c) return; T[c.dataset.gtck] = c.checked; Music.blip(660, .04); if (c.dataset.gtck === 'tleg') drawMates(T.id); else drawRank(); });
-  return { enter, route, leave, load, get data(){ return T; }, _: { ideal, now, row, pcTeam, mates } };
+  return { enter, route, leave, load, get data(){ return T; }, _: { ideal, now, row, pcList, pcTeam, mates } };
 })();

@@ -28,7 +28,7 @@ const Market = (() => {
     document.querySelectorAll('.coinval').forEach(e => { e.textContent = t; });
     if (M.active) draw();
     try { Luxo.paint(); } catch (e) { /* luxo.js ainda não carregou (perfil salvo abre antes dele no pacote) */ }
-    if (typeof Sell !== 'undefined' && Sell.on) Sell.draw();
+    try { if (Sell.on) Sell.draw(); } catch (e) { /* vender.js também não */ }
   }
   function toast(n, text){
     const t = document.createElement('div'); t.className = 'cointoast'; t.setAttribute('role', 'status');

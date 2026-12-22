@@ -9,6 +9,15 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v82 · 2026-12-22 · Raio X do duelo
+
+- **Raio X** (`js/raiox.js`, `css/raiox.css`, prefixo `rx-`), no botão ao lado de Desafiar em Batalha contra amigos. Compara os dois times como eles lutam (nível 50, IVs, golpes de MT e habilidades): favorito, equilibrado ou difícil, a melhor carta contra cada Pokémon do rival e a tabela dos 25 confrontos.
+- **Time melhor contra aquele amigo:** quando o PC tem 5 que vencem mais confrontos, mostra e leva para o registro.
+- **Treinar:** a mesma luta sem abrir partida no servidor. Não vale pontos, PokéMoedas nem temporada.
+- Conferência em 211 lutas automáticas: com 15 ou mais confrontos vencidos ("favorito") o time ganhou cerca de 80% das lutas; com menos de 10, cerca de 20%.
+- Correções: o erro interno do Market com perfil salvo sem chave (a correção da v81 estava incompleta), líderes mulheres tratadas no masculino, e desafiar sem time registrado agora abre o registro.
+- Sem migração. Para desfazer: voltar o merge.
+
 ## v81 · 2026-12-22 · Habilidades nas batalhas
 
 - **Habilidades com efeito em todas as batalhas** (livre, ginásios, Liga, Torre, história, Equipe Eclipse e amigos), dos dois lados. Regras em `js/habilidades.js` (`Hab`), ligadas em `js/batalha.js`; estilo em `css/habilidades.css`, prefixo `ha-`.

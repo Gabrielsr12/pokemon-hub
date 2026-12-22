@@ -2,13 +2,13 @@
 const pixTxt = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 const GYMS = [
   { t: 'rock',     city: 'Vila Pedregal', leader: 'Tito',   badge: 'Rocha',  col: '#b8a038', spr: 'brock' },
-  { t: 'water',    city: 'Porto Maré',    leader: 'Marina', badge: 'Onda',   col: '#4f8be8', spr: 'misty' },
+  { t: 'water',    city: 'Porto Maré',    leader: 'Marina', f: 1, badge: 'Onda',   col: '#4f8be8', spr: 'misty' },
   { t: 'electric', city: 'Usina Faísca',  leader: 'Volt',   badge: 'Raio',   col: '#f5c518', spr: 'ltsurge' },
-  { t: 'grass',    city: 'Jardim Verde',  leader: 'Flora',  badge: 'Folha',  col: '#5cbc47', spr: 'erika' },
+  { t: 'grass',    city: 'Jardim Verde',  leader: 'Flora', f: 1,  badge: 'Folha',  col: '#5cbc47', spr: 'erika' },
   { t: 'poison',   city: 'Pântano Roxo',  leader: 'Vesper', badge: 'Ferrão', col: '#a346b5', spr: 'koga' },
-  { t: 'psychic',  city: 'Torre Astral',  leader: 'Íris',   badge: 'Mente',  col: '#f0588a', spr: 'sabrina' },
+  { t: 'psychic',  city: 'Torre Astral',  leader: 'Íris', f: 1,   badge: 'Mente',  col: '#f0588a', spr: 'sabrina' },
   { t: 'fire',     city: 'Vulcão Brasa',  leader: 'Ígor',   badge: 'Chama',  col: '#f07b2a', spr: 'blaine' },
-  { t: 'ground',   city: 'Deserto Duna',  leader: 'Saara',  badge: 'Terra',  col: '#c99a52', spr: 'roxanne' }];
+  { t: 'ground',   city: 'Deserto Duna',  leader: 'Saara', f: 1,  badge: 'Terra',  col: '#c99a52', spr: 'roxanne' }];
 const BADGE_SHAPES = [
   '<polygon points="8,2 16,2 22,8 22,16 16,22 8,22 2,16 2,8"/>',
   '<polygon points="12,1 18,9 20,15 17,21 12,23 7,21 4,15 6,9"/>',
