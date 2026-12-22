@@ -9,6 +9,15 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v80 · 2026-12-22 · Guia do Time
+
+- **Guia do Time** (`#guia`, `#guia-<número>`, `#guia-time`; `js/guia.js`, `js/guia-calc.js`, `css/guia.css`, prefixo `gt-`), pedido do Gabriel: montar a melhor equipe sem pesquisar. Fica no grupo Pokémon do menu, em Meu Time e na ficha da Pokédex.
+- **Melhor versão:** busca por nome ou número e mostra a evolução mais forte da família, os status no nível 50 com IVs 31 (e da Mega) ao lado dos do seu, os 4 melhores golpes entre os naturais e as MTs/MOs, o que falta fazer (capturar, evoluir, ensinar, quanto custa), tipos fortes e fracos, a habilidade mais usada nos jogos oficiais (com aviso: habilidades não têm efeito nas batalhas do POKE HUB) e um time de 5 em volta dele.
+- **Meu time ideal:** compara os Pokémon do PC como estão hoje (IVs e golpes) e escolhe os 5 que mais se completam. "Usar este time" abre o registro já preenchido.
+- **Mais fortes:** as 1.025 espécies pela porcentagem de lutas 1 contra 1 vencidas contra as 568 formas finais, com filtros de tipo, lendários e "só os que eu tenho".
+- Dados em `data/guia.json` (gerado por `scripts/guia-dados.mjs`, com as mesmas fórmulas da batalha) e `data/habilidades-pt.json`. Rodar o script de novo se mudarem as regras da batalha, as MTs ou as evoluções.
+- Sem migração. Para desfazer: voltar o merge.
+
 ## v79 · 2026-12-22 · Temporada do mês
 
 - **Temporada mensal das batalhas entre amigos** (`#temporada`, `js/temporada.js`, `css/temporada.css`, prefixo `sn-`). Um mês de Brasília = uma temporada. A primeira é dezembro de 2026 e já conta os duelos desde o dia 1.

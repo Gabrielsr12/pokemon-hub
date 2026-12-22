@@ -89,6 +89,7 @@ function route(){
   if (h === 'ginasios') { Gym.mode = 'gym'; setMode('battle'); return; }
   if (h === 'amigos') { Gym.mode = 'duel'; setMode('battle'); return; }
   if (h === 'time') { setMode('team'); return; }
+  if (/^guia(-\w+)?$/.test(h)) { if ($('#gtview').hidden) setMode('guide'); else Guide.route(); return; }
   if (h === 'temporada') { setMode('season'); return; }
   if (h === 'torre') { Gym.mode = 'tower'; setMode('battle'); return; }
   if (h === 'viloes') { Gym.mode = 'villain'; setMode('battle'); return; }
@@ -202,6 +203,7 @@ async function showDetail(id){
         <div class="gen">${esc(sp.g || '')} · Geração ${ROMAN[gen]} (${GEN_REG[gen]})${tag.length ? ' · <span class="flag">'+tag.join(' · ')+'</span>' : ''}</div>
         <div class="types">${types.map(typeTag).join('')}</div>
         ${Safari.has(sid) ? `<span class="capt yes"><span class="ball">${SPR.ballImg('poke')}</span>CAPTURADO</span>` : '<span class="capt">? AINDA NAO CAPTURADO</span>'}
+        ${sid <= 1025 ? `<a class="btn gt-dex" href="#guia-${sid}">Ver a melhor versão no Guia</a>` : ''}
         <p class="dex">${esc(sp.ft[0]?.[1] || 'Sem descrição na Pokédex.')}</p>
         <div class="facts">
           <div class="fact"><b>Altura</b><span class="num">${(d.h/10).toFixed(1)} m</span></div>

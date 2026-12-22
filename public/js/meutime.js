@@ -64,7 +64,7 @@ const Team = (() => {
     if (!t || !t.catches || !t.catches.length) {
       b.innerHTML = `<section class="mt-hero"><div class="mt-htx"><small>O JOGO PRINCIPAL</small><h2>Monte o seu time de batalha</h2>
         <p>Escolha 5 Pokémon do seu PC. Com eles você desafia os times dos amigos, e os amigos desafiam o seu. Tudo no POKE HUB (capturas, minijogos, moedas, MTs, IVs) serve para deixar esse time mais forte.</p>
-        <div class="mt-btns"><button class="btn primary" data-mt="build">Montar meu time</button></div></div></section>`;
+        <div class="mt-btns"><button class="btn primary" data-mt="build">Montar meu time</button><button class="btn gt-open" data-mt="guia">Escolher para mim</button></div></div></section>`;
       return;
     }
     const cards = await Promise.all(list.map(card));
@@ -77,7 +77,7 @@ const Team = (() => {
         <p>É com este time que você duela contra os amigos e defende os seus pontos quando eles te desafiam. Todos lutam no nível 50, com os IVs e os golpes que aparecem aqui.</p></div>
         <div class="mt-score"><div><b class="num">${Number(t.rating ?? 1000).toLocaleString('pt-BR')}</b><small>pontos</small></div><div><b class="num">${rec(t.atk_wins, t.atk_losses)}</b><small>atacando</small></div><div><b class="num">${rec(t.def_wins, t.def_losses)}</b><small>defendendo</small></div>
           <div><b class="num ${gAvg.c}">${gAvg.n}</b><small>IVs do time</small></div><div><b class="num">${pow}</b><small>força total</small></div></div>
-        <div class="mt-btns"><button class="btn primary mt-duel" data-mt="duel">Desafiar amigos</button><button class="btn" data-mt="build">Trocar Pokémon do time</button></div></section>
+        <div class="mt-btns"><button class="btn primary mt-duel" data-mt="duel">Desafiar amigos</button><button class="btn" data-mt="build">Trocar Pokémon do time</button><button class="btn gt-open" data-mt="guia">Guia: montar o melhor time</button></div></section>
       <div id="mtsn"></div>
       <section class="mt-sec"><h3>OS 5 DO TIME</h3><div class="mt-list">${cards.join('')}</div></section>
       <section class="mt-sec"><h3>COMO DEIXAR O TIME MAIS FORTE</h3><ul class="mt-todo">${todo(list).map(x => `<li class="mt-t-${x.k}"><span class="mt-ico" aria-hidden="true">${ICO[x.k]}</span><span>${esc(x.t)}</span><button class="btn" data-mt="${x.go}">${esc(x.b)}</button></li>`).join('')}</ul></section>
@@ -98,6 +98,7 @@ const Team = (() => {
     const go = a.dataset.mt; Music.blip(880, .05);
     if (go === 'duel') location.hash = 'amigos';
     else if (go === 'build') { Duel.wantBuild(); location.hash = 'amigos'; }
+    else if (go === 'guia') location.hash = 'guia-time';
     else if (go === 'market') location.hash = 'market';
     else if (go === 'missoes') location.hash = 'missoes';
     else if (go === 'pciv') { PC.select(null, null, { sort: 'iv' }); location.hash = 'pc'; }

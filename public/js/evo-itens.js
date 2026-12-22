@@ -140,7 +140,14 @@ const EvoItems = (() => {
   addEventListener('hashchange', () => { if (/^#?(menu|hub|mapa|pc|arena|bmtower|torre|amigos|trocas)?$/.test(location.hash)) setTimeout(() => check(), 600); });
   setInterval(() => { if (!document.hidden) check(); }, 90000);
 
-  return { load, catalog, count, label, icon, moveOf, draw, enterMarket, check, notice, STONES, RARE, set, get cat(){ return X.cat; }, get items(){ return X.items; } };
+  // v80: abre o Market na prateleira certa e rola até o item (Guia do Time)
+  function goto(code){
+    if (/^(tm|hm)/.test(code)) X.tab = code.slice(0, 2);
+    location.hash = 'market'; let n = 0;
+    const t = setInterval(() => { const el = $('#marketview').hidden ? null : document.querySelector(`[data-ev="${code}"]`); if (!el && ++n < 40) return; clearInterval(t); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('bump'); } }, 150);
+  }
+
+  return { load, goto, catalog, count, label, icon, moveOf, draw, enterMarket, check, notice, STONES, RARE, set, get cat(){ return X.cat; }, get items(){ return X.items; } };
 })();
 
 // ---------- v31: Golpes (MT/MO) no PC
