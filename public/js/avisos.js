@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '79', data: '2026-12-22', nome: 'Temporada do mês', linhas: [
+    'As batalhas entre amigos agora têm uma temporada por mês, com classificação própria. Dezembro já conta desde o dia 1.',
+    'Cada duelo que vale para o ranking dá pontos: vencer 10 (15 contra quem é mais forte), defender 5 e até perder dá 3. Eles nunca diminuem.',
+    'São 5 faixas com prêmio, do Bronze ao Mestre, e um prêmio extra para os 3 primeiros quando o mês vira.',
+  ] },
   { v: '78', data: '2026-12-21', nome: 'História: capítulo 3', linhas: [
     'Saiu o capítulo 3 do Modo História, A Imperatriz do Eclipse, o final da saga da Equipe Eclipse.',
     'Nas lutas do capítulo 3 você usa o Meu Time, o mesmo das batalhas entre amigos. Prepare bem os cinco!',
@@ -168,6 +173,7 @@ const Notice = (() => {
     try { await Raid.load(); N.raid = Raid._r.st; } catch (e) { N.raid = null; }
     try { await MonthEvent.load(); N.ev = MonthEvent._e.st; } catch (e) { N.ev = null; }
     try { await Requests.load(true); } catch (e) {}
+    try { await Season.load(); } catch (e) {}
     N.busy = false; refresh();
   }
   function list(){
@@ -178,6 +184,11 @@ const Notice = (() => {
     const tr = tagN('.trtag'); if (tr) out.push({ k: 'tr', ico: 'trade', go: 'trocas', t: `${tr} ${pl(tr, 'pedido de troca esperando', 'pedidos de troca esperando')}`, s: 'Outro treinador quer trocar com você.' });
     const ms = tagN('.mstag'); if (ms) out.push({ k: 'ms', ico: 'star', go: 'missoes', t: `${ms} ${pl(ms, 'missão pronta para resgatar', 'missões prontas para resgatar')}`, s: 'Pegue as recompensas em Missões.' });
     const ps = tagN('.pstag'); if (ps) out.push({ k: 'ps', ico: 'gift', go: 'passe', t: `${ps} ${pl(ps, 'prêmio do Passe para pegar', 'prêmios do Passe para pegar')}`, s: 'Você subiu de nível no Passe de Batalha.' });
+    if (typeof Season !== 'undefined' && Season.data) {
+      const sp = Season.data.pending.length, left = Season.daysLeft();
+      if (sp) out.push({ k: 'sn', ico: 'star', go: 'temporada', t: `${sp} ${pl(sp, 'prêmio da temporada pronto', 'prêmios da temporada prontos')}`, s: 'Você ganhou nas batalhas entre amigos.' });
+      else if (left <= 5) out.push({ k: 'snf', ico: 'event', go: 'temporada', t: left <= 1 ? 'Último dia da temporada!' : `Faltam ${left} dias para a temporada acabar`, s: 'Ainda dá para subir na classificação.' });
+    }
     const r = N.raid;
     if (r && r.boss) {
       if (r.claims && r.claims.length) out.push({ k: 'rdc', ico: 'raid', go: 'reide', t: 'Prêmio do reide pronto', s: 'O chefe da semana foi derrotado. Pegue sua parte.' });
