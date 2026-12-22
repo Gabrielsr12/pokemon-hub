@@ -9,6 +9,16 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v89 · 2026-12-22 · Tudo no lugar
+
+- **Ranking** (e as listas da Temporada e da Torre): foto e moldura sempre redondas e no mesmo eixo, com ou sem moldura; a faixa do nome não estica mais (era atingida por `.rlist img{height:40px}`); linhas da mesma altura no Ranking; pontos alinhados à direita.
+- **Símbolos de tipo:** centro da etiqueta alinhado com o nome (antes, 4 px abaixo).
+- **Pokémon esticados:** toda imagem mantém a proporção (`img{object-fit:contain}` em `base.css`), e nas fileiras de time os pés ficam na mesma linha. No círculo do time de batalha, o desenho cabe inteiro.
+- **Poké Bolas:** o `max-width:100%` geral deixava a imagem com metade do tamanho e fora do centro na Bag, na Captura e na Pokédex. As bolinhas pequenas (bolsa do Market, times da batalha) têm o miolo proporcional.
+- **Batalha:** os cenários são aproximados a partir do pé da tela (`--z` e `--bx` em `batalha-hud.css`) para o adversário pisar no chão, e não flutuar na frente da arquibancada.
+- **Medalhas:** a metade de baixo da Poké Bola é redonda.
+- Só visual, sem migração. Para desfazer: voltar o merge.
+
 ## v88 · 2026-12-22 · Continuar o duelo
 
 - **Duelo interrompido pode continuar** (`js/retomar.js`, `Keep`, `css/retomar.css`, prefixo `rt-`): a luta fica guardada no aparelho a cada escolha (vida, estados, itens, clima, Mega e Dynamax, replay). Se a página fechar ou o treinador sair da tela, o botão CONTINUAR DUELO aparece no menu, em Batalha contra amigos e no sininho. Vale também para a luta da Copa contra um amigo.

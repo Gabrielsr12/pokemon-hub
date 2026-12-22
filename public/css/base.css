@@ -1,4 +1,4 @@
-:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.tod{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;z-index:8}.sf-field>.tod{z-index:30}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%;object-fit:contain}[hidden]{display:none!important}.tod{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;z-index:8}.sf-field>.tod{z-index:30}
 /* Layout: instrumento de campo — barra de controle fixa no topo, grade de fichas, painel de leitura que desliza da direita (tela cheia no celular). */
 :root{
   --bg:#eef1f4; --panel:#ffffff; --sunk:#e3e8ee; --line:#d2d9e1; --fg:#17202b; --muted:#5b6876;

@@ -41,7 +41,7 @@
 .du-who small{font-size:14px;color:inherit;opacity:.8}
 .du-slots{display:flex;gap:4px}
 .du-slot{display:grid;place-items:center;width:52px;height:52px;padding:0;background:#fff;border:3px solid #1a1a1a;border-radius:50%;font-family:var(--f-pix);font-size:15px;color:#8a93ad;font-weight:800}
-.du-slot img{width:46px;height:46px;image-rendering:pixelated}
+.du-slot img{width:38px;height:38px;image-rendering:pixelated}
 .du-slot.sh{background:#fff3b0}
 button.du-slot{cursor:pointer}
 .du-bhead{display:flex;flex-direction:column;gap:8px}

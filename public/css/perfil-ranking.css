@@ -45,17 +45,22 @@
 .rk-pts{display:flex;flex-direction:column;align-items:flex-end;font-size:30px;color:#ffd34d;line-height:1}
 .rk-pts small{font-size:12px;color:#9fb3df}
 .rk-you .btn{font-size:12px;font-family:var(--f-small);font-weight:600}
-.rlist li{grid-template-columns:44px 44px minmax(0,1fr) auto auto}
+/* foto com ou sem moldura no mesmo eixo: coluna de 48px, 40px de foto + 4px de anel (v89) */
+.rlist li{grid-template-columns:44px 48px minmax(0,1fr) auto auto}
+#rankbody .rlist li{min-height:84px}   /* com ou sem título, todas as linhas têm a mesma altura */
+.rlist li>.cfr{padding:4px}
+.rlist li>img,.rlist li>svg,.rlist li>.cfr{justify-self:center}
+.rlist.to-board li{grid-template-columns:44px 48px minmax(0,1fr) auto}
 .rnick small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
 .rteam{display:flex;gap:0}
-.rteam img{height:34px;width:34px;image-rendering:pixelated;object-fit:contain}
+.rteam img{height:34px;width:34px;image-rendering:pixelated;object-fit:contain;object-position:50% 100%}
 .rlist li.top1{border-color:#ffd34d}.rlist li.top2{border-color:#c9d3e8}.rlist li.top3{border-color:#d98c52}
 .du-pts.up{color:var(--good)}.du-pts.dn{color:var(--bad)}
 @media (max-width:620px){
   .rk-you{grid-template-columns:40px minmax(0,1fr) auto;gap:10px}
   .rk-you .btn{grid-column:1 / -1}
   .rk-pts{font-size:24px}
-  .rlist li{grid-template-columns:30px 36px minmax(0,1fr) auto}
+  .rlist li,.rlist.to-board li{grid-template-columns:30px 48px minmax(0,1fr) auto}
   .rteam{display:none}
 }
 .pp-stats.pp-top{grid-template-columns:repeat(2,minmax(0,1fr))}

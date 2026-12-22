@@ -3,6 +3,12 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '89', data: '2026-12-22', nome: 'Tudo no lugar', linhas: [
+    'Ranking arrumado: fotos redondas, faixas do tamanho certo e todas as linhas na mesma altura, no computador e no celular.',
+    'O símbolo de cada tipo fica no centro da etiqueta, na Pokédex, no Guia, no PC e em todas as telas.',
+    'Nenhum Pokémon aparece mais esticado, e as Poké Bolas voltaram ao tamanho certo na Bag, na Captura e na Pokédex.',
+    'Nas batalhas, os Pokémon agora pisam no chão do cenário.',
+  ] },
   { v: '88', data: '2026-12-22', nome: 'Continuar o duelo', linhas: [
     'A página fechou ou a internet caiu no meio de um duelo? Agora dá para continuar de onde parou: mesmos Pokémon, mesma vida, mesmo turno.',
     'O botão CONTINUAR DUELO aparece no menu e em Batalha contra amigos. Você tem 3 horas e pode voltar até 3 vezes. Depois disso, conta como derrota.',
