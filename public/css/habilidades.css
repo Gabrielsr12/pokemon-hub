@@ -1,0 +1,30 @@
+/* v81 (2026-12-22): habilidades nas batalhas (js/habilidades.js). Prefixo ha-. */
+.ha-tag{padding:2px 7px;border-radius:5px;border:1px solid rgba(255,255,255,.45);background:#23407a;color:#fff;font:800 12px/1.2 var(--f-body);cursor:pointer;pointer-events:auto}
+.ha-tag:hover,.ha-tag:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.ha-pop{position:absolute;z-index:7;display:grid;gap:1px;min-width:150px;max-width:60%;padding:7px 16px;background:linear-gradient(90deg,#17336e,#2c5fc4);color:#fff;border:2px solid #fff;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.45);pointer-events:none;text-align:left}
+.ha-pop[hidden],.ha-field[hidden]{display:none}
+.ha-pop small{font:700 12px/1.2 var(--f-body);opacity:.85}
+.ha-pop b{font:900 17px/1.15 var(--f-body)}
+.ha-pop.you{left:3%;top:56%}
+.ha-pop.cpu{right:3%;top:38%;background:linear-gradient(90deg,#8a2338,#c43a52)}
+.ha-field{position:absolute;z-index:4;left:50%;top:3%;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;pointer-events:none}
+.ha-field span{padding:3px 10px;border-radius:999px;background:rgba(8,14,34,.82);border:1px solid var(--c);color:var(--c);font:800 12px/1.3 var(--f-body);white-space:nowrap}
+.ha-field b{color:#fff}
+/* tom do campo conforme o clima e o terreno */
+#bfield[data-w="sun"]{box-shadow:inset 0 0 120px rgba(255,170,40,.5)}
+#bfield[data-w="rain"]{box-shadow:inset 0 0 140px rgba(40,90,200,.65)}
+#bfield[data-w="sand"]{box-shadow:inset 0 0 140px rgba(200,150,60,.65)}
+#bfield[data-w="snow"]{box-shadow:inset 0 0 140px rgba(200,240,255,.7)}
+#bfield[data-w="wind"]{box-shadow:inset 0 0 120px rgba(120,230,170,.5)}
+.ha-l{color:#8fc0ff;font-weight:800}
+.ha-h{margin:12px 0 6px;font:800 13px/1.2 var(--f-body);text-align:left}
+.ha-card p{margin:0;font:600 14px/1.4 var(--f-body)}
+.ha-card p b{display:block;font-size:15px;color:#8ff0b0}
+.ha-pc{margin:6px 0;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.2);border:2px solid var(--line);font:600 13px/1.4 var(--f-body);text-align:left}
+.ha-pc b{color:#8ff0b0}
+.ha-mt{display:block;margin-top:3px;font-weight:600}
+.ha-mt b{display:inline;color:#8ff0b0}
+.ha-dex{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#1f7a46;color:#fff;font:800 12px/1.4 var(--f-body)}
+@media (max-width:620px){.ha-tag{padding:1px 5px}.ha-pop{padding:5px 11px;min-width:120px}.ha-pop b{font-size:15px}.ha-pop.you{top:60%}}
+@media (max-width:720px) and (orientation:portrait){.ha-field{top:calc(192px + env(safe-area-inset-top,0px));left:8px;right:8px;transform:none;justify-content:flex-start}}
+@media (max-height:500px) and (orientation:landscape){.ha-field{top:calc(158px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px));transform:none;justify-content:flex-start;max-width:36%}}

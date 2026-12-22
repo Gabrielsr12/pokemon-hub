@@ -288,7 +288,8 @@ function tabTypes(id, d, sp, r){
 }
 
 function tabAbilities(id, d){
-  return `<div><h3>Habilidades</h3><div class="box">${d.ab.map(([a,h]) => { const x = S.dict.abilities[a] || {n:'?',e:'',f:''};
+  Hab.load().then(() => { const el = $('#habdex'), h = Hab.info(id); if (el && h && el.dataset.id === String(id)) el.innerHTML = `<div class="ability"><strong>${esc(h.n)}<span class="ha-dex">Nas batalhas daqui</span></strong><p>${esc(h.d)}</p></div>`; });
+  return `<div><h3>Habilidades</h3><div class="box" id="habdex" data-id="${id}"></div><div class="box">${d.ab.map(([a,h]) => { const x = S.dict.abilities[a] || {n:'?',e:'',f:''};
     return `<div class="ability"><strong>${esc(x.n)}${h?'<span class="hid">Oculta</span>':''}</strong><p>${esc(x.e || x.f)}</p>${x.f && x.e ? `<p><em>${esc(x.f)}</em></p>` : ''}</div>`; }).join('')}</div>
     <p class="note">Descrições em inglês, como fornecidas pela PokéAPI.</p></div>`;
 }

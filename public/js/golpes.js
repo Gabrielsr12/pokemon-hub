@@ -5,7 +5,7 @@ const Golpe = (() => {
   let META = null, P = null;
   const load = () => P || (P = lazy('data/golpes.json').then(d => { META = (d && d.m) || {}; return META; }).catch(() => { META = {}; return META; }));
   const EMPTY = { cat: 0, ail: 0, ailC: 0, flinch: 0, minH: 0, maxH: 0, minT: 0, maxT: 0, drain: 0, heal: 0, crit: 0, statC: 0, target: 10, stats: [] };
-  function info(m){
+  function info(m){   // v81: golpes.json também tem fl = marcas dos golpes (contato, soco, mordida, som...) para as habilidades
     const r = META && m && META[m.id];
     if (!r) return EMPTY;
     const [cat, ail, ailC, flinch, minH, maxH, minT, maxT, drain, heal, crit, statC, target, stats] = r;
@@ -113,6 +113,6 @@ const Golpe = (() => {
     return bits.join(' · ');
   }
   return { load, info, usable, desc, immune, powderBlocked, change, stat, mult, multAcc, stages, clearVolatile, clearAll,
-    SEMI, REACH, CHARGE, CHARGE_UP, SEMI_MSG, SEMI_WHERE, RECHARGE, FIXED, SELFKO, PROTECT, REST, TOXIC, ST, AIL, SN, SK, SHORT,
+    SEMI, REACH, CHARGE, CHARGE_UP, SEMI_MSG, SEMI_WHERE, RECHARGE, FIXED, SELFKO, PROTECT, POWDER, REST, TOXIC, ST, AIL, SN, SK, SHORT,
     get ready(){ return !!META; } };
 })();

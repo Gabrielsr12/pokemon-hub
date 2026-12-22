@@ -27,7 +27,7 @@ const Market = (() => {
     const t = M.coins == null ? '...' : fmtN(M.coins);
     document.querySelectorAll('.coinval').forEach(e => { e.textContent = t; });
     if (M.active) draw();
-    if (typeof Luxo !== 'undefined') Luxo.paint();
+    try { Luxo.paint(); } catch (e) { /* luxo.js ainda não carregou (perfil salvo abre antes dele no pacote) */ }
     if (typeof Sell !== 'undefined' && Sell.on) Sell.draw();
   }
   function toast(n, text){

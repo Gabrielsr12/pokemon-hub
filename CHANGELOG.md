@@ -9,6 +9,17 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v81 · 2026-12-22 · Habilidades nas batalhas
+
+- **Habilidades com efeito em todas as batalhas** (livre, ginásios, Liga, Torre, história, Equipe Eclipse e amigos), dos dois lados. Regras em `js/habilidades.js` (`Hab`), ligadas em `js/batalha.js`; estilo em `css/habilidades.css`, prefixo `ha-`.
+- **Sem escolha e sem sorte:** cada espécie (e cada Mega) usa sempre a melhor habilidade dela, definida por `scripts/guia-dados.mjs` com as contas da batalha e gravada em `data/habilidades.json`. São 255 habilidades com efeito (`scripts/habilidades-texto.txt`); as que dependem de itens, PP ou batalha em dupla aparecem como "sem efeito".
+- **Clima e campos:** sol, chuva, areia, neve, vento, Campo Elétrico, Gramado, Psíquico e de Névoa, por 5 turnos, criados só por habilidades.
+- **Na tela:** faixa com o nome quando a habilidade age, etiqueta no painel de cada Pokémon (toque para ler), golpe barrado avisado no botão, e a habilidade no PC, em Meu Time, na Pokédex e no Guia do Time.
+- **CPU:** leva em conta as habilidades ao escolher o golpe. Shedinja passa a ter 1 PS, como nos jogos, por causa do Wonder Guard.
+- **Guia do Time** recalculado com as habilidades. `golpes.json` ganhou `fl` (contato, soco, mordida, som, bola, corte, pulso, vento, pó e cura, das tabelas do Pokémon Showdown).
+- Correção: erro interno do Market ao abrir com perfil salvo (`Luxo` antes da hora).
+- Sem migração. Para desfazer: voltar o merge.
+
 ## v80 · 2026-12-22 · Guia do Time
 
 - **Guia do Time** (`#guia`, `#guia-<número>`, `#guia-time`; `js/guia.js`, `js/guia-calc.js`, `css/guia.css`, prefixo `gt-`), pedido do Gabriel: montar a melhor equipe sem pesquisar. Fica no grupo Pokémon do menu, em Meu Time e na ficha da Pokédex.

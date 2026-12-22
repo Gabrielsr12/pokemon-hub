@@ -46,13 +46,14 @@ const Team = (() => {
   async function card(c, i){
     if (!c) return `<div class="mt-mon gone"><span class="mt-n">${i + 1}</span><div class="mt-tx"><b>Vaga vazia</b><small>Esse Pokémon saiu do PC.</small></div></div>`;
     const r = S.byId.get(c.species) || [c.species, nm(c.species), 0, []], iv = IV.ofCatch(c.id), g = IV.grade(iv);
-    let mv = [];
+    let mv = []; await Hab.load(); const ab = Hab.info(c.species);
     try { mv = applyMoves(await baseMoves(c.species), c.moves).map((m, k) => ({ m: S.dict.moves[m], taught: !!(c.moves && c.moves[k] === m) })).filter(x => x.m); } catch (e) {}
     return `<div class="mt-mon${c.shiny ? ' sh' : ''}"><span class="mt-n">${i + 1}</span>
       <img class="mt-spr" src="${catchSprite(c)}" alt="">
       <div class="mt-tx"><b>${esc(Safari.label(c))}${c.shiny ? ' <i class="star">★</i>' : ''}</b>
         <div class="mt-tags">${r[3].map(typeTag).join('')}</div>
         <small>${IV.badge(iv)} ${esc(g.n)} · ${IV.sum(iv)} de 186 · Força ${power(c)}${c.level != null ? ` · Nv. ${c.level} no PC` : ''}</small>
+        ${ab ? `<small class="ha-mt"><b>${esc(ab.n)}</b>: ${esc(ab.d)}</small>` : ''}
         <div class="mt-mv">${mv.map(x => `<span class="mt-mvi${x.taught ? ' t' : ''}" style="--mt:${tcol(x.m.t || 'normal')}" title="${x.taught ? 'Ensinado com MT/MO' : 'Golpe natural'}">${esc(x.m.n)}</span>`).join('')}</div></div>
       <div class="mt-act"><button class="btn" data-mt="pc:${c.id}">Ver no PC</button><button class="btn" data-mt="pc:${c.id}:moves">Golpes</button>${Evo.ready(c) ? `<button class="btn primary" data-mt="pc:${c.id}:evolve">Evoluir</button>` : ''}</div></div>`;
   }

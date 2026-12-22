@@ -4,7 +4,7 @@
 // Meu melhor time: os 5 do PC que mais se completam, prontos para registrar. Mais fortes: a lista geral.
 // Dados em data/guia.json (scripts/guia-dados.mjs) e contas em guia-calc.js. Sem migração.
 const Guide = (() => {
-  const T = { d: null, hab: {}, p: null, tab: 'find', id: null, q: '', from: null, form: 0, rtype: '', rleg: true, rmine: false, tleg: false, pool: null, rank: null, busy: 0 };
+  const T = { d: null, p: null, tab: 'find', id: null, q: '', from: null, form: 0, rtype: '', rleg: true, rmine: false, tleg: false, pool: null, rank: null, busy: 0 };
   const box = () => $('#gtbody');
   const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
   const nm = id => (S.byId.get(id) || [0, '#' + id])[1];
@@ -16,8 +16,8 @@ const Guide = (() => {
   const names = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1];
 
   function load(){
-    if (!T.p) T.p = Promise.all([lazy('data/guia.json'), lazy('data/habilidades-pt.json').catch(() => ({})), Golpe.load()]).then(([d, h]) => {
-      T.d = d; T.hab = h;
+    if (!T.p) T.p = Promise.all([lazy('data/guia.json'), Golpe.load(), Hab.load()]).then(([d]) => {
+      T.d = d;
       d.next = new Map(); d.prev = new Map();
       for (const [a, b, how] of d.evo) { if (!d.next.has(a)) d.next.set(a, []); d.next.get(a).push([b, how]); if (!d.prev.has(b)) d.prev.set(b, [a, how]); }
       d.tm = new Map(d.tms.map(([code, move, price]) => [move, { code, price }]));
@@ -28,10 +28,13 @@ const Guide = (() => {
     return T.p;
   }
   // a melhor versão da espécie: IV 31 em tudo e os 4 melhores golpes
-  const ideal = id => { const r = S.byId.get(id); return { id, t: r[3], s: GuideCalc.stats(r[4]), m: T.d.sp[id][1].map(mv) }; };
+  const ideal = id => { const r = S.byId.get(id); return { id, t: r[3], s: GuideCalc.stats(r[4]), m: T.d.sp[id][1].map(mv), ab: Hab.of(id) }; };
   // um Pokémon do PC como ele está hoje: IVs dele e os golpes que ele tem
-  const now = c => { const r = S.byId.get(c.species); return { id: c.species, c, t: r[3], s: GuideCalc.stats(r[4], IV.ofCatch(c.id)), m: applyMoves(T.d.sp[c.species][0], c.moves).map(mv) }; };
-  const row = f => GuideCalc.row(S.dict.chart, f, T.pool);
+  const now = c => { const r = S.byId.get(c.species); return { id: c.species, c, t: r[3], s: GuideCalc.stats(r[4], IV.ofCatch(c.id)), m: applyMoves(T.d.sp[c.species][0], c.moves).map(mv), ab: Hab.of(c.species) }; };
+  // resultado contra os 568 oponentes, guardado; warm() faz as contas aos poucos para a tela não travar no celular
+  const rowCache = new Map();
+  const row = f => { const k = f.id + ':' + (f.c ? f.c.id : '') + ':' + f.m.map(m => m.id).join(); let r = rowCache.get(k); if (!r) rowCache.set(k, r = GuideCalc.row(S.dict.chart, f, T.pool)); return r; };
+  async function warm(list, run){ let t = performance.now(); for (const f of list) { row(f); if (performance.now() - t > 24) { await new Promise(r => setTimeout(r)); if (run !== T.busy) return; t = performance.now(); } } }
 
   // ----- família: raiz, caminho e a forma final mais forte
   const root = id => { while (T.d.prev.has(id)) id = T.d.prev.get(id)[0]; return id; };
@@ -81,7 +84,7 @@ const Guide = (() => {
     const others = (d.next.get(root(id)) ? family(root(id)) : [id]).filter(x => !line.some(l => l[0] === x));
     const dm = defMult(shown[3]), weak = MAIN_TYPES.filter(t => dm[t] > 1).sort((a, b) => dm[b] - dm[a]), res = MAIN_TYPES.filter(t => dm[t] < 1).sort((a, b) => dm[a] - dm[b]);
     const good = MAIN_TYPES.filter(t => sp[1].some(m => { const x = S.dict.moves[m]; return x.c !== 'status' && (S.dict.chart[x.t]?.[t] ?? 1) > 1; }));
-    const ab = d.ab[id], abn = ab && S.dict.abilities[ab];
+    const ab = Hab.info(shown[0]);
     const stepsBefore = top && !same ? line.slice(line.findIndex(x => x[0] === top.species) + 1) : [];
     const steps = [];
     if (!top) steps.push(['Consiga um', legend(id) ? `Você ainda não tem ${esc(nm(id))}. É lendário ou mítico: procure na Captura e no Reide da semana.` : `Você ainda não tem ${line.length > 1 ? `nenhum da família de ${esc(nm(id))}` : esc(nm(id))}. Procure na Captura, na grama do mapa ou nas Trocas.`, 'captura', 'Ir para a Captura']);
@@ -105,7 +108,7 @@ const Guide = (() => {
       <section><h3>COMO DEIXAR O SEU ASSIM</h3><ol class="gt-steps">${steps.map(s => `<li><div><b>${s[0]}</b><span>${s[1]}</span></div>${s[2] ? `<button class="btn" type="button" data-gt="${s[2]}">${s[3]}</button>` : ''}</li>`).join('')}</ol></section>
       <section class="gt-two"><div><h3>FORTE CONTRA</h3><div class="gt-tags">${good.map(typeTag).join('') || 'Nenhum tipo'}</div><h3>RESISTE A</h3><div class="gt-tags">${res.map(typeTag).join('') || 'Nenhum tipo'}</div></div>
         <div><h3>CUIDADO COM</h3><div class="gt-tags">${weak.map(t => `<span class="gt-w">${typeTag(t)}${dm[t] > 2 ? '<b>4x</b>' : ''}</span>`).join('') || 'Nenhum tipo'}</div>
-        <h3>HABILIDADE</h3>${abn ? `<p class="gt-ab"><b>${esc(abn.n)}</b> ${esc(T.hab[ab] || '')}</p>` : ''}<p class="gt-hint" id="gtab">As habilidades ainda não têm efeito nas batalhas do POKE HUB. ${abn ? 'Esta é a mais usada nos jogos oficiais.' : ''}</p></div></section>
+        <h3>HABILIDADE</h3>${ab ? `<p class="gt-ab" id="gtab"><b>${esc(ab.n)}</b> ${esc(ab.d)}</p>` : ''}<p class="gt-hint">Já vem ligada: todo ${esc(mg ? megaName({ name: r[1] }, mg) : r[1])} luta com esta habilidade, a melhor dele.</p></div></section>
       <section><h3>MELHOR TIME COM ${esc(r[1].toUpperCase())}</h3>
         <label class="gt-ck"><input type="checkbox" data-gtck="tleg" ${T.tleg ? 'checked' : ''}> Incluir lendários e míticos</label>
         <div id="gtmates"><p class="gt-hint">Montando o time...</p></div></section></article>`;
@@ -114,16 +117,18 @@ const Guide = (() => {
 
   // 4 parceiros que cobrem os oponentes que ele não vence
   const mateCache = new Map();
+  const mateIds = id => [id, ...T.rank.filter(x => x !== id && !T.d.next.has(x) && (T.tleg || !legend(x))).slice(0, 140)];
   function mates(id){
     const key = id + ':' + T.tleg; if (mateCache.has(key)) return mateCache.get(key);
-    const cand = T.rank.filter(x => x !== id && !T.d.next.has(x) && (T.tleg || !legend(x))).slice(0, 140), ids = [id, ...cand];
+    const ids = mateIds(id);
     const rows = ids.map(x => row(ideal(x))), sel = GuideCalc.team(rows, [0], 5);
     const v = { ids: sel.map(i => ids[i]), one: T.d.sp[id][2] / 1000, all: GuideCalc.covered(rows, sel) };
     mateCache.set(key, v); return v;
   }
   function drawMates(id){
     const run = ++T.busy;
-    setTimeout(() => {
+    setTimeout(async () => {
+      if (run === T.busy) await warm(mateIds(id).map(ideal), run);
       const el = $('#gtmates'); if (!el || run !== T.busy || T.id !== id) return;
       const m = mates(id);
       el.innerHTML = `<div class="gt-team">${m.ids.map(x => `<button type="button" data-gt="exact:${x}">${spr(x)}<b>${esc(nm(x))}</b><small>${S.byId.get(x)[3].map(t => TYPE_PT[t] || t).join(' e ')}</small>${Safari.has(x) ? '<i class="gt-have">Você tem</i>' : ''}</button>`).join('')}</div>
@@ -132,11 +137,13 @@ const Guide = (() => {
   }
 
   // ----- o melhor time com o que está no PC
-  function pcTeam(){
+  function pcList(){
     const best = new Map();
     for (const c of Safari.catches) { if (!T.d.sp[c.species]) continue; const l = best.get(c.species), v = IV.sum(IV.ofCatch(c.id)) + (c.moves && c.moves.some(Boolean) ? 20 : 0); if (!l || v > l.v) best.set(c.species, { c, v }); }
-    let l = [...best.values()].map(x => now(x.c)).sort((a, b) => T.d.sp[b.id][2] - T.d.sp[a.id][2]).slice(0, 160);
-    const rows = l.map(row), sel = GuideCalc.team(rows, [], 5), out = { list: sel.map(i => l[i]), all: rows.length ? GuideCalc.covered(rows, sel) : 0 };
+    return [...best.values()].map(x => now(x.c)).sort((a, b) => T.d.sp[b.id][2] - T.d.sp[a.id][2]).slice(0, 160);
+  }
+  function pcTeam(){
+    const l = pcList(), rows = l.map(row), sel = GuideCalc.team(rows, [], 5), out = { list: sel.map(i => l[i]), all: rows.length ? GuideCalc.covered(rows, sel) : 0 };
     const t = Duel.team && Duel.team.catches && Duel.team.catches.length === 5 ? Duel.team.catches.map(id => Safari.catches.find(c => c.id === id)) : null;
     if (t && t.every(Boolean)) { const r = t.map(c => row(now(c))); out.cur = GuideCalc.covered(r, [0, 1, 2, 3, 4]); out.same = t.every(c => out.list.some(f => f.c.id === c.id)); if (out.cur > out.all) { out.list = t.map(now); out.all = out.cur; out.same = true; } }
     return out;
@@ -144,7 +151,8 @@ const Guide = (() => {
   function drawTeam(){
     const el = $('#gtpane'); el.innerHTML = '<p class="gt-hint">Comparando os Pokémon do seu PC...</p>';
     const run = ++T.busy;
-    setTimeout(() => {
+    setTimeout(async () => {
+      if (run === T.busy) await warm(pcList(), run);
       if (run !== T.busy || T.tab !== 'team' || !$('#gtpane')) return;
       if (!Safari.catches.length) { el.innerHTML = '<div class="gt-empty"><b>Seu PC está vazio.</b><span>Capture alguns Pokémon e volte: o guia escolhe os 5 melhores para você.</span><button class="btn primary" type="button" data-gt="captura">Ir para a Captura</button></div>'; return; }
       const t = T.team = pcTeam(), n = t.list.length;
