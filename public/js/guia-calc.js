@@ -96,5 +96,5 @@ const GuideCalc = (() => {
   }
   // quantos do pool pelo menos um do time vence
   const covered = (rows, sel) => { const len = rows[0] ? rows[0].length : 1; let t = 0; for (let k = 0; k < len; k++) if (sel.some(i => rows[i][k] === 1)) t++; return t / len; };
-  return { stats, hit, weight, frac, duel, row, mean, moveset, team, covered };
+  return { stats, hit, weight, frac, best, duel, row, mean, moveset, team, covered };
 })();

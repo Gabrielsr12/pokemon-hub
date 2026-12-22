@@ -71,7 +71,7 @@ const Duel = (() => {
     const can = full(D.team);
     box.innerHTML = D.list.map(r => `<div class="du-row"><div class="du-who">${avatarImg(r.avatar) || ''}<span><b>${esc(r.nickname)}</b><small>${pts(r.rating)} · Defesa ${rec(r.def_wins, r.def_losses)}</small></span></div>
       <span class="du-mini">${r.species.map((s, i) => sprite(s, r.shiny[i])).join('')}</span>
-      <button class="btn primary" data-duel="${r.profile_id}" ${can ? '' : 'disabled title="Registre o seu time primeiro"'}>Desafiar</button></div>`).join('')
+      <div class="rx-acts"><button class="btn" data-raiox="${r.profile_id}" ${can ? '' : 'disabled title="Registre o seu time primeiro"'}>Raio X</button><button class="btn primary" data-duel="${r.profile_id}" ${can ? '' : 'disabled title="Registre o seu time primeiro"'}>Desafiar</button></div></div>`).join('')
       + (can ? '' : '<div class="rnote">Registre o seu time para poder desafiar.</div>');
   }
   function drawLog(){
@@ -144,10 +144,12 @@ const Duel = (() => {
   });
   let qt = 0;
   $('#dusearch').addEventListener('input', e => { D.q = e.target.value; clearTimeout(qt); qt = setTimeout(async () => { await loadList(); drawList(); }, 300); });
-  $('#dulist').addEventListener('click', e => { const b = e.target.closest('[data-duel]'); if (b && !b.disabled) challenge(b.dataset.duel, b); });
+  // v82: Raio X do duelo (raiox.js)
+  $('#dulist').addEventListener('click', e => { const x = e.target.closest('[data-raiox]'); if (x && !x.disabled) { const r = D.list.find(r => r.profile_id === x.dataset.raiox); Music.blip(880, .05); RaioX.open({ id: r.profile_id, nickname: r.nickname, avatar: r.avatar }); return; } const b = e.target.closest('[data-duel]'); if (b && !b.disabled) challenge(b.dataset.duel, b); });
 
   async function challenge(opp, btn){
     if (!online() || D.loading) return;
+    if (D.team !== null && !full(D.team) || D.team === null && !$('#duelview').hidden) { openBuild(); return; }   // sem time completo: abre o registro em vez do erro do servidor
     D.loading = true; if (btn) { btn.disabled = true; btn.textContent = 'Abrindo...'; }
     await whenIdle();
     let r;
@@ -167,12 +169,30 @@ const Duel = (() => {
     Gym.mode = 'duel'; Gym.tabs(); Gym.showBt(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
     newMatch();
   }
+  // v82: treino. A mesma luta do duelo, sem abrir partida no servidor: não vale pontos, moedas nem temporada
+  async function train(opp, raw){
+    if (D.loading) return; await whenIdle();
+    B.gym = null; B.league = null; B.tower = null; B.vil = null;
+    B.duel = { train: true, opp: opp.id, info: opp, raw, nickname: opp.nickname, avatar: opp.avatar, my: raw.a.map(x => x.species), their: raw.b.map(x => x.species), myC: raw.a.map(x => x.id), theirC: raw.b.map(x => x.id) };
+    Gym.mode = 'duel'; Gym.tabs(); Gym.showBt(); beep(880, .08);
+    newMatch();
+  }
+  function endTrain(won, box){
+    const d = B.duel, title = won ? `Treino vencido contra o time de ${d.nickname}!` : `O time de ${d.nickname} venceu o treino`;
+    box.innerHTML = `<div class="final"><h2 style="color:${won ? 'var(--good)' : 'var(--bad)'}">${esc(title)}</h2><span>${won ? `${alive(B.you).length} dos seus ficaram de pé.` : `Ainda havia ${alive(B.cpu).length} de pé do outro lado.`} O treino não vale pontos nem PokéMoedas.</span>
+      <div class="fbtns"><button class="btn" id="duagain">Treinar de novo</button><button class="btn primary" id="dugo">Desafiar valendo</button><button class="btn" id="duback">Voltar aos amigos</button></div></div>`;
+    $('#duagain').addEventListener('click', () => { if (!B.busy) train(d.info, d.raw); });
+    $('#dugo').addEventListener('click', () => { if (!B.busy) challenge(d.opp); });
+    $('#duback').addEventListener('click', () => { if (!B.busy) { B.duel = null; show(); } });
+    say(title);
+  }
   function stageStart(){ D.startAt = Date.now(); }
   async function finish(won){
     if (won) { const left = 21000 - (Date.now() - D.startAt); if (left > 0) await new Promise(z => setTimeout(z, left)); }
     try { return one(await Rank.rpc('pokehub_duel_end', { ...ids(), p_duel: B.duel.id, p_won: !!won })); } catch (e) { console.warn('amigos', e.message); return null; }
   }
   function end(won, box){
+    if (B.duel.train) return endTrain(won, box);
     const d = B.duel, opp = d.opp;
     const title = won ? `Você venceu o time de ${d.nickname}!` : `O time de ${d.nickname} venceu`;
     box.innerHTML = `<div class="final"><h2 style="color:${won ? 'var(--good)' : 'var(--bad)'}">${esc(title)}</h2>
@@ -193,6 +213,6 @@ const Duel = (() => {
     Egg.step('battle').then(r => { const el = $('#begg'); if (el && r) el.innerHTML = Egg.line(r, 'Duelo terminado'); });
     say(title);
   }
-  return { show, end, stageStart, challenge, loadTeam: loadMine, wantBuild(ids){ D.wantBuild = ids || true; }, from(opp){ D.wantDuel = { opp, at: Date.now() }; location.hash = 'amigos'; }, get team(){ return D.team; } };
+  return { show, end, stageStart, challenge, train, build: openBuild, loadTeam: loadMine, wantBuild(ids){ D.wantBuild = ids || true; }, from(opp){ D.wantDuel = { opp, at: Date.now() }; location.hash = 'amigos'; }, get team(){ return D.team; } };
 })();
 

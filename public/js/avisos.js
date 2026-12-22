@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '82', data: '2026-12-22', nome: 'Raio X do duelo', linhas: [
+    'Em Batalha contra amigos, toque em Raio X antes de desafiar: você vê se é favorito, quem usar contra cada Pokémon do rival e os 25 confrontos.',
+    'Se o seu PC tiver um time melhor contra aquele amigo, o Raio X mostra os 5 e leva para o registro com um toque.',
+    'Novo Treinar: a mesma luta contra o time do amigo, sem valer pontos nem PokéMoedas.',
+  ] },
   { v: '81', data: '2026-12-22', nome: 'Habilidades nas batalhas', linhas: [
     'As habilidades agora funcionam em todas as batalhas, dos dois lados: Intimidate baixa o Ataque ao entrar, Levitate escapa de Terra, Multiscale corta o dano pela metade e muito mais.',
     'Você não precisa configurar nada: cada Pokémon já luta com a melhor habilidade da espécie dele. Ela aparece no PC, no Meu Time, na Pokédex e no Guia do Time.',
