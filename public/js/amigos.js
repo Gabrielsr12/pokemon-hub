@@ -49,11 +49,11 @@ const Duel = (() => {
     }
     $('#dumy').innerHTML = '<div class="rnote">Carregando o seu time...</div>'; $('#dulist').innerHTML = '<div class="rnote">Carregando treinadores...</div>';
     await Promise.all([loadMine(), loadList(), loadLog()]);
-    drawMine(); drawList(); drawLog(); Season.strip('#dusn');
+    drawMine(); drawList(); drawLog(); Cup.strip('#ducp'); Season.strip('#dusn');
     if (D.wantBuild) { const pre = D.wantBuild; D.wantBuild = false; openBuild(Array.isArray(pre) ? pre : null); }
     // v79: desafio pedido pela tela da temporada (só vale logo depois do toque)
     const w = D.wantDuel; D.wantDuel = null;
-    if (w && Date.now() - w.at < 15000) { if (full(D.team)) challenge(w.opp); else openBuild(); }
+    if (w && Date.now() - w.at < 15000) { if (w.cup) { cupStart(w.cup); return; } if (w.raw) { train(w.info, w.raw); return; } if (full(D.team)) challenge(w.opp); else openBuild(); }
   }
   function drawMine(){
     const t = D.team, box = $('#dumy');
@@ -160,12 +160,21 @@ const Duel = (() => {
       $('#dulist').insertAdjacentHTML('afterbegin', `<div class="rnote">${msg}</div>`); return;
     }
     D.loading = false;
+    await openMatch(r, opp);
+  }
+  // v84: a luta da Copa é o mesmo duelo, aberto por pokehub_cup_start e fechado em copa.js
+  async function cupStart(id){
+    if (D.loading) return; D.loading = true; await whenIdle();
+    const r = await Cup.begin(id); D.loading = false;
+    if (r) await openMatch(r, r.opp, { cup: r.match, round: r.round });
+  }
+  async function openMatch(r, opp, extra){
     B.gym = null; B.league = null; B.tower = null; B.vil = null;
     // v75: os IVs de cada lado vêm do número do Pokémon no PC (iguais aos que o dono vê no PC dele)
-    const catchesOf = async pid => { try { const t = one(await api2(`pokehub_teams?select=catches,species&profile_id=eq.${pid}`)); return t && t.catches ? t : null; } catch (e) { return null; } };
+    const catchesOf = async pid => { if (!pid) return null; try { const t = one(await api2(`pokehub_teams?select=catches,species&profile_id=eq.${pid}`)); return t && t.catches ? t : null; } catch (e) { return null; } };
     const [mt, tt] = await Promise.all([catchesOf(Rank.me.id), catchesOf(opp)]);
     const align = (t, sp) => t && t.species && sp && t.species.length === sp.length && t.species.every((x, i) => x === sp[i]) ? t.catches : null;
-    B.duel = { id: r.duel_id, opp, nickname: r.nickname, avatar: r.avatar, my: r.my_team, their: r.their_team, myC: align(mt, r.my_team), theirC: align(tt, r.their_team) };
+    B.duel = { id: r.duel_id, opp, nickname: r.nickname, avatar: r.avatar, my: r.my_team, their: r.their_team, myC: align(mt, r.my_team), theirC: align(tt, r.their_team), ...extra };
     Gym.mode = 'duel'; Gym.tabs(); Gym.showBt(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
     newMatch();
   }
@@ -193,6 +202,7 @@ const Duel = (() => {
   }
   function end(won, box){
     if (B.duel.train) return endTrain(won, box);
+    if (B.duel.cup) return Cup.end(won, box);
     const d = B.duel, opp = d.opp;
     const title = won ? `Você venceu o time de ${d.nickname}!` : `O time de ${d.nickname} venceu`;
     box.innerHTML = `<div class="final"><h2 style="color:${won ? 'var(--good)' : 'var(--bad)'}">${esc(title)}</h2>
@@ -213,6 +223,6 @@ const Duel = (() => {
     Egg.step('battle').then(r => { const el = $('#begg'); if (el && r) el.innerHTML = Egg.line(r, 'Duelo terminado'); });
     say(title);
   }
-  return { show, end, stageStart, challenge, train, build: openBuild, loadTeam: loadMine, wantBuild(ids){ D.wantBuild = ids || true; }, from(opp){ D.wantDuel = { opp, at: Date.now() }; location.hash = 'amigos'; }, get team(){ return D.team; } };
+  return { show, end, stageStart, challenge, train, build: openBuild, loadTeam: loadMine, wantBuild(ids){ D.wantBuild = ids || true; }, from(opp){ D.wantDuel = { opp, at: Date.now() }; location.hash = 'amigos'; }, fromCup(id){ D.wantDuel = { cup: id, at: Date.now() }; location.hash = 'amigos'; }, fromTrain(info, raw){ D.wantDuel = { info, raw, at: Date.now() }; location.hash = 'amigos'; }, get startAt(){ return D.startAt; }, get team(){ return D.team; } };
 })();
 

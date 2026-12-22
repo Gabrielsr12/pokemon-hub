@@ -9,6 +9,16 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v84 · 2026-12-22 · Copa dos Amigos
+
+- **Torneio da semana** (`#copa`, `js/copa.js`, `css/copa.css`, prefixo `cp-`), no grupo Social do menu: mata-mata com o time registrado. Inscrição de segunda a quinta; quartas na sexta, semifinal no sábado e final no domingo, no horário de Brasília.
+- **Chave:** até 4 inscritos começa na semifinal; de 5 a 8, nas quartas; com 9 ou mais são várias chaves. Vagas que sobram viram moradores da vila. A posição sai dos pontos de batalha.
+- **A luta:** cada um ataca o time do outro uma vez. Vitória ganha de derrota; depois valem Pokémon de pé e vida (ou nocautes e dano). Quem não luta perde para quem lutou. Luta interrompida pode recomeçar uma vez.
+- Contra amigo, a luta também é um duelo normal: vale Ranking, Temporada, missões e PokéMoedas.
+- **Prêmios:** campeão 800 PokéMoedas e 2 Diamantes, vice 500 e 1, semifinal 250 e 2 Ultra Balls, participação 100. Galeria de campeões com número de títulos.
+- Resumo da Copa em Meu Time e em Batalha contra amigos, avisos no sininho e Raio X do rival da rodada.
+- Migração `0057_copa.sql`. Para desfazer: voltar o merge e rodar `supabase/desfazer/0057_copa_desfazer.sql`.
+
 ## v83.1 · 2026-12-22 · Correções do relatório do Jumento
 
 - **Masmorra:** Fruta Oran com a vida cheia e Maçã com a barriga cheia avisam e não gastam o item nem o turno.
