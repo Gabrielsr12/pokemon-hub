@@ -80,7 +80,7 @@ const Held = (() => {
   async function give(cid, k){
     const r = one(await Rank.rpc('pokehub_held_set', { p_profile: Rank.me.id, p_secret: Rank.me.secret, p_catch: cid, p_item: k || null }));
     if (k) H.map.set(cid, k); else H.map.delete(cid);
-    TMV.delete(Rank.me.id); EvoItems.set(r);
+    TMV.clear(); EvoItems.set(r);
     document.dispatchEvent(new CustomEvent('pokehub-held', { detail: { id: cid, item: k || '' } }));
   }
 

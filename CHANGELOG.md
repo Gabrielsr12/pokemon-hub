@@ -9,6 +9,16 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v87 · 2026-12-22 · Time de defesa
+
+- **Dois times** em Meu Time (`#time` e `#defesa`) e em Batalha contra amigos: o de ataque, com que você desafia, sobe a Torre, joga o capítulo 3 e cuida do Jardim, e o de defesa, que a CPU controla quando alguém desafia você. O mesmo Pokémon pode estar nos dois. Sem defesa montada (ou com ela incompleta), o time de ataque defende, como antes.
+- **A melhor defesa do PC** (`js/defesa.js`, `css/defesa.css`, prefixo `df-`): compara com os times de ataque de quem já desafiou você e dos outros treinadores, até 8, com as contas do Raio X. Mostra o resultado contra cada um.
+- **Testar:** treino do seu ataque contra a sua defesa, sem pontos nem PokéMoedas.
+- Quem vai desafiar vê o time de defesa na lista de adversários, no Ranking, na Temporada, na Copa e no Raio X.
+- O filtro "time" do PC e o aviso das Trocas contam os dois times.
+- Sem a migração, o jogo segue com um time só.
+- Migração `0060_time_defesa.sql`. Para desfazer: voltar o merge e rodar `supabase/desfazer/0060_time_defesa_desfazer.sql`.
+
 ## v86 · 2026-12-22 · Histórico de duelos e replay
 
 - **Duelos** (`#duelos`, `js/duelos.js`, `css/duelos.css`, prefixo `hd-`), no grupo Social do menu: placar contra cada amigo (atacando e defendendo), últimos resultados, sequências, pontos ganhos ou perdidos e a lista completa com filtros. Conta todos os duelos já feitos, a partir de `pokehub_duel_log`.

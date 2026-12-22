@@ -93,7 +93,7 @@ const Trade = (() => {
     const q = $('#trq'); if (q) { q.addEventListener('input', () => { clearTimeout(T.qt); T.qt = setTimeout(() => searchPeople(q.value), 300); }); if (T.step === 1 && document.activeElement !== q && !matchMedia('(pointer:coarse)').matches) q.focus(); }
     const mq = $('#trmq'); if (mq) mq.addEventListener('input', () => { T.mineQ = mq.value; const pos = mq.selectionStart; drawBuild(); const m2 = $('#trmq'); m2.focus(); try { m2.setSelectionRange(pos, pos); } catch (e) {} });
   }
-  const isInTeam = id => { const t = Duel.team; return !!(t && (t.catches || []).includes(id)); };
+  const isInTeam = id => { const t = Duel.team; return !!(t && ((t.catches || []).includes(id) || (t.def_catches || []).includes(id))); };
   async function send(btn){
     if (T.busy) return;
     if (!btn.classList.contains('armed')) { btn.classList.add('armed'); btn.textContent = 'Toque de novo para enviar'; return; }

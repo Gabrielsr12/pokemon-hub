@@ -3,6 +3,12 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '87', data: '2026-12-22', nome: 'Time de defesa', linhas: [
+    'Agora você pode ter dois times: um para atacar, que você joga, e outro para defender quando um amigo desafia você.',
+    'Em Meu Time, toque em DEFESA. O jogo mostra como ela se sai contra o ataque de cada amigo e monta a melhor defesa com os Pokémon do seu PC.',
+    'Dá para testar: o seu ataque luta contra a sua própria defesa, sem valer pontos.',
+    'Se você não montar uma defesa, nada muda: o time de ataque continua defendendo.',
+  ] },
   { v: '86', data: '2026-12-22', nome: 'Histórico de duelos e replay', linhas: [
     'Nova tela Duelos, em Social no menu: o placar entre você e cada amigo, as sequências e todos os duelos que vocês já fizeram.',
     'Os duelos entre amigos agora ficam gravados. Assista ao replay com pausa, velocidade e salto direto para cada nocaute.',

@@ -8,7 +8,7 @@ const PC = (() => {
     all: () => true,
     iv3: c => IV.grade(ivOf(c)).s >= 3, iv2: c => IV.grade(ivOf(c)).s >= 2, iv1: c => IV.grade(ivOf(c)).s >= 1, iv0: c => IV.grade(ivOf(c)).s === 0,
     perf: c => ivOf(c).includes(31), shiny: c => !!c.shiny, evo: c => Evo.ready(c), lv100: c => (c.level || 0) >= 100, team: c => inTeam(c.id) };
-  const inTeam = id => { try { const t = Duel.team; return !!(t && t.catches && t.catches.includes(id)); } catch (e) { return false; } };
+  const inTeam = id => { try { const t = Duel.team; return !!(t && ((t.catches || []).includes(id) || (t.def_catches || []).includes(id))); } catch (e) { return false; } };
   const ivMode = () => /^iv/.test(P.sort) || /^(iv|perf)/.test(P.filt);
   function sorted(){
     const q = P.q.trim().toLowerCase(), f = FILT[P.filt] || FILT.all;

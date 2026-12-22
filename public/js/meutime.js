@@ -4,7 +4,7 @@
 // O menu principal ganhou o botão MEU TIME (com os 5 Pokémon) logo abaixo de JOGAR, e o perfil mostra o time no topo.
 // Sem migração: lê pokehub_teams, pokehub_duel_log e o PC, que já existem.
 const Team = (() => {
-  const T = { log: [], busy: false };
+  const T = { log: [], busy: false, side: 'atk' };
   const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
   const one = x => Array.isArray(x) ? x[0] : x;
   const nm = sid => (S.byId.get(sid) || [0, '#' + sid])[1];
@@ -14,11 +14,12 @@ const Team = (() => {
   const full = t => !!(t && t.catches && t.catches.length === 5);
   const rec = (w, l) => `${w || 0}V ${l || 0}D`;
 
-  // os 5 do time, na ordem registrada, com os dados do PC (null = solto do PC)
+  // os 5 do time, na ordem registrada, com os dados do PC (null = solto do PC). v87: na metade DEFESA, os 5 que defendem
+  const def = () => T.side === 'def' && Defense.ready() && full(Duel.team);
   function members(){
     const t = Duel.team; if (!t || !t.catches) return [];
     const byId = new Map(Safari.catches.map(c => [c.id, c]));
-    return t.catches.map(id => byId.get(id) || null);
+    return (def() && Defense.own() ? t.def_catches : t.catches).map(id => byId.get(id) || null);
   }
   async function load(){
     if (!Safari.loaded) await Safari.load();
@@ -61,6 +62,22 @@ const Team = (() => {
       <div class="mt-act"><button class="btn" data-mt="pc:${c.id}">Ver no PC</button><button class="btn" data-mt="pc:${c.id}:moves">Golpes</button>${Evo.ready(c) ? `<button class="btn primary" data-mt="pc:${c.id}:evolve">Evoluir</button>` : ''}</div></div>`;
   }
 
+  // v87: as duas metades da tela, ATAQUE e DEFESA
+  const SVG = { atk: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1a1a1a" d="M11 0h5v5h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h1v1h-1v1H9v-1H8v-1H6v1H5v1H4v1H3v1H0v-3h1v-1h1v-1h1v-1h1V8H3V7H2V6h1V5h1v1h1v1h1V6h1V5h1V4h1V3h1V2h1z"/><path fill="#e9eefc" d="M12 1h3v3h-1v1h-1v1h-1v1h-1v1h-1v1H8V8H7V7h1V6h1V5h1V4h1V3h1z"/><path fill="#c98a2b" d="M4 6h1v1h1v1h1v1h1v1h1v1h1v1H9v-1H8v-1H6v1H5v1H4v1H3v1H1v-1h1v-1h1v-1h1v-1h1V8H4V7H3V6z"/></svg>',
+    def: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1a1a1a" d="M1 1h14v8h-1v2h-1v2h-2v1h-1v1H6v-1H5v-1H3v-2H2V9H1z"/><path fill="#4f7bff" d="M2 2h6v12H6v-1H5v-1H4v-2H3V8H2z"/><path fill="#2c4fb0" d="M8 2h6v6h-1v2h-1v2h-1v1h-1v1H8z"/><path fill="#ffd34d" d="M7 4h2v3h3v2H9v3H7V9H4V7h3z"/></svg>' };
+  function tabs(t){
+    if (!full(t) || !Defense.ready()) return '';
+    const own = Defense.own(), mini = (sp, sh) => `<span class="df-mini">${sp.map((s, i) => `<img src="${(sh[i] && S.shiny[s]) || S.front[s] || ''}" alt="${esc(nm(s))}">`).join('')}</span>`;
+    const tab = (k, n, s, m) => `<button type="button" role="tab" class="df-tab" data-mt="side:${k}" aria-selected="${T.side === k}">${SVG[k]}<b>${n}</b><small>${s}</small>${m}</button>`;
+    return `<div class="df-tabs" role="tablist" aria-label="Seus dois times">${tab('atk', 'ATAQUE', 'Você joga com ele', mini(t.species, t.shiny))}${tab('def', 'DEFESA', own ? 'A CPU joga por você' : 'Igual ao ataque', own ? mini(t.def_species, t.def_shiny) : mini(t.species, t.shiny))}</div>`;
+  }
+  function defHead(t){
+    const own = Defense.own(), n = t.def_catches.length;
+    return `<p class="df-lead${n && !own ? ' warn' : ''}">${own ? 'Quando um amigo desafia você, ele enfrenta estes 5, controlados pela CPU. O seu time de ataque não muda.' : n ? `A defesa ficou com ${n} de 5 Pokémon porque um deles saiu do PC. Enquanto isso, o time de ataque defende no lugar.` : 'Hoje o seu time de ataque também defende. Monte um time só para a defesa: quem joga com ele é a CPU, que não troca de Pokémon, então vale escolher os que se viram sozinhos.'}</p>
+      <div class="df-btns"><button class="btn${own ? '' : ' primary'}" type="button" data-df="build">${own ? 'Trocar Pokémon da defesa' : n ? 'Arrumar a defesa' : 'Montar time de defesa'}</button><button class="btn" type="button" data-df="test">Testar contra o meu ataque</button>${n ? '<button class="btn" type="button" data-df="clear">Voltar a usar o time de ataque</button>' : ''}</div>
+      <div class="df-panel" id="dfpanel"></div>`;
+  }
+
   async function draw(){
     const b = box(); if (!b) return;
     if (!online()) { b.innerHTML = '<div class="rnote">O time de batalha fica no servidor. Entre com o seu perfil para ver e cuidar do seu time.</div>'; return; }
@@ -78,22 +95,25 @@ const Team = (() => {
     const logRow = d => { const mine = d.challenger === me, win = mine ? d.won : !d.won;
       return `<li class="${win ? 'w' : 'l'}"><b>${win ? 'VITÓRIA' : 'DERROTA'}</b><span>${mine ? `Você desafiou ${esc(d.defender_nick)}` : `${esc(d.challenger_nick)} desafiou o seu time`}${mine && d.coins ? ` · +${d.coins} moedas` : ''}</span><small>${new Date(d.ended_at).toLocaleDateString('pt-BR')}</small></li>`; };
     b.innerHTML = `<section class="mt-hero"><div class="mt-htx"><small>O JOGO PRINCIPAL</small><h2>Meu time de batalha</h2>
-        <p>É com este time que você duela contra os amigos e defende os seus pontos quando eles te desafiam. Todos lutam no nível 50, com os IVs e os golpes que aparecem aqui.</p></div>
+        <p>${Defense.ready() ? 'Com o time de ataque você desafia os amigos, sobe a Torre e joga a história. O time de defesa protege os seus pontos quando eles desafiam você.' : 'É com este time que você duela contra os amigos e defende os seus pontos quando eles te desafiam.'} Todos lutam no nível 50, com os IVs e os golpes que aparecem aqui.</p></div>
         <div class="mt-score"><div><b class="num">${Number(t.rating ?? 1000).toLocaleString('pt-BR')}</b><small>pontos</small></div><div><b class="num">${rec(t.atk_wins, t.atk_losses)}</b><small>atacando</small></div><div><b class="num">${rec(t.def_wins, t.def_losses)}</b><small>defendendo</small></div>
-          <div><b class="num ${gAvg.c}">${gAvg.n}</b><small>IVs do time</small></div><div><b class="num">${pow}</b><small>força total</small></div></div>
-        <div class="mt-btns"><button class="btn primary mt-duel" data-mt="duel">Desafiar amigos</button><button class="btn" data-mt="build">Trocar Pokémon do time</button><button class="btn gt-open" data-mt="guia">Guia: montar o melhor time</button></div></section>
-      <div id="mtcp"></div>
-      <div id="mtsn"></div>
-      <section class="mt-sec"><h3>OS 5 DO TIME</h3><div class="mt-list">${cards.join('')}</div></section>
-      <section class="mt-sec"><h3>COMO DEIXAR O TIME MAIS FORTE</h3><ul class="mt-todo">${todo(list).map(x => `<li class="mt-t-${x.k}"><span class="mt-ico" aria-hidden="true">${ICO[x.k]}</span><span>${esc(x.t)}</span><button class="btn" data-mt="${x.go}">${esc(x.b)}</button></li>`).join('')}</ul></section>
+          <div><b class="num ${gAvg.c}">${gAvg.n}</b><small>${def() && Defense.own() ? 'IVs da defesa' : 'IVs do time'}</small></div><div><b class="num">${pow}</b><small>${def() && Defense.own() ? 'força da defesa' : 'força total'}</small></div></div>
+        <div class="mt-btns"><button class="btn primary mt-duel" data-mt="duel">Desafiar amigos</button><button class="btn" data-mt="build">${full(t) && Defense.ready() ? 'Trocar Pokémon do ataque' : 'Trocar Pokémon do time'}</button><button class="btn gt-open" data-mt="guia">Guia: montar o melhor time</button></div></section>
+      ${tabs(t)}
+      ${def() ? `<section class="mt-sec" id="mtdef">${defHead(t)}</section>` : '<div id="mtcp"></div><div id="mtsn"></div>'}
+      <section class="mt-sec"><h3>${def() ? Defense.own() ? 'OS 5 DA DEFESA' : 'QUEM DEFENDE HOJE: O TIME DE ATAQUE' : full(t) && Defense.ready() ? 'OS 5 DO ATAQUE' : 'OS 5 DO TIME'}</h3><div class="mt-list">${cards.join('')}</div></section>
+      <section class="mt-sec"><h3>COMO DEIXAR ${def() ? 'A DEFESA' : 'O TIME'} MAIS FORTE</h3><ul class="mt-todo">${todo(list).map(x => `<li class="mt-t-${x.k}"><span class="mt-ico" aria-hidden="true">${ICO[x.k]}</span><span>${esc(x.t)}</span><button class="btn" data-mt="${x.go}">${esc(x.b)}</button></li>`).join('')}</ul></section>
       <section class="mt-sec"><h3>ÚLTIMOS DUELOS</h3><button type="button" class="btn hd-all" data-hd="open">Histórico e replays</button>${T.log.length ? `<ul class="mt-log">${T.log.map(logRow).join('')}</ul>` : '<p class="mt-none">Nenhum duelo ainda. Desafie um amigo!</p>'}</section>`;
-    Cup.strip('#mtcp'); Season.strip('#mtsn');
+    if (def()) Defense.panel('#dfpanel'); else { Cup.strip('#mtcp'); Season.strip('#mtsn'); }
   }
 
+  // #defesa abre direto na metade DEFESA; #time, na do ataque
   async function enter(){
+    T.side = location.hash === '#defesa' ? 'def' : 'atk';
     const b = box(); if (b) b.innerHTML = '<div class="rnote">Abrindo o seu time...</div>';
     try { await load(); } catch (e) { console.warn('time', e.message); }
     await draw(); hubPaint();
+    if (def()) { const tb = $('.df-tabs'); if (tb) tb.scrollIntoView({ block: 'start' }); }
   }
   function leave(){}
 
@@ -107,6 +127,7 @@ const Team = (() => {
     else if (go === 'market') location.hash = 'market';
     else if (go === 'missoes') location.hash = 'missoes';
     else if (go === 'pciv') { PC.select(null, null, { sort: 'iv' }); location.hash = 'pc'; }
+    else if (go.startsWith('side:')) { T.side = go.slice(5); history.replaceState(null, '', T.side === 'def' ? '#defesa' : '#time'); draw().then(() => { const x = $(`.df-tab[data-mt="${go}"]`); if (x) x.focus({ preventScroll: true }); }); }
     else if (go.startsWith('held:')) Held.open(go.slice(5));
     else if (go.startsWith('pc:')) { const [, id, act] = go.split(':'); PC.select(+id, act || null); location.hash = 'pc'; }
   });
@@ -131,5 +152,5 @@ const Team = (() => {
     const row = t && t.species && t.species.length ? t.species.map((s, i) => `<img src="${(t.shiny && t.shiny[i] && S.shiny[s]) || S.front[s] || ''}" alt="${esc(nm(s))}" title="${esc(nm(s))}">`).join('') : '<span class="mt-pnone">Nenhum time registrado ainda.</span>';
     return `<div class="mt-prow"><div class="mt-pmons">${row}</div><button class="btn primary" type="button" data-pp-team>${t && t.species && t.species.length ? 'Cuidar do time' : 'Montar time'}</button></div>`;
   }
-  return { enter, leave, hubPaint, hubRefresh, profileHtml };
+  return { enter, leave, redraw: draw, hubPaint, hubRefresh, profileHtml };
 })();

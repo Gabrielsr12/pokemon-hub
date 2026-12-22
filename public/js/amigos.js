@@ -22,7 +22,9 @@ const Duel = (() => {
   async function loadMine(){
     D.team = null;
     if (!online()) return;
-    try { D.team = one(await api2(`pokehub_teams?select=catches,species,shiny,atk_wins,atk_losses,def_wins,def_losses,rating&profile_id=eq.${Rank.me.id}`)) || null; }
+    // v87: sem a migração 0060 as colunas do time de defesa não existem: segue com um time só
+    const url = d => `pokehub_teams?select=catches,species,shiny,atk_wins,atk_losses,def_wins,def_losses,rating${d}&profile_id=eq.${Rank.me.id}`;
+    try { D.team = one(await Rank.api(url(',def_catches,def_species,def_shiny')).catch(() => api2(url('')))) || null; }
     catch (e) { console.warn('amigos', e.message); }
   }
   async function loadList(){
@@ -50,19 +52,28 @@ const Duel = (() => {
     $('#dumy').innerHTML = '<div class="rnote">Carregando o seu time...</div>'; $('#dulist').innerHTML = '<div class="rnote">Carregando treinadores...</div>';
     await Promise.all([loadMine(), loadList(), loadLog()]);
     drawMine(); drawList(); drawLog(); Duels.decorate(); Cup.strip('#ducp'); Season.strip('#dusn');
-    if (D.wantBuild) { const pre = D.wantBuild; D.wantBuild = false; openBuild(Array.isArray(pre) ? pre : null); }
+    if (D.wantBuild) { const w = D.wantBuild; D.wantBuild = null; openBuild(w.ids, w.side); }
     // v79: desafio pedido pela tela da temporada (só vale logo depois do toque)
     const w = D.wantDuel; D.wantDuel = null;
     if (w && Date.now() - w.at < 15000) { if (w.cup) { cupStart(w.cup); return; } if (w.raw) { train(w.info, w.raw); return; } if (full(D.team)) challenge(w.opp); else openBuild(); }
   }
+  // v87: o cartão do time que defende
+  function defCard(){
+    const t = D.team; if (!full(t) || !Defense.ready()) return '';
+    const own = Defense.own(), n = t.def_catches.length, sp = own ? t.def_species : t.species, sh = own ? t.def_shiny : t.shiny, cs = own ? t.def_catches : t.catches;
+    return `<div class="du-card"><div class="du-who"><span><b>SEU TIME DE DEFESA</b><small>${own ? `Quando um amigo desafia você, é este que luta. Placar: ${rec(t.def_wins, t.def_losses)}` : n ? 'Um Pokémon da defesa saiu do PC. Até você arrumar, o time de ataque defende.' : 'Hoje o time de ataque também defende. Um time só para a defesa pode segurar melhor.'}</small></span></div>
+      <div class="du-slots">${sp.map((s, i) => `<span class="du-slot${sh[i] ? ' sh' : ''}">${sprite(s, sh[i])}${stars(cs[i])}</span>`).join('')}</div>
+      <div class="df-act"><button class="btn" type="button" data-du-def>${own ? 'Trocar a defesa' : 'Montar defesa'}</button></div></div>`;
+  }
   function drawMine(){
-    const t = D.team, box = $('#dumy');
+    const t = D.team, box = $('#dumy'), two = full(t) && Defense.ready();
     const slots = full(t) ? t.species.map((s, i) => `<span class="du-slot${t.shiny[i] ? ' sh' : ''}">${sprite(s, t.shiny[i])}${t.catches && t.catches[i] ? stars(t.catches[i]) : ''}</span>`).join('')
       : Array.from({ length: 5 }, (_, i) => t && t.species[i] ? `<span class="du-slot">${sprite(t.species[i], t.shiny[i])}</span>` : '<span class="du-slot empty">?</span>').join('');
-    box.innerHTML = `<div class="du-card"><div class="du-who">${Rank.me ? avatarImg(Rank.me.avatar) : ''}<span><b>SEU TIME</b><small>${!t ? 'Nenhum time registrado ainda.' : full(t) ? `${pts(t.rating)} · Ataque ${rec(t.atk_wins, t.atk_losses)} · Defesa ${rec(t.def_wins, t.def_losses)}` : 'Time incompleto: um Pokémon foi solto do PC.'}</small>${full(t) && t.catches ? (z => `<small class="pf-tiv">IVs do time: <b class="${z.g.c}">${z.g.n}</b> · média ${z.n} de 186</small>`)(teamIv(t.catches)) : ''}</span></div>
+    box.innerHTML = `<div class="du-card"><div class="du-who">${Rank.me ? avatarImg(Rank.me.avatar) : ''}<span><b>${two ? 'SEU TIME DE ATAQUE' : 'SEU TIME'}</b><small>${!t ? 'Nenhum time registrado ainda.' : full(t) ? `${pts(t.rating)} · Ataque ${rec(t.atk_wins, t.atk_losses)}${two ? '' : ` · Defesa ${rec(t.def_wins, t.def_losses)}`}` : 'Time incompleto: um Pokémon foi solto do PC.'}</small>${full(t) && t.catches ? (z => `<small class="pf-tiv">IVs do time: <b class="${z.g.c}">${z.g.n}</b> · média ${z.n} de 186</small>`)(teamIv(t.catches)) : ''}</span></div>
       <div class="du-slots">${slots}</div>
-      <button class="btn${full(t) ? '' : ' primary'}" id="dubuildbtn">${t ? 'Trocar o time' : 'Montar time'}</button></div>`;
-    $('#dubuildbtn').addEventListener('click', openBuild);
+      <button class="btn${full(t) ? '' : ' primary'}" id="dubuildbtn">${two ? 'Trocar o ataque' : t ? 'Trocar o time' : 'Montar time'}</button></div>${defCard()}`;
+    $('#dubuildbtn').addEventListener('click', () => openBuild());
+    const df = box.querySelector('[data-du-def]'); if (df) df.addEventListener('click', () => openBuild(null, 'def'));
   }
   function drawList(){
     const box = $('#dulist');
@@ -88,11 +99,13 @@ const Duel = (() => {
 
   // ----- montar o time com Pokémon do PC
   // pre = ids do PC já escolhidos (v80: "Usar este time" do Guia do Time)
-  async function openBuild(pre){
+  // side 'def' = o time de defesa (v87)
+  async function openBuild(pre, side){
     const box = $('#dubuild'); box.hidden = false;
     if (!Safari.loaded) { box.innerHTML = '<div class="rnote">Abrindo o PC...</div>'; await Safari.load(); }
     const have = new Set(Safari.catches.map(c => c.id));
-    D.build = { sel: Array.isArray(pre) ? pre.filter(id => have.has(id)).slice(0, 5) : full(D.team) ? D.team.catches.filter(id => have.has(id)) : [], q: '', sort: 'new' };
+    const def = side === 'def' && full(D.team) && Defense.ready(), cur = def ? D.team.def_catches : full(D.team) ? D.team.catches : [];
+    D.build = { def, sel: (Array.isArray(pre) ? pre.slice(0, 5) : cur).filter(id => have.has(id)), q: '', sort: 'new' };
     drawBuild();
     box.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   }
@@ -105,16 +118,16 @@ const Duel = (() => {
     else if (b.sort === 'pow') list.sort((x, y) => power(y) - power(x) || y.id - x.id);
     list.splice(300);
     const byId = new Map(all.map(c => [c.id, c]));
-    box.innerHTML = `<div class="du-bhead"><b>MONTE SEU TIME (${b.sel.length}/5)</b>
+    box.innerHTML = `<div class="du-bhead"><b>MONTE SEU TIME${b.def ? ' DE DEFESA' : full(D.team) && Defense.ready() ? ' DE ATAQUE' : ''} (${b.sel.length}/5)</b>${b.def ? '<small class="pf-tiv">A CPU joga com este time quando um amigo desafia você. Pode repetir Pokémon do time de ataque.</small>' : ''}
         <div class="du-slots">${Array.from({ length: 5 }, (_, i) => { const c = byId.get(b.sel[i]); return c ? `<button class="du-slot" data-rm="${c.id}" aria-label="Tirar ${esc(Safari.label(c))}">${sprite(c.species, c.shiny)}</button>` : '<span class="du-slot empty">?</span>'; }).join('')}</div>
         <div class="du-bact"><input type="search" id="dubq" placeholder="Filtrar o PC" value="${esc(b.q)}" aria-label="Filtrar Pokémon do PC">
           <select id="dubsort" aria-label="Ordenar"><option value="new"${b.sort === 'new' ? ' selected' : ''}>Mais recentes</option><option value="iv"${b.sort === 'iv' ? ' selected' : ''}>Melhores IVs</option><option value="pow"${b.sort === 'pow' ? ' selected' : ''}>Mais fortes (espécie + IVs)</option></select>
-          <button class="btn" data-db="auto">Sugerir os 5 mais fortes</button></div>
+          <button class="btn" data-db="auto"${b.busy ? ' disabled' : ''}>${b.busy ? 'Comparando os seus Pokémon...' : b.def ? 'Sugerir a melhor defesa' : 'Sugerir os 5 mais fortes'}</button></div>
         ${b.sel.length ? (z => `<small class="pf-tiv">IVs do time: <b class="${z.g.c}">${z.g.n}</b> · média ${z.n} de 186. Os IVs de cada Pokémon do PC valem no duelo, nos dois lados.</small>`)(teamIv(b.sel)) : '<small class="pf-tiv">Os IVs de cada Pokémon do PC valem no duelo, nos dois lados. Toque num Pokémon para ver os IVs dele.</small>'}</div>
       <div class="du-pc">${list.map(c => `<button class="du-mon${b.sel.includes(c.id) ? ' on' : ''}" data-c="${c.id}" aria-pressed="${b.sel.includes(c.id)}" title="${esc(Safari.label(c))} · IVs ${IV.grade(ivc(c.id)).n} (${IV.sum(ivc(c.id))} de 186)">${sprite(c.species, c.shiny)}<span>${esc(Safari.label(c))}</span><small class="pf-mon-iv ${IV.grade(ivc(c.id)).c}">IV ${IV.sum(ivc(c.id))}</small>${c.shiny ? '<i class="du-sh">★</i>' : ''}</button>`).join('')}</div>
       ${all.length > list.length && !q ? `<div class="rnote">Mostrando 300 de ${all.length}. Use o filtro para achar os outros.</div>` : ''}
       <div class="perr" id="duerr" role="alert"></div>
-      <div class="fbtns"><button class="btn" data-db="close">Cancelar</button><button class="btn primary" data-db="save" ${b.sel.length === 5 ? '' : 'disabled'}>Registrar time</button></div>`;
+      <div class="fbtns"><button class="btn" data-db="close">Cancelar</button><button class="btn primary" data-db="save" ${b.sel.length === 5 ? '' : 'disabled'}>${b.def ? 'Registrar defesa' : 'Registrar time'}</button></div>`;
     $('#dubsort').addEventListener('change', e => { b.sort = e.target.value; Music.blip(660, .04); drawBuild(); });
     const qi = $('#dubq'); qi.addEventListener('input', () => { b.q = qi.value; const pos = qi.selectionStart; drawBuild(); const n = $('#dubq'); n.focus(); n.setSelectionRange(pos, pos); });
   }
@@ -125,6 +138,14 @@ const Duel = (() => {
     if (rm) { b.sel = b.sel.filter(x => x !== +rm.dataset.rm); Music.blip(440, .04); drawBuild(); return; }
     if (!a) return;
     if (a.dataset.db === 'close') { $('#dubuild').hidden = true; D.build = null; return; }
+    if (a.dataset.db === 'auto' && b.def) {
+      b.busy = true; drawBuild(); let l = null;
+      try { l = await Defense.suggest(() => D.build === b); } catch (err) { console.warn('defesa', err.message); }
+      b.busy = false; if (D.build !== b) return;
+      if (l) b.sel = l; Music.blip(l ? 990 : 330, .05); drawBuild();
+      if (!l) $('#duerr').textContent = Safari.catches.length < 5 ? 'Você precisa de 5 Pokémon no PC.' : 'Não foi possível comparar agora. Escolha os 5 ou tente de novo.';
+      return;
+    }
     if (a.dataset.db === 'auto') {
       const best = new Map();
       // o melhor de cada espécie (força com IVs), depois os 5 mais fortes
@@ -136,12 +157,18 @@ const Duel = (() => {
     if (a.dataset.db === 'save') {
       a.disabled = true; $('#duerr').textContent = '';
       try {
+        if (b.def) { await saveDefense(b.sel); $('#dubuild').hidden = true; D.build = null; Music.fx('item'); drawMine(); return; }
         const r = one(await Rank.rpc('pokehub_team_set', { ...ids(), p_catches: b.sel }));
-        D.team = { ...(D.team || { atk_wins: 0, atk_losses: 0, def_wins: 0, def_losses: 0 }), catches: [...b.sel], species: r.species, shiny: r.shiny };
+        D.team = { ...(D.team || { atk_wins: 0, atk_losses: 0, def_wins: 0, def_losses: 0 }), catches: [...b.sel], species: r.species, shiny: r.shiny }; TMV.clear();
         $('#dubuild').hidden = true; D.build = null; Music.fx('item'); drawMine(); drawList();
       } catch (err) { a.disabled = false; $('#duerr').textContent = /nao encontrado/.test(err.message || '') ? 'Um desses Pokémon não está mais no seu PC.' : 'Não foi possível registrar o time agora. Tente de novo.'; }
     }
   });
+  // v87: grava o time de defesa (lista vazia = o time de ataque também defende)
+  async function saveDefense(sel){
+    const r = one(await Rank.rpc('pokehub_team_defense_set', { ...ids(), p_catches: sel }));
+    D.team = { ...D.team, def_catches: [...sel], def_species: r.species, def_shiny: r.shiny }; TMV.clear();
+  }
   let qt = 0;
   $('#dusearch').addEventListener('input', e => { D.q = e.target.value; clearTimeout(qt); qt = setTimeout(async () => { await loadList(); drawList(); Duels.decorate(); }, 300); });
   // v82: Raio X do duelo (raiox.js)
@@ -171,8 +198,10 @@ const Duel = (() => {
   async function openMatch(r, opp, extra){
     B.gym = null; B.league = null; B.tower = null; B.vil = null;
     // v75: os IVs de cada lado vêm do número do Pokémon no PC (iguais aos que o dono vê no PC dele)
-    const catchesOf = async pid => { if (!pid) return null; try { const t = one(await api2(`pokehub_teams?select=catches,species&profile_id=eq.${pid}`)); return t && t.catches ? t : null; } catch (e) { return null; } };
-    const [mt, tt] = await Promise.all([catchesOf(Rank.me.id), catchesOf(opp)]);
+    // v87: do outro lado entra o time de defesa. TMV.clear: os times podem ter mudado desde o Raio X
+    TMV.clear();
+    const catchesOf = async (pid, def) => { const l = await teamMoves(pid, def); return l.length ? { catches: l.map(x => x.id), species: l.map(x => x.species) } : null; };
+    const [mt, tt] = await Promise.all([catchesOf(Rank.me.id), catchesOf(opp, true)]);
     const align = (t, sp) => t && t.species && sp && t.species.length === sp.length && t.species.every((x, i) => x === sp[i]) ? t.catches : null;
     B.duel = { id: r.duel_id, opp, nickname: r.nickname, avatar: r.avatar, my: r.my_team, their: r.their_team, myC: align(mt, r.my_team), theirC: align(tt, r.their_team), ...extra };
     Gym.mode = 'duel'; Gym.tabs(); Gym.showBt(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
@@ -187,12 +216,12 @@ const Duel = (() => {
     newMatch();
   }
   function endTrain(won, box){
-    const d = B.duel, title = won ? `Treino vencido contra o time de ${d.nickname}!` : `O time de ${d.nickname} venceu o treino`;
-    box.innerHTML = `<div class="final"><h2 style="color:${won ? 'var(--good)' : 'var(--bad)'}">${esc(title)}</h2><span>${won ? `${alive(B.you).length} dos seus ficaram de pé.` : `Ainda havia ${alive(B.cpu).length} de pé do outro lado.`} O treino não vale pontos nem PokéMoedas.</span>
-      <div class="fbtns"><button class="btn" id="duagain">Treinar de novo</button><button class="btn primary" id="dugo">Desafiar valendo</button><button class="btn" id="duback">Voltar aos amigos</button></div></div>`;
+    const d = B.duel, self = d.info.self, title = self ? won ? 'O seu ataque passou pela sua defesa' : 'A sua defesa segurou o seu ataque!' : won ? `Treino vencido contra o time de ${d.nickname}!` : `O time de ${d.nickname} venceu o treino`;
+    box.innerHTML = `<div class="final"><h2 style="color:${won || self ? 'var(--good)' : 'var(--bad)'}">${esc(title)}</h2><span>${won ? `${alive(B.you).length} dos seus ficaram de pé.` : `Ainda havia ${alive(B.cpu).length} de pé do outro lado.`} O treino não vale pontos nem PokéMoedas.</span>
+      <div class="fbtns"><button class="btn" id="duagain">Treinar de novo</button>${self ? '' : '<button class="btn primary" id="dugo">Desafiar valendo</button>'}<button class="btn${self ? ' primary' : ''}" id="duback">${self ? 'Voltar à defesa' : 'Voltar aos amigos'}</button></div></div>`;
     $('#duagain').addEventListener('click', () => { if (!B.busy) train(d.info, d.raw); });
-    $('#dugo').addEventListener('click', () => { if (!B.busy) challenge(d.opp); });
-    $('#duback').addEventListener('click', () => { if (!B.busy) { B.duel = null; show(); } });
+    if (!self) $('#dugo').addEventListener('click', () => { if (!B.busy) challenge(d.opp); });
+    $('#duback').addEventListener('click', () => { if (!B.busy) { B.duel = null; if (self) location.hash = 'defesa'; else show(); } });
     say(title);
   }
   function stageStart(){ D.startAt = Date.now(); }
@@ -223,6 +252,6 @@ const Duel = (() => {
     Egg.step('battle').then(r => { const el = $('#begg'); if (el && r) el.innerHTML = Egg.line(r, 'Duelo terminado'); });
     say(title);
   }
-  return { show, end, stageStart, challenge, train, build: openBuild, loadTeam: loadMine, wantBuild(ids){ D.wantBuild = ids || true; }, from(opp){ D.wantDuel = { opp, at: Date.now() }; location.hash = 'amigos'; }, fromCup(id){ D.wantDuel = { cup: id, at: Date.now() }; location.hash = 'amigos'; }, fromTrain(info, raw){ D.wantDuel = { info, raw, at: Date.now() }; location.hash = 'amigos'; }, get startAt(){ return D.startAt; }, get team(){ return D.team; } };
+  return { show, end, stageStart, challenge, train, build: openBuild, saveDefense, loadTeam: loadMine, wantBuild(ids, side){ D.wantBuild = { ids: Array.isArray(ids) ? ids : null, side }; }, from(opp){ D.wantDuel = { opp, at: Date.now() }; location.hash = 'amigos'; }, fromCup(id){ D.wantDuel = { cup: id, at: Date.now() }; location.hash = 'amigos'; }, fromTrain(info, raw){ D.wantDuel = { info, raw, at: Date.now() }; location.hash = 'amigos'; }, get startAt(){ return D.startAt; }, get team(){ return D.team; } };
 })();
 
