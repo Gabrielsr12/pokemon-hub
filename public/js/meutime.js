@@ -22,7 +22,7 @@ const Team = (() => {
   }
   async function load(){
     if (!Safari.loaded) await Safari.load();
-    await Promise.all([Duel.loadTeam(), Evo.load().catch(() => {})]);
+    await Promise.all([Duel.loadTeam(), Held.load(), Evo.load().catch(() => {})]);
     if (!online()) return;
     const me = Rank.me.id;
     try { T.log = await Rank.api(`pokehub_duel_log?select=challenger,challenger_nick,defender,defender_nick,won,result,coins,ended_at&or=(challenger.eq.${me},defender.eq.${me})&order=ended_at.desc&limit=5`) || []; }
@@ -36,12 +36,14 @@ const Team = (() => {
     if (gone) out.push({ k: 'warn', t: `${gone} Pokémon do time saiu do PC. O time está incompleto e ninguém consegue te desafiar.`, go: 'build', b: 'Completar o time' });
     list.filter(Boolean).filter(c => Evo.ready(c)).forEach(c => out.push({ k: 'evo', t: `${Safari.label(c)} pode evoluir. Evoluído, ele fica mais forte no duelo.`, go: 'pc:' + c.id + ':evolve', b: 'Evoluir' }));
     list.filter(Boolean).filter(c => IV.grade(IV.ofCatch(c.id)).s === 0).forEach(c => out.push({ k: 'iv', t: `${Safari.label(c)} tem IVs Comuns. Um da mesma espécie com mais estrelas luta melhor.`, go: 'pciv', b: 'Procurar no PC' }));
+    const bare = list.filter(c => c && !Held.of(c.id));
+    if (bare.length) out.push({ k: 'item', t: bare.length === 1 ? `${Safari.label(bare[0])} não segura nenhum item.` : `${bare.length} Pokémon do time não seguram nenhum item. Cada um pode levar um para a batalha.`, go: 'held:' + bare[0].id, b: 'Escolher item' });
     const taught = list.filter(c => c && c.moves && c.moves.some(Boolean)).length;
     if (list.filter(Boolean).length && taught < 2) out.push({ k: 'mt', t: 'Ensine golpes fortes com MTs e MOs. Eles valem no duelo e na Torre.', go: 'market', b: 'Ver MTs no Market' });
     out.push({ k: 'coin', t: 'Precisa de PokéMoedas para MTs, pedras e Doce Raro? Minijogos, missões e duelos vencidos pagam.', go: 'missoes', b: 'Ver missões' });
     return out;
   }
-  const ICO = { warn: '!', evo: '↑', iv: '★', mt: 'MT', coin: '₱' };
+  const ICO = { warn: '!', evo: '↑', iv: '★', mt: 'MT', item: '◆', coin: '₱' };
 
   async function card(c, i){
     if (!c) return `<div class="mt-mon gone"><span class="mt-n">${i + 1}</span><div class="mt-tx"><b>Vaga vazia</b><small>Esse Pokémon saiu do PC.</small></div></div>`;
@@ -54,6 +56,7 @@ const Team = (() => {
         <div class="mt-tags">${r[3].map(typeTag).join('')}</div>
         <small>${IV.badge(iv)} ${esc(g.n)} · ${IV.sum(iv)} de 186 · Força ${power(c)}${c.level != null ? ` · Nv. ${c.level} no PC` : ''}</small>
         ${ab ? `<small class="ha-mt"><b>${esc(ab.n)}</b>: ${esc(ab.d)}</small>` : ''}
+        ${Held.slot(c.id)}
         <div class="mt-mv">${mv.map(x => `<span class="mt-mvi${x.taught ? ' t' : ''}" style="--mt:${tcol(x.m.t || 'normal')}" title="${x.taught ? 'Ensinado com MT/MO' : 'Golpe natural'}">${esc(x.m.n)}</span>`).join('')}</div></div>
       <div class="mt-act"><button class="btn" data-mt="pc:${c.id}">Ver no PC</button><button class="btn" data-mt="pc:${c.id}:moves">Golpes</button>${Evo.ready(c) ? `<button class="btn primary" data-mt="pc:${c.id}:evolve">Evoluir</button>` : ''}</div></div>`;
   }
@@ -103,8 +106,11 @@ const Team = (() => {
     else if (go === 'market') location.hash = 'market';
     else if (go === 'missoes') location.hash = 'missoes';
     else if (go === 'pciv') { PC.select(null, null, { sort: 'iv' }); location.hash = 'pc'; }
+    else if (go.startsWith('held:')) Held.open(go.slice(5));
     else if (go.startsWith('pc:')) { const [, id, act] = go.split(':'); PC.select(+id, act || null); location.hash = 'pc'; }
   });
+
+  document.addEventListener('pokehub-held', () => { if (!$('#mtview').hidden) draw(); });
 
   // ----- menu principal: botão MEU TIME com os 5 Pokémon
   function hubPaint(){

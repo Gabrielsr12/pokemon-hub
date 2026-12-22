@@ -28,7 +28,7 @@ const Sell = (() => {
     }
     const cat = typeof EvoItems !== 'undefined' && EvoItems.cat;
     if (cat) for (const [code, n] of Object.entries(EvoItems.items || {})) {
-      const c = cat.get(code); if (!c || !n || !['stone', 'cord', 'tm'].includes(c.kind)) continue;
+      const c = cat.get(code); if (!c || !n || !['stone', 'cord', 'tm', 'held'].includes(c.kind)) continue;
       const nm = EvoItems.label(code);
       out.push({ k: code, name: nm.toUpperCase(), one: nm, many: nm, icon: `<span class="mk-ico ev-ico" aria-hidden="true">${EvoItems.icon(code)}</span>`,
         desc: c.kind === 'tm' ? 'MT que ainda não foi usada. Metade do preço da loja.' : 'Metade do preço da loja.', price: Math.floor(c.price / 2), have: n });

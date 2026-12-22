@@ -89,8 +89,8 @@ const Tower = (() => {
   async function fighters(){
     if (!B.tower.you) {
       // v31: golpes ensinados com MT/MO (pelo id do Pokémon no PC)
-      const mv = new Map((await teamMoves(Rank.me && Rank.me.id)).map(x => [x.id, x.moves]));
-      B.tower.you = await Promise.all(B.tower.team.map(c => fighter(c.species, youLv(c.level), mv.get(c.id) || null, IV.ofCatch(c.id))));
+      const mv = new Map((await teamMoves(Rank.me && Rank.me.id)).map(x => [x.id, x]));
+      B.tower.you = await Promise.all(B.tower.team.map(c => fighter(c.species, youLv(c.level), (mv.get(c.id) || {}).moves || null, IV.ofCatch(c.id), (mv.get(c.id) || {}).held)));
     }
     for (const f of B.tower.you) { f.hp = f.max; if (typeof Golpe !== 'undefined') Golpe.clearAll(f); }
     return B.tower.you;

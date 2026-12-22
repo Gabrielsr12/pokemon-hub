@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '83', data: '2026-12-22', nome: 'Itens para segurar', linhas: [
+    'Cada Pokémon do seu time agora pode segurar um item na batalha: Sobras, Faixa de Foco, Orbe da Vida e mais 34, comprados com PokéMoedas.',
+    'Não precisa pesquisar: em Meu Time ou no PC, toque no item do Pokémon e veja qual é o melhor para ele.',
+    'Vale contra os amigos (atacando e defendendo), no treino, na Torre e no capítulo 3 da história. O item nunca gasta. O Raio X mostra os itens do rival.',
+  ] },
   { v: '82', data: '2026-12-22', nome: 'Raio X do duelo', linhas: [
     'Em Batalha contra amigos, toque em Raio X antes de desafiar: você vê se é favorito, quem usar contra cada Pokémon do rival e os 25 confrontos.',
     'Se o seu PC tiver um time melhor contra aquele amigo, o Raio X mostra os 5 e leva para o registro com um toque.',

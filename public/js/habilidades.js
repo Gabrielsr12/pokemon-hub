@@ -14,7 +14,7 @@ const Hab = (() => {
   const key = id => { names(); return D.t[id] ? K.get(+id) || '' : ''; };
   function info(pid){ const id = D.p[pid]; if (!id || !S.dict.abilities[id]) return null; return { id, k: key(id), n: S.dict.abilities[id].n, d: D.t[id] || 'Sem efeito nas batalhas do POKE HUB.', on: !!D.t[id] }; }
   const of = pid => key(D.p[pid]);
-  const name = k => { names(); return N.get(k) || ''; };
+  const name = k => { names(); return k === 'balao' ? Held.name('air-balloon') : N.get(k) || ''; };
   const text = k => { names(); for (const [i, x] of K) if (x === k && D.t[i]) return D.t[i]; return ''; };
   const has = (k, m) => !!(FL && FL[k] && FL[k].has(m.id)) && !m.max;
 
@@ -37,7 +37,7 @@ const Hab = (() => {
   const NOFEAR = new Set(['innerfocus', 'oblivious', 'owntempo', 'scrappy', 'guarddog', 'clearbody', 'whitesmoke', 'fullmetalbody', 'hypercutter', 'mirrorarmor', 'contrary', 'defiant', 'competitive', 'rattled']);
   // habilidade que está valendo: o Neutralizing Gas do outro desliga
   const act = (f, foe) => !f || !f.ab ? '' : foe && foe.ab === 'neutralizinggas' && f.ab !== 'neutralizinggas' ? '' : f.ab;
-  const ground = (f, k) => !(f.types.includes('flying') || k === 'levitate' || k === 'eelevate');
+  const ground = (f, k) => !(f.types.includes('flying') || k === 'levitate' || k === 'eelevate' || f.it === 'air-balloon');
   const calm = (a, d) => [a, d].some(x => x === 'cloudnine' || x === 'airlock');
   const second = (i, m) => !m.max && !!(i.flinch || (i.cat === 4 && i.ail && i.ailC) || (i.cat === 6 && i.stats.length) || (i.cat === 7 && i.statC && i.stats.some(s => s[1] > 0)));
   const best = f => { let k = 1; for (let i = 2; i < 6; i++) if (Golpe.stat(f, i) > Golpe.stat(f, k)) k = i; return k; };
@@ -58,6 +58,7 @@ const Hab = (() => {
     for (const dt of d.types) { let v = row[dt] ?? 1; if (!v && seen && dt === 'ghost' && (t === 'normal' || t === 'fighting')) v = 1; if (v > 1 && W === 'wind' && dt === 'flying') v = 1; x.e *= v; }
     const foeHit = !st || !(i.target === 7 || i.target === 13);
     if (foeHit && ABSORB[t] && ABSORB[t].includes(B0) && !(st && t === 'ground')) { x.block = B0; x.e = 0; }
+    else if (!st && t === 'ground' && d.it === 'air-balloon' && !o.guide) { x.block = 'balao'; x.e = 0; }
     else if (B0 === 'soundproof' && has('s', m) || B0 === 'bulletproof' && has('u', m) || B0 === 'windrider' && has('w', m) && foeHit) { x.block = B0; x.e = 0; }
     else if (['dazzling', 'queenlymajesty', 'armortail'].includes(B0) && (o.pr || 0) > 0 && foeHit) { x.block = B0; x.e = 0; }
     else if (st && foeHit && D0 === 'goodasgold') { x.block = D0; x.e = 0; }
@@ -110,6 +111,7 @@ const Hab = (() => {
     // críticos e estágios
     if (A === 'superluck') x.crit++; if (A === 'sniper') x.critX = 2.25; if (A === 'merciless' && (d.status === 'psn' || d.status === 'tox')) x.crit = 3;
     x.noCrit = B0 === 'battlearmor' || B0 === 'shellarmor'; x.uA = B0 === 'unaware'; x.uD = A === 'unaware';
+    if (a.it || d.it) Held.calc(a, d, m, x, ph);   // v83: itens que eles seguram (segura.js)
     return x;
   }
   // multiplicador da precisão (Infinity = nunca erra)
@@ -120,7 +122,7 @@ const Hab = (() => {
     if (!m.max && (m.id === 87 || m.id === 542)) { if (W === 'rain') return Infinity; if (W === 'sun') v *= .5 / .7; }
     if (!m.max && m.id === 59 && W === 'snow') return Infinity;
     if (A === 'compoundeyes') v *= 1.3; if (A === 'victorystar') v *= 1.1; if (A === 'hustle' && m.c === 'physical') v *= .8;
-    if (D1 === 'sandveil' && W === 'sand' || D1 === 'snowcloak' && W === 'snow') v *= .8; if (D1 === 'tangledfeet' && d.conf) v *= .5; if (D1 === 'wonderskin' && m.c === 'status') v *= .5;
+    if (D1 === 'sandveil' && W === 'sand' || D1 === 'snowcloak' && W === 'snow') v *= .8; if (D1 === 'tangledfeet' && d.conf) v *= .5; if (D1 === 'wonderskin' && m.c === 'status') v *= .5; if (d.it === 'bright-powder') v *= .9;
     return v;
   }
   const seesAll = k => ['unaware', 'keeneye', 'illuminate', 'mindseye'].includes(k);
@@ -128,7 +130,7 @@ const Hab = (() => {
     const k = act(f, foe), W = calm(k, act(foe, f)) ? null : fl.w; let v = Golpe.stat(f, 5);
     if (k === 'swiftswim' && W === 'rain' || k === 'chlorophyll' && W === 'sun' || k === 'sandrush' && W === 'sand' || k === 'slushrush' && W === 'snow' || k === 'surgesurfer' && fl.t === 'electric') v *= 2;
     else if (k === 'quickfeet' && f.status) v *= f.status === 'par' ? 3 : 1.5; else if (k === 'slowstart' && (f.slow || 0) < 5) v *= .5;
-    if (charged(f, k, W, fl.t) === 5) v *= 1.5;
+    if (charged(f, k, W, fl.t) === 5) v *= 1.5; if (f.it === 'choice-scarf' && !f.dmax) v *= 1.5;
     return Math.floor(v);
   }
   function prio(f, foe, m){
@@ -162,9 +164,9 @@ const Hab = (() => {
   const wx = () => B.ay && B.ac && calm(on(B.ay), on(B.ac)) ? null : F.w;
   const safe = f => is(f, 'magicguard');
   // faixa com o nome da habilidade, do lado de quem usou
-  function pop(f, k = f.ab){
+  function pop(f, k = f.ab, label = ''){
     const el = $('#hapop'); if (!el || !k) return;
-    el.className = 'ha-pop ' + sideOf(f); el.innerHTML = `<small>${esc(f.name)}</small><b>${esc(name(k))}</b>`; el.hidden = false;
+    el.className = 'ha-pop ' + sideOf(f); el.innerHTML = `<small>${esc(f.name)}</small><b>${esc(label || name(k))}</b>`; el.hidden = false;
     el.getAnimations().forEach(x => x.cancel());
     el.animate([{ opacity: 0, transform: reduced ? 'none' : `translateX(${sideOf(f) === 'you' ? -40 : 40}px)` }, { opacity: 1, transform: 'none', offset: .12 }, { opacity: 1, transform: 'none', offset: .85 }, { opacity: 0, transform: 'none' }], { duration: 1700 }).finished.then(() => { el.hidden = true; }).catch(() => {});
   }
@@ -193,7 +195,7 @@ const Hab = (() => {
     if (f.f0) { Object.assign(f, f.f0); delete f.f0; }
     f.ab = f.ab0 || ''; f.ff = f.charged = f.prot = f.fresh = false; f.slow = 0; f.lock = f.dis = null; f.loaf = false; f.pend = false;
   }
-  function clear(f){ leave(f); f.busted = f.hero = false; f.id = f.base; }
+  function clear(f){ leave(f); f.it = f.it0 || ''; f.busted = f.hero = false; f.id = f.base; }
   // antes de recolher: Regenerator, Natural Cure, Palafin
   async function out(f){
     if (f.hp <= 0) return;
@@ -262,6 +264,7 @@ const Hab = (() => {
 
   // golpe barrado pela habilidade: cura, sobe atributo ou só não afeta
   async function blocked(d, k){
+    if (k === 'balao') return Held.tell(d, `${d.name} está flutuando: golpes de Terra não pegam!`, 'air-balloon');
     if (k === 'campo') return note(`O Campo Psíquico protegeu ${d.name}!`);
     if (['waterabsorb', 'voltabsorb', 'dryskin', 'eartheater'].includes(k)) { pop(d, k); if (d.hp >= d.max) return tell(d, `${d.name} absorveu o golpe!`, k); return heal(d, d.max / 4, 'absorveu o golpe e recuperou PS'); }
     if (k === 'flashfire') { d.ff = true; return tell(d, `O fogo deixou ${d.name} mais forte!`, k); }
@@ -274,9 +277,11 @@ const Hab = (() => {
     if (k === 'disguise' && !d.busted) { d.busted = true; r.dmg = Math.min(d.hp - 1, Math.floor(d.max / 8)); return 'disguise'; }
     if (k === 'iceface' && !d.busted && m.c === 'physical') { d.busted = true; r.dmg = 0; return 'iceface'; }
     if (k === 'sturdy' && d.hp >= d.max && r.dmg >= d.hp && d.max > 1) { r.dmg = d.hp - 1; return 'sturdy'; }
+    if (d.it === 'focus-sash' && d.hp >= d.max && r.dmg >= d.hp && d.max > 1) { d.it = ''; r.dmg = d.hp - 1; return 'sash'; }
     return '';
   }
   async function guarded(d, k){
+    if (k === 'sash') return Held.tell(d, `${d.name} aguentou por um fio!`, 'focus-sash');
     if (k === 'sturdy') return tell(d, `${d.name} aguentou firme!`, k);
     if (k === 'disguise') { const r = byBase(778, 'mimikyu-busted'); if (d.base === 778 && r && !d.dmax) { d.id = r[0]; showMon(sideOf(d), d); } return tell(d, 'O disfarce levou o golpe!', k); }
     if (d.base === 875) return form(d, byBase(875, '-noice'), 'A cabeça de gelo levou o golpe!'); return tell(d, 'O gelo levou o golpe!', k);
@@ -287,7 +292,7 @@ const Hab = (() => {
     const k = on(a);
     if (is(a, 'protean', 'libero') && !a.prot && m.t && !a.dmax && !(a.types.length === 1 && a.types[0] === m.t)) { save(a); a.prot = true; a.types = [m.t]; await tell(a, `${a.name} virou do tipo ${TYPE_PT[m.t] || m.t}!`, k, 700); }
     if (k === 'stancechange' && a.base === 681) { if (m.c !== 'status') await form(a, byBase(681, '-blade'), 'Aegislash mudou para a Forma Lâmina!'); else if (Golpe.PROTECT.has(m.id)) await form(a, S.byId.get(681), 'Aegislash mudou para a Forma Escudo!'); }
-    if (k === 'gorillatactics' && !a.dmax && !a.lock) a.lock = m.id;
+    if ((k === 'gorillatactics' || Held.choice(a)) && !a.dmax && !a.lock) a.lock = m.id;
   }
   // depois do dano: efeitos de contato, de quem bateu e de quem apanhou
   async function after(a, d, m, r, x, total, was){
@@ -356,8 +361,9 @@ const Hab = (() => {
       if (f.dis && --f.dis.n <= 0) f.dis = null; f.fresh = false; await shape(f);
     }
   }
-  // golpes que ele pode escolher agora (Gorilla Tactics e Cursed Body)
-  const can = (f, m) => !m || f.dmax || !(f.lock && m.id !== f.lock || f.dis && m.id === f.dis.id) || !f.moves.some(x => !(f.lock && x.id !== f.lock || f.dis && x.id === f.dis.id));
+  // golpes que ele pode escolher agora (Gorilla Tactics, Cursed Body, itens da Escolha e Colete Tático)
+  const shut = (f, m) => !!(f.lock && m.id !== f.lock || f.dis && m.id === f.dis.id || f.it === 'assault-vest' && m.c === 'status');
+  const can = (f, m) => !m || f.dmax || !shut(f, m) || !f.moves.some(x => !shut(f, x));
 
   return { load, info, of, key, name, text, has, calc, acc, speed, prio, act, second, noStatus, corrodes, prankBlock, seesAll, duelField, duelAtk, F, SETW, SETT,
     on, is, safe, pop, tell, reset, leave, clear, out, enter, arrive, stages, afterStages, blocked, guard, guarded, before, after, ko, turnEnd, can, drawField, get data(){ return D; } };
