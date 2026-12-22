@@ -42,7 +42,7 @@ const Dig = (() => {
       <section class="dg-cave"><div class="dg-cave-art" aria-hidden="true">${['helix-fossil', 'nugget', 'thunder-stone', 'old-amber', 'star-piece'].map((c, i) => `<img src="${IMG(c)}" alt="" style="--i:${i}">`).join('')}</div>
         <div class="dg-cave-txt"><h3>Caverna da Vila Aurora</h3><p>Escolha a ferramenta e quebre a parede para achar <b>fósseis</b>, <b>pedras de evolução</b> e <b>tesouros</b> que valem PokéMoedas. Cuidado: cada golpe abala a parede, e se ela desabar a escavação acaba!</p>
         <button type="button" class="btn primary" id="dgstart" ${left > 0 ? '' : 'disabled'}>${left > 0 ? 'ESCAVAR' : 'As escavações de hoje acabaram'}</button>
-        <small>${left > 0 ? `Faltam ${left} escavaç${left === 1 ? 'ão' : 'ões'} hoje.` : 'Volte amanhã: são 3 por dia.'}</small></div></section>
+        <small>${left > 0 ? `${falt(left)} ${left} escavaç${left === 1 ? 'ão' : 'ões'} hoje.` : 'Volte amanhã: são 3 por dia.'}</small></div></section>
       ${lab()}</div>`;
     say(s.local ? 'Sem conexão: os tesouros viram PokéMoedas, mas fósseis e pedras só ficam guardados com a conta conectada.' : '');
   }

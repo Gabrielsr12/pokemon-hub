@@ -194,7 +194,7 @@ const Safari = (() => {
     const g1 = C.balls, g2 = g1 + C.great, g3 = g2 + C.ultra;
     $('#sfballs').innerHTML = Array.from({ length: MAX }, (_, i) => `<span class="ball${i < g1 ? '' : i < g2 ? ' great' : i < g3 ? ' ultra' : ' used'}"></span>`).join('');
     $('#sfballs').setAttribute('aria-label', `${g3} de ${MAX} bolas: ${C.balls} Poké Bolas, ${C.great} Great Balls e ${C.ultra} Ultra Balls`);
-    $('#sfleft').textContent = `${g3} / ${MAX} BOLAS · ${C.species.size} ESPECIES${(() => { try { return Egg.hud(); } catch (e) { return ''; } })()}`;
+    $('#sfleft').textContent = `${g3} / ${MAX} BOLAS · ${C.species.size} ESPÉCIES${(() => { try { return Egg.hud(); } catch (e) { return ''; } })()}`;
     if (g3 && !C[KEY[C.ball]]) C.ball = usable();   // a escolhida acabou: passa para a que tiver
     const cur = C.ball;
     $('#sfpick').querySelectorAll('[data-b]').forEach(b => { const n = C[KEY[b.dataset.b]]; b.querySelector('b').textContent = n; b.disabled = !n; b.setAttribute('aria-pressed', String(b.dataset.b === cur)); });
@@ -202,7 +202,7 @@ const Safari = (() => {
     if (E.open) drawEncBar();
     const empty = g3 <= 0;
     field.classList.toggle('empty', empty);
-    $('#sftimer').textContent = empty && C.refill ? `NOVAS BOLAS EM ${fmt(C.refill - now())}` : C.err ? 'SEM CONEXAO COM O SERVIDOR' : 'RECARGA: 12H APOS ACABAREM';
+    $('#sftimer').textContent = empty && C.refill ? `NOVAS BOLAS EM ${fmt(C.refill - now())}` : C.err ? 'SEM CONEXÃO COM O SERVIDOR' : 'RECARGA: 12H APÓS ACABAREM';
   }
   function drawLast(){
     const box = $('#sflast'); if (!box) return;
@@ -284,7 +284,7 @@ const Safari = (() => {
   document.querySelectorAll('.cico').forEach(x => { x.innerHTML = CANDY_SVG; });
   const crOf = sp => (S.species[sp] && S.species[sp].cr) || 45;
   const chance = () => E.shiny ? 1 : Math.min(.95, 1.35 * (.04 + .21 * crOf(E.sp) / 255) * BONUS[usable()] * HAPPY[E.given]);
-  const odds = p => p >= 1 ? ['#ffd34d', 'GARANTIDA (BRILHANTE)'] : p >= .5 ? ['#5cd65c', 'FACIL'] : p >= .25 ? ['#ffd34d', 'MEDIA'] : p >= .14 ? ['#ff9a3c', 'DIFICIL'] : ['#ef4a3f', 'MUITO DIFICIL'];
+  const odds = p => p >= 1 ? ['#ffd34d', 'GARANTIDA (BRILHANTE)'] : p >= .5 ? ['#5cd65c', 'FÁCIL'] : p >= .25 ? ['#ffd34d', 'MÉDIA'] : p >= .14 ? ['#ff9a3c', 'DIFÍCIL'] : ['#ef4a3f', 'MUITO DIFÍCIL'];
   const emsg = t => { $('#cemsg').textContent = t; };
   // sprite pronto antes de aparecer: GIF animado se der, senão o sprite parado (nunca troca um pelo outro na tela)
   async function prepMon(sp, shiny){
@@ -295,7 +295,7 @@ const Safari = (() => {
   }
   function drawEncBar(){
     $('#ceballs').innerHTML = ['poke', 'great', 'ultra'].map(b => { const n = C[KEY[b]];
-      return `<button data-b="${b}" aria-pressed="${b === usable() && n > 0}" ${n ? '' : 'disabled'}><span class="ball${b === 'poke' ? '' : ' ' + b}">${SPR.ballImg(b)}</span>${b === 'poke' ? 'POKE' : b.toUpperCase()} <b>${n}</b></button>`; }).join('');
+      return `<button data-b="${b}" aria-pressed="${b === usable() && n > 0}" ${n ? '' : 'disabled'}><span class="ball${b === 'poke' ? '' : ' ' + b}">${SPR.ballImg(b)}</span>${b === 'poke' ? 'POKÉ' : b.toUpperCase()} <b>${n}</b></button>`; }).join('');
     const cb = $('#cecandy'); cb.querySelector('b').textContent = `x${C.candy}`; cb.disabled = E.given >= 3 || C.candy <= 0;
     cb.title = E.given >= 3 ? 'Ele já está muito feliz' : C.candy <= 0 ? 'Sem doces (compre no Market)' : 'Dar um doce (tecla D)';
     $('#cejoy').innerHTML = 'FELIZ ' + [0, 1, 2].map(k => `<i class="${k < E.given ? 'on' : ''}">♥</i>`).join('');
@@ -397,7 +397,7 @@ const Safari = (() => {
     const kind = usable(), sr = stage.getBoundingClientRect(), W = sr.width, H = sr.height;
     const tx = E.tx * W, ty = E.ty * H, req = catchReq(kind, q).catch(e => ({ error: e }));
     target.hidden = true;
-    popText(tx, ty - 34, ['BOM!', 'OTIMO!', 'EXCELENTE!'][q], ['', 'gr', 'ex'][q]);
+    popText(tx, ty - 34, ['BOM!', 'ÓTIMO!', 'EXCELENTE!'][q], ['', 'gr', 'ex'][q]);
     Music.fx('throw');
     const u = SU(), bo = PokeBall.off(u), ball = PokeBall.make(kind, u, stage), svg = ball.firstElementChild, lid = svg.querySelector('.pb-t');
     const at = (x, y) => `translate(${Math.round(x - bo.x)}px,${Math.round(y - bo.y)}px)`;
@@ -470,7 +470,7 @@ const Safari = (() => {
       if (r.drop) { Music.fx('item'); popText(tx, gy - 40, 'ITEM!', 'gr'); }
       await wait(1100);
       const res = document.createElement('div'); res.className = 'ce-result';
-      res.innerHTML = `<div><h3>PEGUEI!</h3><img src="${cmon.getAttribute('src')}" alt=""><span>${esc(E.name)}${E.shiny ? ' ★ BRILHANTE' : ''} foi para o PC${r.is_new ? ' e entrou na Pokédex' : ''}.</span><span>+${Market.catchGain(r)} POKEMOEDAS</span>${dropHtml(r.drop)}
+      res.innerHTML = `<div><h3>PEGUEI!</h3><img src="${cmon.getAttribute('src')}" alt=""><span>${esc(E.name)}${E.shiny ? ' ★ BRILHANTE' : ''} foi para o PC${r.is_new ? ' e entrou na Pokédex' : ''}.</span><span>+${Market.catchGain(r)} POKÉMOEDAS</span>${dropHtml(r.drop)}
         <div class="row"><button class="btn primary" data-ce="back">${C.fromMap ? 'Voltar para o mapa' : 'Voltar para a grama'}</button><button class="btn" data-ce="pc" data-c="${r.catch_id}">Ver no PC</button></div></div>`;
       stage.appendChild(res); ball.remove(); sh.remove(); res.querySelector('[data-ce="back"]').focus();
       return;   // E.busy fica true até fechar

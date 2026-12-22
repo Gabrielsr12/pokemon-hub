@@ -3,6 +3,12 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '83.1', data: '2026-12-22', nome: 'Correções do Jumento', linhas: [
+    'Masmorra: com a vida ou a barriga cheia, a fruta e a maçã não são mais gastas à toa.',
+    'Itens para segurar: a lista agora mostra o mesmo número que usa para ordenar, do melhor para o pior.',
+    'No celular, o botão de som não cobre mais as respostas do quiz, os cartões do Market nem o "i" do Reide, e os minijogos usam a tela até o fim.',
+    'Títulos com acento, frases corrigidas e nenhuma letra pequena demais.',
+  ] },
   { v: '83', data: '2026-12-22', nome: 'Itens para segurar', linhas: [
     'Cada Pokémon do seu time agora pode segurar um item na batalha: Sobras, Faixa de Foco, Orbe da Vida e mais 34, comprados com PokéMoedas.',
     'Não precisa pesquisar: em Meu Time ou no PC, toque no item do Pokémon e veja qual é o melhor para ele.',

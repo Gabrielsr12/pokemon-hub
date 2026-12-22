@@ -86,7 +86,7 @@ const Contest = (() => {
         <p class="ct-tip">As estrelas mostram a aptidão para ${CATS[K.cat].n}: ${CATS[K.cat].hint} alto, tipo que combina, nível e brilhante ajudam.</p>`
         : '<div class="rnote">Seu PC está vazio. Capture um Pokémon primeiro!</div>'}</section>
       <div class="ct-go"><button type="button" class="btn primary" id="ctstart" ${K.pick && left > 0 ? '' : 'disabled'}>${left > 0 ? `Entrar no concurso${K.pick ? ` com ${esc(Safari.label(K.pick))}` : ''}` : 'Os concursos de hoje acabaram'}</button>
-        <small>${left > 0 ? `Faltam ${left} concurso${left === 1 ? '' : 's'} hoje.` : 'Volte amanhã: são 6 por dia.'}</small></div></div>`;
+        <small>${left > 0 ? `${falt(left)} ${left} concurso${left === 1 ? '' : 's'} hoje.` : 'Volte amanhã: são 6 por dia.'}</small></div></div>`;
     say('');
   }
   // fita desenhada em CSS (roseta com a cor da categoria; o nível muda o miolo)

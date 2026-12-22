@@ -202,9 +202,9 @@ async function showDetail(id){
         <h2>${esc(name)}</h2>
         <div class="gen">${esc(sp.g || '')} · Geração ${ROMAN[gen]} (${GEN_REG[gen]})${tag.length ? ' · <span class="flag">'+tag.join(' · ')+'</span>' : ''}</div>
         <div class="types">${types.map(typeTag).join('')}</div>
-        ${Safari.has(sid) ? `<span class="capt yes"><span class="ball">${SPR.ballImg('poke')}</span>CAPTURADO</span>` : '<span class="capt">? AINDA NAO CAPTURADO</span>'}
+        ${Safari.has(sid) ? `<span class="capt yes"><span class="ball">${SPR.ballImg('poke')}</span>CAPTURADO</span>` : '<span class="capt">? AINDA NÃO CAPTURADO</span>'}
         ${sid <= 1025 ? `<a class="btn gt-dex" href="#guia-${sid}">Ver a melhor versão no Guia</a>` : ''}
-        <p class="dex">${esc(sp.ft[0]?.[1] || 'Sem descrição na Pokédex.')}</p>
+        <p class="dex">${esc(sp.ft[0]?.[1] || 'Sem descrição na Pokédex.')}</p>${sp.ft[0]?.[1] ? '<p class="dex-en">Texto original da Pokédex, em inglês.</p>' : ''}
         <div class="facts">
           <div class="fact"><b>Altura</b><span class="num">${(d.h/10).toFixed(1)} m</span></div>
           <div class="fact"><b>Peso</b><span class="num">${(d.w/10).toFixed(1)} kg</span></div>

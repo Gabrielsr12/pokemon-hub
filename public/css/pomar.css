@@ -42,7 +42,8 @@
 .pm-seed span{display:grid}.pm-seed b{font-size:15px}.pm-seed small{font-size:12px;opacity:.85}
 body.gfull #pmview .pm{align-items:center;background:radial-gradient(120% 90% at 50% 15%,#2c5a24,#0b160a 75%)}
 body.gfull #pmview .pm-top{align-self:stretch}
-body.gfull #pmview .pm-body{overflow:auto;max-height:calc(100dvh - 150px)}
+body.gfull #pmview .pm-body{overflow:auto;flex:0 1 auto;min-height:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+body.gfull #pmview .pm-msg{flex:none}body.gfull #pmview .pm-msg:empty{display:none}
 @media (min-width:1100px){
   .pm-body{max-width:1200px}
   .pm-wrap{grid-template-columns:minmax(0,1fr) 340px;align-items:start}

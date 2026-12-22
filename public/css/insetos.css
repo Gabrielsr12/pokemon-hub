@@ -45,7 +45,8 @@
 .is-pick.on{border-color:#c8f06a;background:rgba(200,240,106,.18)}
 body.gfull #isview .is{align-items:center;background:radial-gradient(120% 90% at 50% 15%,#2f5a1c,#0d1a08 75%)}
 body.gfull #isview .is-top{align-self:stretch}
-body.gfull #isview .is-body{overflow:auto;max-height:calc(100dvh - 150px)}
+body.gfull #isview .is-body{overflow:auto;flex:0 1 auto;min-height:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+body.gfull #isview .is-msg{flex:none}body.gfull #isview .is-msg:empty{display:none}
 @media (max-width:760px){
   .is-lobby{grid-template-columns:1fr}
   .is-art{height:64px}.is-art img{width:64px;height:64px;margin:0 -8px}

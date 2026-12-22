@@ -55,7 +55,7 @@ const Pinball = (() => {
       <p class="pb-intro">São <b>3 bolas</b>. Bata nos <b>pára-choques</b> para acender o <b>Ninho</b> lá em cima. Com ele aceso, aparece um Pokémon: acerte o Ninho <b>3 vezes</b> para capturar. Cada partida tem até 3 Pokémon, e eles vão para o seu <b>PC</b>.</p>
       <p class="pb-keys"><b>No celular:</b> toque no lado esquerdo ou direito da mesa. <b>No PC:</b> setas ou A e D; espaço lança a bola.</p>
       <button type="button" class="btn primary pb-go" id="pbgo" ${left > 0 ? '' : 'disabled'}>${left > 0 ? 'Jogar' : 'Volte amanhã'}</button>
-      <p class="pb-small">${left > 0 ? `Faltam <b>${left}</b> partida${left === 1 ? '' : 's'} hoje. Cada 400 pontos valem 1 PokéMoeda (até 100).` : 'As partidas de hoje acabaram.'}</p></div>`;
+      <p class="pb-small">${left > 0 ? `${falt(left)} <b>${left}</b> partida${left === 1 ? '' : 's'} hoje. Cada 400 pontos valem 1 PokéMoeda (até 100).` : 'As partidas de hoje acabaram.'}</p></div>`;
     say(s.local ? 'Sem conexão: dá para jogar e ganhar PokéMoedas, mas os Pokémon só vão para o PC com a conta conectada.' : '');
   }
 

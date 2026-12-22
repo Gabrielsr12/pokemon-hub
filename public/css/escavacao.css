@@ -84,7 +84,8 @@
 .dg-rev img{width:140px;height:140px;object-fit:contain;image-rendering:pixelated;animation:dggot 1s ease}
 body.gfull #digview .dg{align-items:center;background:radial-gradient(120% 90% at 50% 20%,#3d2a18,#120b06 75%)}
 body.gfull #digview .dg-top{align-self:stretch}
-body.gfull #digview .dg-body{overflow:auto;max-height:calc(100dvh - 150px)}
+body.gfull #digview .dg-body{overflow:auto;flex:0 1 auto;min-height:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+body.gfull #digview .dg-msg{flex:none}body.gfull #digview .dg-msg:empty{display:none}
 @media (max-width:700px){
   .dg-cave{grid-template-columns:1fr}.dg-cave-art{height:120px}
   .dg-f{grid-template-columns:32px 12px 44px 1fr;row-gap:4px}.dg-f .btn{grid-column:1/-1}

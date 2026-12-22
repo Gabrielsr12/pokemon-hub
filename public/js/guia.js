@@ -143,7 +143,7 @@ const Guide = (() => {
     const live = () => T.id === id && !!$('#gtitems'); let l = itemCache.get(id);
     if (!l) { await new Promise(r => setTimeout(r, 60)); if (!live()) return; l = await Held.rank(ideal(id), live); if (!l) return; itemCache.set(id, l); }
     const el = $('#gtitems'); if (!live()) return; const own = mine(id)[0], ok = own && own.species === id && online();
-    el.innerHTML = l.slice(0, 3).map(x => `<div>${Held.icon(x.k)}<div><b>${esc(Held.name(x.k))}</b>${Held.gain(x.v)}<small>${esc(Held.text(x.k))}</small></div></div>`).join('') + (ok ? `<button class="btn" type="button" data-held="${own.id}">Dar um item para o meu ${esc(nm(id))}</button>` : '');
+    el.innerHTML = l.slice(0, 3).map(x => `<div>${Held.icon(x.k)}<div><b>${esc(Held.name(x.k))}</b>${Held.gain(x.d)}<small>${esc(Held.text(x.k))}</small></div></div>`).join('') + (ok ? `<button class="btn" type="button" data-held="${own.id}">Dar um item para o meu ${esc(nm(id))}</button>` : '');
   }
 
   // ----- o melhor time com o que está no PC
@@ -168,7 +168,7 @@ const Guide = (() => {
       const t = T.team = pcTeam(), n = t.list.length;
       el.innerHTML = `<article class="gt-card"><header class="gt-thd"><div><h2>${t.same ? 'Seu time já é o melhor do seu PC' : 'O melhor time do seu PC'}</h2>
           <p>Contra ${T.pool.length} oponentes bem treinados, alguém deste time vence <b>${pct(t.all)}</b> das lutas 1 contra 1.${t.cur != null && !t.same ? ` Com o seu time de hoje, são <b>${pct(t.cur)}</b>.` : ''}</p></div>
-          ${n < 5 ? `<span class="gt-hint">Faltam ${5 - n} espécies diferentes para fechar 5.</span>` : t.same ? '<button class="btn primary" type="button" data-gt="amigos">Desafiar amigos</button>' : online() ? '<button class="btn primary" type="button" data-gt="use">Usar este time</button>' : ''}</header>
+          ${n < 5 ? `<span class="gt-hint">${falt(5 - n)} ${5 - n} ${5 - n === 1 ? 'espécie diferente' : 'espécies diferentes'} para fechar 5.</span>` : t.same ? '<button class="btn primary" type="button" data-gt="amigos">Desafiar amigos</button>' : online() ? '<button class="btn primary" type="button" data-gt="use">Usar este time</button>' : ''}</header>
         <div class="gt-list">${t.list.map(f => { const c = f.c, iv = IV.ofCatch(c.id), up = strongest(c.species), need = plan(c.species, f.m.map(m => m.id)), rd = Evo.ready(c);
           const tip = up !== c.species ? `Pode evoluir até ${esc(nm(up))}.` : need.length ? `Ensine ${names(need.map(x => `<b>${esc(mv(x.m).n)}</b>`))} para ele ficar mais forte.` : 'Já tem os 4 melhores golpes.';
           return `<div class="gt-row">${spr(c.species)}<div><b>${esc(Safari.label(c))}</b><div class="gt-tags">${f.t.map(typeTag).join('')}${IV.badge(iv)}</div><small>${tip}</small></div><button class="btn${rd ? ' primary' : ''}" type="button" data-gt="${rd ? 'pc:' + c.id + ':evolve' : 'pick:' + c.species}">${rd ? 'Evoluir' : 'Melhorar'}</button></div>`; }).join('')}</div></article>`;

@@ -58,4 +58,5 @@
 }
 body.gfull #dcview .dc{align-items:center;background:radial-gradient(120% 90% at 50% 20%,#3a2442,#120a18 75%)}
 body.gfull #dcview .dc-top{align-self:stretch}
-body.gfull #dcview .dc-body{overflow:auto;max-height:calc(100dvh - 150px)}
+body.gfull #dcview .dc-body{overflow:auto;flex:0 1 auto;min-height:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+body.gfull #dcview .dc-msg{flex:none}body.gfull #dcview .dc-msg:empty{display:none}

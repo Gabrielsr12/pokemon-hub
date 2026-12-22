@@ -9,6 +9,16 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v83.1 · 2026-12-22 · Correções do relatório do Jumento
+
+- **Masmorra:** Fruta Oran com a vida cheia e Maçã com a barriga cheia avisam e não gastam o item nem o turno.
+- **Itens para segurar:** Meu Time, PC e Guia do Time mostram o número usado na ordem, já com o desconto dos itens da Escolha e do Colete Tático.
+- **Som no celular (até 620 px):** nas telas com a barra "Menu", o botão fica no topo e rola com a página, sem cobrir respostas, cartões ou botões. No Reide, o texto do próximo chefe ficou curto e o "i" voltou a aparecer inteiro.
+- **Minijogos:** a linha de aviso some quando está vazia e o conteúdo vai até o fim da tela (12 telas).
+- **Textos:** títulos e avisos com acento (`pixTxt` não tira mais acentos), "Falta 1"/"Faltam 2" (`falt` em `core.js`), "1 treinador atacou", "Capítulos 1 a 3" e o aviso de que a descrição da Pokédex é o texto original em inglês.
+- **Letras:** `small` e o contador de moedas da batalha têm no mínimo 12 px.
+- Sem migração. Para desfazer: voltar o merge.
+
 ## v83 · 2026-12-22 · Itens para segurar
 
 - **37 itens** (`js/segura.js`, `css/segura.css`, prefixo `sg-`), de 300 a 900 PokéMoedas, na prateleira nova do Market: Sobras, Faixa de Foco, Orbe da Vida, itens da Escolha, Colete Tático, Capacete Rochoso, um de força para cada tipo e outros. Um por Pokémon.

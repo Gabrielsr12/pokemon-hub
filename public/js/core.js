@@ -1,4 +1,5 @@
 const $ = s => document.querySelector(s);
+const falt = n => +n === 1 ? 'Falta' : 'Faltam';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => '#' + String(n).padStart(4, '0');
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };

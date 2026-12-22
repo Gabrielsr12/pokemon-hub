@@ -70,7 +70,8 @@
 .ki-gift img{width:120px;height:120px;image-rendering:pixelated}
 body.gfull #kiview .ki{align-items:center;background:radial-gradient(120% 90% at 50% 15%,#5a2a44,#1a0a14 75%)}
 body.gfull #kiview .ki-top{align-self:stretch}
-body.gfull #kiview .ki-body{overflow:auto;max-height:calc(100dvh - 150px)}
+body.gfull #kiview .ki-body{overflow:auto;flex:0 1 auto;min-height:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+body.gfull #kiview .ki-msg{flex:none}body.gfull #kiview .ki-msg:empty{display:none}
 @media (max-width:700px){
   .ki-wrap{grid-template-columns:1fr}
   .ki-team{display:flex;overflow-x:auto;max-height:none;padding:6px}

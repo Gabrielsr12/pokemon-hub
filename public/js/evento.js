@@ -44,7 +44,7 @@ const MonthEvent = (() => {
         <div class="ev-bar"><i style="width:${pct.toFixed(1)}%"></i>${s.tiers.map(t => `<b class="ev-mark${s.points >= t.pts ? ' on' : ''}" style="left:${t.pts / top * 100}%">${t.pts}</b>`).join('')}</div>
         <div class="ev-tiers">${s.tiers.map(t => { const p = prize(t), got = s.claimed.includes(t.n), ok = s.points >= t.pts;
           return `<div class="ev-tier${got ? ' got' : ok ? ' ok' : ''}${t.kind === 'star' ? ' star' : ''}"><span class="ev-ti">${p.img}</span><b>${esc(p.n)}</b><small>${t.pts} pontos</small>
-            ${got ? '<span class="ev-done">Pego ✓</span>' : `<button type="button" class="btn${ok ? ' primary' : ''}" data-tier="${t.n}" ${ok ? '' : 'disabled'}>${ok ? 'PEGAR' : `Faltam ${t.pts - s.points}`}</button>`}</div>`; }).join('')}</div>
+            ${got ? '<span class="ev-done">Pego ✓</span>' : `<button type="button" class="btn${ok ? ' primary' : ''}" data-tier="${t.n}" ${ok ? '' : 'disabled'}>${ok ? 'PEGAR' : `${falt(t.pts - s.points)} ${t.pts - s.points}`}</button>`}</div>`; }).join('')}</div>
       </section>
       <section class="ev-town"><span>A vila inteira já juntou <b>${fmt(s.town_points)}</b> pontos neste evento${s.players ? `, com ${s.players} treinador${s.players > 1 ? 'es' : ''}` : ''}.</span>
         <span class="ev-go"><a class="btn" href="#mapa">Ir para a grama alta</a><a class="btn" href="#pesca">Pescar</a></span></section></div>`;

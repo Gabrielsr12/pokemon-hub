@@ -52,7 +52,7 @@ const Dungeon = (() => {
         <div class="mz-gate-txt"><h3>Masmorra Misteriosa</h3>
         <p>Escolha um Pokémon do PC para explorar <b>5 andares</b> que mudam a cada expedição. Cada passo é um turno: os Pokémon selvagens andam junto com você e a <b>barriga</b> vai esvaziando. Junte moedas, frutas e maçãs e ache a escada. No fim do 5º andar está o <b>tesouro</b>!</p>
         <button type="button" class="btn primary" id="mzstart" ${left > 0 && list.length ? '' : 'disabled'}>${!list.length ? 'Capture um Pokémon primeiro' : left > 0 ? 'ENTRAR NA MASMORRA' : 'As expedições de hoje acabaram'}</button>
-        <small>${left > 0 ? `Faltam ${left} expediç${left === 1 ? 'ão' : 'ões'} hoje. Recorde: ${s.best_floor || 0}º andar.` : 'Volte amanhã: são 2 por dia.'}</small></div></section>
+        <small>${left > 0 ? `${falt(left)} ${left} expediç${left === 1 ? 'ão' : 'ões'} hoje. Recorde: ${s.best_floor || 0}º andar.` : 'Volte amanhã: são 2 por dia.'}</small></div></section>
       <section class="mz-pick"><h3>EXPLORADOR</h3>${list.length ? `<div class="mz-team">${list.map(c => `<button type="button" class="mz-mon${c.id === K.pick ? ' on' : ''}" data-pick="${c.id}" aria-pressed="${c.id === K.pick}">
         <img src="${ICON(c.species)}" alt=""><b>${esc(c.nickname || nm(c.species))}</b><small>Nv ${c.level || 5}</small></button>`).join('')}</div>` : '<p class="mz-empty">Seu PC está vazio. Vá até a Captura e volte aqui!</p>'}
         <p class="mz-tip">Nível alto aguenta mais golpes e bate mais forte. Se achar o tesouro, o explorador ganha +1 nível.</p></section></div>`;
@@ -214,6 +214,9 @@ const Dungeon = (() => {
   }
   function use(k){
     const r = K.run; if (!r || K.phase !== 'play' || r.done || !r.bag[k]) return;
+    // sem efeito = não gasta o item nem o turno
+    const full = k === 'berry' && r.hp >= r.max ? 'A vida já está cheia. A Fruta Oran ficou guardada.' : k === 'apple' && r.belly >= 100 ? 'A barriga já está cheia. A maçã ficou guardada.' : '';
+    if (full) { log(full); Music.fx('nope'); return; }
     r.bag[k]--;
     if (k === 'berry') { const h = Math.min(15, r.max - r.hp); r.hp += h; log(`Fruta Oran: +${h} de vida.`); }
     if (k === 'apple') { const b = Math.min(50, 100 - r.belly); r.belly += b; log(`Maçã: barriga +${b}.`); }

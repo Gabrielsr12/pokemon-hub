@@ -63,7 +63,8 @@
 .kf-pts{text-align:center;margin-top:0}
 body.gfull #kfview .kf{align-items:center;background:radial-gradient(120% 90% at 50% 15%,#4a2e1a,#140a04 75%)}
 body.gfull #kfview .kf-top{align-self:stretch}
-body.gfull #kfview .kf-body{overflow:auto;max-height:calc(100dvh - 150px)}
+body.gfull #kfview .kf-body{overflow:auto;flex:0 1 auto;min-height:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+body.gfull #kfview .kf-msg{flex:none}body.gfull #kfview .kf-msg:empty{display:none}
 @media (max-width:700px){
   .kf-seat{min-height:130px}.kf-seat img{width:64px;height:64px}
   .kf-bub .kf-ico{width:22px;height:20px}

@@ -4,7 +4,7 @@
 const Sell = (() => {
   const CAP = 500;
   const BALLP = { poke: 5, great: 25, ultra: 50 }, CANDYP = 5;
-  const BALLN = { poke: ['POKE BOLA', 'Poké Bola', 'Poké Bolas'], great: ['GREAT BALL', 'Great Ball', 'Great Balls'], ultra: ['ULTRA BALL', 'Ultra Ball', 'Ultra Balls'] };
+  const BALLN = { poke: ['POKÉ BOLA', 'Poké Bola', 'Poké Bolas'], great: ['GREAT BALL', 'Great Ball', 'Great Balls'], ultra: ['ULTRA BALL', 'Ultra Ball', 'Ultra Balls'] };
   const V = { on: false, st: null, qty: {}, busy: false, armed: null };
   const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
   const ids = () => ({ p_profile: Rank.me.id, p_secret: Rank.me.secret });

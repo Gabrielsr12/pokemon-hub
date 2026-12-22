@@ -23,7 +23,7 @@ const Egg = (() => {
     } else fromLocal(lload());
     E.loaded = true; paint();
   }
-  function toastReady(){ try { Market.toast(0, 'SEU OVO ESTA PRONTO PARA CHOCAR!'); } catch (e) {} }
+  function toastReady(){ try { Market.toast(0, 'SEU OVO ESTÁ PRONTO PARA CHOCAR!'); } catch (e) {} }
   // soma passos na tela (o servidor já contou) e avisa quando o ovo fica pronto
   function show(steps, done){
     const was = ready(); E.steps = steps; if (done != null) E.done = done;
@@ -59,7 +59,7 @@ const Egg = (() => {
   const line = (r, why) => r.hatched_today ? `${EGG_MINI} O ovo de hoje já chocou. Amanhã tem outro!`
     : r.steps >= GOAL ? `${EGG_MINI} ${r.gained ? `+${r.gained} passos. ` : ''}Seu ovo está pronto! <a href="#ovo">Chocar agora</a>`
     : `${EGG_MINI} ${r.gained ? `+${r.gained} passos no ovo` : `${why}: passos só a cada 30 s`} (${r.steps}/${GOAL})`;
-  const hud = () => !E.loaded ? '' : E.done ? ' · OVO: AMANHA' : ready() ? ' · OVO PRONTO!' : ` · OVO ${E.steps}/${GOAL}`;
+  const hud = () => !E.loaded ? '' : E.done ? ' · OVO: AMANHÃ' : ready() ? ' · OVO PRONTO!' : ` · OVO ${E.steps}/${GOAL}`;
 
   function pickLocal(){
     let tot = 0; const cum = [];
@@ -140,7 +140,7 @@ const Egg = (() => {
     $('#egsteps').setAttribute('aria-label', `${E.done ? GOAL : E.steps} de ${GOAL} passos`);
     $('#egcount').textContent = E.done ? 'OVO DE HOJE CHOCADO' : `${E.steps} / ${GOAL} PASSOS`;
     $('#eghatch').hidden = !ready(); $('#eghatch').disabled = E.busy;
-    $('#egnext').textContent = E.done && E.next ? `PROXIMO OVO EM ${fmt(E.next - now())}` : '';
+    $('#egnext').textContent = E.done && E.next ? `PRÓXIMO OVO EM ${fmt(E.next - now())}` : '';
     $('#egstage').classList.toggle('ready', ready() && !E.busy);
     if (!E.busy && !E.hatchedNow) {
       if (E.done) { egg.hidden = true; const L = E.last; mon.hidden = !L; if (L) { mon.src = (L.shiny && S.shiny[L.species]) || S.front[L.species] || ''; mon.alt = Safari.nameOf(L.species); } }
@@ -161,11 +161,11 @@ const Egg = (() => {
     E.active = true; E.hatchedNow = null; draw();
     msg(!E.loaded ? 'Carregando o ovo...' : E.done ? 'O ovo de hoje já chocou. Amanhã chega outro!' : ready() ? 'O ovo está se mexendo! Toque em CHOCAR.' : 'Ande pela Captura e jogue partidas para chocar o ovo.');
     await load(); if (!E.active) return; draw();
-    if (!E.hatchedNow) msg(E.done ? 'O ovo de hoje já chocou. Amanhã chega outro!' : ready() ? 'O ovo está se mexendo! Toque em CHOCAR.' : E.steps ? `Faltam ${GOAL - E.steps} passos. Continue jogando!` : 'Um ovo novo! Ande pela Captura e jogue partidas para chocá-lo.');
+    if (!E.hatchedNow) msg(E.done ? 'O ovo de hoje já chocou. Amanhã chega outro!' : ready() ? 'O ovo está se mexendo! Toque em CHOCAR.' : E.steps ? `${falt(GOAL - E.steps)} ${GOAL - E.steps} passo${GOAL - E.steps === 1 ? '' : 's'}. Continue jogando!` : 'Um ovo novo! Ande pela Captura e jogue partidas para chocá-lo.');
     clearInterval(E.clock); E.clock = setInterval(() => {
       if (!E.active) return;
       if (E.done && E.next && E.next - now() <= 0 && !E.reloading) { E.reloading = true; E.hatchedNow = null; load().finally(() => { E.reloading = false; if (!E.done) msg('Chegou um ovo novo!'); }); }
-      if (E.done && E.next) $('#egnext').textContent = `PROXIMO OVO EM ${fmt(E.next - now())}`;
+      if (E.done && E.next) $('#egnext').textContent = `PRÓXIMO OVO EM ${fmt(E.next - now())}`;
     }, 1000);
   }
   function leave(){ E.active = false; clearInterval(E.clock); }

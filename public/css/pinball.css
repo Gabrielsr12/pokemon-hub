@@ -36,7 +36,8 @@
 .pb-got figcaption{font-size:13px}
 body.gfull #pbview .pb{align-items:center;background:radial-gradient(120% 90% at 50% 15%,#2a2a5a,#0a0a1a 75%)}
 body.gfull #pbview .pb-top{align-self:stretch}
-body.gfull #pbview .pb-body{overflow:auto;max-height:calc(100dvh - 150px)}
+body.gfull #pbview .pb-body{overflow:auto;flex:0 1 auto;min-height:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+body.gfull #pbview .pb-msg{flex:none}body.gfull #pbview .pb-msg:empty{display:none}
 @media (max-width:700px){
   .pb-art{height:64px}.pb-art img{width:64px;height:64px}
   .pb-intro{font-size:14px}

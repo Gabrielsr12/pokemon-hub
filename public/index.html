@@ -180,7 +180,7 @@
         <rect x="20" y="10" width="5" height="5" fill="#8a5cff"/><rect x="21" y="9" width="3" height="7" fill="#8a5cff"/><rect x="21" y="11" width="2" height="2" fill="#e8dcff"/>
         <rect x="19" y="19" width="7" height="1" fill="#93a9da"/><rect x="19" y="22" width="5" height="1" fill="#93a9da"/>
         <rect x="24" y="2" width="3" height="9" fill="#d6312b"/><rect x="24" y="11" width="1" height="1" fill="#d6312b"/><rect x="26" y="11" width="1" height="1" fill="#d6312b"/>
-      </svg></span><span class="hb-it-tx"><b>História</b><small>Capítulos 1 e 2</small></span></button>
+      </svg></span><span class="hb-it-tx"><b>História</b><small>Capítulos 1 a 3</small></span></button>
     <button class="mitem hb-it" data-go="arena" type="button" aria-label="Batalha: Cartas, ginásios e Liga"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <g transform="rotate(-14 11 17)"><rect x="3" y="6" width="14" height="20" fill="#1a1a1a"/><rect x="4" y="7" width="12" height="18" fill="#2a8de0"/><rect x="6" y="9" width="8" height="8" fill="#bfe6ff"/><rect x="6" y="19" width="8" height="1" fill="#fff"/><rect x="6" y="21" width="5" height="1" fill="#fff"/></g>
         <g transform="rotate(14 21 17)"><rect x="15" y="6" width="14" height="20" fill="#1a1a1a"/><rect x="16" y="7" width="12" height="18" fill="#d6312b"/><rect x="18" y="9" width="8" height="8" fill="#ffd1c9"/><rect x="18" y="19" width="8" height="1" fill="#fff"/><rect x="18" y="21" width="5" height="1" fill="#fff"/></g>
@@ -438,7 +438,7 @@
     <div class="brand">
       <img class="lens" src="assets/marca/icone-192.png" alt="" aria-hidden="true">
       <div>
-        <h1 id="modeTitle">POKEDEX</h1>
+        <h1 id="modeTitle">POKÉDEX</h1>
         <div class="src">POKE HUB <span data-versao>v28</span> · DADOS POKEAPI V2</div>
       </div>
       <div class="sp"></div>
@@ -504,15 +504,15 @@
   <div class="bmodes" role="tablist" aria-label="Modo da batalha">
     <button role="tab" id="bmenu" aria-selected="false" title="Todos os modos de batalha">☰ MODOS</button>
     <button role="tab" id="bmfree" aria-selected="true">PARTIDA LIVRE</button>
-    <button role="tab" id="bmgym" aria-selected="false">GINASIOS <b id="bmgymn">0/8</b></button>
+    <button role="tab" id="bmgym" aria-selected="false">GINÁSIOS <b id="bmgymn">0/8</b></button>
     <button role="tab" id="bmduel" aria-selected="false">AMIGOS</button>
     <button role="tab" id="bmtower" aria-selected="false">TORRE</button>
   </div>
   <section class="gym" id="gymmap" hidden aria-label="Mapa dos ginásios">
-    <div class="gym-head"><h2>JORNADA DOS GINASIOS</h2><p>Vença os 8 ginásios em ordem. Cada líder usa um time de um tipo só e dá uma insígnia.</p></div>
+    <div class="gym-head"><h2>JORNADA DOS GINÁSIOS</h2><p>Vença os 8 ginásios em ordem. Cada líder usa um time de um tipo só e dá uma insígnia.</p></div>
     <div class="gym-map" id="gymmapbox"></div>
     <div class="gym-info" id="gyminfo" aria-live="polite"></div>
-    <div class="gym-case"><h3>ESTOJO DE INSIGNIAS <span id="gymcount">0 / 8</span></h3><div class="gym-badges" id="gymbadges"></div></div>
+    <div class="gym-case"><h3>ESTOJO DE INSÍGNIAS <span id="gymcount">0 / 8</span></h3><div class="gym-badges" id="gymbadges"></div></div>
     <p class="note">Depois das 8 insígnias, toque na <b>LIGA</b> no fim da estrada: Elite 4 e Campeã em sequência, sem curar entre as lutas. Quem vence entra no Hall da Fama.</p>
     <p class="note">Na partida de ginásio você recebe 5 cartas aleatórias, e pelo menos 2 delas têm vantagem de tipo contra o líder. Os Pokémon do líder ficam mais fortes a cada ginásio (nível 46 no primeiro até 53 no último; os seus são nível 50). Um ginásio só abre depois que você vence o anterior. A primeira vitória em cada um dá a insígnia e PokéMoedas (150 no 1º, +50 a cada ginásio, até 500 no 8º). Revanche é livre, mas não paga moedas. As insígnias ficam guardadas na sua conta e aparecem no seu perfil.</p>
   </section>
@@ -524,7 +524,7 @@
     <div class="du-sec"><h3>DESAFIAR UM TREINADOR</h3>
       <input class="du-search" id="dusearch" type="search" placeholder="Buscar pelo apelido" maxlength="16" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Buscar treinador pelo apelido">
       <div class="du-list" id="dulist" aria-live="polite"></div></div>
-    <div class="du-sec"><h3>ULTIMOS DUELOS</h3><div class="du-log" id="dulog"></div></div>
+    <div class="du-sec"><h3>ÚLTIMOS DUELOS</h3><div class="du-log" id="dulog"></div></div>
     <p class="note">O duelo é aberto no servidor, que entrega os dois times: o seu e o do adversário, exatamente como foram registrados. Vencer dá 50 PokéMoedas (até 5 vitórias pagas por dia, 1 por adversário por dia). Uma vitória em menos de 20 s não vale, e sair no meio de um duelo conta como derrota. O seu time ganha pontos de defesa quando alguém perde para ele. Soltar um Pokémon do time no PC deixa o time incompleto até você montar de novo.</p>
   </section>
   <section class="duel tower" id="towerview" hidden aria-label="Torre de Batalha">
@@ -562,7 +562,7 @@
     <div class="bt-dock">
       <nav class="bt-menu" aria-label="Ações da batalha">
         <button data-act="fight"><i class="ai" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 2l3.2 8.4 8.8-2.6-5 7.6 7 5.2-8.9.6.4 8.8L16 25l-5.5 7 .4-8.8L2 22.6l7-5.2-5-7.6 8.8 2.6z" fill="#ef4a3f" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></i><span>LUTAR</span></button>
-        <button data-act="mon"><i class="ai" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#3fbf5a" stroke="#fff" stroke-width="2"/><path d="M3 16h26" stroke="#fff" stroke-width="2"/><circle cx="16" cy="16" r="4.5" fill="#3fbf5a" stroke="#fff" stroke-width="2"/></svg></i><span>POKEMON</span></button>
+        <button data-act="mon"><i class="ai" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#3fbf5a" stroke="#fff" stroke-width="2"/><path d="M3 16h26" stroke="#fff" stroke-width="2"/><circle cx="16" cy="16" r="4.5" fill="#3fbf5a" stroke="#fff" stroke-width="2"/></svg></i><span>POKÉMON</span></button>
         <button data-act="bag"><i class="ai" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M11 9V7a5 5 0 0 1 10 0v2" fill="none" stroke="#fff" stroke-width="2"/><rect x="5" y="9" width="22" height="20" rx="5" fill="#e0a13a" stroke="#fff" stroke-width="2"/><rect x="10" y="17" width="12" height="7" rx="2" fill="#c47f22" stroke="#fff" stroke-width="1.5"/></svg></i><span>BOLSA <b class="bagn"></b></span></button>
         <button data-act="run"><i class="ai" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 22c4 0 6-2 8-6l2-4c1-2 4-2 5 0l3 6c1 2 3 3 5 3v5H8c-2 0-3-1-3-4z" fill="#a46be0" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></i><span>FUGIR</span></button>
       </nav>
@@ -619,9 +619,9 @@
     <div class="sf-top gtop" data-tip-anchor>
       <button class="gback" aria-label="Sair"><span aria-hidden="true">←</span> Sair</button>
       <div class="sf-balls" id="sfballs" role="img" aria-label="Poké Bolas"></div>
-      <div class="sf-info"><span id="sfleft">30 / 30 BOLAS</span><span id="sftimer">RECARGA: 12H APOS ACABAREM</span></div>
+      <div class="sf-info"><span id="sfleft">30 / 30 BOLAS</span><span id="sftimer">RECARGA: 12H APÓS ACABAREM</span></div>
       <div class="sf-pick" id="sfpick" role="group" aria-label="Escolher a bola (teclas 1, 2 e 3)">
-        <button data-b="poke" aria-pressed="true" title="Poké Bola (tecla 1)"><span class="ball" data-spr="poke"></span>POKE <b>0</b></button>
+        <button data-b="poke" aria-pressed="true" title="Poké Bola (tecla 1)"><span class="ball" data-spr="poke"></span>POKÉ <b>0</b></button>
         <button data-b="great" aria-pressed="false" title="Great Ball: chance de captura x1,5 (tecla 2)"><span class="ball great" data-spr="great"></span>GREAT <b>0</b></button>
         <button data-b="ultra" aria-pressed="false" title="Ultra Ball: chance de captura x2 (tecla 3)"><span class="ball ultra" data-spr="ultra"></span>ULTRA <b>0</b></button>
         <span class="sf-candy" id="sfcandy" title="Doces: dê na tela de captura para o Pokémon ficar feliz"><span class="cico" aria-hidden="true"></span>DOCES <b>10</b></span>
@@ -658,7 +658,7 @@
         <button class="btn ce-run" id="cerun" title="Fugir (tecla F ou Esc)">FUGIR</button>
       </div>
     </div>
-    <div class="sf-last"><h3>ULTIMAS CAPTURAS</h3><div class="sf-strip" id="sflast"></div></div>
+    <div class="sf-last"><h3>ÚLTIMAS CAPTURAS</h3><div class="sf-strip" id="sflast"></div></div>
     <p class="note">Quando uma moita balançar, clique nela (ou aperte Espaço) para lançar uma Poké Bola. Se tiver um Pokémon escondido, abre a tela de captura e só lá você descobre quem é (essa primeira bola não é gasta). Na tela de captura aparece um círculo pulsante: toque nele (ou aperte Espaço) e a bola vai até lá. Acertar o círculo é fácil; o difícil é o Pokémon ficar na bola. Lançar quando o anel de dentro está pequeno dá um arremesso Ótimo (x1,1) ou Excelente (x1,2). A cor do círculo mostra a chance: verde é fácil, amarelo médio, laranja difícil e vermelho muito difícil. Dê até 3 <b>Doces</b> (tecla D) para o Pokémon ficar feliz: a chance de captura vai a x1,3, x1,6 e x2 e ele foge menos. Cada bola que ele escapa pode fazer ele fugir (de 5% nos comuns a 15% nos lendários). Se não quiser, aperte FUGIR. Os comuns aparecem mais e são mais fáceis de pegar; os lendários são raros e difíceis. Há 1 chance em 256 de aparecer um Pokémon brilhante. Você tem 30 Poké Bolas. Quando elas acabam, as 30 voltam 12 horas depois. Tudo que você pega vai para o PC.</p>
     <p class="note">Itens na grama: se você tiver menos de 30 bolas, às vezes a moita esconde uma Poké Bola (16,8% das moitas), uma Great Ball (5,3%) ou uma Ultra Ball (1,9%) em vez de um Pokémon. Acertou a moita, o item é seu na hora e a bola lançada volta para a bolsa. A bolsa nunca passa de 30 bolas; com ela cheia, só aparecem Pokémon. Escolha a bola no topo (ou aperte 1, 2 e 3): a Great Ball aumenta a chance de captura em 1,5 vez e a Ultra Ball dobra.</p>
     <p class="note">Itens de batalha: algumas moitas escondem uma Oran Berry, Sitrus Berry, Potion, Super Potion ou Revive. Eles vão para a Bag (até 10 de cada) e servem na Batalha de cartas. A bola lançada também volta para a bolsa. Às vezes a moita tem 3 Doces. Você começa com 10 doces e guarda até 50; o Market vende por 10 PokéMoedas cada.</p>
@@ -668,7 +668,7 @@
 <main class="wrap" id="marketview" hidden>
   <div class="mk">
     <div class="mk-top">
-      <div class="mk-wallet"><i class="coin big" aria-hidden="true"></i><div><small>SUAS POKEMOEDAS</small><b class="num coinval">...</b></div></div>
+      <div class="mk-wallet"><i class="coin big" aria-hidden="true"></i><div><small>SUAS POKÉMOEDAS</small><b class="num coinval">...</b></div></div>
       <div class="mk-bag"><small>SUA BOLSA</small><div class="sf-balls" id="mkballs" role="img"></div>
         <div class="mk-baginfo"><span id="mkbagtxt">30 / 30 BOLAS</span><span id="mktimer"></span></div></div>
     </div>
@@ -677,7 +677,7 @@
     <div class="mk-store vd-store"><div class="mk-awning orange"></div><div class="mk-sign">O MARKET COMPRA</div><div class="vd-head" id="vdhead"></div><div class="mk-shelf vd-shelf" id="vdshelf"></div>
       <p class="vd-note">O Market paga a metade do preço da loja. A Poké Bola vale 5, porque as bolas voltam de graça. MOs e varas de pesca não se vendem. O limite é de 500 PokéMoedas por dia em vendas e volta à meia-noite de Brasília.</p></div>
     <a class="lx-banner" href="#loja"><span class="lx-crown" aria-hidden="true"></span><b>LOJA DE LUXO</b><span>Skins de Pokémon, molduras, cor do nome, troca de nome e Passe Premium. Tudo com Diamantes.</span><em class="gemv"><i class="gem" aria-hidden="true"></i><span class="gemval">0</span></em><i aria-hidden="true">→</i></a>
-    <div class="mk-store"><div class="mk-awning"></div><div class="mk-sign">POKE MARKET</div><div class="mk-shelf" id="mkshelf"></div></div>
+    <div class="mk-store"><div class="mk-awning"></div><div class="mk-sign">POKÉ MARKET</div><div class="mk-shelf" id="mkshelf"></div></div>
     <div class="mk-store"><div class="mk-awning green"></div><div class="mk-sign">ITENS DE BATALHA</div><div class="mk-shelf items" id="mkitems"></div></div>
     <div class="mk-store"><div class="mk-awning purple"></div><div class="mk-sign">ITENS PARA SEGURAR</div><div id="mkheld"></div></div>
     <div class="mk-store"><div class="mk-awning green"></div><div class="mk-sign">DOCE RARO</div><div class="mk-shelf" id="mkrare"></div></div>
@@ -685,11 +685,11 @@
     <div class="mk-store"><div class="mk-awning blue"></div><div class="mk-sign">MTs E MOs</div><div id="mktms"></div></div>
     <div class="mk-store"><div class="mk-awning blue"></div><div class="mk-sign">VARAS DE PESCA</div><div class="mk-shelf" id="mkrods"></div></div>
     <div class="mk-store" hidden><div class="mk-awning blue"></div><div class="mk-sign">TROCAR POR DIAMANTES</div><div id="mkgems"></div></div>
-    <div class="mk-how"><h3>COMO GANHAR POKEMOEDAS</h3>
+    <div class="mk-how"><h3>COMO GANHAR POKÉMOEDAS</h3>
       <ul>
-        <li><b>QUEM E ESSE POKEMON?</b><span class="g">+5 por acerto</span><span>Até 300 moedas por dia.</span></li>
+        <li><b>QUEM É ESSE POKÉMON?</b><span class="g">+5 por acerto</span><span>Até 300 moedas por dia.</span></li>
         <li><b>BATALHA DE CARTAS</b><span class="g">+100 por vitória</span><span>Até 1.000 moedas por dia (10 vitórias).</span></li>
-        <li><b>SAFARI FUJAO</b><span class="g">+1 a cada 50 pontos</span><span>Até 60 por fuga e 300 por dia.</span></li>
+        <li><b>SAFARI FUJÃO</b><span class="g">+1 a cada 50 pontos</span><span>Até 60 por fuga e 300 por dia.</span></li>
         <li><b>CAPTURA</b><span class="g">+10 por captura</span><span>+15 se for uma espécie nova no PC, +50 se for brilhante, +300 se for lendário e +500 se for mítico.</span></li>
       </ul>
       <div class="mk-today" id="mktoday"></div>
@@ -939,7 +939,7 @@
         <b>COMO DAR PASSOS</b>
         <button data-go="captura"><span>CAPTURA</span><i>+1 por bola lançada</i></button>
         <button data-go="arena"><span>BATALHA</span><i>+5 por partida terminada</i></button>
-        <button data-go="jogo"><span>QUEM E?</span><i>+1 por acerto</i></button>
+        <button data-go="jogo"><span>QUEM É?</span><i>+1 por acerto</i></button>
         <button data-go="mapa"><span>MAPA</span><i>+1 a cada 25 passos</i></button>
       </div>
       <div class="eg-last" id="eglast"></div>
@@ -959,18 +959,18 @@
         <rect x="8" y="21" width="16" height="7" fill="#1a1a1a"/><rect x="9" y="22" width="14" height="5" fill="#c96a1c"/><rect x="9" y="22" width="14" height="1" fill="#f0a65a"/>
         <rect x="2" y="13" width="2" height="12" fill="#1a1a1a"/><rect x="28" y="13" width="2" height="12" fill="#1a1a1a"/>
       </svg></div>
-      <div class="bg-who"><small>POKEMOEDAS</small><span><i class="coin" aria-hidden="true"></i><b class="coinval">...</b></span></div>
+      <div class="bg-who"><small>POKÉMOEDAS</small><span><i class="coin" aria-hidden="true"></i><b class="coinval">...</b></span></div>
       <div class="bg-who"><small>ITENS NA BAG</small><b id="bgtotal">0</b></div>
       <button class="btn primary" id="bgmarket">Comprar no Market</button>
       <button class="btn" id="bgbattle">Ir para a Batalha</button>
     </aside>
     <div class="bg-main">
       <div class="bg-pocket">
-        <h3>ITENS DE BATALHA <small>ATE 10 DE CADA</small></h3>
+        <h3>ITENS DE BATALHA <small>ATÉ 10 DE CADA</small></h3>
         <div class="bg-list" id="bgitems" role="list"></div>
       </div>
       <div class="bg-pocket">
-        <h3>POKE BOLAS <small id="bgballtxt">0 / 30</small></h3>
+        <h3>POKÉ BOLAS <small id="bgballtxt">0 / 30</small></h3>
         <div class="bg-list" id="bgballs" role="list"></div>
       </div>
       <div class="mk-msg" id="bgmsg" aria-live="polite">Toque num item para ver o que ele faz.</div>
@@ -1024,7 +1024,7 @@
     <div class="pc-main">
       <div class="pc-head"><button class="icon" id="pcprev" aria-label="Caixa anterior">◀</button><div class="pc-box" id="pcbox">CAIXA 1</div><button class="icon" id="pcnext" aria-label="Próxima caixa">▶</button></div>
       <div class="pc-grid" id="pcgrid" role="listbox" aria-label="Pokémon da caixa"></div>
-      <div class="pc-tools"><span id="pccount">0 POKEMON</span>
+      <div class="pc-tools"><span id="pccount">0 POKÉMON</span>
         <select id="pcsort" aria-label="Ordenar o PC"><option value="new">Mais recentes</option><option value="dex">Nº da Pokédex</option><option value="name">Nome</option><option value="fr">Amizade</option><option value="lv">Nível</option>
           <optgroup label="IVs"><option value="iv">IVs (soma)</option><option value="iv0">IV de PS</option><option value="iv1">IV de Ataque</option><option value="iv2">IV de Defesa</option><option value="iv3">IV de At. Esp.</option><option value="iv4">IV de Def. Esp.</option><option value="iv5">IV de Velocidade</option></optgroup></select></div>
       <div class="pc-tools pf-bar"><input type="search" id="pcq" placeholder="Buscar no PC" aria-label="Buscar no PC" autocomplete="off">

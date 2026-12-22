@@ -66,7 +66,7 @@ const Rank = (() => {
   function drawAv(){
     const btn = (a, label) => `<button class="${a === pick ? 'on' : ''}${isTrainerAv(a) ? ' tr' : ''}${isPhotoAv(a) ? ' pf' : ''}" type="button" data-av="${a}" aria-label="${esc(label)}" aria-pressed="${a === pick}">${avatarImg(a) || a}</button>`;
     $('#pav').innerHTML = `<span class="pavh">FOTOS</span>` + PHOTO_AVATARS.map((t, i) => btn(3001 + i, t)).join('')
-      + `<span class="pavh">POKEMON</span>` + AVATARS.map(a => btn(a, S.byId.get(a)?.[1] || '')).join('')
+      + `<span class="pavh">POKÉMON</span>` + AVATARS.map(a => btn(a, S.byId.get(a)?.[1] || '')).join('')
       + `<span class="pavh">TREINADORES</span>` + TRAINER_AVATARS.map((t, i) => btn(2001 + i, 'Treinador ' + t)).join('');
   }
   $('#pav').addEventListener('click', e => { const b = e.target.closest('[data-av]'); if (b) { pick = +b.dataset.av; drawAv(); beep(990, .04); } });

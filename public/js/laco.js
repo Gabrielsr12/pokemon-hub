@@ -39,7 +39,7 @@ const Lasso = (() => {
     K.phase = 'lobby';
     const s = K.st, left = s.day_limit - s.runs_today;
     body().innerHTML = `<div class="lc-lobby">
-      <p class="lc-intro">Desenhe <b>voltas em volta do Pokémon</b> até ele confiar em você. Cuidado: se ele encostar na linha, ou se a <b>onda de energia</b> dele cruzar a linha, o laço quebra e gasta energia. ${left > 0 ? `Faltam <b>${left}</b> saída${left === 1 ? '' : 's'} hoje.` : 'As saídas de hoje acabaram: volte amanhã!'}</p>
+      <p class="lc-intro">Desenhe <b>voltas em volta do Pokémon</b> até ele confiar em você. Cuidado: se ele encostar na linha, ou se a <b>onda de energia</b> dele cruzar a linha, o laço quebra e gasta energia. ${left > 0 ? `${falt(left)} <b>${left}</b> saída${left === 1 ? '' : 's'} hoje.` : 'As saídas de hoje acabaram: volte amanhã!'}</p>
       <div class="lc-trails">${Object.entries(TIERS).map(([k, t]) => `<button type="button" class="lc-trail t${k}" data-tier="${k}" ${left > 0 ? '' : 'disabled'}>
         <span class="lc-tart" aria-hidden="true">${t.pool.slice(0, 3).map((sp, i) => `<img src="${spr(sp)}" alt="" style="--i:${i}">`).join('')}</span>
         <b>${t.n}</b><small>Nível ${t.lv} · ${t.loops} voltas</small><span class="lc-prize"><i class="coin" aria-hidden="true"></i> ${t.coins} e o Pokémon vai para o PC</span></button>`).join('')}</div></div>`;

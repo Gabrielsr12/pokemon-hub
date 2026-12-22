@@ -1,7 +1,7 @@
 // ---------- game
 const G = { score:0, streak:0, answer:null, done:false };
 const VIEWS = { town:'#townview', dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview', egg:'#eggview', fuga:'#fugaview', luxo:'#luxoview', missions:'#missionview', trade:'#tradeview', pass:'#passview', fish:'#fishview', photo:'#fotoview', contest:'#contestview', raid:'#raidview', dig:'#digview', lasso:'#lcview', dungeon:'#mzview', orchard:'#pmview', bugs:'#isview', pinball:'#pbview', cafe:'#kfview', amie:'#kiview', daycare:'#dcview', event:'#evview', team:'#mtview', season:'#snview', guide:'#gtview' };
-const TITLES = { town:'MAPA DA CIDADE', dex:'POKEDEX', game:'QUEM E ESSE POKEMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKE MARKET', bag:'BAG', egg:'OVO DIARIO', fuga:'SAFARI FUJAO', luxo:'LOJA DE LUXO', missions:'MISSOES E CONQUISTAS', trade:'TROCAS', pass:'PASSE DE BATALHA', fish:'PESCA NO LAGO', photo:'FOTOGRAFO DO BOSQUE', contest:'CONCURSO POKEMON', raid:'REIDE DA SEMANA', dig:'ESCAVACAO', lasso:'LACO AMIGO', dungeon:'MASMORRA', orchard:'POMAR', bugs:'CONCURSO DE INSETOS', pinball:'PINBALL DA VILA', cafe:'CAFE DA VILA', amie:'CARINHO', daycare:'CRECHE POKEMON', event:'EVENTO DO MES', team:'MEU TIME', season:'TEMPORADA DO MES', guide:'GUIA DO TIME' };
+const TITLES = { town:'MAPA DA CIDADE', dex:'POKÉDEX', game:'QUEM É ESSE POKÉMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKÉ MARKET', bag:'BAG', egg:'OVO DIÁRIO', fuga:'SAFARI FUJÃO', luxo:'LOJA DE LUXO', missions:'MISSÕES E CONQUISTAS', trade:'TROCAS', pass:'PASSE DE BATALHA', fish:'PESCA NO LAGO', photo:'FOTÓGRAFO DO BOSQUE', contest:'CONCURSO POKÉMON', raid:'REIDE DA SEMANA', dig:'ESCAVAÇÃO', lasso:'LAÇO AMIGO', dungeon:'MASMORRA', orchard:'POMAR', bugs:'CONCURSO DE INSETOS', pinball:'PINBALL DA VILA', cafe:'CAFÉ DA VILA', amie:'CARINHO', daycare:'CRECHE POKÉMON', event:'EVENTO DO MÊS', team:'MEU TIME', season:'TEMPORADA DO MÊS', guide:'GUIA DO TIME' };
 const TRACK = { town:'town', hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc', egg:'pc', fuga:'fuga', luxo:'pc', missions:'pc', trade:'pc', pass:'pc', fish:'town', photo:'town', contest:'town', raid:'battle', dig:'town', lasso:'town', dungeon:'battle', orchard:'town', bugs:'town', pinball:'town', cafe:'town', amie:'town', team:'battle', season:'battle', guide:'pc' };
 function setMode(m){
   if (m !== 'hub' && m !== 'ranking' && !Rank.me) { setMode('hub'); Rank.ask(() => setMode(m)); return; }
@@ -118,7 +118,7 @@ function btUi(){
   }
   bt.dataset.ui = ui;
   const t = { fight: 'GOLPES', bag: 'BOLSA',
-    mon: B.item ? `${ITEMS[B.item] ? ITEMS[B.item].pix : 'ITEM'}: EM QUAL POKEMON?` : B.phase === 'pick' ? (B.ay ? 'SEU POKEMON DESMAIOU: ESCOLHA OUTRO NO DISCO' : 'ESCOLHA SEU POKEMON NO DISCO') : 'TROCAR: TOQUE NO DISCO (GASTA O TURNO)' }[ui] || '';
+    mon: B.item ? `${ITEMS[B.item] ? ITEMS[B.item].pix : 'ITEM'}: EM QUAL POKÉMON?` : B.phase === 'pick' ? (B.ay ? 'SEU POKÉMON DESMAIOU: ESCOLHA OUTRO NO DISCO' : 'ESCOLHA SEU POKÉMON NO DISCO') : 'TROCAR: TOQUE NO DISCO (GASTA O TURNO)' }[ui] || '';
   $('#bsheett').textContent = t;
   $('#bsheetback').hidden = !(ui === 'fight' || ui === 'bag' || (ui === 'mon' && B.phase === 'move' && !B.item));
   const n = bt.querySelector('.bt-menu .bagn'); if (n) try { n.textContent = Bag.total(); } catch (e) {}
