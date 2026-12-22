@@ -3,6 +3,12 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '84', data: '2026-12-22', nome: 'Copa dos Amigos', linhas: [
+    'Nova Copa dos Amigos, em Social no menu: um torneio de mata-mata por semana com o seu time de batalha.',
+    'Inscreva-se de segunda a quinta. As quartas são na sexta, a semifinal no sábado e a final no domingo.',
+    'Cada um ataca o time do outro uma vez, e passa quem terminar melhor. Se faltar gente, os moradores da vila completam a chave.',
+    'O campeão ganha 800 PokéMoedas e 2 Diamantes e entra na galeria. Quem luta pelo menos uma vez sempre leva prêmio.',
+  ] },
   { v: '83.1', data: '2026-12-22', nome: 'Correções do Jumento', linhas: [
     'Masmorra: com a vida ou a barriga cheia, a fruta e a maçã não são mais gastas à toa.',
     'Itens para segurar: a lista agora mostra o mesmo número que usa para ordenar, do melhor para o pior.',
@@ -201,6 +207,7 @@ const Notice = (() => {
     try { await MonthEvent.load(); N.ev = MonthEvent._e.st; } catch (e) { N.ev = null; }
     try { await Requests.load(true); } catch (e) {}
     try { await Season.load(); } catch (e) {}
+    try { await Cup.load(); } catch (e) {}
     N.busy = false; refresh();
   }
   function list(){
@@ -216,6 +223,10 @@ const Notice = (() => {
       if (sp) out.push({ k: 'sn', ico: 'star', go: 'temporada', t: `${sp} ${pl(sp, 'prêmio da temporada pronto', 'prêmios da temporada prontos')}`, s: 'Você ganhou nas batalhas entre amigos.' });
       else if (left <= 5) out.push({ k: 'snf', ico: 'event', go: 'temporada', t: left <= 1 ? 'Último dia da temporada!' : `Faltam ${left} dias para a temporada acabar`, s: 'Ainda dá para subir na classificação.' });
     }
+    const cp = typeof Cup !== 'undefined' && Cup.data, cs = cp && Cup.status();
+    if (cp && cp.pending.length) out.push({ k: 'cpp', ico: 'star', go: 'copa', t: 'Prêmio da Copa dos Amigos pronto', s: 'Resgate na tela da Copa.' });
+    if (cs && cs.k === 'luta') out.push({ k: 'cpl', ico: 'raid', go: 'copa', t: 'Você tem luta na Copa hoje', s: `Contra ${cs.foe.nickname}, até a meia-noite.` });
+    else if (cs && cs.k === 'inscricao' && store.get('pokehub-aviso-copa') !== cp.week) out.push({ k: 'cpi', ico: 'event', go: 'copa', t: 'Inscrições abertas na Copa dos Amigos', s: 'Entre até quinta com o seu time de batalha.', seen: () => store.set('pokehub-aviso-copa', cp.week) });
     const r = N.raid;
     if (r && r.boss) {
       if (r.claims && r.claims.length) out.push({ k: 'rdc', ico: 'raid', go: 'reide', t: 'Prêmio do reide pronto', s: 'O chefe da semana foi derrotado. Pegue sua parte.' });

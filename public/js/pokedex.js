@@ -91,6 +91,7 @@ function route(){
   if (h === 'time') { setMode('team'); return; }
   if (/^guia(-\w+)?$/.test(h)) { if ($('#gtview').hidden) setMode('guide'); else Guide.route(); return; }
   if (h === 'temporada') { setMode('season'); return; }
+  if (h === 'copa') { setMode('cup'); return; }
   if (h === 'torre') { Gym.mode = 'tower'; setMode('battle'); return; }
   if (h === 'viloes') { Gym.mode = 'villain'; setMode('battle'); return; }
   if (/^(missoes|metas|pedidos|medalhas)$/.test(h)) {

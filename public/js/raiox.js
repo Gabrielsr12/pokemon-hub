@@ -50,15 +50,16 @@ const RaioX = (() => {
         <details class="rx-d"><summary>Ver os 25 confrontos</summary><div class="rx-g"><span></span>${foes.map(d => spr(d)).join('')}${mine.map((m, i) => spr(m) + g[i].map((v, k) => `<b class="${v === 1 ? 'w' : v === 0 ? 'l' : 'e'}" title="${esc(m.name)} contra ${esc(foes[k].name)}">${v === 1 ? 'V' : v === 0 ? 'D' : 'E'}</b>`).join('')).join('')}</div>
           <p class="rx-n">Suas cartas estão nas linhas. V = vence, D = perde, E = empate. É uma estimativa com nível 50, IVs, golpes, habilidades e itens reais dos dois times: sorte, trocas e a Bolsa mudam a luta.</p></details>
         ${X.c ? `<div class="rx-c"><b>Seu PC tem um time melhor contra ${esc(opp.nickname)}</b><span>Estes 5 vencem ${n25(X.c.n)} de 25 confrontos.</span><div class="rx-five">${X.c.list.map(f => `<span>${spr(f)}<small>${esc(f.name)}</small></span>`).join('')}</div><button class="btn" type="button" data-rx="use">Usar este time</button></div>` : ''}
-        <div class="rx-act"><button class="btn primary" type="button" data-rx="go">Desafiar</button><button class="btn" type="button" data-rx="train">Treinar</button></div>
+        <div class="rx-act">${opp.locked ? '' : `<button class="btn primary" type="button" data-rx="go">${opp.cup ? 'Lutar agora' : 'Desafiar'}</button>`}<button class="btn" type="button" data-rx="train">Treinar</button></div>
         <p class="rx-n">O treino é a mesma luta, mas não vale pontos nem PokéMoedas.</p>`;
     } catch (e) { console.warn('raio x', e.message); fail('Não foi possível comparar os times agora. Confira a internet e tente de novo.'); }
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('#raiox [data-rx]'); if (!b || !X) return;
     const x = X; Pop.close(true); Music.blip(880, .05);
-    if (b.dataset.rx === 'go') Duel.challenge(x.opp.id);
-    else if (b.dataset.rx === 'train') Duel.train(x.opp, x.raw);
+    if (b.dataset.rx === 'go') { if (x.opp.cup) Cup.play(); else Duel.challenge(x.opp.id); }
+    else if (b.dataset.rx === 'train') { if (x.opp.cup) Duel.fromTrain({ id: x.opp.id, nickname: x.opp.nickname, avatar: x.opp.avatar }, x.raw); else Duel.train(x.opp, x.raw); }
+    else if (x.opp.cup) { Duel.wantBuild(x.c.list.map(f => f.cid)); location.hash = 'amigos'; }
     else Duel.build(x.c.list.map(f => f.cid));
   });
   return { open, _: { build, grid, wins, answer, counter } };
