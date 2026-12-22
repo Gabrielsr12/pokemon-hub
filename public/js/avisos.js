@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '80', data: '2026-12-22', nome: 'Guia do Time', linhas: [
+    'Novo Guia do Time, no grupo Pokémon do menu: digite um Pokémon e veja a melhor versão dele, com status no máximo, os 4 melhores golpes e o passo a passo.',
+    'Em Meu time ideal, o guia compara tudo o que está no seu PC e escolhe os 5 que mais se completam. Um toque leva o time para o registro.',
+    'Mais fortes mostra a classificação dos 1.025 Pokémon pelas regras de batalha do POKE HUB.',
+  ] },
   { v: '79', data: '2026-12-22', nome: 'Temporada do mês', linhas: [
     'As batalhas entre amigos agora têm uma temporada por mês, com classificação própria. Dezembro já conta desde o dia 1.',
     'Cada duelo que vale para o ranking dá pontos: vencer 10 (15 contra quem é mais forte), defender 5 e até perder dá 3. Eles nunca diminuem.',

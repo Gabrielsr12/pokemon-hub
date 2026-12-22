@@ -50,7 +50,7 @@ const Duel = (() => {
     $('#dumy').innerHTML = '<div class="rnote">Carregando o seu time...</div>'; $('#dulist').innerHTML = '<div class="rnote">Carregando treinadores...</div>';
     await Promise.all([loadMine(), loadList(), loadLog()]);
     drawMine(); drawList(); drawLog(); Season.strip('#dusn');
-    if (D.wantBuild) { D.wantBuild = false; openBuild(); }
+    if (D.wantBuild) { const pre = D.wantBuild; D.wantBuild = false; openBuild(Array.isArray(pre) ? pre : null); }
     // v79: desafio pedido pela tela da temporada (só vale logo depois do toque)
     const w = D.wantDuel; D.wantDuel = null;
     if (w && Date.now() - w.at < 15000) { if (full(D.team)) challenge(w.opp); else openBuild(); }
@@ -87,11 +87,12 @@ const Duel = (() => {
   }
 
   // ----- montar o time com Pokémon do PC
-  async function openBuild(){
+  // pre = ids do PC já escolhidos (v80: "Usar este time" do Guia do Time)
+  async function openBuild(pre){
     const box = $('#dubuild'); box.hidden = false;
     if (!Safari.loaded) { box.innerHTML = '<div class="rnote">Abrindo o PC...</div>'; await Safari.load(); }
     const have = new Set(Safari.catches.map(c => c.id));
-    D.build = { sel: full(D.team) ? D.team.catches.filter(id => have.has(id)) : [], q: '', sort: 'new' };
+    D.build = { sel: Array.isArray(pre) ? pre.filter(id => have.has(id)).slice(0, 5) : full(D.team) ? D.team.catches.filter(id => have.has(id)) : [], q: '', sort: 'new' };
     drawBuild();
     box.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   }
@@ -192,6 +193,6 @@ const Duel = (() => {
     Egg.step('battle').then(r => { const el = $('#begg'); if (el && r) el.innerHTML = Egg.line(r, 'Duelo terminado'); });
     say(title);
   }
-  return { show, end, stageStart, challenge, loadTeam: loadMine, wantBuild(){ D.wantBuild = true; }, from(opp){ D.wantDuel = { opp, at: Date.now() }; location.hash = 'amigos'; }, get team(){ return D.team; } };
+  return { show, end, stageStart, challenge, loadTeam: loadMine, wantBuild(ids){ D.wantBuild = ids || true; }, from(opp){ D.wantDuel = { opp, at: Date.now() }; location.hash = 'amigos'; }, get team(){ return D.team; } };
 })();
 
