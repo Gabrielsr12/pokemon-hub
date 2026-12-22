@@ -25,7 +25,8 @@ function randomHand(n, exclude){
   const out = new Set(); while (out.size < n) out.add(pool[Math.floor(Math.random()*pool.length)][0]); return [...out];
 }
 // v73: IVs (0 a 31 por atributo) no lugar do 31 fixo; iv = os 6 IVs do Pokémon (ver js/ivs.js)
-const lvStat = (b, i, L = 50, iv = 31) => i === 0 ? Math.floor((2*b+iv)*L/100) + L + 10 : Math.floor((2*b+iv)*L/100) + 5;
+// v81: PS base 1 (Shedinja) é sempre 1 PS, como nos jogos, já que o Wonder Guard agora funciona
+const lvStat = (b, i, L = 50, iv = 31) => i === 0 && b === 1 ? 1 : i === 0 ? Math.floor((2*b+iv)*L/100) + L + 10 : Math.floor((2*b+iv)*L/100) + 5;
 // IV mínimo dos oponentes: líderes, Liga e andares altos da Torre vêm mais fortes
 const cpuIv = () => IV.roll(B.gym ? Math.min(20, 4 + B.gym * 2) : B.league ? 20 : B.tower ? Math.min(24, B.tower.floor) : B.vil ? 6 : 0);
 // golpes padrão: os 4 golpes de ataque mais recentes aprendidos por nível até o 50
@@ -51,9 +52,9 @@ function applyMoves(ids, over){
 }
 async function fighter(id, lv = 50, over = null, iv = null){
   const r = S.byId.get(id); const ids = applyMoves(await baseMoves(id), over);
-  iv = iv || IV.roll();
+  iv = iv || IV.roll(); await Hab.load(); const ab = Hab.of(id);
   const st = r[4].map((b, i) => lvStat(b, i, lv, iv[i]));
-  return { id, base: id, lv, iv, name: r[1], types: r[3], st, raw: r[4], hp: st[0], max: st[0], moves: ids.map(m => ({ id: m, ...S.dict.moves[m] })) };
+  return { id, base: id, ab, ab0: ab, lv, iv, name: r[1], types: r[3], st, raw: r[4], hp: st[0], max: st[0], moves: ids.map(m => ({ id: m, ...S.dict.moves[m] })) };
 }
 // ----- v31: Mega Evolução e Dynamax (um dos dois por batalha, para cada lado)
 const MAXNAME = { normal: 'Max Strike', fire: 'Max Flare', water: 'Max Geyser', electric: 'Max Lightning', grass: 'Max Overgrowth', ice: 'Max Hailstorm',
@@ -76,12 +77,12 @@ async function gimmickFx(side, col){
 }
 async function doMega(side, f, r){
   B.gmk[side] = 'mega';
-  const old = f.name; if (!f.orig) f.orig = { name: f.name, types: f.types, st: f.st, raw: f.raw }; f.mega = r[0]; f.id = r[0]; f.name = megaName(f, r); f.types = r[3]; f.raw = r[4];
+  Hab.leave(f); const old = f.name; if (!f.orig) f.orig = { name: f.name, types: f.types, st: f.st, raw: f.raw, ab: f.ab, ab0: f.ab0 }; f.ab = f.ab0 = Hab.of(r[0]); f.mega = r[0]; f.id = r[0]; f.name = megaName(f, r); f.types = r[3]; f.raw = r[4];
   const st = r[4].map((b, i) => lvStat(b, i, f.lv, f.iv ? f.iv[i] : 31)); st[0] = f.max; f.st = st;
   say(`${side === 'cpu' ? `${foe()}: ` : ''}${old} está reagindo à Pedra-chave!`); log(`<strong>${esc(old)} Mega Evoluiu em ${esc(f.name)}!</strong>`);
   await gimmickFx(side, '#ffd34d');
   showMon(side, f); if (!reduced) PokeAnim.act(sideEl(side), 'win');
-  say(`${old} Mega Evoluiu em ${f.name}!`); drawAll(); await sleep(900);
+  say(`${old} Mega Evoluiu em ${f.name}!`); drawAll(); await sleep(900); f.pend = true; await Hab.enter();
 }
 async function doDmax(side, f){
   B.gmk[side] = 'dmax';
@@ -104,10 +105,10 @@ function endDmax(side, f, quiet){
 function resetGimmicks(){
   for (const [side, team] of [['you', B.you], ['cpu', B.cpu]]) for (const f of team || []) {
     if (f.dmax) endDmax(side, f, true);
-    Golpe.clearVolatile(f); f.fainted = false;
+    Golpe.clearVolatile(f); Hab.clear(f); f.fainted = false;
     if (f.orig) { Object.assign(f, f.orig); f.id = f.base; f.mega = 0; delete f.orig; }
   }
-  ['#bmy', '#bmc'].forEach(s => $(s).classList.remove('dmax'));
+  ['#bmy', '#bmc'].forEach(s => $(s).classList.remove('dmax')); Hab.reset();
 }
 // golpes ensinados com MT/MO no time de um treinador (duelo e Torre). Sem a migração 0028, vem vazio.
 const TMV = new Map();
@@ -126,35 +127,36 @@ async function cpuGimmick(){
   if (alive(B.cpu).length === 1 && (B.gym || B.league || B.tower || B.duel || B.vil || Math.random() < .6)) return doDmax('cpu', B.ac);
 }
 const eff = (mt, types) => types.reduce((m, t) => m * (S.dict.chart[mt]?.[t] ?? 1), 1);
-function damage(a, d, mv, roll = true){
-  const e = eff(mv.t, d.types);
+function damage(a, d, mv, roll = true, o = {}){
+  // v81: habilidades, clima e terreno entram por aqui (contas em habilidades.js)
+  const x = Hab.calc(a, d, mv, o), e = x.e;
   // v74: dano fixo (Super Fang, Night Shade...)
   const fx = !mv.max && Golpe.FIXED[mv.id];
-  if (fx) return { dmg: e === 0 ? 0 : fx === 'half' ? Math.max(1, Math.floor(d.hp / 2)) : fx === 'level' ? (a.lv || 50) : fx, e: e === 0 ? 0 : 1, crit: false };
-  if (!mv.p) return { dmg: 0, e, crit: false };
+  if (fx) return { dmg: e === 0 ? 0 : fx === 'half' ? Math.max(1, Math.floor(d.hp / 2)) : fx === 'level' ? (a.lv || 50) : fx, e: e === 0 ? 0 : 1, crit: false, x };
+  if (!mv.p) return { dmg: 0, e, crit: false, x };
   const phys = mv.c === 'physical' || (mv.max && mv.c === 'status');
-  const info = mv.max ? null : Golpe.info(mv);
-  const critRate = [1 / 24, 1 / 8, 1 / 2, 1][Math.min(3, info ? info.crit : 0)];
-  const isCrit = roll && Math.random() < critRate;
+  const critRate = [1 / 24, 1 / 8, 1 / 2, 1][Math.min(3, x.crit)];
+  const isCrit = roll && !x.noCrit && Math.random() < critRate;
   // crítico ignora o que ajuda o defensor e o que atrapalha o atacante
-  const sa = a.stg || Golpe.stages(), sd = d.stg || Golpe.stages();
+  const sa = x.uA ? Golpe.stages() : a.stg || Golpe.stages(), sd = x.uD ? Golpe.stages() : d.stg || Golpe.stages();
   const ka = phys ? 'atk' : 'spa', kd = phys ? 'def' : 'spd';
-  const A = (phys ? a.st[1] : a.st[3]) * Golpe.mult(isCrit ? Math.max(0, sa[ka]) : sa[ka]);
-  const D = (phys ? d.st[2] : d.st[4]) * Golpe.mult(isCrit ? Math.min(0, sd[kd]) : sd[kd]);
-  const base = Math.floor(Math.floor(Math.floor(2*(a.lv || 50)/5 + 2) * mv.p * A / D) / 50) + 2;
-  const stab = a.types.includes(mv.t) ? 1.5 : 1;
-  const burn = phys && a.status === 'brn' ? .5 : 1;
-  const crit = isCrit ? 1.5 : 1;
+  const A = (phys ? a.st[1] : a.st[3]) * Golpe.mult(isCrit ? Math.max(0, sa[ka]) : sa[ka]) * x.atk;
+  const D = (phys ? d.st[2] : d.st[4]) * Golpe.mult(isCrit ? Math.min(0, sd[kd]) : sd[kd]) * x.def;
+  const base = Math.floor(Math.floor(Math.floor(2*(a.lv || 50)/5 + 2) * (mv.p * x.pow) * A / D) / 50) + 2;
+  const stab = x.stab;
+  const burn = phys && a.status === 'brn' && x.burn ? .5 : 1;
+  const crit = isCrit ? x.critX : 1;
   const rnd = roll ? 0.85 + Math.random() * 0.15 : 0.925;
-  return { dmg: e === 0 ? 0 : Math.max(1, Math.floor(base * stab * e * crit * rnd * burn)), e, crit: isCrit };
+  return { dmg: e === 0 ? 0 : Math.max(1, Math.floor(base * stab * e * crit * rnd * burn * x.fin)), e, crit: isCrit, x };
 }
 function pickMove(a, d){
   if (a.charging) return a.charging;
+  const own = a.moves.filter(m => Hab.can(a, m));
   const value = m => {
     if (a.dmax) return damage(a, d, maxMove(m), false).dmg;
     const i = Golpe.info(m), acc = (m.a ?? 100) / 100;
     if (m.c !== 'status') {
-      let v = Math.min(d.hp, damage(a, d, m, false).dmg) * acc * (i.minH ? (i.minH + i.maxH) / 2 : 1);
+      let v = Math.min(d.hp, damage(a, d, m, false, { pr: Hab.prio(a, d, m) }).dmg) * acc * (i.minH ? Hab.on(a) === 'skilllink' ? i.maxH : (i.minH + i.maxH) / 2 : 1);
       if (Golpe.SEMI[m.id] || Golpe.CHARGE[m.id]) v *= .6;
       if (Golpe.RECHARGE.has(m.id) && v < d.hp) v *= .6;
       if (Golpe.SELFKO.has(m.id)) v = alive(B.cpu).length > 1 && a.hp < a.max * .3 ? v : 0;
@@ -165,10 +167,11 @@ function pickMove(a, d){
     const keep = d.hp / d.max;
     if (Golpe.PROTECT.has(m.id)) return a.protChain ? 0 : d.charging ? a.max * .5 : 0;
     if (m.id === Golpe.REST) return a.hp < a.max * .35 && !a.status ? a.max * .5 : 0;
+    if (i.target !== 7 && i.target !== 13 && i.cat !== 3 && (Hab.calc(a, d, m, { pr: Hab.prio(a, d, m) }).block || Hab.is(d, 'magicbounce') || Hab.prankBlock(a, d, m))) return 0;
     if (i.cat === 1 || i.cat === 5) {
       if (i.ail === 6) return d.conf ? 0 : d.max * .2 * keep * acc;
       const st = m.id === Golpe.TOXIC ? 'tox' : Golpe.AIL[i.ail];
-      if (st) return d.status || Golpe.immune(st, d, m) || Golpe.powderBlocked(m, d) || eff(m.t, d.types) === 0 && m.t === 'electric' ? 0 : d.max * (st === 'slp' ? .4 : .3) * keep * acc;
+      if (st) return d.status || Golpe.immune(st, d, m) || Hab.noStatus(d, st, a) || Golpe.powderBlocked(m, d) || eff(m.t, d.types) === 0 && m.t === 'electric' ? 0 : d.max * (st === 'slp' ? .4 : .3) * keep * acc;
       if (i.ail === 8) return d.trap ? 0 : d.max * .12 * keep;
       if (i.ail === 18) return d.seed || d.types.includes('grass') ? 0 : d.max * .2 * keep;
       return 0;
@@ -181,7 +184,7 @@ function pickMove(a, d){
     }
     return 0;
   };
-  const scored = a.moves.map(m => ({ m, v: value(m) })).sort((x, y) => y.v - x.v);
+  const scored = own.map(m => ({ m, v: value(m) })).sort((x, y) => y.v - x.v);
   return Math.random() < 0.8 ? scored[0].m : scored[Math.floor(Math.random() * scored.length)].m;
 }
 function log(html){ const l = $('#blog'); l.insertAdjacentHTML('beforeend', `<div>${html}</div>`); l.scrollTop = l.scrollHeight; }
@@ -198,6 +201,7 @@ function hudFx(side, f){
   const el = $(side === 'you' ? '#bfxy' : '#bfxc'); if (!el || !f) return;
   const S2 = typeof Golpe !== 'undefined' ? Golpe : null; if (!S2) return;
   const st = f.status && S2.ST[f.status], g = f.stg || {}, bits = [];
+  if (f.ab) bits.push(`<button type="button" class="ha-tag" data-ha="${side}" title="Habilidade: ${esc(Hab.text(f.ab))}">${esc(Hab.name(f.ab))}</button>`);
   if (st) bits.push(`<b class="gp-tag" style="--c:${st.c}" title="${esc(f.name)} está ${st.n}">${st.tag}</b>`);
   if (f.conf) bits.push('<b class="gp-tag" style="--c:#ff8ad8" title="Confuso">CONF</b>');
   if (f.seed) bits.push('<b class="gp-tag" style="--c:#5cc85c" title="Semente">SEM</b>');
@@ -241,11 +245,11 @@ function drawMoves(){
   box.innerHTML = (gm.length ? `<div class="gmk">${gm.join('')}</div>` : tag) + B.ay.moves.map((m0, i) => {
     const m = B.ay.dmax ? maxMove(m0) : m0;
     const isSt = m.c === 'status' && !m.max;
-    const e = eff(m.t, B.ac.types); const stab = B.ay.types.includes(m.t);
-    const hint = isSt ? ['Estado', 'var(--muted)'] : e === 0 ? ['Sem efeito', 'var(--muted)'] : e > 1 ? ['Super efetivo', 'var(--good)'] : e < 1 ? ['Pouco efetivo', 'var(--warn)'] : ['Normal', 'var(--muted)'];
+    const x = Hab.calc(B.ay, B.ac, m, { pr: Hab.prio(B.ay, B.ac, m) }), e = x.e, stab = x.stab > 1, locked = !Hab.can(B.ay, m0);
+    const hint = isSt ? ['Estado', 'var(--muted)'] : e === 0 ? [x.block && x.block !== 'campo' ? 'Barrado: ' + Hab.name(x.block) : 'Sem efeito', 'var(--muted)'] : e > 1 ? ['Super efetivo', 'var(--good)'] : e < 1 ? ['Pouco efetivo', 'var(--warn)'] : ['Normal', 'var(--muted)'];
     const dsc = m.max ? '' : Golpe.desc(m);
-    return `<button class="mbtn" data-m="${i}" style="--mt:${tcol(m.t)}" ${B.busy ? 'disabled' : ''}><strong>${esc(m.n)}</strong>
-      <span class="mi">${typeTag(m.t)}<span class="num">${isSt ? 'Estado' : m.p ? `Poder ${m.p}${stab ? ' ×1,5' : ''}` : 'Dano fixo'}</span><span class="num">Prec. ${m.a != null ? m.a + '%' : '—'}</span>${isSt ? '' : `<span class="hint${e === 1 ? ' n' : ''}" style="color:${hint[1]}">${hint[0]}</span>`}</span>${dsc ? `<span class="gp-d">${esc(dsc)}</span>` : ''}</button>`;
+    return `<button class="mbtn" data-m="${i}" style="--mt:${tcol(x.t)}" ${B.busy || locked ? 'disabled' : ''}><strong>${esc(m.n)}</strong>
+      <span class="mi">${typeTag(x.t)}<span class="num">${isSt ? 'Estado' : m.p ? `Poder ${m.p}${stab ? x.stab === 2 ? ' ×2' : ' ×1,5' : ''}` : 'Dano fixo'}</span><span class="num">Prec. ${m.a != null ? m.a + '%' : '—'}</span>${isSt ? '' : `<span class="hint${e === 1 ? ' n' : ''}" style="color:${hint[1]}">${hint[0]}</span>`}</span>${dsc ? `<span class="gp-d">${esc(dsc)}</span>` : ''}</button>`;
   }).join('');
 }
 // itens da Bag na batalha: escolher o item, depois a carta; gasta o turno
@@ -310,12 +314,12 @@ function showMon(side, f){
   img.hidden = false; $(side === 'you' ? '#bhy' : '#bhc').hidden = false; setHP(side, f);
   PokeAnim.attach(img, f.id, { back: side === 'you' && !!B.back[f.id], dir: side === 'you' ? -1 : 1 });
 }
-async function sendOut(side, f){ showMon(side, f); if (!reduced) await FX.throwBall(side, side === 'you' ? $('#bmy') : $('#bmc')); }
+async function sendOut(side, f){ Golpe.clearVolatile(f); Hab.leave(f); f.pend = true; showMon(side, f); if (!reduced) await FX.throwBall(side, side === 'you' ? $('#bmy') : $('#bmc')); }
 async function newMatch(){
   if (!S.dict) return;
   // v12: cada partida tem um número; se outra começar no meio (duas entradas seguidas), esta para e não entra duas vezes
   const run = B.run = (B.run || 0) + 1, stale = () => run !== B.run;
-  B.started = true; B.busy = true; B.phase = 'idle'; B.ay = B.ac = null; B.item = null; B.bagOpen = false; B.gmk = { you: null, cpu: null };
+  B.started = true; B.busy = true; B.phase = 'idle'; B.ay = B.ac = null; B.item = null; B.bagOpen = false; B.gmk = { you: null, cpu: null }; Hab.reset();
   ['#bmy', '#bmc'].forEach(s => $(s).classList.remove('dmax'));
   ['#bmc', '#bmy', '#bhc', '#bhy'].forEach(s => $(s).hidden = true);
   $('#bfinal').hidden = true; $('#blog').innerHTML = ''; $('#bmoves').innerHTML = ''; say('Embaralhando as cartas…');
@@ -398,14 +402,15 @@ async function chooseCard(f){
   if (B.phase === 'pick') {
     B.busy = true; B.ay = f; drawAll();
     say(`Vai, ${f.name}!`); log(`Você mandou ${esc(f.name)} para o campo.`); await sendOut('you', f);
-    await sleep(300); B.busy = false; B.phase = 'move'; drawAll();
+    await sleep(300); await Hab.enter(); if (B.ay.hp <= 0 || B.ac.hp <= 0) return afterTurn(); B.busy = false; B.phase = 'move'; drawAll();
   } else if (B.phase === 'move') {
     B.busy = true; const old = B.ay;
     say(`Volte, ${old.name}! Vai, ${f.name}!`); log(`Você recolheu ${esc(old.name)} e mandou ${esc(f.name)}.`);
+    await Hab.out(old);
     if (old.dmax) endDmax('you', old, true);
-    Golpe.clearVolatile(old);
+    Golpe.clearVolatile(old); Hab.leave(old);
     if (!reduced) await FX.recall($('#bmy'));
-    B.ay = f; drawAll(); await sendOut('you', f); await sleep(300);
+    B.ay = f; drawAll(); await sendOut('you', f); await sleep(300); await Hab.enter(); f.fresh = true;
     await attack(B.ac, B.ay, pickMove(B.ac, B.ay), 'cpu');
     await afterTurn();
   }
@@ -415,10 +420,13 @@ async function playTurn(myMove){
   await cpuGimmick();
   const Y = B.ay, C = B.ac, cm = pickMove(C, Y);
   if (Y.charging) myMove = Y.charging;
+  if (Y.hp <= 0 || C.hp <= 0) return afterTurn();
   // v74: prioridade do golpe, depois Velocidade com estágios e paralisia
-  const pri = (f, m) => f.recharge ? 0 : (m && m.pr) || 0;
-  const yp = pri(Y, myMove), cp = pri(C, cm), ys = Golpe.stat(Y, 5), cs = Golpe.stat(C, 5);
-  const yFirst = yp !== cp ? yp > cp : ys !== cs ? ys > cs : Math.random() < .5;
+  // v81: Prankster, Gale Wings, Swift Swim, Quick Draw, Stall...
+  const pri = (f, m) => f.recharge ? 0 : Hab.prio(f, f === Y ? C : Y, m);
+  const bias = (f, m) => Hab.is(f, 'stall') || Hab.is(f, 'myceliummight') && m && m.c === 'status' ? -1 : Hab.is(f, 'quickdraw') && m && m.c !== 'status' && Math.random() < .3 ? 1 : 0;
+  const yp = pri(Y, myMove), cp = pri(C, cm), ys = Hab.speed(Y, C), cs = Hab.speed(C, Y), yb = bias(Y, myMove), cb = bias(C, cm);
+  const yFirst = yp !== cp ? yp > cp : yb !== cb ? yb > cb : ys !== cs ? ys > cs : Math.random() < .5;
   const order = yFirst ? [[Y, C, myMove, 'you'], [C, Y, cm, 'cpu']] : [[C, Y, cm, 'cpu'], [Y, C, myMove, 'you']];
   let k = 0;
   for (const [a, d, m, side] of order) { if (a.hp <= 0 || d.hp <= 0) break; await attack(a, d, m, side, k++ === 0); }
@@ -439,7 +447,8 @@ async function afterTurn(){
     if (!next.length) return endMatch(true);
     await sleep(400);
     B.ac = next[Math.floor(Math.random() * next.length)];
-    say(`${foe()} mandou ${B.ac.name}!`); log(`${foe()} mandou ${esc(B.ac.name)} para o campo.`); await sendOut('cpu', B.ac); await sleep(300);
+    say(`${foe()} mandou ${B.ac.name}!`); log(`${foe()} mandou ${esc(B.ac.name)} para o campo.`); await sendOut('cpu', B.ac); await sleep(300); await Hab.enter();
+    if (B.ac.hp <= 0) return afterTurn();
   }
   if (B.ay.hp <= 0) {
     if (!alive(B.you).length) return endMatch(false);
@@ -467,25 +476,36 @@ function hide(f, kind){
 }
 function unhide(f){ const el = elOf(f); el.style.opacity = ''; }
 // estado principal (paralisia, sono...) no alvo; volta true se pegou
-async function inflict(d, st, m, quiet){
+async function inflict(d, st, m, quiet, by){
   if (d.hp <= 0) return false;
   if (d.status) { if (!quiet) await note(`${d.name} já está ${Golpe.ST[d.status].n}.`); return false; }
-  if (Golpe.immune(st, d, m)) { if (!quiet) await note(`Não afeta ${d.name}...`); return false; }
+  if (Hab.noStatus(d, st, by)) { if (!quiet) { const k = Hab.on(d); if (k) await Hab.tell(d, `Não afeta ${d.name}!`, k); else await note(`Não afeta ${d.name}...`); } return false; }
+  if (Golpe.immune(st, d, m) && !((st === 'psn' || st === 'tox') && Hab.corrodes(by))) { if (!quiet) await note(`Não afeta ${d.name}...`); return false; }
   d.status = st; d.toxN = 0;
   if (st === 'slp') d.sleep = 1 + Math.floor(Math.random() * 3);
   if (st === 'frz' && d.charging) { d.charging = null; d.semi = null; unhide(d); }
   Music.fx('nope'); bump(d, Golpe.ST[st].c);
   await note(`${d.name} ${Golpe.ST[st].got}`, `<span class="gp-st" style="--c:${Golpe.ST[st].c}">${esc(d.name)} ${esc(Golpe.ST[st].got)}</span>`);
+  // v81: Synchronize devolve o estado; Poison Puppeteer também confunde
+  if (by && by !== d && by.hp > 0) {
+    if ((st === 'psn' || st === 'tox') && Hab.is(by, 'poisonpuppeteer')) { Hab.pop(by); await confuse(d, true, by); }
+    if (Hab.is(d, 'synchronize') && !by.status && !['slp', 'frz'].includes(st)) { Hab.pop(d); await inflict(by, st, null, true); }
+  }
   return true;
 }
-async function confuse(d, quiet){
+async function confuse(d, quiet, by){
   if (d.hp <= 0) return;
+  if (Hab.noStatus(d, 'conf', by)) { if (!quiet) await note(`Não afeta ${d.name}...`); return; }
   if (d.conf) { if (!quiet) await note(`${d.name} já está confuso.`); return; }
   d.conf = 2 + Math.floor(Math.random() * 4); bump(d, '#ff8ad8');
   await note(`${d.name} ficou confuso!`);
 }
-async function stats(f, list){
+// by = quem causou, quando foi o adversário (Clear Body, Defiant, Contrary...)
+async function stats(f, list, by){
+  if (f.hp <= 0) return;
+  list = await Hab.stages(f, list, by);
   for (const [id, n] of list) { const t = Golpe.change(f, id, n); if (t) { if (!/não pode/.test(t)) bump(f, n > 0 ? '#7dff7a' : '#6fa8ff'); await note(t, undefined, 700); } }
+  await Hab.afterStages(f, list, by);
 }
 async function heal(f, amt, why){
   const before = f.hp; f.hp = Math.min(f.max, f.hp + Math.max(1, Math.floor(amt)));
@@ -515,11 +535,12 @@ async function canAct(a, side){
     else { bump(a, '#6fd3f0'); await note(`${who(a, side)} está congelado e não se mexe!`); return false; }
   }
   if (a.status === 'slp') {
-    a.sleep--;
+    a.sleep -= Hab.is(a, 'earlybird') ? 2 : 1;
     if (a.sleep > 0) { bump(a, '#8e9bb0'); await note(`${who(a, side)} está dormindo.`); return false; }
     a.status = null; await note(`${a.name} acordou!`);
   }
-  if (a.flinch) { a.flinch = false; await note(`${who(a, side)} recuou e não atacou!`); return false; }
+  if (a.flinch) { a.flinch = false; await note(`${who(a, side)} recuou e não atacou!`); if (Hab.is(a, 'steadfast')) { Hab.pop(a); await stats(a, [[6, 1]]); } return false; }
+  if (Hab.is(a, 'truant') && (a.loaf = !a.loaf) === false) { await Hab.tell(a, `${who(a, side)} está com preguiça!`); return false; }
   if (a.status === 'par' && Math.random() < .25) {
     if (a.charging) { a.charging = null; a.semi = null; unhide(a); }
     bump(a, '#e8c33a'); await note(`${who(a, side)} está paralisado! Não consegue se mover!`); return false;
@@ -544,7 +565,7 @@ async function attack(a, d, m, side, first = true){
   if (!(await canAct(a, side))) { a.protChain = 0; return; }
   const me = elOf(a), them = elOf(d);
   const flip = me.dataset.flip ? ' scaleX(-1)' : '';
-  const info = m.max ? null : Golpe.info(m);
+  const info = m.max ? null : Golpe.info(m), pr = Hab.prio(a, d, m);
   const second = !!a.charging;
   if (second) { a.charging = null; a.semi = null; unhide(a); }
   say(`${who(a, side)} usou ${m.n}!`);
@@ -557,6 +578,7 @@ async function attack(a, d, m, side, first = true){
   }
   // Proteger / Detectar
   if (!m.max && Golpe.PROTECT.has(m.id)) {
+    await Hab.before(a, m);
     const ok = Math.random() < 1 / Math.pow(3, a.protChain || 0);
     a.protChain = ok ? (a.protChain || 0) + 1 : 0;
     if (ok && !first) { a.protChain = 0; await note(`${a.name} tentou se proteger, mas já tinha levado o golpe. Falhou!`); return; }
@@ -564,18 +586,20 @@ async function attack(a, d, m, side, first = true){
     return;
   }
   a.protChain = 0;
+  await Hab.before(a, m);
   if (!reduced) { PokeAnim.act(me, 'prep'); await sleep(260); me.style.transform = (side === 'you' ? 'translate(14%,-10%)' : 'translate(-14%,10%)') + flip; await sleep(260); me.style.transform = flip.trim(); }
   const selfMove = m.c === 'status' && info && (info.target === 7 || info.target === 13 || info.target === 4 || info.cat === 3);
   // o alvo se protegeu ou sumiu do campo
-  if (!selfMove && d.protect) { await note(`${d.name} se protegeu!`, `${esc(a.name)} usou ${esc(m.n)}, mas ${esc(d.name)} se protegeu!`); return; }
-  if (!selfMove && d.semi && !(Golpe.REACH[d.semi] || []).includes(m.id)) {
+  const pierce = d.protect && Hab.has('c', m) && (Hab.is(a, 'unseenfist') ? 1 : Hab.is(a, 'piercingdrill') ? .25 : 0);
+  if (!selfMove && d.protect && !pierce) { await note(`${d.name} se protegeu!`, `${esc(a.name)} usou ${esc(m.n)}, mas ${esc(d.name)} se protegeu!`); return; }
+  if (!selfMove && d.semi && !Hab.is(a, 'noguard') && !Hab.is(d, 'noguard') && !(Golpe.REACH[d.semi] || []).includes(m.id)) {
     if (!reduced) await FX.move(m, me, them).catch(() => {});
     await note(`${a.name} errou! ${d.name} ${Golpe.SEMI_WHERE[d.semi]}.`, `${esc(a.name)} usou ${esc(m.n)}, mas errou: ${esc(d.name)} ${Golpe.SEMI_WHERE[d.semi]}.`); return;
   }
   // precisão com Precisão e Evasão
   const sa = a.stg || Golpe.stages(), sd = d.stg || Golpe.stages();
   const ohko = info && info.cat === 9;
-  const accN = selfMove || m.a == null ? 101 : ohko ? (a.lv >= d.lv ? 30 + (a.lv - d.lv) : 0) : m.a * Golpe.multAcc(Math.max(-6, Math.min(6, sa.acc - sd.eva)));
+  const accN = selfMove || m.a == null ? 101 : ohko ? (a.lv >= d.lv ? 30 + (a.lv - d.lv) : 0) : m.a * Hab.acc(a, d, m) * Golpe.multAcc(Math.max(-6, Math.min(6, (Hab.is(d, 'unaware') ? 0 : sa.acc) - (Hab.seesAll(Hab.on(a)) ? 0 : sd.eva))));
   const missed = Math.random() * 100 >= accN;
   if (!reduced) await FX.move(m, me, them).catch(() => {}); else await sleep(250);
   if (missed) {
@@ -586,84 +610,112 @@ async function attack(a, d, m, side, first = true){
   if (m.c === 'status' && !m.max) {
     log(`${side === 'cpu' ? 'CPU: ' : ''}${esc(a.name)} usou ${typeTag(m.t)} ${esc(m.n)}.`);
     if (m.id === Golpe.REST) {
+      if (Hab.noStatus(a, 'slp')) return note('Mas não aconteceu nada: ele não consegue dormir.');
       if (a.hp >= a.max) return note('Mas não aconteceu nada: os PS já estão cheios.');
       a.status = 'slp'; a.sleep = 3; a.toxN = 0; await heal(a, a.max, 'dormiu e recuperou todos os PS'); return;
+    }
+    if (!selfMove) {
+      const xb = Hab.calc(a, d, m, { pr });
+      if (xb.block) return Hab.blocked(d, xb.block);
+      if (Hab.prankBlock(a, d, m)) return note(`Não afeta ${d.name}: tipos Sombrios ignoram o Prankster.`);
+      // Magic Bounce: o golpe volta para quem usou
+      if (Hab.is(d, 'magicbounce') && !Hab.is(a, 'moldbreaker', 'teravolt', 'turboblaze') && [1, 2, 5].includes(info.cat)) { await Hab.tell(d, `${d.name} devolveu ${m.n}!`); [a, d] = [d, a]; if (Hab.is(d, 'goodasgold')) return note(`Não afeta ${d.name}...`); }
+      if (Golpe.POWDER.has(m.id) && Hab.is(d, 'overcoat')) return Hab.tell(d, `Não afeta ${d.name}!`);
     }
     if (Golpe.powderBlocked(m, d)) return note(`Não afeta ${d.name}...`);
     if (m.t === 'electric' && info.cat === 1 && eff(m.t, d.types) === 0) return note(`Não afeta ${d.name}...`);
     if (info.cat === 1) {
-      if (m.id === Golpe.TOXIC) return void (await inflict(d, 'tox', m));
+      if (m.id === Golpe.TOXIC) return void (await inflict(d, 'tox', m, false, a));
       const st = Golpe.AIL[info.ail];
-      if (st) return void (await inflict(d, st, m));
-      if (info.ail === 6) return confuse(d);
+      if (st) return void (await inflict(d, st, m, false, a));
+      if (info.ail === 6) return confuse(d, false, a);
       if (info.ail === 8) { if (d.trap) return note(`${d.name} já está preso.`); d.trap = 4 + Math.floor(Math.random() * 2); return note(`${d.name} ficou preso!`); }
       if (info.ail === 18) { if (d.seed) return note(`${d.name} já tem uma semente.`); if (d.types.includes('grass')) return note(`Não afeta ${d.name}...`); d.seed = true; bump(d, '#7dff7a'); return note(`Uma semente foi plantada em ${d.name}!`); }
       return note('Mas não aconteceu nada.');
     }
-    if (info.cat === 2) { const self = info.target === 7 || info.target === 13; return stats(self ? a : d, info.stats); }
+    if (info.cat === 2) { const self = info.target === 7 || info.target === 13; return stats(self ? a : d, info.stats, self ? null : a); }
     if (info.cat === 3) { if (a.hp >= a.max) return note(`Os PS de ${a.name} já estão cheios!`); return heal(a, a.max * info.heal / 100); }
-    if (info.cat === 5) { await stats(d, info.stats); return confuse(d); }
+    if (info.cat === 5) { await stats(d, info.stats, a); return confuse(d, false, a); }
     return note('Mas não aconteceu nada.');
   }
   // ----- golpes de dano
-  const hits = info && info.minH ? (info.minH === info.maxH ? info.minH : [2, 2, 2, 3, 3, 3, 4, 5][Math.floor(Math.random() * 8)] + (info.minH > 2 ? info.minH - 2 : 0)) : 1;
-  let total = 0, r = null, n = 0, anyCrit = false;
+  const hits = info && info.minH ? (Hab.is(a, 'skilllink') ? info.maxH : info.minH === info.maxH ? info.minH : [2, 2, 2, 3, 3, 3, 4, 5][Math.floor(Math.random() * 8)] + (info.minH > 2 ? info.minH - 2 : 0)) : 1;
+  let total = 0, r = null, n = 0, anyCrit = false, saved = ''; const was = d.hp;
   for (; n < hits && d.hp > 0; n++) {
-    r = damage(a, d, m);
-    if (ohko && r.e > 0) r = { dmg: d.hp, e: 1, crit: false };
+    r = damage(a, d, m, true, { pr, last: !first });
+    if (r.x.block) break;
+    if (ohko && r.e > 0) r = { dmg: Hab.is(d, 'sturdy') ? 0 : d.hp, e: 1, crit: false, x: r.x };
+    if (pierce) r.dmg = Math.max(1, Math.floor(r.dmg * pierce));
     // quem está debaixo da terra leva o dobro de Terremoto (e quem está no céu, de Furacão...)
     if (d.semi && (Golpe.REACH[d.semi] || []).includes(m.id)) r.dmg *= 2;
+    saved = Hab.guard(a, d, m, r) || saved;
     d.hp = Math.max(0, d.hp - r.dmg); total += r.dmg; anyCrit = anyCrit || r.crit;
     if (r.e > 0 && !reduced) { them.classList.remove('hit'); void them.offsetWidth; them.classList.add('hit'); PokeAnim.act(them, 'hit'); if (r.e > 1) FX.shake(r.e >= 4 ? 14 : 9); if (r.crit) FX.flash('#fff', .85); }
     setHP(side === 'you' ? 'cpu' : 'you', d); if (side === 'cpu') drawHand();
     if (r.e === 0) break;
     if (hits > 1) await sleep(260);
   }
+  if (r.x.block) {
+    log(`${side === 'cpu' ? 'CPU: ' : ''}${esc(a.name)} usou ${typeTag(r.x.t)} ${esc(m.n)}.`);
+    return Hab.blocked(d, r.x.block);
+  }
   let tag = '';
   if (r.e === 0) tag = ' <span class="nve">Não teve efeito…</span>';
   else if (r.e > 1) tag = ` <span class="se">É super efetivo${r.e >= 4 ? ' (4×)' : ''}!</span>`;
   else if (r.e < 1) tag = ' <span class="nve">Não é muito efetivo…</span>';
-  log(`${side === 'cpu' ? 'CPU: ' : ''}${esc(a.name)} usou ${typeTag(m.t)} ${esc(m.n)} e causou ${total} de dano${hits > 1 && r.e > 0 ? ` (${n} golpes)` : ''}.${anyCrit ? ' <strong>Golpe crítico!</strong>' : ''}${ohko && r.e > 0 ? ' <strong>Nocaute de um golpe!</strong>' : ''}${tag}`);
+  log(`${side === 'cpu' ? 'CPU: ' : ''}${esc(a.name)} usou ${typeTag(r.x.t)} ${esc(m.n)} e causou ${total} de dano${hits > 1 && r.e > 0 ? ` (${n} golpes)` : ''}.${anyCrit ? ' <strong>Golpe crítico!</strong>' : ''}${ohko && r.e > 0 ? ' <strong>Nocaute de um golpe!</strong>' : ''}${tag}`);
   if (r.e === 0) say('Não teve efeito…'); else if (hits > 1) say(`Acertou ${n} vez${n > 1 ? 'es' : ''}!`); else if (r.e > 1) say('É super efetivo!'); else if (r.e < 1) say('Não é muito efetivo…'); else if (anyCrit) say('Golpe crítico!');
   await sleep(1000);
   if (r.e === 0) return;
+  if (saved) await Hab.guarded(d, saved);
   // fogo descongela
-  if (m.t === 'fire' && d.status === 'frz' && d.hp > 0) { d.status = null; await note(`${d.name} descongelou com o calor!`); }
+  if (r.x.t === 'fire' && d.status === 'frz' && d.hp > 0) { d.status = null; await note(`${d.name} descongelou com o calor!`); }
   if (info && !m.max) {
     // dreno e recuo
-    if (info.drain > 0 && total > 0) await heal(a, total * info.drain / 100, 'sugou energia');
-    if (info.drain < 0 && total > 0 && a.hp > 0) await hurt(a, total * -info.drain / 100, 'levou dano de recuo!');
+    if (info.drain > 0 && total > 0 && Hab.is(d, 'liquidooze')) { Hab.pop(d); if (!Hab.safe(a)) await hurt(a, total * info.drain / 100, 'sugou um líquido ruim!'); }
+    else if (info.drain > 0 && total > 0) await heal(a, total * info.drain / 100, 'sugou energia');
+    if (info.drain < 0 && total > 0 && a.hp > 0 && !Hab.is(a, 'rockhead', 'magicguard')) await hurt(a, total * -info.drain / 100, 'levou dano de recuo!');
     if (info.cat === 8 && info.heal > 0) await heal(a, a.max * info.heal / 100);
     // efeitos extras (com chance)
-    if (d.hp > 0) {
-      const roll = c => !c || Math.random() * 100 < c;
+    // v81: Sheer Force troca o efeito extra por força; Shield Dust barra; Serene Grace dobra a chance
+    const luck = Hab.is(a, 'serenegrace') ? 2 : 1;
+    if (d.hp > 0 && r.x.sec && !(r.x.D === 'shielddust' && Hab.second(info, m))) {
+      const roll = c => !c || Math.random() * 100 < c * luck;
       if (info.cat === 4 && info.ail && roll(info.ailC)) {
         const st = Golpe.AIL[info.ail];
-        if (st) await inflict(d, st, m, true);
-        else if (info.ail === 6) await confuse(d, true);
+        if (st) await inflict(d, st, m, true, a);
+        else if (info.ail === 6) await confuse(d, true, a);
         else if (info.ail === 8 && !d.trap) { d.trap = 4 + Math.floor(Math.random() * 2); await note(`${d.name} ficou preso!`); }
       }
-      if (info.cat === 6 && info.stats.length && roll(info.statC)) await stats(d, info.stats);
-      if (info.flinch && first && Math.random() * 100 < info.flinch) d.flinch = true;
+      if (info.cat === 6 && info.stats.length && roll(info.statC)) await stats(d, info.stats, a);
+      const fl = info.flinch || (Hab.is(a, 'stench') ? 10 : 0);
+      if (fl && first && Math.random() * 100 < fl * luck && r.x.D !== 'innerfocus') d.flinch = true;
     }
-    if (info.cat === 7 && info.stats.length && roll2(info.statC)) await stats(a, info.stats);
+    if (info.cat === 7 && info.stats.length && r.x.sec && roll2(info.statC && info.statC * luck)) await stats(a, info.stats);
     if (Golpe.RECHARGE.has(m.id) && a.hp > 0) a.recharge = true;
   }
+  await Hab.after(a, d, m, r, r.x, total, was);
   await faintCheck(d);
+  await Hab.ko(a, d);
   if (!m.max && Golpe.SELFKO.has(m.id) && a.hp > 0) { a.hp = 0; setHP(side, a); await faintCheck(a); }
   await faintCheck(a);
 }
 const roll2 = c => !c || Math.random() * 100 < c;
 // fim do turno: queimadura, veneno, semente, preso
 async function endOfTurn(){
+  await Hab.turnEnd();
   for (const [f, foeF] of [[B.ay, B.ac], [B.ac, B.ay]]) {
     if (!f || f.hp <= 0) continue;
     f.flinch = false;
-    if (f.status === 'brn') await hurt(f, f.max / 16, 'sofreu com a queimadura!');
+    const free = Hab.safe(f), ven = f.status === 'psn' || f.status === 'tox';
+    if (ven && Hab.is(f, 'poisonheal')) { if (f.hp < f.max) { Hab.pop(f); await heal(f, f.max / 8, 'recuperou PS com o veneno'); } }
+    else if (free) { /* Magic Guard: só leva dano de golpes */ }
+    else if (f.status === 'brn') await hurt(f, f.max / (Hab.is(f, 'heatproof') ? 32 : 16), 'sofreu com a queimadura!');
     else if (f.status === 'psn') await hurt(f, f.max / 8, 'sofreu com o veneno!');
     else if (f.status === 'tox') { f.toxN = Math.min(15, (f.toxN || 0) + 1); await hurt(f, f.max * f.toxN / 16, 'sofreu com o veneno forte!'); }
-    if (f.hp > 0 && f.seed && foeF && foeF.hp > 0) { const amt = Math.max(1, Math.floor(f.max / 8)); await hurt(f, amt, 'teve os PS sugados pela semente!'); if (foeF.hp > 0) await heal(foeF, amt, 'recuperou PS com a semente'); }
-    if (f.hp > 0 && f.trap) { f.trap--; await hurt(f, f.max / 8, f.trap ? 'está preso e se machucou!' : 'se soltou, mas se machucou!'); }
+    if (f.hp > 0 && f.seed && !free && foeF && foeF.hp > 0) { const amt = Math.max(1, Math.floor(f.max / 8)); await hurt(f, amt, 'teve os PS sugados pela semente!'); if (foeF.hp > 0 && Hab.is(f, 'liquidooze')) { if (!Hab.safe(foeF)) await hurt(foeF, amt, 'sugou um líquido ruim!'); } else if (foeF.hp > 0) await heal(foeF, amt, 'recuperou PS com a semente'); }
+    if (f.hp > 0 && f.trap && free) f.trap--;
+    else if (f.hp > 0 && f.trap) { f.trap--; await hurt(f, f.max / 8, f.trap ? 'está preso e se machucou!' : 'se soltou, mas se machucou!'); }
   }
 }
 function endMatch(won){
@@ -696,6 +748,14 @@ function endMatch(won){
 
 
 // v73: tocar no IV do seu Pokémon abre os IVs da mão inteira
+// v81: tocar na habilidade (sua ou do rival) mostra o que ela faz
+function showAbs(side){
+  const row = f => `<div class="iv-card ha-card${f === B.ay || f === B.ac ? ' on' : ''}"><div class="iv-who"><img src="${S.front[f.id]}" alt=""><b>${esc(f.name)}</b></div><p><b>${esc(f.ab ? Hab.name(f.ab) : (Hab.info(f.id) || { n: 'Sem habilidade' }).n)}</b>${esc(f.ab ? Hab.text(f.ab) : 'Sem efeito nas batalhas do POKE HUB.')}</p></div>`;
+  if (!B.ay || !B.ac) return; Music.blip(880, .04);
+  Pop.open('habs', `<h2 class="rw-h">HABILIDADES</h2><p class="rw-sub">Cada Pokémon luta com a melhor habilidade da espécie dele. Ela funciona sozinha, dos dois lados.</p>
+    <h3 class="ha-h">EM CAMPO</h3><div class="iv-list">${(side === 'cpu' ? [B.ac, B.ay] : [B.ay, B.ac]).map(row).join('')}</div><h3 class="ha-h">O RESTO DO SEU TIME</h3><div class="iv-list">${B.you.filter(f => f !== B.ay).map(row).join('')}</div>`, 'Habilidades na batalha');
+}
+document.addEventListener('click', e => { const b = e.target.closest('#bfield [data-ha]'); if (b) showAbs(b.dataset.ha); });
 function showIvs(){
   if (!B.you || !B.you.length) return;
   Music.blip(880, .04);

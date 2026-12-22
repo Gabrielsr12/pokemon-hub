@@ -59,6 +59,7 @@ const PC = (() => {
       ${Evo.lvHtml(c)}
       ${hearts(c.friendship)}
       <details class="iv-pc"><summary>IVs: ${IV.badge(IV.ofCatch(c.id))} <small>${esc(IV.judge(IV.ofCatch(c.id)))}</small></summary>${IV.bars(IV.ofCatch(c.id))}<p class="iv-note">Os IVs deste Pokémon são fixos e valem na Torre de Batalha.</p></details>
+      <div class="ha-pc" id="habpc" hidden></div>
       <div class="pc-act" id="pcact">
         <button class="btn primary" data-a="pet">Afagar</button>
         <button class="btn${Partner.is(c) ? ' on' : ''}" data-a="walk" title="O parceiro anda atrás de você no mapa e acha coisas no chão">${Partner.is(c) ? 'Guardar' : 'Passear'}</button>
@@ -72,6 +73,7 @@ const PC = (() => {
         <button class="btn danger" data-a="release">Soltar</button>
       </div>
       <p class="pc-msg" id="pcmsg">${esc(text || `${Safari.label(c)} está olhando para você.`)}</p>`;
+    Hab.load().then(() => { const el = $('#habpc'), h = Hab.info(c.species); if (el && h) { el.innerHTML = `Habilidade: <b>${esc(h.n)}</b>. ${esc(h.d)}`; el.hidden = false; } });
   }
   // v31: dados de captura (bola, dia e hora, origem, treinador original, troca)
   const BALLN = { poke: 'Poké Bola', great: 'Great Ball', ultra: 'Ultra Ball' };

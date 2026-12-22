@@ -3,6 +3,12 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '81', data: '2026-12-22', nome: 'Habilidades nas batalhas', linhas: [
+    'As habilidades agora funcionam em todas as batalhas, dos dois lados: Intimidate baixa o Ataque ao entrar, Levitate escapa de Terra, Multiscale corta o dano pela metade e muito mais.',
+    'Você não precisa configurar nada: cada Pokémon já luta com a melhor habilidade da espécie dele. Ela aparece no PC, no Meu Time, na Pokédex e no Guia do Time.',
+    'Chegaram o sol, a chuva, a areia, a neve e os campos (Elétrico, Gramado, Psíquico e de Névoa), criados por habilidades como Drought e Drizzle.',
+    'O Guia do Time foi recalculado com as habilidades. Vale abrir Meu time ideal de novo.',
+  ] },
   { v: '80', data: '2026-12-22', nome: 'Guia do Time', linhas: [
     'Novo Guia do Time, no grupo Pokémon do menu: digite um Pokémon e veja a melhor versão dele, com status no máximo, os 4 melhores golpes e o passo a passo.',
     'Em Meu time ideal, o guia compara tudo o que está no seu PC e escolhe os 5 que mais se completam. Um toque leva o time para o registro.',

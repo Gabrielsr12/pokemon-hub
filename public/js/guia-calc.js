@@ -1,43 +1,56 @@
 // ---------- v80 (2026-12-22): contas do Guia do Time (a tela fica em guia.js). Usa as mesmas fórmulas da batalha (damage em
 // batalha.js: nível 50, IVs, tipo, precisão, críticos) para simular lutas 1 contra 1 e responder "quem é mais forte" e
 // "quais 4 golpes são os melhores". scripts/guia-dados.mjs usa este mesmo arquivo para gerar data/guia.json.
-// Lutador: { t: tipos, s: [PS, Atq, Def, AtE, DfE, Vel], m: [golpes { id, t, c, p, a }] }
+// v81: as habilidades entram na conta (Hab, em habilidades.js).
+// Lutador: { t: tipos, s: [PS, Atq, Def, AtE, DfE, Vel], m: [golpes { id, t, c, p, a }], ab: código da habilidade }
 const GuideCalc = (() => {
   const L = 50;
-  const stats = (raw, iv) => raw.map((b, i) => i === 0 ? Math.floor((2 * b + (iv ? iv[0] : 31)) * L / 100) + L + 10 : Math.floor((2 * b + (iv ? iv[i] : 31)) * L / 100) + 5);
-  const eff = (chart, mt, types) => types.reduce((x, t) => x * (chart[mt]?.[t] ?? 1), 1);
+  const stats = (raw, iv) => raw.map((b, i) => i === 0 && b === 1 ? 1 : i === 0 ? Math.floor((2 * b + (iv ? iv[0] : 31)) * L / 100) + L + 10 : Math.floor((2 * b + (iv ? iv[i] : 31)) * L / 100) + 5);
+  // o mesmo lutador no formato da batalha; os PS ficam um pouco abaixo do máximo porque o que só vale com PS cheios entra em duel()
+  const prep = f => { if (!f.types) { f.types = f.t; f.st = f.s; f.max = f.s[0]; f.hp = f.max * .9; f.lv = L; f.ab = f.ab || ''; } return f; };
   // dano médio de um acerto normal (igual a damage(a, d, mv, false) em batalha.js)
-  function hit(chart, a, d, m){
-    const e = eff(chart, m.t, d.t); if (e === 0) return 0;
+  function hit(chart, a, d, m, fl){
+    prep(a); prep(d);
+    const x = Hab.calc(a, d, m, { fl: fl || Hab.duelField(a, d) }), e = x.e; if (e === 0) return 0;
     const fx = Golpe.FIXED[m.id];
     if (fx) return fx === 'half' ? Math.max(1, Math.floor(d.s[0] / 2)) : fx === 'level' ? L : fx;
     if (!m.p) return 0;
-    const ph = m.c === 'physical', A = ph ? a.s[1] : a.s[3], D = ph ? d.s[2] : d.s[4];
-    const base = Math.floor(Math.floor(Math.floor(2 * L / 5 + 2) * m.p * A / D) / 50) + 2;
-    return Math.max(1, Math.floor(base * (a.t.includes(m.t) ? 1.5 : 1) * e * .925));
+    const ph = m.c === 'physical', A = (ph ? a.s[1] : a.s[3]) * x.atk * Hab.duelAtk(a, d, ph), D = (ph ? d.s[2] : d.s[4]) * x.def * (ph && d.ab === 'dauntlessshield' ? 1.5 : 1);
+    const base = Math.floor(Math.floor(Math.floor(2 * L / 5 + 2) * (m.p * x.pow) * A / D) / 50) + 2;
+    return Math.max(1, Math.floor(base * x.stab * e * .925 * x.fin));
   }
   // peso do golpe por turno: precisão, críticos, vários acertos, turnos perdidos, recuo e dreno
-  function weight(m){
+  function weight(m, a, d, fl){
     if (m.c === 'status') return 0;
-    const i = Golpe.info(m), fx = Golpe.FIXED[m.id];
-    let w = (m.a ?? 100) / 100;
-    if (!fx) w *= 1 + [1 / 24, 1 / 8, 1 / 2, 1][Math.min(3, i.crit)] * .5;
-    if (i.minH) w *= (i.minH + i.maxH) / 2;
+    const i = Golpe.info(m), fx = Golpe.FIXED[m.id], A = a.ab;
+    let w = m.a == null ? 1 : Math.min(1, m.a / 100 * Hab.acc(prep(a), prep(d), m, fl || Hab.duelField(a, d)));
+    if (!fx) w *= 1 + [1 / 24, 1 / 8, 1 / 2, 1][Math.min(3, i.crit + (A === 'superluck' ? 1 : 0))] * (A === 'sniper' ? 1.25 : .5);
+    if (i.minH) w *= A === 'skilllink' ? i.maxH : (i.minH + i.maxH) / 2;
     if (Golpe.SEMI[m.id] || Golpe.CHARGE[m.id] || Golpe.RECHARGE.has(m.id)) w *= .5;
     if (Golpe.SELFKO.has(m.id)) w *= .15;
-    if (i.drain < 0) w *= .9; else if (i.drain > 0) w *= 1.1;
+    if (i.drain < 0) w *= A === 'rockhead' || A === 'magicguard' ? 1 : .9; else if (i.drain > 0) w *= 1.1;
     if (fx === 'half') w *= .6;
     return w;
   }
   // fração dos PS do alvo que o golpe tira por turno
-  const frac = (chart, a, d, m) => { const w = weight(m); return w ? hit(chart, a, d, m) * w / d.s[0] : 0; };
-  const best = (chart, a, d) => { let v = 0; for (const m of a.m) { const f = frac(chart, a, d, m); if (f > v) v = f; } return v; };
+  const frac = (chart, a, d, m, fl) => { const w = weight(m, a, d, fl); return w ? hit(chart, a, d, m, fl) * w / d.s[0] : 0; };
+  const best = (chart, a, d) => { let v = 0; const fl = Hab.duelField(a, d); for (const m of a.m) { const f = frac(chart, a, d, m, fl); if (f > v) v = f; } return v; };
+  // turnos para derrubar, com o que protege o primeiro golpe (Multiscale, Disguise, Sturdy) e a preguiça do Truant
+  function turns(f, a, d){
+    if (!f) return 999;
+    const k = d.ab, br = ['moldbreaker', 'teravolt', 'turboblaze', 'neutralizinggas'].includes(a.ab);
+    let n = Math.ceil(1 / f + (k === 'shadowshield' || !br && ['multiscale', 'terashell', 'iceface'].includes(k) ? .5 : 0));
+    if (!br && k === 'disguise') n = 1 + Math.ceil(.875 / f);
+    if (!br && k === 'sturdy' && d.s[0] > 1) n = Math.max(2, n);
+    return a.ab === 'truant' ? n * 2 - 1 : n;
+  }
   // luta 1 contra 1: 1 = vence, 0 = perde, 0,5 = empate (mesmos turnos e mesma velocidade)
   function duel(chart, a, d){
     const fa = best(chart, a, d), fd = best(chart, d, a);
     if (!fa && !fd) return .5;
-    const na = fa ? Math.ceil(1 / fa) : 999, nd = fd ? Math.ceil(1 / fd) : 999;
-    return na < nd ? 1 : na > nd ? 0 : a.s[5] > d.s[5] ? 1 : a.s[5] < d.s[5] ? 0 : .5;
+    const na = turns(fa, a, d), nd = turns(fd, d, a), fl = Hab.duelField(a, d);
+    const sp = (f, o, n) => Hab.speed(prep(f), prep(o), fl) * (f.ab === 'speedboost' && n > 1 ? 1.5 : 1), sa = sp(a, d, na), sd = sp(d, a, nd);
+    return na < nd ? 1 : na > nd ? 0 : sa > sd ? 1 : sa < sd ? 0 : .5;
   }
   const row = (chart, a, pool) => { const r = new Float32Array(pool.length); for (let i = 0; i < pool.length; i++) r[i] = duel(chart, a, pool[i]); return r; };
   const mean = r => { let s = 0; for (const v of r) s += v; return s / r.length; };

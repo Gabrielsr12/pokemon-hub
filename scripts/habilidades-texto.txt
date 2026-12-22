@@ -1,0 +1,255 @@
+1|Os golpes têm mais 10% de chance de fazer o alvo recuar.
+2|Traz chuva por 5 turnos ao entrar.
+3|A Velocidade sobe no fim de cada turno.
+4|Nunca leva golpe crítico.
+5|Com os PS cheios, sempre sobrevive a um golpe com 1 PS.
+6|Ninguém consegue usar golpes de explosão.
+7|Nunca fica paralisado.
+8|Na tempestade de areia, os golpes erram mais nele.
+9|30% de chance de paralisar quem o toca.
+10|Golpes Elétricos curam em vez de machucar.
+11|Golpes de Água curam em vez de machucar.
+12|É imune a Intimidate.
+13|Anula os efeitos do clima.
+14|A precisão dos golpes sobe 30%.
+15|Nunca dorme.
+16|Vira do tipo do golpe que o acertou.
+17|Nunca fica envenenado.
+18|Imune a Fogo, e ser atingido por Fogo fortalece os seus golpes de Fogo.
+19|Imune aos efeitos extras dos golpes.
+20|Nunca fica confuso e é imune a Intimidate.
+22|Baixa o Ataque do adversário ao entrar.
+24|Quem o toca perde 1/8 dos PS.
+25|Só golpes super efetivos causam dano nele.
+26|Imune a golpes de Terra.
+27|Quem o toca pode ficar envenenado, paralisado ou dormindo.
+28|Passa para o adversário a paralisia, a queimadura ou o veneno que recebeu dele.
+29|O adversário não consegue baixar os atributos dele.
+30|Cura estados negativos ao ser trocado.
+31|Golpes Elétricos não dão dano e sobem o At. Esp. dele.
+32|Dobra a chance dos efeitos extras dos golpes.
+33|Dobra a Velocidade na chuva.
+34|Dobra a Velocidade no sol.
+35|A precisão não cai, e ele ignora a Evasão do alvo.
+36|Copia a habilidade do adversário ao entrar.
+37|Dobra o Ataque.
+38|30% de chance de envenenar quem o toca.
+39|Nunca recua e é imune a Intimidate.
+40|Nunca fica congelado.
+41|Nunca fica queimado.
+43|Imune a golpes de som.
+44|Recupera PS na chuva.
+45|Traz a tempestade de areia por 5 turnos ao entrar.
+47|Fogo e Gelo dão metade do dano.
+48|Acorda duas vezes mais rápido.
+49|30% de chance de queimar quem o toca.
+51|A precisão não cai, e ele ignora a Evasão do alvo.
+52|O adversário não consegue baixar o Ataque dele.
+54|Só ataca em um turno a cada dois.
+55|Ataque 50% maior, mas golpes físicos erram mais.
+59|Muda de tipo com o clima.
+61|1/3 de chance por turno de curar estados negativos.
+62|Com um estado negativo, o Ataque sobe 50%.
+63|Com um estado negativo, a Defesa sobe 50%.
+64|Quem tenta sugar os PS dele se machuca.
+65|Com 1/3 dos PS ou menos, golpes de Planta ficam 50% mais fortes.
+66|Com 1/3 dos PS ou menos, golpes de Fogo ficam 50% mais fortes.
+67|Com 1/3 dos PS ou menos, golpes de Água ficam 50% mais fortes.
+68|Com 1/3 dos PS ou menos, golpes de Inseto ficam 50% mais fortes.
+69|Não leva dano de recuo.
+70|Traz sol forte por 5 turnos ao entrar.
+72|Nunca dorme.
+73|O adversário não consegue baixar os atributos dele.
+74|Dobra o Ataque.
+75|Nunca leva golpe crítico.
+76|Anula os efeitos do clima.
+77|Confuso, os golpes erram muito mais nele.
+78|Golpes Elétricos não dão dano e sobem a Velocidade dele.
+80|Sempre que recua, a Velocidade sobe.
+81|Na neve, os golpes erram mais nele.
+83|Levar um golpe crítico põe o Ataque no máximo.
+85|Fogo e queimadura dão metade do dano.
+86|As mudanças de atributo valem em dobro nele.
+87|Golpes de Água curam e a chuva também; Fogo e sol machucam mais.
+88|Ao entrar, sobe Ataque ou At. Esp. conforme a defesa mais fraca do adversário.
+89|Golpes de soco ficam 20% mais fortes.
+90|Envenenado, recupera PS em vez de perder.
+91|Golpes do próprio tipo dão dano em dobro, em vez de 1,5x.
+92|Golpes de vários acertos sempre acertam o máximo de vezes.
+93|Cura estados negativos na chuva.
+94|No sol, o At. Esp. sobe 50%, mas ele perde PS por turno.
+95|Com um estado negativo, a Velocidade sobe 50%.
+96|Todos os golpes viram do tipo Normal e ficam 20% mais fortes.
+97|Os golpes críticos dão muito mais dano.
+98|Só leva dano de golpes: veneno, queimadura e recuo não machucam.
+99|Os golpes dos dois lados nunca erram.
+100|Sempre age por último.
+101|Golpes de poder 60 ou menos ficam 50% mais fortes.
+102|No sol, não pega estados negativos.
+104|Os golpes ignoram a habilidade do alvo.
+105|Acerta golpes críticos com mais facilidade.
+106|Se cair por um golpe de contato, tira 1/4 dos PS do atacante.
+109|Ignora os atributos que o adversário mudou.
+110|Golpes pouco efetivos dão o dobro do dano.
+111|Golpes super efetivos dão 25% menos dano nele.
+112|Ataque e Velocidade pela metade nos primeiros 5 turnos.
+113|Golpes Normais e Lutadores acertam Fantasmas. É imune a Intimidate.
+114|Golpes de Água não dão dano e sobem o At. Esp. dele.
+115|Recupera PS na neve.
+116|Golpes super efetivos dão 25% menos dano nele.
+117|Traz neve por 5 turnos ao entrar.
+120|Golpes com recuo ficam 20% mais fortes.
+122|No sol, o Ataque e a Def. Esp. sobem 50%.
+123|O adversário dormindo perde 1/8 dos PS por turno.
+125|Golpes perdem o efeito extra e ficam 30% mais fortes.
+126|O que baixaria um atributo faz subir, e o contrário também.
+128|Quando o adversário baixa um atributo dele, o Ataque sobe muito.
+129|Com metade dos PS ou menos, o ataque cai pela metade.
+130|30% de chance de travar por 3 turnos o golpe que o acertou.
+133|Ao levar golpe físico, perde Defesa e ganha muita Velocidade.
+136|Com os PS cheios, leva metade do dano.
+137|Envenenado, golpes físicos ficam 50% mais fortes.
+138|Queimado, golpes especiais ficam 50% mais fortes.
+141|A cada turno, um atributo sobe muito e outro cai.
+142|Imune a pó e ao dano da tempestade de areia.
+143|30% de chance de envenenar ao tocar.
+144|Recupera 1/3 dos PS ao ser trocado.
+145|O adversário não consegue baixar a Defesa dele.
+146|Dobra a Velocidade na tempestade de areia.
+147|Golpes de estado erram metade das vezes nele.
+148|Se agir por último, o golpe fica 30% mais forte.
+150|Vira uma cópia do adversário ao entrar.
+152|Quem o toca perde a habilidade e fica com Mummy.
+153|O Ataque sobe a cada nocaute.
+154|O Ataque sobe quando leva um golpe Sombrio.
+155|A Velocidade sobe ao levar golpe Inseto, Sombrio ou Fantasma, ou Intimidate.
+156|Devolve golpes de estado para quem usou.
+157|Golpes de Planta não dão dano e sobem o Ataque dele.
+158|Golpes de estado agem primeiro, menos em alvos Sombrios.
+159|Na tempestade de areia, golpes de Pedra, Terra e Aço ficam 30% mais fortes.
+160|Quem o toca perde 1/8 dos PS.
+161|Com metade dos PS ou menos, entra no Modo Zen.
+162|A precisão dos golpes sobe 10%.
+163|Os golpes ignoram a habilidade do alvo.
+164|Os golpes ignoram a habilidade do alvo.
+166|Se for do tipo Planta, não pega estados nem queda de atributos.
+168|Vira do tipo do primeiro golpe que usar.
+169|Leva metade do dano de golpes físicos.
+171|Imune a golpes de bola e bomba, como Shadow Ball.
+172|Quando o adversário baixa um atributo dele, o At. Esp. sobe muito.
+173|Golpes de mordida ficam 50% mais fortes.
+174|Golpes Normais viram Gelo e ficam 20% mais fortes.
+175|Nunca dorme.
+176|Vira lâmina ao atacar e escudo ao se proteger.
+177|Com os PS cheios, golpes Voadores agem primeiro.
+178|Golpes de aura e pulso ficam 50% mais fortes.
+179|No Campo Gramado, a Defesa sobe 50%.
+181|Golpes de contato ficam 30% mais fortes.
+182|Golpes Normais viram Fada e ficam 20% mais fortes.
+183|Quem o toca perde Velocidade.
+184|Golpes Normais viram Voador e ficam 20% mais fortes.
+185|Cada golpe dá 25% de dano a mais, como um segundo ataque do filhote.
+186|Golpes Sombrios dos dois lados ficam 33% mais fortes.
+187|Golpes de Fada dos dois lados ficam 33% mais fortes.
+188|Inverte as auras: golpes Sombrios e de Fada ficam mais fracos.
+189|Traz chuva por 5 turnos ao entrar.
+190|Traz sol forte por 5 turnos ao entrar.
+191|Traz por 5 turnos um vento que tira as fraquezas do tipo Voador.
+192|A Defesa sobe a cada golpe recebido.
+195|A Defesa sobe muito ao levar um golpe de Água.
+196|Sempre acerta golpe crítico em alvos envenenados.
+197|Com metade dos PS, o escudo quebra e ele fica mais rápido e forte.
+198|Dano em dobro em quem acabou de ser trocado.
+199|Golpes de Água dobram, Fogo dá metade do dano e ele nunca queima.
+200|Golpes de Aço ficam 50% mais fortes.
+201|Ao cair para metade dos PS, o At. Esp. sobe.
+202|Dobra a Velocidade na neve.
+203|Os golpes nunca contam como contato.
+204|Golpes de som viram do tipo Água.
+205|Golpes que curam agem primeiro.
+206|Golpes Normais viram Elétricos e ficam 20% mais fortes.
+207|Dobra a Velocidade no Campo Elétrico.
+208|Com mais de 1/4 dos PS, forma um cardume muito mais forte.
+209|O disfarce bloqueia o primeiro golpe recebido.
+210|Depois de um nocaute, Ataque, At. Esp. e Velocidade sobem.
+211|Com metade dos PS ou menos, muda para a Forma Completa.
+212|Consegue envenenar até tipos Aço e Veneno.
+213|Não pega nenhum estado negativo.
+214|O adversário não consegue usar golpes de prioridade nele.
+215|Se for nocauteado, devolve o dano do último golpe.
+218|Golpes de contato dão metade do dano, mas Fogo dá o dobro.
+219|O adversário não consegue usar golpes de prioridade nele.
+220|O At. Esp. sobe a cada nocaute.
+221|Quem o toca perde Velocidade.
+224|O melhor atributo sobe a cada nocaute.
+226|Cria o Campo Elétrico por 5 turnos ao entrar.
+227|Cria o Campo Psíquico por 5 turnos ao entrar.
+228|Cria o Campo de Névoa por 5 turnos ao entrar.
+229|Cria o Campo Gramado por 5 turnos ao entrar.
+230|O adversário não consegue baixar os atributos dele.
+231|Com os PS cheios, leva metade do dano.
+232|Golpes super efetivos dão 25% menos dano nele.
+233|Golpes super efetivos ficam 25% mais fortes.
+234|O Ataque sobe ao entrar.
+235|A Defesa sobe ao entrar.
+236|Vira do tipo do primeiro golpe que usar.
+238|Quem o acerta perde Velocidade.
+240|Devolve para o adversário a queda de atributos.
+243|Levar um golpe de Água ou Fogo põe a Velocidade no máximo.
+244|Golpes de som ficam 30% mais fortes, e ele leva metade do dano deles.
+245|Ao levar dano, começa uma tempestade de areia.
+246|Leva metade do dano de golpes especiais.
+248|A cabeça de gelo bloqueia o primeiro golpe físico.
+252|Golpes de Aço ficam 50% mais fortes.
+254|Troca de habilidade com quem o toca.
+255|Ataque 50% maior, mas só pode usar o primeiro golpe que escolher.
+256|Anula a habilidade do adversário enquanto ele está em campo.
+257|Nunca fica envenenado.
+259|30% de chance de atacar primeiro.
+260|Golpes de contato atravessam Proteger.
+262|Golpes Elétricos ficam 30% mais fortes.
+263|Golpes de Dragão ficam 50% mais fortes.
+264|O Ataque sobe a cada nocaute.
+265|O At. Esp. sobe a cada nocaute.
+266|O melhor ataque sobe a cada nocaute.
+267|O melhor ataque sobe a cada nocaute.
+268|Quem o toca perde a habilidade e fica com Lingering Aroma.
+269|Ao levar dano, cria o Campo Gramado.
+270|Golpes de Fogo sobem o Ataque dele, e ele nunca queima.
+271|Ao cair para metade dos PS, sobe Ataque, At. Esp. e Velocidade e baixa as defesas.
+272|Não pega estados negativos e leva metade do dano de Fantasma.
+273|Golpes de Fogo não dão dano e sobem muito a Defesa dele.
+274|Golpes de vento não dão dano e sobem o Ataque dele.
+275|Intimidate sobe o Ataque dele em vez de baixar.
+276|Golpes de Pedra ficam 50% mais fortes.
+277|Ao levar golpe de vento, o próximo golpe Elétrico dobra.
+278|Volta muito mais forte depois de ser trocado uma vez.
+280|Ao levar dano, o próximo golpe Elétrico dobra.
+281|No sol, o melhor atributo sobe.
+282|No Campo Elétrico, o melhor atributo sobe.
+283|Imune aos golpes de estado do adversário.
+284|Baixa o At. Esp. do adversário em 25%.
+285|Baixa a Defesa do adversário em 25%.
+286|Baixa o Ataque do adversário em 25%.
+287|Baixa a Def. Esp. do adversário em 25%.
+288|Traz o sol e aumenta o Ataque nele.
+289|Cria o Campo Elétrico e aumenta o At. Esp. nele.
+290|Quando o adversário sobe um atributo, ele sobe também.
+292|Golpes de corte ficam 50% mais fortes.
+293|Fica 10% mais forte para cada aliado que já desmaiou.
+296|O adversário não consegue usar golpes de prioridade nele.
+297|Golpes de Terra curam em vez de machucar.
+298|Golpes de estado agem por último.
+299|Golpes Normais e Lutadores acertam Fantasmas, e ele ignora a Evasão do alvo.
+300|Baixa a Evasão do adversário ao entrar.
+302|30% de chance de envenenar muito ao acertar.
+304|Muda para a Forma Terastal ao entrar.
+305|Com os PS cheios, todo golpe é pouco efetivo nele.
+307|Quem ele envenena também fica confuso.
+308|Golpes de contato atravessam Proteger com 1/4 do dano.
+309|Golpes Normais viram Dragão e ficam 20% mais fortes.
+310|Os golpes dele funcionam como se houvesse sol.
+311|Queima quem o acerta.
+312|Imune a golpes de Terra, e o melhor atributo sobe a cada nocaute.
+313|Golpes de Fogo ficam 50% mais fortes.
+314|Golpes de contato dão metade do dano nele.
