@@ -88,7 +88,7 @@ function route(){
   if (h === 'batalha') { Gym.mode = 'free'; setMode('battle'); return; }
   if (h === 'ginasios') { Gym.mode = 'gym'; setMode('battle'); return; }
   if (h === 'amigos') { Gym.mode = 'duel'; setMode('battle'); return; }
-  if (h === 'time') { setMode('team'); return; }
+  if (h === 'time' || h === 'defesa') { setMode('team'); return; }
   if (/^guia(-\w+)?$/.test(h)) { if ($('#gtview').hidden) setMode('guide'); else Guide.route(); return; }
   if (h === 'temporada') { setMode('season'); return; }
   if (h === 'copa') { setMode('cup'); return; }

@@ -33,7 +33,7 @@ const RaioX = (() => {
     const live = () => me === run && Pop.el && Pop.el.id === 'raiox';
     const fail = t => { if (live()) Pop.el.querySelector('.rwin').innerHTML = `<h2 class="rw-h">RAIO X DO DUELO</h2><p class="rw-sub">${t}</p>`; };
     try {
-      const [, a, b] = await Promise.all([Guide.load(), teamMoves(Rank.me.id), teamMoves(opp.id), Safari.loaded ? 0 : Safari.load(), Held.load()]);
+      const [, a, b] = await Promise.all([Guide.load(), teamMoves(Rank.me.id), teamMoves(opp.id, true), Safari.loaded ? 0 : Safari.load(), Held.load()]);
       if (!live()) return;
       const mine = a.map(build).filter(Boolean), foes = b.map(build).filter(Boolean);
       if (foes.length !== 5) return fail(`Não foi possível ver o time de ${esc(opp.nickname)} agora. Tente de novo.`);

@@ -114,12 +114,15 @@ function resetGimmicks(){
 }
 // golpes ensinados com MT/MO no time de um treinador (duelo e Torre). Sem a migração 0028, vem vazio.
 const TMV = new Map();
-async function teamMoves(pid){
+// v87: def = o time que defende (igual ao de ataque quando não há um separado, ou sem a migração 0060)
+async function teamMoves(pid, def){
   if (!pid || !Rank.online) return [];
-  if (TMV.has(pid) && Date.now() - TMV.get(pid).t < 30000) return TMV.get(pid).v;
+  const key = (def ? 'd:' : '') + pid;
+  if (TMV.has(key) && Date.now() - TMV.get(key).t < 30000) return TMV.get(key).v;
   let v = [];
-  try { const r = await Rank.rpc('pokehub_team_moves', { p_profile: pid }); v = Array.isArray(r) ? r : []; } catch (e) { v = []; }
-  TMV.set(pid, { t: Date.now(), v }); return v;
+  try { const r = await Rank.rpc(def ? 'pokehub_team_defense' : 'pokehub_team_moves', { p_profile: pid }); v = Array.isArray(r) ? r : []; }
+  catch (e) { v = def && /function|404|PGRST202/i.test(String(e && e.message)) ? await teamMoves(pid) : []; }
+  TMV.set(key, { t: Date.now(), v }); return v;
 }
 // a CPU usa o seu truque uma vez: Mega se o Pokémon tiver, senão Dynamax no último Pokémon
 async function cpuGimmick(){
@@ -350,7 +353,7 @@ async function newMatch(){
     const vt = Vil.team(), own = VL.story ? await Story.fighters() : null, yi = own ? [] : randomHand(5, new Set(vt.list));
     [you, cpu, back] = await Promise.all([own || Promise.all(yi.map(id => fighter(id))), Promise.all(vt.list.map(id => fighter(id, vt.lv, null, cpuIv()))), getBack()]);
   } else if (D) {
-    const [mm, tm] = await Promise.all([teamMoves(Rank.me && Rank.me.id), teamMoves(D.opp)]);
+    const [mm, tm] = await Promise.all([teamMoves(Rank.me && Rank.me.id), teamMoves(D.opp, true)]);
     const ov = (list, i, sp) => list[i] && list[i].species === sp ? list[i].moves : null, hd = (list, i, sp) => list[i] && list[i].species === sp ? list[i].held : '';
     // v75: IVs fixos do PC de cada dono (antes da v75: uma semente por jogador e espécie)
     const ivAt = (cs, i, key) => cs && cs[i] ? IV.ofCatch(cs[i]) : IV.ofKey(key);
@@ -368,12 +371,12 @@ async function newMatch(){
   if (stale()) return;
   B.you = you; B.cpu = cpu; B.back = back; Replay.rec.start();
   if (g) Gym.serverStart(B.gym); else if (L) League.stageStart(); else if (D) Duel.stageStart(); else if (TW) Tower.stageStart(); else if (!VL) Market.battleStart();
-  say(g ? `${foe()}: “${g.q}”` : L ? `${foe()} quer batalhar!` : D ? D.train ? `Treino contra o time de ${D.nickname}!` : D.cup ? `Copa dos Amigos: ${D.nickname} quer batalhar!` : `Duelo: ${D.nickname} quer batalhar!` : TW ? `Torre, andar ${TW.floor}: ${foe()} quer batalhar!` : VL ? (VL.story ? `Modo História: ${foe()} desafia você!` : `A ${foe()} quer batalhar! (round ${VL.round} de 3)`) : 'Uma batalha vai começar!');
+  say(g ? `${foe()}: “${g.q}”` : L ? `${foe()} quer batalhar!` : D ? D.train ? D.info.self ? 'Teste da sua defesa!' : `Treino contra o time de ${D.nickname}!` : D.cup ? `Copa dos Amigos: ${D.nickname} quer batalhar!` : `Duelo: ${D.nickname} quer batalhar!` : TW ? `Torre, andar ${TW.floor}: ${foe()} quer batalhar!` : VL ? (VL.story ? `Modo História: ${foe()} desafia você!` : `A ${foe()} quer batalhar! (round ${VL.round} de 3)`) : 'Uma batalha vai começar!');
   if (!reduced && !(VL && VL.vid)) await FX.intro({ cpu: foeImg('itr'), cpuName: g ? g.leader : L ? `${L.title} ${L.name}` : D ? D.nickname : TW || VL ? foe() : B.foeT.name, you: Rank.me ? avatarBody(Rank.me.avatar, 'itr') : '', youName: Rank.me ? Rank.me.nickname : 'Você' });
   if (stale()) return;
   B.ac = g ? Gym.next(B.cpu) : B.cpu[Math.floor(Math.random() * B.cpu.length)]; say(`${foe()} mandou ${B.ac.name}!`); await sendOut('cpu', B.ac);
   if (stale()) return;
-  log(`<strong>${g ? `Ginásio ${B.gym} · ${esc(g.city)}!` : L ? `Liga Pokémon · luta ${B.league.stage} de 5!` : D ? `${D.cup ? 'Copa dos Amigos' : D.train ? 'Treino' : 'Duelo'} contra o time de ${esc(D.nickname)}!${D.train ? ' Não vale pontos.' : ''}` : TW ? `Torre de Batalha · andar ${TW.floor}${Tower.boss(TW.floor) ? ' · CHEFE' : ''}!` : VL ? (VL.story ? `Modo História · parte ${VL.story}!` : `Equipe Eclipse · round ${VL.round} de 3!`) : 'Nova partida!'}</strong> ${esc(foe())} mandou ${esc(B.ac.name)} para o campo.`);
+  log(`<strong>${g ? `Ginásio ${B.gym} · ${esc(g.city)}!` : L ? `Liga Pokémon · luta ${B.league.stage} de 5!` : D ? `${D.cup ? 'Copa dos Amigos' : D.train ? 'Treino' : 'Duelo'} contra ${D.train && D.info.self ? 'a sua defesa' : `o time de ${esc(D.nickname)}`}!${D.train ? ' Não vale pontos.' : ''}` : TW ? `Torre de Batalha · andar ${TW.floor}${Tower.boss(TW.floor) ? ' · CHEFE' : ''}!` : VL ? (VL.story ? `Modo História · parte ${VL.story}!` : `Equipe Eclipse · round ${VL.round} de 3!`) : 'Nova partida!'}</strong> ${esc(foe())} mandou ${esc(B.ac.name)} para o campo.`);
   if (g) log(Gym.advLine());
   if (B.you.every(f => f.iv)) log(`IVs da sua mão: ${B.you.map(f => `${esc(f.name)} <span class="iv-t ${IV.grade(f.iv).c}">${IV.grade(f.iv).n}</span>`).join(' · ')}. Toque no <b>IV</b> do seu Pokémon para ver os detalhes.`);
   if (L && B.league.stage > 1) log(`Seus Pokémon continuam com a vida da luta anterior: ${B.you.map(f => `${esc(f.name)} ${Math.max(0, f.hp)}/${f.max}`).join(' · ')}.`);
