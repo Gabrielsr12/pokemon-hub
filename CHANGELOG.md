@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v79 · 2026-12-22 · Temporada do mês
+
+- **Temporada mensal das batalhas entre amigos** (`#temporada`, `js/temporada.js`, `css/temporada.css`, prefixo `sn-`). Um mês de Brasília = uma temporada. A primeira é dezembro de 2026 e já conta os duelos desde o dia 1.
+- **Pontos** só dos duelos que valem para o ranking (o 1º do dia contra cada adversário): vencer 10, vencer alguém com mais pontos de batalha 15, defender 5, perder atacando 3, desistir 0. Nunca diminuem. Os pontos de batalha (carreira) continuam iguais e não zeram.
+- **5 faixas** com prêmio na hora: Bronze (20), Prata (60), Ouro (120), Platina (200) e Mestre (300). No total, 2.300 PokéMoedas, 6 Diamantes, 3 Great e 3 Ultra Balls. **Pódio** quando o mês vira: 1.500 PokéMoedas + 5 Diamantes, 900 + 3 e 500 + 1. Prêmio não resgatado fica guardado.
+- A tela mostra os adversários que ainda valem pontos hoje, com o botão Desafiar, a classificação e os campeões dos meses anteriores. Uma faixa resume a temporada em Meu Time, Batalha contra amigos e Ranking; o fim do duelo diz quantos pontos entraram; os avisos lembram dos prêmios e dos últimos 5 dias.
+- Migração **0055** (`pokehub_season_state`, `pokehub_season_claim`, tabelas `pokehub_season_final` e `pokehub_season_claims`). Para desfazer: `supabase/desfazer/0055_temporada_desfazer.sql` e voltar o merge.
+
 ## v78 · 2026-12-21 · História: capítulo 3
 
 - **Modo História, capítulo 3 "A Imperatriz do Eclipse"**, liberado ao terminar o capítulo 2. Fecha a saga da Equipe Eclipse: um eclipse cobre a Vila Aurora, Ravi cai no controle da Imperatriz e a Professora Celeste revela quem ela é.

@@ -89,6 +89,7 @@ function route(){
   if (h === 'ginasios') { Gym.mode = 'gym'; setMode('battle'); return; }
   if (h === 'amigos') { Gym.mode = 'duel'; setMode('battle'); return; }
   if (h === 'time') { setMode('team'); return; }
+  if (h === 'temporada') { setMode('season'); return; }
   if (h === 'torre') { Gym.mode = 'tower'; setMode('battle'); return; }
   if (h === 'viloes') { Gym.mode = 'villain'; setMode('battle'); return; }
   if (/^(missoes|metas|pedidos|medalhas)$/.test(h)) {

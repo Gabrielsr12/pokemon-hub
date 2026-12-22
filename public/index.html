@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="css/golpes.css">
 <link rel="stylesheet" href="css/pcfiltros.css">
 <link rel="stylesheet" href="css/meutime.css">
+<link rel="stylesheet" href="css/temporada.css">
 <link rel="stylesheet" href="css/abertura.css">
 <link rel="stylesheet" href="css/luxo.css">
 <link rel="stylesheet" href="css/bolsa.css">
@@ -406,6 +407,11 @@
         <rect x="13" y="24" width="15" height="1" fill="#d6312b"/>
         <rect x="11" y="12" width="10" height="8" fill="#1a1a1a"/><rect x="12" y="13" width="8" height="3" fill="#ef4a3f"/><rect x="12" y="16" width="8" height="3" fill="#f3f3f3"/><rect x="15" y="15" width="2" height="2" fill="#1a1a1a"/>
       </svg></span><span class="hb-it-tx"><b>Trocas</b><small>Com outros treinadores</small></span><b class="trtag" hidden></b></button>
+    <button class="mitem hb-it" data-go="temporada" type="button" aria-label="Temporada do mês"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="8" y="2" width="6" height="12" fill="#1a1a1a"/><rect x="18" y="2" width="6" height="12" fill="#1a1a1a"/><rect x="9" y="2" width="4" height="11" fill="#2a74c8"/><rect x="19" y="2" width="4" height="11" fill="#d6312b"/>
+        <rect x="9" y="12" width="14" height="18" fill="#1a1a1a"/><rect x="7" y="14" width="18" height="14" fill="#1a1a1a"/><rect x="10" y="13" width="12" height="16" fill="#ffd34d"/><rect x="8" y="15" width="16" height="12" fill="#ffd34d"/>
+        <rect x="10" y="15" width="3" height="4" fill="#fff3b0"/><rect x="15" y="16" width="3" height="10" fill="#8a5a00"/><rect x="13" y="18" width="2" height="2" fill="#8a5a00"/><rect x="13" y="25" width="7" height="2" fill="#8a5a00"/>
+      </svg></span><span class="hb-it-tx"><b>Temporada</b><small>Prêmios do mês</small></span><b class="hb-tag sntag" hidden>0</b></button>
     <button class="mitem hb-it" data-go="ranking" type="button" aria-label="Ranking"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="8" y="4" width="16" height="2" fill="#1a1a1a"/><rect x="7" y="6" width="18" height="10" fill="#1a1a1a"/><rect x="8" y="6" width="16" height="9" fill="#ffd34d"/><rect x="10" y="7" width="3" height="6" fill="#fff3b0"/>
         <rect x="3" y="7" width="5" height="2" fill="#1a1a1a"/><rect x="3" y="9" width="2" height="4" fill="#1a1a1a"/><rect x="4" y="12" width="4" height="2" fill="#1a1a1a"/>
@@ -503,6 +509,7 @@
   </section>
   <section class="duel" id="duelview" hidden aria-label="Batalha contra amigos">
     <div class="gym-head"><h2>BATALHA CONTRA AMIGOS</h2><p>Registre um time com 5 Pokémon do seu PC. Outros treinadores lutam contra ele, e você luta contra o time deles, controlado pela CPU. Todos no nível 50.</p></div>
+    <div id="dusn"></div>
     <div class="du-my" id="dumy"></div>
     <div class="du-build" id="dubuild" hidden></div>
     <div class="du-sec"><h3>DESAFIAR UM TREINADOR</h3>
@@ -566,6 +573,7 @@
 <main class="wrap" id="rankview" hidden>
   <div class="rank">
     <div class="rk-head"><h2>RANKING DE BATALHA</h2><p class="note">Só a Batalha de cartas contra outros treinadores conta. Todo treinador com time começa com 1.000 pontos de batalha. Vencer quem tem mais pontos rende mais, perder para quem tem menos custa mais, e quem defende ganha ou perde os mesmos pontos. Desistir conta como derrota. Só o primeiro duelo do dia contra o mesmo adversário mexe nos pontos.</p></div>
+    <div id="rksn"></div>
     <div id="rankbody"></div>
   </div>
 </main>
@@ -992,6 +1000,10 @@
   <div class="mt" id="mtbody"></div>
 </main>
 
+<main class="wrap" id="snview" hidden>
+  <div class="sn" id="snbody"></div>
+</main>
+
 <main class="wrap" id="pcview" hidden>
   <div class="pc">
     <div class="pc-main">
@@ -1050,6 +1062,7 @@
 <script src="js/liga.js"></script>
 <script src="js/amigos.js"></script>
 <script src="js/meutime.js"></script>
+<script src="js/temporada.js"></script>
 <script src="js/abertura.js"></script>
 <script src="js/torre.js"></script>
 <script src="js/ovo.js"></script>
