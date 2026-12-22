@@ -1,8 +1,8 @@
 // ---------- game
 const G = { score:0, streak:0, answer:null, done:false };
-const VIEWS = { town:'#townview', dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview', egg:'#eggview', fuga:'#fugaview', luxo:'#luxoview', missions:'#missionview', trade:'#tradeview', pass:'#passview', fish:'#fishview', photo:'#fotoview', contest:'#contestview', raid:'#raidview', dig:'#digview', lasso:'#lcview', dungeon:'#mzview', orchard:'#pmview', bugs:'#isview', pinball:'#pbview', cafe:'#kfview', amie:'#kiview', daycare:'#dcview', event:'#evview', team:'#mtview', season:'#snview', cup:'#cpview', guide:'#gtview' };
-const TITLES = { town:'MAPA DA CIDADE', dex:'POKÉDEX', game:'QUEM É ESSE POKÉMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKÉ MARKET', bag:'BAG', egg:'OVO DIÁRIO', fuga:'SAFARI FUJÃO', luxo:'LOJA DE LUXO', missions:'MISSÕES E CONQUISTAS', trade:'TROCAS', pass:'PASSE DE BATALHA', fish:'PESCA NO LAGO', photo:'FOTÓGRAFO DO BOSQUE', contest:'CONCURSO POKÉMON', raid:'REIDE DA SEMANA', dig:'ESCAVAÇÃO', lasso:'LAÇO AMIGO', dungeon:'MASMORRA', orchard:'POMAR', bugs:'CONCURSO DE INSETOS', pinball:'PINBALL DA VILA', cafe:'CAFÉ DA VILA', amie:'CARINHO', daycare:'CRECHE POKÉMON', event:'EVENTO DO MÊS', team:'MEU TIME', season:'TEMPORADA DO MÊS', cup:'COPA DOS AMIGOS', guide:'GUIA DO TIME' };
-const TRACK = { town:'town', hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc', egg:'pc', fuga:'fuga', luxo:'pc', missions:'pc', trade:'pc', pass:'pc', fish:'town', photo:'town', contest:'town', raid:'battle', dig:'town', lasso:'town', dungeon:'battle', orchard:'town', bugs:'town', pinball:'town', cafe:'town', amie:'town', team:'battle', season:'battle', cup:'battle', guide:'pc' };
+const VIEWS = { town:'#townview', dex:'#dexview', game:'#gameview', battle:'#battleview', ranking:'#rankview', safari:'#safariview', pc:'#pcview', market:'#marketview', bag:'#bagview', egg:'#eggview', fuga:'#fugaview', luxo:'#luxoview', missions:'#missionview', trade:'#tradeview', pass:'#passview', fish:'#fishview', photo:'#fotoview', contest:'#contestview', raid:'#raidview', dig:'#digview', lasso:'#lcview', dungeon:'#mzview', orchard:'#pmview', bugs:'#isview', pinball:'#pbview', cafe:'#kfview', amie:'#kiview', daycare:'#dcview', event:'#evview', team:'#mtview', season:'#snview', cup:'#cpview', duels:'#hdview', guide:'#gtview' };
+const TITLES = { town:'MAPA DA CIDADE', dex:'POKÉDEX', game:'QUEM É ESSE POKÉMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKÉ MARKET', bag:'BAG', egg:'OVO DIÁRIO', fuga:'SAFARI FUJÃO', luxo:'LOJA DE LUXO', missions:'MISSÕES E CONQUISTAS', trade:'TROCAS', pass:'PASSE DE BATALHA', fish:'PESCA NO LAGO', photo:'FOTÓGRAFO DO BOSQUE', contest:'CONCURSO POKÉMON', raid:'REIDE DA SEMANA', dig:'ESCAVAÇÃO', lasso:'LAÇO AMIGO', dungeon:'MASMORRA', orchard:'POMAR', bugs:'CONCURSO DE INSETOS', pinball:'PINBALL DA VILA', cafe:'CAFÉ DA VILA', amie:'CARINHO', daycare:'CRECHE POKÉMON', event:'EVENTO DO MÊS', team:'MEU TIME', season:'TEMPORADA DO MÊS', cup:'COPA DOS AMIGOS', duels:'DUELOS', guide:'GUIA DO TIME' };
+const TRACK = { town:'town', hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc', egg:'pc', fuga:'fuga', luxo:'pc', missions:'pc', trade:'pc', pass:'pc', fish:'town', photo:'town', contest:'town', raid:'battle', dig:'town', lasso:'town', dungeon:'battle', orchard:'town', bugs:'town', pinball:'town', cafe:'town', amie:'town', team:'battle', season:'battle', cup:'battle', duels:'battle', guide:'pc' };
 function setMode(m){
   if (m !== 'hub' && m !== 'ranking' && !Rank.me) { setMode('hub'); Rank.ask(() => setMode(m)); return; }
   const hub = m === 'hub';
@@ -14,7 +14,7 @@ function setMode(m){
   if (m !== 'town') Town.leave();
   if (m === 'hub') Town.from = false;
   $('#m-back').hidden = !(Town.from && m !== 'town' && m !== 'hub');
-  if (hub) { Market.leave(); Luxo.leave(); Bag.leave(); Egg.leave(); Fuga.leave(); Missions.leave(); Trade.leave(); Pass.leave(); Fish.leave(); Photo.leave(); Contest.leave(); Raid.leave(); Dig.leave(); Lasso.leave(); Dungeon.leave(); Orchard.leave(); Bugs.leave(); Pinball.leave(); Cafe.leave(); Amie.leave(); Daycare.leave(); MonthEvent.leave(); Season.leave(); Cup.leave(); closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
+  if (hub) { Market.leave(); Luxo.leave(); Bag.leave(); Egg.leave(); Fuga.leave(); Missions.leave(); Trade.leave(); Pass.leave(); Fish.leave(); Photo.leave(); Contest.leave(); Raid.leave(); Dig.leave(); Lasso.leave(); Dungeon.leave(); Orchard.leave(); Bugs.leave(); Pinball.leave(); Cafe.leave(); Amie.leave(); Daycare.leave(); MonthEvent.leave(); Season.leave(); Cup.leave(); Duels.leave(); closeDetail(true); hubEnter(); window.scrollTo(0, 0); return; }
   $('#modeTitle').textContent = TITLES[m];
   $('#ctl').hidden = $('#typechips').hidden = m !== 'dex';
   if (m !== 'dex') closeDetail(true);
@@ -50,6 +50,7 @@ function setMode(m){
   if (m === 'guide') Guide.enter(); else Guide.leave();
   if (m === 'season') Season.enter(); else Season.leave();
   if (m === 'cup') Cup.enter(); else Cup.leave();
+  if (m === 'duels') Duels.enter(); else Duels.leave();
   if (m === 'ranking') Season.strip('#rksn');
   if (typeof Pop !== 'undefined') Pop.close(true);
 }

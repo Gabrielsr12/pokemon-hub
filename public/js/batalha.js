@@ -72,6 +72,7 @@ const megaLabel = r => /-primal$/.test(r[7]) ? 'REVERSÃO PRIMITIVA' : `MEGA EVO
 const megaName = (f, r) => /-primal$/.test(r[7]) ? `${f.name} Primitivo` : `Mega ${f.name}${/-mega-([xyz])$/.test(r[7]) ? ' ' + r[7].slice(-1).toUpperCase() : ''}`;
 const sideEl = side => side === 'you' ? $('#bmy') : $('#bmc');
 async function gimmickFx(side, col){
+  Replay.rec.add('g', side, col);
   const img = sideEl(side);
   Music.fx('shiny'); FX.flash(col, .7);
   if (!reduced) await img.animate([{ filter: 'brightness(1)' }, { filter: `brightness(0) invert(1) drop-shadow(0 0 18px ${col})`, offset: .4 }, { filter: `brightness(0) invert(1) drop-shadow(0 0 26px ${col})`, offset: .7 }, { filter: 'brightness(1)' }], { duration: 1100 }).finished.catch(() => {});
@@ -92,14 +93,14 @@ async function doDmax(side, f){
   say(`${side === 'cpu' ? `${foe()}: ` : ''}${f.name} vai ${g ? 'Gigantamax' : 'Dynamax'}izar!`); log(`<strong>${esc(f.name)} ${g ? 'Gigantamaxizou' : 'Dynamaxizou'}!</strong> PS em dobro e Golpes Max por 3 turnos.`);
   await gimmickFx(side, '#ff3d6a');
   if (g) { f.id = g[0]; showMon(side, f); }
-  sideEl(side).classList.add('dmax'); setHP(side, f); if (side === 'you') drawHand();
+  sideEl(side).classList.add('dmax'); Replay.rec.add('d', side, 1); setHP(side, f); if (side === 'you') drawHand();
   drawAll(); await sleep(700);
 }
 function endDmax(side, f, quiet){
   if (!f || !f.dmax) return;
   f.dmax = 0; f.max = Math.round(f.max / 2); f.hp = Math.min(f.max, Math.ceil(f.hp / 2));
   if (f.gmax) { f.id = f.mega || f.base; f.gmax = 0; }
-  const img = sideEl(side); img.classList.remove('dmax');
+  const img = sideEl(side); img.classList.remove('dmax'); Replay.rec.add('d', side, 0);
   if (!quiet) { if ((side === 'you' ? B.ay : B.ac) === f) { showMon(side, f); } log(`${esc(f.name)} voltou ao tamanho normal.`); }
 }
 // fim da partida: tudo volta ao normal (a Liga usa as mesmas cartas na luta seguinte)
@@ -190,7 +191,7 @@ function pickMove(a, d){
   return Math.random() < 0.8 ? scored[0].m : scored[Math.floor(Math.random() * scored.length)].m;
 }
 function log(html){ const l = $('#blog'); l.insertAdjacentHTML('beforeend', `<div>${html}</div>`); l.scrollTop = l.scrollHeight; }
-function say(t){ $('#bmsg').textContent = t; }
+function say(t){ $('#bmsg').textContent = t; Replay.rec.say(t); }
 const hpCol = p => p > 50 ? 'var(--good)' : p > 20 ? 'var(--warn)' : 'var(--bad)';
 function setHP(side, f){
   const pct = Math.max(0, f.hp / f.max * 100); const bar = $(side === 'you' ? '#bhpy' : '#bhpc');
@@ -200,6 +201,7 @@ function setHP(side, f){
 }
 // v74: estado (PAR, SONO...), confusão, golpe carregando e atributos alterados no HUD
 function hudFx(side, f){
+  if (f) Replay.rec.hp(side, f);
   const el = $(side === 'you' ? '#bfxy' : '#bfxc'); if (!el || !f) return;
   const S2 = typeof Golpe !== 'undefined' ? Golpe : null; if (!S2) return;
   const st = f.status && S2.ST[f.status], g = f.stg || {}, bits = [];
@@ -285,11 +287,11 @@ $('#bitems').addEventListener('click', e => {
 async function useItem(f){
   const k = B.item, it = ITEMS[k]; if (!it || !canUse(k, f)) return;
   B.busy = true; B.item = null; B.bagOpen = false; drawAll();
-  try { await Bag.use(k); }
+  try { await Bag.use(k); Replay.rec.turn(); }
   catch (e) { Music.fx('nope'); say(/sem item/.test(e.message || '') ? `Você não tem mais ${it.name}.` : 'Sem conexão com o servidor. O item não foi gasto.'); B.busy = false; drawAll(); return; }
   const before = Math.max(0, f.hp);
   f.hp = it.revive ? Math.max(1, Math.floor(f.max * it.revive)) : Math.min(f.max, f.hp + (it.heal || Math.max(1, Math.floor(f.max * it.pct))));
-  if (it.revive) { f.fainted = false; f.status = null; }
+  if (it.revive) { f.fainted = false; f.status = null; Replay.rec.add('u', 'you', B.you.indexOf(f)); }
   Music.fx('item');
   if (f === B.ay) { setHP('you', f); if (!reduced) $('#bmy').animate([{ filter: 'brightness(1)' }, { filter: 'brightness(2.2) drop-shadow(0 0 8px #9ff0cc)' }, { filter: 'brightness(1)' }], { duration: 800 }); }
   say(it.revive ? `${f.name} voltou para a luta com ${f.hp} PS!` : `${f.name} recuperou ${f.hp - before} PS!`);
@@ -311,13 +313,14 @@ function showMon(side, f){
   const img = side === 'you' ? $('#bmy') : $('#bmc');
   img.getAnimations().forEach(a => a.cancel()); img.style.opacity = '';
   if (f.hp > 0) f.fainted = false;
+  Replay.rec.mon(side, f);
   img.classList.remove('faint', 'hit');
   if (side === 'you') { const bk = B.back[f.id]; img.src = bk || S.front[f.id]; img.dataset.flip = bk ? '' : '1'; img.style.transform = bk ? '' : 'scaleX(-1)'; $('#bny').textContent = f.name; $('#blvy').innerHTML = `${f.iv ? IV.badge(f.iv, 'role="button" tabindex="0" data-ivs') : ''}Nv. ${f.lv || 50}`; }
   else { img.src = S.front[f.id]; img.dataset.flip = ''; img.style.transform = ''; $('#bnc').textContent = f.name; $('#blvc').innerHTML = `${f.iv ? IV.badge(f.iv) : ''}Nv. ${f.lv || 50}`; }
   img.hidden = false; $(side === 'you' ? '#bhy' : '#bhc').hidden = false; setHP(side, f);
   PokeAnim.attach(img, f.id, { back: side === 'you' && !!B.back[f.id], dir: side === 'you' ? -1 : 1 });
 }
-async function sendOut(side, f){ Golpe.clearVolatile(f); Hab.leave(f); f.pend = true; showMon(side, f); if (!reduced) await FX.throwBall(side, side === 'you' ? $('#bmy') : $('#bmc')); }
+async function sendOut(side, f){ Golpe.clearVolatile(f); Hab.leave(f); f.pend = true; Replay.rec.ball = true; showMon(side, f); if (!reduced) await FX.throwBall(side, side === 'you' ? $('#bmy') : $('#bmc')); }
 async function newMatch(){
   if (!S.dict) return;
   // v12: cada partida tem um número; se outra começar no meio (duas entradas seguidas), esta para e não entra duas vezes
@@ -363,7 +366,7 @@ async function newMatch(){
     }
   }
   if (stale()) return;
-  B.you = you; B.cpu = cpu; B.back = back;
+  B.you = you; B.cpu = cpu; B.back = back; Replay.rec.start();
   if (g) Gym.serverStart(B.gym); else if (L) League.stageStart(); else if (D) Duel.stageStart(); else if (TW) Tower.stageStart(); else if (!VL) Market.battleStart();
   say(g ? `${foe()}: “${g.q}”` : L ? `${foe()} quer batalhar!` : D ? D.train ? `Treino contra o time de ${D.nickname}!` : D.cup ? `Copa dos Amigos: ${D.nickname} quer batalhar!` : `Duelo: ${D.nickname} quer batalhar!` : TW ? `Torre, andar ${TW.floor}: ${foe()} quer batalhar!` : VL ? (VL.story ? `Modo História: ${foe()} desafia você!` : `A ${foe()} quer batalhar! (round ${VL.round} de 3)`) : 'Uma batalha vai começar!');
   if (!reduced && !(VL && VL.vid)) await FX.intro({ cpu: foeImg('itr'), cpuName: g ? g.leader : L ? `${L.title} ${L.name}` : D ? D.nickname : TW || VL ? foe() : B.foeT.name, you: Rank.me ? avatarBody(Rank.me.avatar, 'itr') : '', youName: Rank.me ? Rank.me.nickname : 'Você' });
@@ -419,19 +422,19 @@ async function chooseCard(f){
     say(`Vai, ${f.name}!`); log(`Você mandou ${esc(f.name)} para o campo.`); await sendOut('you', f);
     await sleep(300); await Hab.enter(); if (B.ay.hp <= 0 || B.ac.hp <= 0) return afterTurn(); B.busy = false; B.phase = 'move'; drawAll();
   } else if (B.phase === 'move') {
-    B.busy = true; const old = B.ay;
+    B.busy = true; const old = B.ay; Replay.rec.turn();
     say(`Volte, ${old.name}! Vai, ${f.name}!`); log(`Você recolheu ${esc(old.name)} e mandou ${esc(f.name)}.`);
     await Hab.out(old);
     if (old.dmax) endDmax('you', old, true);
     Golpe.clearVolatile(old); Hab.leave(old);
-    if (!reduced) await FX.recall($('#bmy'));
+    Replay.rec.add('r', 'you'); if (!reduced) await FX.recall($('#bmy'));
     B.ay = f; drawAll(); await sendOut('you', f); await sleep(300); await Hab.enter(); f.fresh = true;
     await attack(B.ac, B.ay, pickMove(B.ac, B.ay), 'cpu');
     await afterTurn();
   }
 }
 async function playTurn(myMove){
-  B.busy = true; drawAll();
+  B.busy = true; Replay.rec.turn(); drawAll();
   await cpuGimmick();
   const Y = B.ay, C = B.ac, cm = pickMove(C, Y);
   if (Y.charging) myMove = Y.charging;
@@ -486,12 +489,13 @@ async function note(text, html, ms = 900){ say(text); if (html !== false) log(ht
 function bump(f, col){ if (reduced) return; const el = elOf(f); el.animate([{ filter: 'brightness(1)' }, { filter: `brightness(1.6) drop-shadow(0 0 10px ${col})` }, { filter: 'brightness(1)' }], { duration: 600 }); }
 // some do campo (Cavar, Voar...) e volta
 function hide(f, kind){
+  Replay.rec.add('x', sideOf(f), kind);
   const el = elOf(f), flip = el.dataset.flip ? ' scaleX(-1)' : '';
   const to = kind === 'dig' || kind === 'dive' ? 'translateY(60%)' : kind === 'fly' ? 'translateY(-160%)' : 'scale(.2)';
   if (!reduced) el.animate([{ transform: flip.trim() || 'none', opacity: 1 }, { transform: to + flip, opacity: 0 }], { duration: 450, easing: 'ease-in' });
   setTimeout(() => { el.style.opacity = '0'; }, reduced ? 0 : 440);
 }
-function unhide(f){ const el = elOf(f); el.style.opacity = ''; }
+function unhide(f){ Replay.rec.add('v', sideOf(f)); const el = elOf(f); el.style.opacity = ''; }
 // estado principal (paralisia, sono...) no alvo; volta true se pegou
 async function inflict(d, st, m, quiet, by){
   if (d.hp <= 0) return false;
@@ -541,7 +545,7 @@ async function hurt(f, amt, why){
 }
 async function faintCheck(f){
   if (f.hp > 0 || f.fainted) return;
-  f.fainted = true; f.charging = null; f.semi = null;
+  f.fainted = true; f.charging = null; f.semi = null; Replay.rec.add('f', sideOf(f));
   const el = elOf(f); el.style.opacity = ''; el.style.transform = ''; el.classList.add('faint');
   log(`<span class="ko">${esc(f.name)} desmaiou!</span>`); say(`${f.name} desmaiou!`); drawTeams(); await sleep(1100);
 }
@@ -611,7 +615,7 @@ async function attack(a, d, m, side, first = true){
   const pierce = d.protect && Hab.has('c', m) && (Hab.is(a, 'unseenfist') ? 1 : Hab.is(a, 'piercingdrill') ? .25 : 0);
   if (!selfMove && d.protect && !pierce) { await note(`${d.name} se protegeu!`, `${esc(a.name)} usou ${esc(m.n)}, mas ${esc(d.name)} se protegeu!`); return; }
   if (!selfMove && d.semi && !Hab.is(a, 'noguard') && !Hab.is(d, 'noguard') && !(Golpe.REACH[d.semi] || []).includes(m.id)) {
-    if (!reduced) await FX.move(m, me, them).catch(() => {});
+    Replay.rec.move(side, m); if (!reduced) await FX.move(m, me, them).catch(() => {});
     await note(`${a.name} errou! ${d.name} ${Golpe.SEMI_WHERE[d.semi]}.`, `${esc(a.name)} usou ${esc(m.n)}, mas errou: ${esc(d.name)} ${Golpe.SEMI_WHERE[d.semi]}.`); return;
   }
   // precisão com Precisão e Evasão
@@ -619,7 +623,7 @@ async function attack(a, d, m, side, first = true){
   const ohko = info && info.cat === 9;
   const accN = selfMove || m.a == null ? 101 : ohko ? (a.lv >= d.lv ? 30 + (a.lv - d.lv) : 0) : m.a * Hab.acc(a, d, m) * Golpe.multAcc(Math.max(-6, Math.min(6, (Hab.is(d, 'unaware') ? 0 : sa.acc) - (Hab.seesAll(Hab.on(a)) ? 0 : sd.eva))));
   const missed = Math.random() * 100 >= accN;
-  if (!reduced) await FX.move(m, me, them).catch(() => {}); else await sleep(250);
+  Replay.rec.move(side, m); if (!reduced) await FX.move(m, me, them).catch(() => {}); else await sleep(250);
   if (missed) {
     log(`${esc(a.name)} usou ${esc(m.n)}, mas errou!`); say(`${a.name} errou o ataque!`); await sleep(900);
     return;
@@ -739,6 +743,7 @@ async function endOfTurn(){
   }
 }
 function endMatch(won){
+  Replay.rec.stop(won);
   resetGimmicks();
   if (won && !reduced) PokeAnim.act($('#bmy'), 'win');
   B.phase = 'over'; B.busy = false; drawAll();

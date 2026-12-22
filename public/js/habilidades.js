@@ -165,14 +165,14 @@ const Hab = (() => {
   const safe = f => is(f, 'magicguard');
   // faixa com o nome da habilidade, do lado de quem usou
   function pop(f, k = f.ab, label = ''){
-    const el = $('#hapop'); if (!el || !k) return;
+    const el = $('#hapop'); if (!el || !k) return; Replay.rec.add('p', sideOf(f), f.name, label || name(k));
     el.className = 'ha-pop ' + sideOf(f); el.innerHTML = `<small>${esc(f.name)}</small><b>${esc(label || name(k))}</b>`; el.hidden = false;
     el.getAnimations().forEach(x => x.cancel());
     el.animate([{ opacity: 0, transform: reduced ? 'none' : `translateX(${sideOf(f) === 'you' ? -40 : 40}px)` }, { opacity: 1, transform: 'none', offset: .12 }, { opacity: 1, transform: 'none', offset: .85 }, { opacity: 0, transform: 'none' }], { duration: 1700 }).finished.then(() => { el.hidden = true; }).catch(() => {});
   }
   const tell = (f, t, k = f.ab, ms = 900) => { pop(f, k); return note(t, `<span class="ha-l">${esc(name(k))}</span> ${esc(t)}`, ms); };
   function drawField(){
-    const el = $('#hafield'); if (!el) return; const o = [];
+    const el = $('#hafield'); if (!el) return; Replay.rec.sky(F); const o = [];
     if (F.w) o.push(`<span style="--c:${WX[F.w][1]}">${WX[F.w][0]} <b>${F.wn}</b></span>`); if (F.t) o.push(`<span style="--c:${TX[F.t][1]}">${TX[F.t][0]} <b>${F.tn}</b></span>`);
     el.innerHTML = o.join(''); el.hidden = !o.length; $('#bfield').dataset.w = F.w || ''; $('#bfield').dataset.t = F.t || '';
   }
@@ -365,6 +365,6 @@ const Hab = (() => {
   const shut = (f, m) => !!(f.lock && m.id !== f.lock || f.dis && m.id === f.dis.id || f.it === 'assault-vest' && m.c === 'status');
   const can = (f, m) => !m || f.dmax || !shut(f, m) || !f.moves.some(x => !shut(f, x));
 
-  return { load, info, of, key, name, text, has, calc, acc, speed, prio, act, second, noStatus, corrodes, prankBlock, seesAll, duelField, duelAtk, F, SETW, SETT,
+  return { load, info, of, key, name, text, has, calc, acc, speed, prio, act, second, noStatus, corrodes, prankBlock, seesAll, duelField, duelAtk, F, SETW, SETT, WX, TX,
     on, is, safe, pop, tell, reset, leave, clear, out, enter, arrive, stages, afterStages, blocked, guard, guarded, before, after, ko, turnEnd, can, drawField, get data(){ return D; } };
 })();

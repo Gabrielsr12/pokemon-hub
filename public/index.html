@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="css/meutime.css">
 <link rel="stylesheet" href="css/temporada.css">
 <link rel="stylesheet" href="css/copa.css">
+<link rel="stylesheet" href="css/duelos.css">
 <link rel="stylesheet" href="css/ginasios-novo.css">
 <link rel="stylesheet" href="css/guia.css">
 <link rel="stylesheet" href="css/abertura.css">
@@ -418,6 +419,10 @@
         <rect x="13" y="24" width="15" height="1" fill="#d6312b"/>
         <rect x="11" y="12" width="10" height="8" fill="#1a1a1a"/><rect x="12" y="13" width="8" height="3" fill="#ef4a3f"/><rect x="12" y="16" width="8" height="3" fill="#f3f3f3"/><rect x="15" y="15" width="2" height="2" fill="#1a1a1a"/>
       </svg></span><span class="hb-it-tx"><b>Trocas</b><small>Com outros treinadores</small></span><b class="trtag" hidden></b></button>
+    <button class="mitem hb-it" data-go="duelos" type="button" aria-label="Histórico de duelos e replays"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="3" y="5" width="26" height="22" fill="#1a1a1a"/><rect x="4" y="6" width="24" height="20" fill="#24418f"/><rect x="6" y="8" width="20" height="12" fill="#8fd0f5"/><rect x="6" y="16" width="20" height="4" fill="#6aab4f"/><rect x="8" y="12" width="5" height="6" fill="#ef6a2a"/><rect x="9" y="10" width="3" height="2" fill="#ef6a2a"/><rect x="19" y="9" width="5" height="5" fill="#8a5cff"/><rect x="20" y="14" width="3" height="2" fill="#8a5cff"/>
+        <rect x="6" y="22" width="20" height="2" fill="#0b1a46"/><rect x="6" y="22" width="12" height="2" fill="#ffd34d"/><rect x="17" y="21" width="3" height="4" fill="#ffffff"/>
+      </svg></span><span class="hb-it-tx"><b>Duelos</b><small>Placar e replays</small></span></button>
     <button class="mitem hb-it" data-go="copa" type="button" aria-label="Copa dos Amigos, o torneio da semana"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="4" y="3" width="24" height="24" fill="#1a1a1a"/><rect x="5" y="4" width="22" height="22" fill="#24418f"/><rect x="7" y="7" width="6" height="2" fill="#fff"/><rect x="7" y="13" width="6" height="2" fill="#fff"/><rect x="13" y="7" width="2" height="8" fill="#fff"/><rect x="15" y="10" width="3" height="2" fill="#ffd34d"/>
         <rect x="7" y="17" width="6" height="2" fill="#fff"/><rect x="7" y="23" width="6" height="2" fill="#fff"/><rect x="13" y="17" width="2" height="8" fill="#fff"/><rect x="15" y="20" width="3" height="2" fill="#ffd34d"/>
@@ -533,7 +538,7 @@
     <div class="du-sec"><h3>DESAFIAR UM TREINADOR</h3>
       <input class="du-search" id="dusearch" type="search" placeholder="Buscar pelo apelido" maxlength="16" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Buscar treinador pelo apelido">
       <div class="du-list" id="dulist" aria-live="polite"></div></div>
-    <div class="du-sec"><h3>ÚLTIMOS DUELOS</h3><div class="du-log" id="dulog"></div></div>
+    <div class="du-sec"><h3>ÚLTIMOS DUELOS</h3><div class="du-log" id="dulog"></div><button type="button" class="btn hd-all" data-hd="open">Histórico completo e replays</button></div>
     <p class="note">O duelo é aberto no servidor, que entrega os dois times: o seu e o do adversário, exatamente como foram registrados. Vencer dá 50 PokéMoedas (até 5 vitórias pagas por dia, 1 por adversário por dia). Uma vitória em menos de 20 s não vale, e sair no meio de um duelo conta como derrota. O seu time ganha pontos de defesa quando alguém perde para ele. Soltar um Pokémon do time no PC deixa o time incompleto até você montar de novo.</p>
   </section>
   <section class="duel tower" id="towerview" hidden aria-label="Torre de Batalha">
@@ -1028,6 +1033,10 @@
   <div class="cp" id="cpbody"></div>
 </main>
 
+<main class="wrap" id="hdview" hidden>
+  <div class="hd" id="hdbody"></div>
+</main>
+
 <main class="wrap" id="snview" hidden>
   <div class="sn" id="snbody"></div>
 </main>
@@ -1094,6 +1103,7 @@
 <script src="js/meutime.js"></script>
 <script src="js/temporada.js"></script>
 <script src="js/copa.js"></script>
+<script src="js/duelos.js"></script>
 <script src="js/guia-calc.js"></script>
 <script src="js/guia.js"></script>
 <script src="js/raiox.js"></script>

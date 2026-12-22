@@ -49,7 +49,7 @@ const Duel = (() => {
     }
     $('#dumy').innerHTML = '<div class="rnote">Carregando o seu time...</div>'; $('#dulist').innerHTML = '<div class="rnote">Carregando treinadores...</div>';
     await Promise.all([loadMine(), loadList(), loadLog()]);
-    drawMine(); drawList(); drawLog(); Cup.strip('#ducp'); Season.strip('#dusn');
+    drawMine(); drawList(); drawLog(); Duels.decorate(); Cup.strip('#ducp'); Season.strip('#dusn');
     if (D.wantBuild) { const pre = D.wantBuild; D.wantBuild = false; openBuild(Array.isArray(pre) ? pre : null); }
     // v79: desafio pedido pela tela da temporada (só vale logo depois do toque)
     const w = D.wantDuel; D.wantDuel = null;
@@ -69,7 +69,7 @@ const Duel = (() => {
     if (D.list === null) { box.innerHTML = '<div class="rnote">Não foi possível carregar os treinadores agora.</div>'; return; }
     if (!D.list.length) { box.innerHTML = `<div class="rnote">${D.q ? 'Nenhum treinador com time registrado tem esse apelido.' : 'Nenhum outro treinador registrou um time ainda. Chame os amigos!'}</div>`; return; }
     const can = full(D.team);
-    box.innerHTML = D.list.map(r => `<div class="du-row"><div class="du-who">${avatarImg(r.avatar) || ''}<span><b>${esc(r.nickname)}</b><small>${pts(r.rating)} · Defesa ${rec(r.def_wins, r.def_losses)}</small></span></div>
+    box.innerHTML = D.list.map(r => `<div class="du-row"><div class="du-who">${avatarImg(r.avatar) || ''}<span><b>${esc(r.nickname)}</b><small>${pts(r.rating)} · Defesa ${rec(r.def_wins, r.def_losses)}</small><small class="hd-vs" data-hd-vs="${r.profile_id}"></small></span></div>
       <span class="du-mini">${r.species.map((s, i) => sprite(s, r.shiny[i])).join('')}</span>
       <div class="rx-acts"><button class="btn" data-raiox="${r.profile_id}" ${can ? '' : 'disabled title="Registre o seu time primeiro"'}>Raio X</button><button class="btn primary" data-duel="${r.profile_id}" ${can ? '' : 'disabled title="Registre o seu time primeiro"'}>Desafiar</button></div></div>`).join('')
       + (can ? '' : '<div class="rnote">Registre o seu time para poder desafiar.</div>');
@@ -82,7 +82,7 @@ const Duel = (() => {
       const txt = mine ? `Você ${d.won ? 'venceu' : d.result === 'desistencia' ? 'desistiu contra' : 'perdeu para'} o time de <b>${esc(d.defender_nick)}</b>${d.coins ? ` · +${d.coins} moedas` : ''}`
                        : `<b>${esc(d.challenger_nick)}</b> desafiou o seu time e ${d.won ? 'venceu' : d.result === 'desistencia' ? 'desistiu' : 'perdeu'}`;
       const dl = d.rated ? (mine ? d.rating_delta : -d.rating_delta) : 0;
-      return `<div class="du-ev ${won ? 'w' : 'l'}"><i>${won ? 'V' : 'D'}</i><span>${txt}${dl ? ` · <b class="du-pts ${dl > 0 ? 'up' : 'dn'}">${dl > 0 ? '+' : ''}${dl} pontos</b>` : ''}</span><small>${new Date(d.ended_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></div>`;
+      return `<div class="du-ev ${won ? 'w' : 'l'}"><i>${won ? 'V' : 'D'}</i><span>${txt}${dl ? ` · <b class="du-pts ${dl > 0 ? 'up' : 'dn'}">${dl > 0 ? '+' : ''}${dl} pontos</b>` : ''}</span><small>${new Date(d.ended_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} <span data-hd-rp="${d.id}"></span></small></div>`;
     }).join('');
   }
 
@@ -143,7 +143,7 @@ const Duel = (() => {
     }
   });
   let qt = 0;
-  $('#dusearch').addEventListener('input', e => { D.q = e.target.value; clearTimeout(qt); qt = setTimeout(async () => { await loadList(); drawList(); }, 300); });
+  $('#dusearch').addEventListener('input', e => { D.q = e.target.value; clearTimeout(qt); qt = setTimeout(async () => { await loadList(); drawList(); Duels.decorate(); }, 300); });
   // v82: Raio X do duelo (raiox.js)
   $('#dulist').addEventListener('click', e => { const x = e.target.closest('[data-raiox]'); if (x && !x.disabled) { const r = D.list.find(r => r.profile_id === x.dataset.raiox); Music.blip(880, .05); RaioX.open({ id: r.profile_id, nickname: r.nickname, avatar: r.avatar }); return; } const b = e.target.closest('[data-duel]'); if (b && !b.disabled) challenge(b.dataset.duel, b); });
 
@@ -216,7 +216,7 @@ const Duel = (() => {
       if (r.gained) Market.credit(r.gained, r.coins);
       if (D.team) { D.team.atk_wins = r.atk_wins; D.team.atk_losses = r.atk_losses; if (r.rating != null) D.team.rating = r.rating; }
       el.innerHTML = (won ? '<i class="coin"></i>' : '') + (won ? (r.gained ? `+${r.gained} PokéMoedas! ` : 'Vitória registrada (sem PokéMoedas: limite do dia ou já pago contra este treinador hoje). ') : 'Derrota registrada. ') + (r.rating == null ? '' : r.rated ? `Ranking: ${r.delta > 0 ? '+' : ''}${r.delta} pontos (agora ${r.rating}). ` : `Ranking: sem pontos (já valeu um duelo contra este treinador hoje). Você tem ${r.rating}. `) + `Seu placar de ataque: ${rec(r.atk_wins, r.atk_losses)}.`;
-      Season.afterDuel(r, won, el);
+      Season.afterDuel(r, won, el); Replay.save(d.id, el);
     });
     $('#duagain').addEventListener('click', () => { if (!B.busy) challenge(opp); });
     $('#duback').addEventListener('click', () => { if (!B.busy) { B.duel = null; show(); } });

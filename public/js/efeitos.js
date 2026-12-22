@@ -1,8 +1,10 @@
 // ---------- battle effects
 const FX = (() => {
-  const field = $('#bfield'), cv = $('#bfx'), ctx = cv.getContext('2d');
+  // v86: o palco pode ser outro (o replay do duelo usa os mesmos efeitos): FX.stage(campo, canvas, velocidade); sem nada, volta à batalha
+  let field = $('#bfield'), cv = $('#bfx'), ctx = cv.getContext('2d'), spdF = null;
+  function stage(f, c, s){ field = f || $('#bfield'); cv = c || $('#bfx'); ctx = cv.getContext('2d'); spdF = s || null; parts = []; W = 0; }
   let parts = [], raf = 0, W = 0, H = 0;
-  const spd = () => +$('#bspeed').value || 1;
+  const spd = () => spdF ? spdF() : +$('#bspeed').value || 1;
   function size(){ const r = field.getBoundingClientRect(); const dpr = devicePixelRatio || 1; W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   function center(el){ const f = field.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - f.left + r.width / 2, y: r.top - f.top + r.height / 2, s: Math.max(30, r.height) }; }
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -169,6 +171,6 @@ const FX = (() => {
     await img.animate([{ transform: 'scale(1)' + flip, filter: 'brightness(1)' }, { transform: 'scale(0.1)' + flip, filter: 'brightness(8) sepia(1) hue-rotate(-40deg) saturate(6)', opacity: 0 }], { duration: 420 / spd(), easing: 'ease-in', fill: 'forwards' }).finished;
   }
   addEventListener('resize', () => { W = 0; });
-  return { move, shake, flash, intro, throwBall, recall, size };
+  return { stage, move, shake, flash, intro, throwBall, recall, size };
 })();
 

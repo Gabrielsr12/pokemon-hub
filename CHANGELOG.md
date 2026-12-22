@@ -9,6 +9,16 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v86 · 2026-12-22 · Histórico de duelos e replay
+
+- **Duelos** (`#duelos`, `js/duelos.js`, `css/duelos.css`, prefixo `hd-`), no grupo Social do menu: placar contra cada amigo (atacando e defendendo), últimos resultados, sequências, pontos ganhos ou perdidos e a lista completa com filtros. Conta todos os duelos já feitos, a partir de `pokehub_duel_log`.
+- **Replay** (`#replay-<número do duelo>`): durante o duelo, `Replay.rec` anota os acontecimentos (entradas, golpes, PS, estados, clima, frases), cerca de 7 KB por luta. Tocador com pausa, 1x/2x/4x, salto por turno, momentos da luta e destaque. Vale também para as lutas da Copa contra amigos; treino não grava.
+- **Sininho** avisa quando alguém desafiou o seu time. Placar ao lado de cada treinador e link do replay em Batalha contra amigos.
+- `FX.stage()` em `efeitos.js` deixa outro palco usar os efeitos dos golpes.
+- Ficam guardados os 40 replays mais novos de cada treinador que atacou. O conteúdo é conferido no servidor (tamanho e dono) e de novo antes de aparecer na tela.
+- Sem a migração, o histórico funciona e os replays não aparecem.
+- Migração `0059_replays.sql`. Para desfazer: voltar o merge e rodar `supabase/desfazer/0059_replays_desfazer.sql`.
+
 ## v85 · 2026-12-22 · Ginásios e mapa novos
 
 - **Sua mão no ginásio:** em toda luta, 2 das 5 cartas chegam com vantagem: golpe super efetivo contra pelo menos 3 dos 5 do líder, sem fraqueza ao tipo dele, de tipos diferentes entre si quando o líder tem mais de uma fraqueza, e com a soma dos IVs maior que a de qualquer Pokémon do líder. ★ no Disco de Duelo, etiqueta VANTAGEM na janela dos IVs com a comparação com o líder e linha no registro da luta. Antes a vantagem era só no tipo da carta (podia vir sem golpe forte) e os IVs eram sorteados, quase sempre abaixo dos do líder.

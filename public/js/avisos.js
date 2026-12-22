@@ -3,6 +3,12 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '86', data: '2026-12-22', nome: 'Histórico de duelos e replay', linhas: [
+    'Nova tela Duelos, em Social no menu: o placar entre você e cada amigo, as sequências e todos os duelos que vocês já fizeram.',
+    'Os duelos entre amigos agora ficam gravados. Assista ao replay com pausa, velocidade e salto direto para cada nocaute.',
+    'Quando um amigo ataca o seu time, o sininho avisa. Dá para ver a luta inteira e pedir revanche.',
+    'O replay tem um link para mandar aos amigos. Só as lutas feitas a partir de agora têm gravação.',
+  ] },
   { v: '85', data: '2026-12-22', nome: 'Ginásios e mapa novos', linhas: [
     'Em toda luta de ginásio, 2 das suas 5 cartas agora chegam com vantagem, marcadas com uma ★ no disco: golpes fortes contra o tipo do líder e IVs maiores que os de qualquer Pokémon dele.',
     'O mapa das insígnias foi redesenhado: cada ginásio tem a sua região, do pântano ao vulcão, e ela se acende quando você chega lá.',
@@ -214,6 +220,7 @@ const Notice = (() => {
     try { await Requests.load(true); } catch (e) {}
     try { await Season.load(); } catch (e) {}
     try { await Cup.load(); } catch (e) {}
+    try { await Duels.loadFresh(); } catch (e) {}
     N.busy = false; refresh();
   }
   function list(){
@@ -233,6 +240,9 @@ const Notice = (() => {
     if (cp && cp.pending.length) out.push({ k: 'cpp', ico: 'star', go: 'copa', t: 'Prêmio da Copa dos Amigos pronto', s: 'Resgate na tela da Copa.' });
     if (cs && cs.k === 'luta') out.push({ k: 'cpl', ico: 'raid', go: 'copa', t: 'Você tem luta na Copa hoje', s: `Contra ${cs.foe.nickname}, até a meia-noite.` });
     else if (cs && cs.k === 'inscricao' && store.get('pokehub-aviso-copa') !== cp.week) out.push({ k: 'cpi', ico: 'event', go: 'copa', t: 'Inscrições abertas na Copa dos Amigos', s: 'Entre até quinta com o seu time de batalha.', seen: () => store.set('pokehub-aviso-copa', cp.week) });
+    const df = typeof Duels !== 'undefined' ? Duels.fresh : [];
+    if (df.length) { const w = df.filter(d => !d.won).length, l = df.length - w;
+      out.push({ k: 'dfn', ico: 'raid', go: 'duelos', t: df.length === 1 ? `${df[0].challenger_nick} desafiou o seu time` : `${df.length} duelos novos contra o seu time`, s: df.length === 1 ? (w ? 'O seu time venceu. Veja como foi.' : 'O seu time perdeu. Veja como foi e peça revanche.') : `${!l ? 'O seu time venceu todos' : !w ? 'O seu time perdeu todos' : `O seu time venceu ${w} e perdeu ${l}`}. Veja como foram.` }); }
     const r = N.raid;
     if (r && r.boss) {
       if (r.claims && r.claims.length) out.push({ k: 'rdc', ico: 'raid', go: 'reide', t: 'Prêmio do reide pronto', s: 'O chefe da semana foi derrotado. Pegue sua parte.' });
