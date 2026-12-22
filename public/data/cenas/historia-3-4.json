@@ -1,0 +1,16 @@
+[
+  {"bg": "assets/cenas/trono-eclipse.webp"},
+  {"title": "Capítulo 3 · A Imperatriz do Eclipse", "sub": "Parte 4: o último eclipse"},
+  {"actor": "eu", "kind": "player", "x": 14, "from": "left", "t": 0.9},
+  {"actor": "astra", "kind": "char", "char": 12, "row": 1, "x": 82, "from": "fade", "t": 0.9},
+  {"say": "Então é você, {nick}. Venceu o meu comandante, o meu cientista e até o rival que eu tomei de você.", "who": "Imperatriz Astra", "focus": "astra"},
+  {"say": "Sabe o que acontece com todo treinador? Um dia o Pokémon vai embora. Na minha sombra, ninguém vai embora. Nunca mais.", "who": "Imperatriz Astra", "focus": "astra"},
+  {"flash": "#1a0f33"},
+  {"actor": "dk", "kind": "pokemon", "pokemon": 491, "x": 57, "from": "fade"},
+  {"emote": "dk", "icon": "..."},
+  {"say": "Darkrai trouxe a noite para mim. Com ele, o eclipse não vai ter fim!", "who": "Imperatriz Astra", "focus": "astra"},
+  {"actor": "prof", "kind": "char", "char": "prof", "row": 2, "x": 34, "from": "left", "t": 0.9},
+  {"say": "Astra, pare! Olhe para ele. O Darkrai não está obedecendo, ele está com medo!", "who": "Professora Celeste", "focus": "prof"},
+  {"emote": "astra", "icon": "!"},
+  {"say": "Celeste... Você chegou tarde. Que a batalha decida quem está certo!", "who": "Imperatriz Astra", "focus": "astra"}
+]

@@ -1,0 +1,14 @@
+[
+  {"bg": "assets/cenas/vila-eclipse.webp"},
+  {"actor": "eu", "kind": "player", "x": 24, "from": "fade", "t": 0.4},
+  {"actor": "ravi", "kind": "char", "char": "rival", "row": 1, "x": 60, "from": "fade", "t": 0.4},
+  {"actor": "prof", "kind": "char", "char": "prof", "row": 1, "x": 80, "from": "fade", "t": 0.4},
+  {"flash": "#fff6c8"},
+  {"emote": "ravi", "icon": "!"},
+  {"say": "Hã? Onde eu estou? Minha cabeça está girando...", "who": "Ravi", "focus": "ravi"},
+  {"say": "Eu lembro! Uma mulher de tiara dourada me achou perto da torre. Ela disse que eu podia ficar mais forte do que você.", "who": "Ravi", "focus": "ravi"},
+  {"say": "E eu aceitei ouvir. Desculpa, {nick}. Eu queria tanto vencer que esqueci por que comecei a treinar.", "who": "Ravi", "focus": "ravi"},
+  {"say": "O importante é que você voltou. Mas... uma tiara dourada, você disse?", "who": "Professora Celeste", "focus": "prof"},
+  {"emote": "prof", "icon": "..."},
+  {"say": "Ela está na velha fortaleza, atrás das montanhas. Eu sei o caminho. Vamos acabar com esse eclipse, parceiro!", "who": "Ravi", "focus": "ravi"}
+]

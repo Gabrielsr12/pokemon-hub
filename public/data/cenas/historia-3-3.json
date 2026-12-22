@@ -1,0 +1,19 @@
+[
+  {"bg": "assets/pixellab/fundo-ginasio.png"},
+  {"title": "Capítulo 3 · A Imperatriz do Eclipse", "sub": "Parte 3: as duas irmãs"},
+  {"actor": "eu", "kind": "player", "x": 18, "from": "left", "t": 0.9},
+  {"actor": "ravi", "kind": "char", "char": "rival", "row": 2, "x": 40, "from": "left", "t": 0.9},
+  {"actor": "prof", "kind": "char", "char": "prof", "row": 1, "x": 74, "from": "right", "t": 0.9},
+  {"emote": "ravi", "icon": "!"},
+  {"say": "Professora?! O que a senhora está fazendo dentro da fortaleza?", "who": "Ravi", "focus": "ravi"},
+  {"say": "Vim pela trilha antiga. Quando ouvi falar da tiara dourada, tive certeza. A Imperatriz se chama Astra... e é a minha irmã.", "who": "Professora Celeste", "focus": "prof"},
+  {"emote": "ravi", "icon": "?!"},
+  {"say": "Nós achamos a Pedra Aurora juntas, quando éramos crianças. Eu fiquei com a luz dela. A Astra quis estudar a sombra.", "who": "Professora Celeste", "focus": "prof"},
+  {"say": "Um dia o Pokémon dela foi embora e não voltou. Desde então ela procura um jeito de nunca mais perder ninguém.", "who": "Professora Celeste", "focus": "prof"},
+  {"say": "Por isso ela quer que todos os Pokémon obedeçam...", "who": "Ravi", "focus": "ravi"},
+  {"flash": "#3a2a66"},
+  {"say": "O eclipse domina os Pokémon que não têm laço com ninguém. Os seus são diferentes, {nick}. Você cuidou de cada um deles.", "who": "Professora Celeste", "focus": "prof"},
+  {"say": "Confie no seu time, nos cinco que você escolheu e treinou. O brilho da Pedra Aurora vai proteger vocês.", "who": "Professora Celeste", "focus": "prof"},
+  {"hop": "ravi", "n": 1},
+  {"say": "É o time que você usa para batalhar com os amigos! Prepare bem os cinco. Eu fico aqui com a Professora, torcendo.", "who": "Ravi", "focus": "ravi"}
+]

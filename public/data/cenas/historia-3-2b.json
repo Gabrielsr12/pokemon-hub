@@ -1,0 +1,15 @@
+[
+  {"bg": "assets/cenas/arena-eclipse.webp"},
+  {"actor": "eu", "kind": "player", "x": 14, "from": "fade", "t": 0.4},
+  {"actor": "ravi", "kind": "char", "char": "rival", "row": 2, "x": 34, "from": "fade", "t": 0.4},
+  {"actor": "nox", "kind": "char", "char": 11, "row": 1, "x": 73, "from": "fade", "t": 0.4},
+  {"say": "Pela segunda vez... E de novo os seus Pokémon lutaram sorrindo.", "who": "Comandante Nox", "focus": "nox"},
+  {"say": "A Imperatriz prometeu um mundo sem perdas, onde nenhum Pokémon iria embora. Eu acreditei. Mas isto é só medo.", "who": "Comandante Nox", "focus": "nox"},
+  {"actor": "big", "kind": "pokemon", "pokemon": 510, "x": 52, "from": "up"},
+  {"actor": "vera", "kind": "char", "char": 4, "row": 1, "x": 91, "from": "right", "t": 0.7},
+  {"say": "Chefe! O Darkrai da Imperatriz está fora de controle! Eu, a Vera e o Dante pedimos demissão!", "who": "Bigodão", "focus": "big"},
+  {"hop": "big", "n": 2},
+  {"say": "Roubar pedrinha brilhante é uma coisa. Acabar com o sol é outra! A gente gosta de praia!", "who": "Vera", "focus": "vera"},
+  {"say": "O portão está aberto. Vão. Eu cuido de tirar todo mundo daqui em segurança.", "who": "Comandante Nox", "focus": "nox"},
+  {"say": "Valeu, Nox. Vamos, {nick}!", "who": "Ravi", "focus": "ravi"}
+]

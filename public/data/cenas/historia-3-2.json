@@ -1,0 +1,12 @@
+[
+  {"bg": "assets/cenas/arena-eclipse.webp"},
+  {"title": "Capítulo 3 · A Imperatriz do Eclipse", "sub": "Parte 2: o portão da fortaleza"},
+  {"actor": "eu", "kind": "player", "x": 18, "from": "left", "t": 0.9},
+  {"actor": "ravi", "kind": "char", "char": "rival", "row": 2, "x": 40, "from": "left", "t": 0.9},
+  {"actor": "nox", "kind": "char", "char": 11, "row": 1, "x": 76, "from": "fade", "t": 0.8},
+  {"say": "Parem aí. Ninguém entra na fortaleza da Imperatriz.", "who": "Comandante Nox", "focus": "nox"},
+  {"say": "Nox! Você viu o céu? Os Pokémon da região inteira estão com medo!", "who": "Ravi", "focus": "ravi"},
+  {"say": "...Eu vi. Meu próprio Umbreon não quis sair da Poké Bola esta manhã.", "who": "Comandante Nox", "focus": "nox"},
+  {"emote": "nox", "icon": "..."},
+  {"say": "Mas eu dei a minha palavra. Se querem passar, me convençam do jeito que um treinador entende.", "who": "Comandante Nox", "focus": "nox"}
+]
