@@ -1,0 +1,80 @@
+/* v85: mapa das insígnias por regiões, ficha do líder, estrelas e etiqueta de vantagem (prefixo gn-) */
+.gn-prog{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font-size:15px;color:var(--fg)}
+.gn-prog b{font-weight:800}
+.gn-prog span{white-space:nowrap}
+.gn-bar{flex:1 1 160px;height:12px;background:#0a1330;border:2px solid #1a1a1a;border-radius:6px;overflow:hidden}
+.gn-bar i{display:block;height:100%;background:var(--accent);transition:width .6s}
+.gn-one{font-style:normal;color:var(--accent)}
+.gn-st{display:inline-flex;gap:1px;line-height:1;white-space:nowrap}
+.gn-st i{font-style:normal;font-size:14px;color:rgba(120,130,170,.55)}
+.gn-st i.on{color:#ffc928;text-shadow:0 1px 0 #6b4a00}
+/* mapa */
+.gym-map.gn-map{min-height:0;background:#3476c4;container-type:inline-size}
+.gn-cv{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.gn-cv.off{display:none}
+.gn-road{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gn-road polyline{fill:none;stroke:#ffb400;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:3 4;animation:gn-walk 1.4s linear infinite}
+@keyframes gn-walk{to{stroke-dashoffset:-14}}
+.gn-node{position:absolute;z-index:3;width:14.5%;height:15%;transform:translate(-50%,-92%);padding:0;background:none;border:0;color:#fff;cursor:pointer;font-family:inherit}
+.gn-map[data-k="a"] .gn-node{width:40%;height:8.6%}
+.gn-node.home{pointer-events:none}
+.gn-md{position:absolute;left:50%;top:-6%;transform:translate(-50%,-62%);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fffdf4;border:3px solid #1a1a1a;box-shadow:0 3px 0 rgba(0,0,0,.45);font-size:18px;font-weight:800;color:#141a33;line-height:1}
+.gn-md img,.gn-md svg{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}
+.gn-node.done .gn-md{box-shadow:0 0 0 3px var(--c),0 5px 0 2px rgba(0,0,0,.4)}
+.gn-node.next .gn-md{background:var(--accent);animation:gn-hop 1s ease-in-out infinite}
+@keyframes gn-hop{50%{transform:translate(-50%,-80%)}}
+.gn-node.lock .gn-md{width:34px;height:34px;font-size:15px;background:#2a335c}
+.gn-lb{position:absolute;left:50%;top:calc(100% + 12px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 8px;border-radius:6px;background:rgba(16,20,44,.9);color:#fff;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap}
+.gn-node.next .gn-lb{background:var(--accent);color:#141a33}
+.gn-node.lock .gn-lb{color:#b4c2e6}
+.gn-node.sel .gn-lb{outline:3px solid #fff}
+.gn-node:focus-visible{outline:none}
+.gn-node:focus-visible .gn-lb{outline:3px solid var(--accent);outline-offset:2px}
+.gn-node:hover .gn-md{filter:brightness(1.08)}
+.gn-pay{position:absolute!important;left:calc(50% + 14px);top:-6%;width:18px!important;height:18px!important;z-index:1}
+.gn-me{position:absolute;z-index:5;width:44px;height:44px;transform:translate(18px,-78%);pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.45))}
+.gn-me img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+.gn-me img.avpf{border:3px solid #fff;object-fit:cover}
+@container (max-width:900px){.gn-map[data-k="l"] .gn-lb,.gn-lb{font-size:12px;padding:2px 5px}.gn-md{width:38px;height:38px}.gn-md img,.gn-md svg{width:27px;height:27px}.gn-node.lock .gn-md{width:30px;height:30px;font-size:13px}.gn-me{width:38px;height:38px}}
+/* ficha do líder */
+.gym-info:not(.lg){grid-template-columns:128px minmax(0,1fr) auto;gap:18px;border-radius:10px}
+.gn-ld{position:relative;align-self:stretch;min-height:128px;display:grid;place-items:center;border:3px solid #1a1a1a;border-radius:10px;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 45%,#fff),var(--c))}
+.gn-ld .trspr{width:112px;height:112px;object-fit:contain;image-rendering:pixelated}
+.gn-ld.lock .trspr{filter:brightness(0) opacity(.45)}
+.gn-ldb{position:absolute;left:6px;top:6px;width:32px;height:32px}
+.gn-ldb img,.gn-ldb svg{width:100%;height:100%}
+.gn-tx{min-width:0;display:flex;flex-direction:column;gap:5px;font-size:15px;line-height:1.4}
+.gn-tx h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:19px;font-weight:800;line-height:1.3}
+.gym-info .gn-tx p{margin:0}
+.gn-tx .gn-sub{color:#4a4a55}
+.gn-q{font-weight:700}
+.gn-dl{display:flex;flex-direction:column;gap:4px;margin:2px 0 0}
+.gn-dl>div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:center}
+.gn-dl dt{font-weight:800}
+.gn-dl dd{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-height:24px}
+.gn-dl dd>img{width:40px;height:40px;margin:-8px 0;image-rendering:pixelated;object-fit:contain}
+.gn-tx .type{font-size:12px}
+.gn-dl .gn-st i,.gbadge .gn-st i{font-size:17px}
+.gn-dl .gn-st i{color:#c9c4b2}.gn-dl .gn-st i.on{color:#e29a00;text-shadow:none}
+/* estojo */
+.gbadge{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px 8px;background:#1b0d08;border:2px solid #6a3a22;border-radius:6px;cursor:pointer;color:#a9b6dc;min-width:0;font-family:inherit}
+.gbadge img.bdg,.gbadge svg{width:min(46px,100%);aspect-ratio:1;height:auto}
+.gbadge img.bdg.off{filter:brightness(0) invert(1);opacity:.22}
+.gbadge>span:not(.gn-st){font-size:13px;line-height:1.3;font-weight:700}
+.gbadge.on{color:#ffd34d}
+.gbadge.on img.bdg{filter:drop-shadow(0 0 4px rgba(255,255,255,.35))}
+/* batalha */
+.pcard .res.gn-adv,.gn-adv{background:var(--accent);color:#141a33;letter-spacing:0}
+.gn-adv.in{font-size:12px;font-weight:800;padding:2px 6px;border-radius:4px}
+.dd-slot.adv::before{content:"★";position:absolute;right:-6px;top:-9px;z-index:3;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#ffd34d;border:2px solid #141a33;color:#141a33;font-size:12px;line-height:1;font-style:normal}
+.gymrew .gn-st i{font-size:28px}
+@media (max-width:760px){
+  .gym-info:not(.lg){grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:start}
+  .gn-ld{min-height:104px;align-self:start}.gn-ld .trspr{width:80px;height:80px}
+  .gn-tx{display:contents}
+  .gn-tx h3{align-self:center;font-size:18px}
+  .gn-tx>*{grid-column:1 / -1}
+  .gn-tx h3{grid-column:2}
+  .gn-dl>div{grid-template-columns:88px minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){.gn-road polyline,.gn-node.next .gn-md{animation:none}.gn-bar i{transition:none}}

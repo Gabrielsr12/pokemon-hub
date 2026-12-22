@@ -12,3 +12,4 @@ Origem dos recortes:
   mais os prédios acima. Mesma licença CC BY-SA 4.0.
 
 Lista completa de autores: ATTRIBUTIONS-tuxemon.md (cópia do arquivo do Tuxemon).
+- ../ginasios/mapa-*.png (v85, mapa das insígnias): desenhado por scripts/ginasios-mapa.py; usa predio-casa, arvore-* e pedra.png deste pacote. Mesma licença CC BY-SA 4.0.

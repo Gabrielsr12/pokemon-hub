@@ -225,9 +225,9 @@ function drawHand(){
   $('#bhand').classList.toggle('locked', B.busy || B.phase === 'over');
   $('#bhand').innerHTML = B.you.map((f, i) => {
     const o = i - mid, pct = f.hp / f.max * 100;
-    const label = f.hp <= 0 ? '<span class="res" style="background:var(--bad)">FORA</span>' : f === B.ay ? '<span class="res" style="background:var(--good)">EM CAMPO</span>' : '';
+    const label = f.hp <= 0 ? '<span class="res" style="background:var(--bad)">FORA</span>' : f === B.ay ? '<span class="res" style="background:var(--good)">EM CAMPO</span>' : B.gym && f.adv ? '<span class="res gn-adv">VANTAGEM</span>' : '';
     return `<button class="pcard${f.hp <= 0 ? ' ko' : ''}${f === B.ay ? ' onfield' : ''}${B.item && pickable(f) ? ' target' : ''}" data-b="${i}" ${pickable(f) ? '' : 'disabled'}
-      style="--x:${o * spread}px;--y:${Math.abs(o) ** 1.6 * 9}px;--r:${o * rot}deg;--z:${i + 1}" aria-label="${esc(f.name)}, ${f.hp} de ${f.max} PS">
+      style="--x:${o * spread}px;--y:${Math.abs(o) ** 1.6 * 9}px;--r:${o * rot}deg;--z:${i + 1}" aria-label="${esc(f.name)}, ${f.hp} de ${f.max} PS${B.gym && f.adv ? ', vantagem contra o ginásio' : ''}">
       ${label}<div class="art"><img src="${S.front[f.id]}" alt=""></div>
       <span class="nm">${esc(f.name)}</span><span class="types">${f.types.map(typeTag).join('')}</span><span class="tmini">${f.types.map(t => `<i style="background:${tcol(t)}">${esc((TYPE_PT[t]||t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').slice(0,3).toUpperCase())}</i>`).join('')}</span>
       <div class="hp"><i style="width:${Math.max(0, pct)}%;background:${hpCol(pct)}"></i></div>
@@ -353,21 +353,28 @@ async function newMatch(){
     const ivAt = (cs, i, key) => cs && cs[i] ? IV.ofCatch(cs[i]) : IV.ofKey(key);
     [you, cpu, back] = await Promise.all([Promise.all(D.my.map((id, i) => fighter(id, 50, ov(mm, i, id), ivAt(D.myC, i, `${Rank.me && Rank.me.id}:${id}`), hd(mm, i, id)))), Promise.all(D.their.map((id, i) => fighter(id, 50, ov(tm, i, id), ivAt(D.theirC, i, `${D.opp}:${id}`), hd(tm, i, id)))), getBack()]);
   } else {
-    const yi = g ? Gym.hand(g) : randomHand(5, new Set()), ci = g ? Gym.team(B.gym, new Set(yi)) : randomHand(5, new Set(yi)), cpuLv = g ? Gym.level(B.gym) : 50;
-    [you, cpu, back] = await Promise.all([Promise.all(yi.map(id => fighter(id))), Promise.all(ci.map(id => fighter(id, cpuLv, null, cpuIv()))), getBack()]);
+    if (g) {
+      // v85: o time do líder vem primeiro; a sua mão é montada em cima dele (2 cartas com vantagem de tipo e IVs maiores)
+      const gn = B.gym; cpu = await Promise.all(Gym.team(gn, new Set()).map(id => fighter(id, Gym.level(gn), null, cpuIv())));
+      [you, back] = await Promise.all([Gym.hand(gn, cpu), getBack()]);
+    } else {
+      const yi = randomHand(5, new Set()), ci = randomHand(5, new Set(yi));
+      [you, cpu, back] = await Promise.all([Promise.all(yi.map(id => fighter(id))), Promise.all(ci.map(id => fighter(id, 50, null, cpuIv()))), getBack()]);
+    }
   }
   if (stale()) return;
   B.you = you; B.cpu = cpu; B.back = back;
   if (g) Gym.serverStart(B.gym); else if (L) League.stageStart(); else if (D) Duel.stageStart(); else if (TW) Tower.stageStart(); else if (!VL) Market.battleStart();
-  say(g ? `Ginásio ${B.gym}: ${g.f ? 'a' : 'o'} ${foe()} quer batalhar!` : L ? `${foe()} quer batalhar!` : D ? D.train ? `Treino contra o time de ${D.nickname}!` : D.cup ? `Copa dos Amigos: ${D.nickname} quer batalhar!` : `Duelo: ${D.nickname} quer batalhar!` : TW ? `Torre, andar ${TW.floor}: ${foe()} quer batalhar!` : VL ? (VL.story ? `Modo História: ${foe()} desafia você!` : `A ${foe()} quer batalhar! (round ${VL.round} de 3)`) : 'Uma batalha vai começar!');
+  say(g ? `${foe()}: “${g.q}”` : L ? `${foe()} quer batalhar!` : D ? D.train ? `Treino contra o time de ${D.nickname}!` : D.cup ? `Copa dos Amigos: ${D.nickname} quer batalhar!` : `Duelo: ${D.nickname} quer batalhar!` : TW ? `Torre, andar ${TW.floor}: ${foe()} quer batalhar!` : VL ? (VL.story ? `Modo História: ${foe()} desafia você!` : `A ${foe()} quer batalhar! (round ${VL.round} de 3)`) : 'Uma batalha vai começar!');
   if (!reduced && !(VL && VL.vid)) await FX.intro({ cpu: foeImg('itr'), cpuName: g ? g.leader : L ? `${L.title} ${L.name}` : D ? D.nickname : TW || VL ? foe() : B.foeT.name, you: Rank.me ? avatarBody(Rank.me.avatar, 'itr') : '', youName: Rank.me ? Rank.me.nickname : 'Você' });
   if (stale()) return;
-  B.ac = B.cpu[Math.floor(Math.random() * B.cpu.length)]; say(`${foe()} mandou ${B.ac.name}!`); await sendOut('cpu', B.ac);
+  B.ac = g ? Gym.next(B.cpu) : B.cpu[Math.floor(Math.random() * B.cpu.length)]; say(`${foe()} mandou ${B.ac.name}!`); await sendOut('cpu', B.ac);
   if (stale()) return;
   log(`<strong>${g ? `Ginásio ${B.gym} · ${esc(g.city)}!` : L ? `Liga Pokémon · luta ${B.league.stage} de 5!` : D ? `${D.cup ? 'Copa dos Amigos' : D.train ? 'Treino' : 'Duelo'} contra o time de ${esc(D.nickname)}!${D.train ? ' Não vale pontos.' : ''}` : TW ? `Torre de Batalha · andar ${TW.floor}${Tower.boss(TW.floor) ? ' · CHEFE' : ''}!` : VL ? (VL.story ? `Modo História · parte ${VL.story}!` : `Equipe Eclipse · round ${VL.round} de 3!`) : 'Nova partida!'}</strong> ${esc(foe())} mandou ${esc(B.ac.name)} para o campo.`);
+  if (g) log(Gym.advLine());
   if (B.you.every(f => f.iv)) log(`IVs da sua mão: ${B.you.map(f => `${esc(f.name)} <span class="iv-t ${IV.grade(f.iv).c}">${IV.grade(f.iv).n}</span>`).join(' · ')}. Toque no <b>IV</b> do seu Pokémon para ver os detalhes.`);
   if (L && B.league.stage > 1) log(`Seus Pokémon continuam com a vida da luta anterior: ${B.you.map(f => `${esc(f.name)} ${Math.max(0, f.hp)}/${f.max}`).join(' · ')}.`);
-  say(`${foe()} mandou ${B.ac.name}! Escolha o seu Pokémon.`);
+  say(`${foe()} mandou ${B.ac.name}! Escolha o seu Pokémon.${g ? ' A ★ marca quem tem vantagem.' : ''}`);
   B.busy = false; B.phase = 'pick'; drawAll();
 }
 $('#bnew').addEventListener('click', () => {
@@ -455,7 +462,8 @@ async function afterTurn(){
     const next = alive(B.cpu);
     if (!next.length) return endMatch(true);
     await sleep(400);
-    B.ac = next[Math.floor(Math.random() * next.length)];
+    B.ac = B.gym ? Gym.next(next) : next[Math.floor(Math.random() * next.length)];
+    const main = B.gym && B.ac.base === GYMS[B.gym - 1].ace; if (main) { say(`${foe()}: “Agora é a vez do meu principal!”`); await sleep(1100); }
     say(`${foe()} mandou ${B.ac.name}!`); log(`${foe()} mandou ${esc(B.ac.name)} para o campo.`); await sendOut('cpu', B.ac); await sleep(300); await Hab.enter();
     if (B.ac.hp <= 0) return afterTurn();
   }
@@ -753,7 +761,7 @@ function endMatch(won){
   const bm = $('#bmap'); if (bm) bm.addEventListener('click', () => Gym.showMap());
   if (won && !g) Market.win('battle').then(r => { const el = $('#bcoins'); if (!el) return;
     el.innerHTML = '<i class="coin"></i>' + (!r ? 'Não foi possível pagar as PokéMoedas agora.' : r.gained ? `+${r.gained} PokéMoedas!` : Market.why(r.reason)); });
-  if (won && g) Gym.won(gi).then(html => { const el = $('#bgym'); if (el) el.innerHTML = html; });
+  if (won && g) Gym.won(gi, alive(B.you).length).then(html => { const el = $('#bgym'); if (el) el.innerHTML = html; });
   Egg.step('battle').then(r => { const el = $('#begg'); if (el && r) el.innerHTML = Egg.line(r, 'Partida terminada'); });
   say(msg[0]);
 }
@@ -771,8 +779,8 @@ document.addEventListener('click', e => { const b = e.target.closest('#bfield [d
 function showIvs(){
   if (!B.you || !B.you.length) return;
   Music.blip(880, .04);
-  Pop.open('ivs', `<h2 class="rw-h">IVs DA SUA MÃO</h2><p class="rw-sub">Cada atributo tem um IV de 0 a 31. Quanto maior, mais forte: um 31 vale até +15 no atributo no nível 50. As cartas sorteadas ganham IVs novos a cada partida.</p>
-    <div class="iv-list">${B.you.map(f => `<div class="iv-card${f === B.ay ? ' on' : ''}"><div class="iv-who"><img src="${S.front[f.id]}" alt=""><b>${esc(f.name)}</b></div>${IV.bars(f.iv || [31, 31, 31, 31, 31, 31])}</div>`).join('')}</div>`, 'IVs da sua mão');
+  Pop.open('ivs', `<h2 class="rw-h">IVs DA SUA MÃO</h2><p class="rw-sub">Cada atributo tem um IV de 0 a 31. Quanto maior, mais forte: um 31 vale até +15 no atributo no nível 50. As cartas sorteadas ganham IVs novos a cada partida.</p>${B.gym ? `<p class="rw-sub gn-ivs">${Gym.advLine()} O maior total do outro lado é <b>${Gym.bestIv(B.cpu)} de 186</b>.</p>` : ''}
+    <div class="iv-list">${B.you.map(f => `<div class="iv-card${f === B.ay ? ' on' : ''}"><div class="iv-who"><img src="${S.front[f.id]}" alt=""><b>${esc(f.name)}</b>${B.gym && f.adv ? '<span class="gn-adv in">VANTAGEM</span>' : ''}</div>${IV.bars(f.iv || [31, 31, 31, 31, 31, 31])}</div>`).join('')}</div>`, 'IVs da sua mão');
 }
 $('#bhy').addEventListener('click', e => { if (e.target.closest('[data-ivs]')) showIvs(); });
 $('#bhy').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-ivs]')) { e.preventDefault(); showIvs(); } });

@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="css/meutime.css">
 <link rel="stylesheet" href="css/temporada.css">
 <link rel="stylesheet" href="css/copa.css">
+<link rel="stylesheet" href="css/ginasios-novo.css">
 <link rel="stylesheet" href="css/guia.css">
 <link rel="stylesheet" href="css/abertura.css">
 <link rel="stylesheet" href="css/luxo.css">
@@ -516,11 +517,12 @@
   </div>
   <section class="gym" id="gymmap" hidden aria-label="Mapa dos ginásios">
     <div class="gym-head"><h2>JORNADA DOS GINÁSIOS</h2><p>Vença os 8 ginásios em ordem. Cada líder usa um time de um tipo só e dá uma insígnia.</p></div>
-    <div class="gym-map" id="gymmapbox"></div>
+    <div class="gn-prog" id="gymprog"></div>
+    <div class="gym-map gn-map" id="gymmapbox"></div>
     <div class="gym-info" id="gyminfo" aria-live="polite"></div>
     <div class="gym-case"><h3>ESTOJO DE INSÍGNIAS <span id="gymcount">0 / 8</span></h3><div class="gym-badges" id="gymbadges"></div></div>
     <p class="note">Depois das 8 insígnias, toque na <b>LIGA</b> no fim da estrada: Elite 4 e Campeã em sequência, sem curar entre as lutas. Quem vence entra no Hall da Fama.</p>
-    <p class="note">Na partida de ginásio você recebe 5 cartas aleatórias, e pelo menos 2 delas têm vantagem de tipo contra o líder. Os Pokémon do líder ficam mais fortes a cada ginásio (nível 46 no primeiro até 53 no último; os seus são nível 50). Um ginásio só abre depois que você vence o anterior. A primeira vitória em cada um dá a insígnia e PokéMoedas (150 no 1º, +50 a cada ginásio, até 500 no 8º). Revanche é livre, mas não paga moedas. As insígnias ficam guardadas na sua conta e aparecem no seu perfil.</p>
+    <p class="note">Na partida de ginásio você recebe 5 cartas aleatórias, e 2 delas sempre chegam com vantagem: golpes super efetivos contra o tipo do líder e soma de IVs maior que a de qualquer Pokémon dele. Elas aparecem com uma ★ no Disco de Duelo. O Pokémon principal do líder entra por último. Os Pokémon do líder vão do nível 46 no primeiro ginásio ao 53 no último; os seus são nível 50. A primeira vitória em cada ginásio dá a insígnia e PokéMoedas (150 no 1º, +50 a cada ginásio, até 500 no 8º). Depois, a primeira revanche vencida do dia em cada um paga de 25 a 60 PokéMoedas. Estrelas: 3 se você vencer com 4 ou 5 Pokémon de pé, 2 com 2 ou 3, e 1 com o último.</p>
   </section>
   <section class="duel" id="duelview" hidden aria-label="Batalha contra amigos">
     <div class="gym-head"><h2>BATALHA CONTRA AMIGOS</h2><p>Registre um time com 5 Pokémon do seu PC. Outros treinadores lutam contra ele, e você luta contra o time deles, controlado pela CPU. Todos no nível 50.</p></div>
@@ -1085,6 +1087,7 @@
 <script src="js/market.js"></script>
 <script src="js/vender.js"></script>
 <script src="js/luxo.js"></script>
+<script src="js/ginasios-mapa.js"></script>
 <script src="js/ginasios.js"></script>
 <script src="js/liga.js"></script>
 <script src="js/amigos.js"></script>

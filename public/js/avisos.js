@@ -3,6 +3,12 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '85', data: '2026-12-22', nome: 'Ginásios e mapa novos', linhas: [
+    'Em toda luta de ginásio, 2 das suas 5 cartas agora chegam com vantagem, marcadas com uma ★ no disco: golpes fortes contra o tipo do líder e IVs maiores que os de qualquer Pokémon dele.',
+    'O mapa das insígnias foi redesenhado: cada ginásio tem a sua região, do pântano ao vulcão, e ela se acende quando você chega lá.',
+    'Cada líder tem um Pokémon principal, que entra por último. A ficha dele mostra contra quais tipos ele é fraco.',
+    'Vença com 4 ou 5 Pokémon de pé para ganhar 3 estrelas. A primeira revanche vencida do dia em cada ginásio agora paga de 25 a 60 PokéMoedas.',
+  ] },
   { v: '84', data: '2026-12-22', nome: 'Copa dos Amigos', linhas: [
     'Nova Copa dos Amigos, em Social no menu: um torneio de mata-mata por semana com o seu time de batalha.',
     'Inscreva-se de segunda a quinta. As quartas são na sexta, a semifinal no sábado e a final no domingo.',

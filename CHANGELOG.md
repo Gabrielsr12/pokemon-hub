@@ -9,6 +9,15 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v85 · 2026-12-22 · Ginásios e mapa novos
+
+- **Sua mão no ginásio:** em toda luta, 2 das 5 cartas chegam com vantagem: golpe super efetivo contra pelo menos 3 dos 5 do líder, sem fraqueza ao tipo dele, de tipos diferentes entre si quando o líder tem mais de uma fraqueza, e com a soma dos IVs maior que a de qualquer Pokémon do líder. ★ no Disco de Duelo, etiqueta VANTAGEM na janela dos IVs com a comparação com o líder e linha no registro da luta. Antes a vantagem era só no tipo da carta (podia vir sem golpe forte) e os IVs eram sorteados, quase sempre abaixo dos do líder.
+- **Líderes:** cada um tem um Pokémon principal fixo, que entra por último, e uma fala própria. A ficha mostra o principal, as fraquezas, o prêmio e o recorde.
+- **Estrelas** (1 a 3, pelos Pokémon de pé) e **revanche com prêmio**: a primeira vitória do dia em cada ginásio já vencido paga 20 + 5 x número do ginásio.
+- **Mapa das insígnias** refeito em pixel art (`scripts/ginasios-mapa.py`, `assets/ginasios/`, `js/ginasios-mapa.js`, `css/ginasios-novo.css`, prefixo `gn-`): uma região por ginásio, as bloqueadas na sombra, o treinador anda até a próxima parada quando ganha uma insígnia, barra de progresso e estojo com estrelas. Versão deitada para telas largas e em pé para o celular.
+- Correções: a foto de perfil do treinador não aparecia no mapa, e o mapa abria sempre com o Ginásio 1 selecionado.
+- Migração `0058_ginasios_estrelas.sql`. Para desfazer: voltar o merge e rodar `supabase/desfazer/0058_ginasios_estrelas_desfazer.sql`.
+
 ## v84 · 2026-12-22 · Copa dos Amigos
 
 - **Torneio da semana** (`#copa`, `js/copa.js`, `css/copa.css`, prefixo `cp-`), no grupo Social do menu: mata-mata com o time registrado. Inscrição de segunda a quinta; quartas na sexta, semifinal no sábado e final no domingo, no horário de Brasília.
