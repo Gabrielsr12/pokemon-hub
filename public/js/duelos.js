@@ -32,8 +32,9 @@ const Replay = (() => {
     sky(F){ if (!rec.on) return; const a = [F.w || '', F.t || '', F.w ? F.wn : 0, F.t ? F.tn : 0]; if (a.join() === rec.last.w) return; rec.last.w = a.join(); rec.add('w', null, ...a); },
     stop(won){ if (!rec.on) return; rec.on = false; rec.d.won = !!won; },
   };
-  async function save(id, el){
-    const d = rec.d; if (!d || d.id !== id || d.won == null || !d.ev.length) return; rec.d = null;
+  // kept = gravação guardada por retomar.js (o resultado foi enviado depois)
+  async function save(id, el, kept){
+    const d = kept || rec.d; if (!d || d.id !== id || d.won == null || !d.ev.length) return; if (!kept) rec.d = null;
     let ok = false;
     try { const r = await Rank.rpc('pokehub_duel_replay_save', { p_profile: Rank.me.id, p_secret: Rank.me.secret, p_duel: id, p_data: d }); ok = r === true || Array.isArray(r) && r[0] === true; }
     catch (e) { console.warn('replay', e.message); }

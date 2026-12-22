@@ -9,6 +9,18 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v88 · 2026-12-22 · Continuar o duelo
+
+- **Duelo interrompido pode continuar** (`js/retomar.js`, `Keep`, `css/retomar.css`, prefixo `rt-`): a luta fica guardada no aparelho a cada escolha (vida, estados, itens, clima, Mega e Dynamax, replay). Se a página fechar ou o treinador sair da tela, o botão CONTINUAR DUELO aparece no menu, em Batalha contra amigos e no sininho. Vale também para a luta da Copa contra um amigo.
+- **Limites, no banco:** 3 horas de prazo e 3 retomadas por duelo. O golpe já escolhido é repetido na volta, então fechar a página não serve para trocar de ideia. Passou do prazo, conta como derrota mesmo que o treinador não volte: a primeira visita de qualquer um fecha os vencidos.
+- **Desafiar com um duelo aberto** agora pergunta antes: continuar ou desistir e começar outro. Antes, o duelo aberto virava derrota sem aviso.
+- **Correção (achado do Jumento):** um duelo esquecido era fechado com a data do dia em que o treinador voltava e gastava o duelo valendo pontos daquele dia. O dia de um duelo agora é sempre o dia em que ele começou.
+- **Correção:** quem vencia em menos de 20 s e saía da tela antes do registro perdia o resultado, e o duelo ficava aberto.
+- **Resultado sem internet:** fica guardado e é enviado sozinho quando a conexão volta, com o replay.
+- Os duelos antigos e os pontos já dados não mudam.
+- Sem a migração, os duelos funcionam como antes e não há retomada.
+- Migração `0061_retomar_duelo.sql`. Para desfazer: voltar o merge e rodar `supabase/desfazer/0061_retomar_duelo_desfazer.sql`.
+
 ## v87 · 2026-12-22 · Time de defesa
 
 - **Dois times** em Meu Time (`#time` e `#defesa`) e em Batalha contra amigos: o de ataque, com que você desafia, sobe a Torre, joga o capítulo 3 e cuida do Jardim, e o de defesa, que a CPU controla quando alguém desafia você. O mesmo Pokémon pode estar nos dois. Sem defesa montada (ou com ela incompleta), o time de ataque defende, como antes.
