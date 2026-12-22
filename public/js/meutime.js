@@ -86,7 +86,7 @@ const Team = (() => {
       <div id="mtsn"></div>
       <section class="mt-sec"><h3>OS 5 DO TIME</h3><div class="mt-list">${cards.join('')}</div></section>
       <section class="mt-sec"><h3>COMO DEIXAR O TIME MAIS FORTE</h3><ul class="mt-todo">${todo(list).map(x => `<li class="mt-t-${x.k}"><span class="mt-ico" aria-hidden="true">${ICO[x.k]}</span><span>${esc(x.t)}</span><button class="btn" data-mt="${x.go}">${esc(x.b)}</button></li>`).join('')}</ul></section>
-      <section class="mt-sec"><h3>ÚLTIMOS DUELOS</h3>${T.log.length ? `<ul class="mt-log">${T.log.map(logRow).join('')}</ul>` : '<p class="mt-none">Nenhum duelo ainda. Desafie um amigo!</p>'}</section>`;
+      <section class="mt-sec"><h3>ÚLTIMOS DUELOS</h3><button type="button" class="btn hd-all" data-hd="open">Histórico e replays</button>${T.log.length ? `<ul class="mt-log">${T.log.map(logRow).join('')}</ul>` : '<p class="mt-none">Nenhum duelo ainda. Desafie um amigo!</p>'}</section>`;
     Cup.strip('#mtcp'); Season.strip('#mtsn');
   }
 

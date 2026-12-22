@@ -193,6 +193,7 @@ const Cup = (() => {
       let r; try { r = one(await Rank.rpc('pokehub_cup_end', { ...ids(), p_match: d.cup, p_duel: d.id, p_won: !!won, p_standing: st, p_hp: hp, p_kos: kos, p_dmg: dmg })); }
       catch (e) { console.warn('copa', e.message); if (el.isConnected) { el.textContent = 'Sem conexão: a luta ainda não foi registrada.'; rt.hidden = false; } return; }
       const u = r.duel || {}; if (u.gained) Market.credit(u.gained, u.coins);
+      if (d.id && !(r.duel || {}).reason) Replay.save(d.id, el);
       put(r.state); if (!el.isConnected) return;
       if (r.reason) { el.textContent = { rapido: 'Vitória rápida demais: esta luta não valeu.', tarde: 'A rodada já tinha fechado: esta luta não contou para a Copa.', sem_partida: 'Esta luta já foi registrada ou não está mais aberta.' }[r.reason] || 'A luta não valeu.'; return; }
       const m = C.data.matches.find(x => x.id === d.cup), s = m && mine(m) ? sides(m) : null, foe = esc(d.nickname);
