@@ -12,9 +12,6 @@ img.spr{image-rendering:pixelated;object-fit:contain}
 img.bdg{width:100%;height:100%;object-fit:contain;image-rendering:auto}
 img.bdg.off{filter:brightness(0) opacity(.45)}
 .pbadges img.bdg{display:block}
-.gnode .gico img.bdg{filter:drop-shadow(1px 1px 0 rgba(0,0,0,.6))}
-.gbadge img.bdg{width:min(46px,100%);aspect-ratio:1;height:auto}
-.gbadge.on img.bdg{filter:drop-shadow(0 0 4px rgba(255,255,255,.35));animation:shine 2.4s steps(3) infinite}
 .gymrew-badge img.bdg{filter:drop-shadow(0 0 10px rgba(255,211,77,.8))}
 .sprfb{width:100%;height:100%}
 /* treinadores */
@@ -51,7 +48,6 @@ svg.trspr,svg.sprfb.trspr{display:block}
   .gi-leader{width:56px;height:56px}
   #bfoe .foespr{width:28px;height:28px}
 }
-@media (prefers-reduced-motion:reduce){.gbadge.on img.bdg{animation:none}}
 .gym-info{grid-template-columns:64px 72px minmax(0,1fr) auto}
 @media (max-width:760px){.gym-info{grid-template-columns:52px 56px minmax(0,1fr)}.gym-info .btn{grid-column:1 / -1}}
 .gym-info.lg{grid-template-columns:64px minmax(0,1fr) auto}
