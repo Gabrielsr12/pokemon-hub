@@ -41,7 +41,8 @@
 .lc-res.ok img{animation:lchop 1.2s ease-in-out infinite}
 body.gfull #lcview .lc{align-items:center;background:radial-gradient(120% 90% at 50% 15%,#1f4a2c,#0a1a10 75%)}
 body.gfull #lcview .lc-top{align-self:stretch}
-body.gfull #lcview .lc-body{overflow:auto;max-height:calc(100dvh - 150px)}
+body.gfull #lcview .lc-body{overflow:auto;flex:0 1 auto;min-height:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+body.gfull #lcview .lc-msg{flex:none}body.gfull #lcview .lc-msg:empty{display:none}
 @media (max-width:700px){
   .lc-trails{grid-template-columns:1fr}
   .lc-tart{height:64px}.lc-tart img{width:64px;height:64px;margin:0 -12px}

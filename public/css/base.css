@@ -25,6 +25,7 @@
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--panel)}
 button,input,select{font:inherit;color:inherit}
+small{font-size:max(12px,.833em)}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .wrap{max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
@@ -100,6 +101,7 @@ select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;backgroun
 .sec h3{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
 .dex{font-size:15px;max-width:65ch}
+.dex-en{margin:-6px 0 12px;font-size:12px;color:var(--muted)}
 .dexlist{display:flex;flex-direction:column;gap:10px}
 .dexlist div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;font-size:14px}
 .dexlist b{color:var(--muted);font-weight:600;font-size:12px;padding-top:2px}

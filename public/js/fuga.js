@@ -256,7 +256,7 @@ const Fuga = (() => {
     move(dt);
     // treinador segue o Pokémon devagar (mais rápido com o tempo); tonto, fica parado
     T.calm = Math.max(0, (T.calm || 0) - dt);
-    if (T.stun > 0) { T.stun -= dt; if (T.stun <= 0) { T.say = { txt: 'AI, MINHA CABECA...', t: 1 }; F.nextThrow = .8; } }
+    if (T.stun > 0) { T.stun -= dt; if (T.stun <= 0) { T.say = { txt: 'AI, MINHA CABEÇA...', t: 1 }; F.nextThrow = .8; } }
     else {
       const want = clamp(Y.x + Math.sin(F.t * 1.3) * 40, 20, W - 20), vmax = 50 + Math.min(F.t, 120) * .6;
       T.vx = clamp((want - T.x) * 2, -vmax, vmax); T.x = clamp(T.x + T.vx * dt, 18, W - 18);
@@ -322,7 +322,7 @@ const Fuga = (() => {
         if (it.k === 'oran') { if (F.lives < 3) { F.lives++; say(Y.x, Y.y - 24, '+1 VIDA', '#4fdc7f'); } else { F.bonus += 100; say(Y.x, Y.y - 24, '+100', '#4fdc7f'); } }
         else if (it.k === 'max') goMax();
         else if (it.k === 'up') { if (F.lv < MAXLV) { F.lv++; say(Y.x, Y.y - 24, 'PODER NV ' + F.lv, '#ffd34d'); } else { F.bonus += 100; say(Y.x, Y.y - 24, '+100', '#ffd34d'); } }
-        else { F.shield = 5; say(Y.x, Y.y - 24, 'FUMACA!', '#c0c8e0'); } }
+        else { F.shield = 5; say(Y.x, Y.y - 24, 'FUMAÇA!', '#c0c8e0'); } }
     }
     F.items = F.items.filter(i => !i.dead);
     // bola acertou o Pokémon
@@ -375,10 +375,10 @@ const Fuga = (() => {
     F.max = { t: MAX_DUR, dur: MAX_DUR, wave: .3, ring: 0, kind: m ? m.kind : 'dmax', name: m ? m.name : 'Dinamax ' + Y.name, img: m ? m.img : Y.img, flip: m ? m.flip : Y.flip };
     F.flash = 1; F.shake = .6; F.cap = null;
     F.balls.forEach(b => kill(b)); F.tr.stun = Math.max(F.tr.stun, 1.6); F.tr.say = { txt: 'O QUE E ISSO?!', t: 1.6 };
-    const label = { mega: 'MEGA EVOLUCAO!', gmax: 'GIGANTAMAX!', dmax: 'DINAMAX!' }[F.max.kind];
+    const label = { mega: 'MEGA EVOLUÇÃO!', gmax: 'GIGANTAMAX!', dmax: 'DINAMAX!' }[F.max.kind];
     say(W / 2, H / 2 - 70, label, '#ff6fa0'); say(W / 2, H / 2 - 54, pixTxt(F.max.name), '#fff');
     burst(Y.x, Y.y - 10, '#ff6fa0', 30, 150); Music.fx('shiny'); setTimeout(() => Music.fx('item'), 300);
-    $('#fgmsg').textContent = `${label.replace('EVOLUCAO', 'EVOLUÇÃO')} ${F.max.name} fica invencível por ${MAX_DUR} segundos!`;
+    $('#fgmsg').textContent = `${label} ${F.max.name} fica invencível por ${MAX_DUR} segundos!`;
   }
   function evolving(dt){
     const E = F.evo; E.t += dt;
@@ -540,8 +540,8 @@ const Fuga = (() => {
     const blinkOn = Math.floor(performance.now() / 450) % 2 === 0;
     if (F.state === 'idle') {
       dim(.55);
-      txt('SAFARI', W / 2, 60, { align: 'center', size: 16, col: '#ffd34d' }); txt('FUJAO', W / 2, 82, { align: 'center', size: 16, col: '#ffd34d' });
-      if (Y) { txt('VOCE E O', W / 2, 120, { align: 'center' }); txt(pixTxt(Y.name), W / 2, 134, { align: 'center', col: '#9ff0cc' });
+      txt('SAFARI', W / 2, 60, { align: 'center', size: 16, col: '#ffd34d' }); txt('FUJÃO', W / 2, 82, { align: 'center', size: 16, col: '#ffd34d' });
+      if (Y) { txt('VOCÊ É O', W / 2, 120, { align: 'center' }); txt(pixTxt(Y.name), W / 2, 134, { align: 'center', col: '#9ff0cc' });
         if (Y.forms.length > 1) txt('EVOLUI: ' + Y.forms.slice(1).map(f => pixTxt(f.name)).join(' > '), W / 2, 150, { align: 'center', size: 5 });
         txt('GOLPE: ' + pixTxt(moveName()), W / 2, 162, { align: 'center', size: 6, col: '#ffd34d' }); }
       txt('DESVIE DAS BOLAS', W / 2, 186, { align: 'center', size: 7 }); txt('PEGUE PP UP PARA MAIS PODER', W / 2, 198, { align: 'center', size: 6 });
@@ -560,7 +560,7 @@ const Fuga = (() => {
         txt('TEMPO  ' + mmss(R.secs), W / 2, 150, { align: 'center' });
         txt('PONTOS ' + R.score, W / 2, 166, { align: 'center', col: '#ffd34d' });
         if (F.newBest && blinkOn) txt('NOVO RECORDE!', W / 2, 184, { align: 'center', col: '#4fdc7f' }); else if (!F.newBest) txt('RECORDE ' + F.best, W / 2, 184, { align: 'center', size: 7 });
-        if (R.gained) txt('+' + R.gained + ' POKEMOEDAS', W / 2, 204, { align: 'center', col: '#ffd34d' });
+        if (R.gained) txt('+' + R.gained + ' POKÉMOEDAS', W / 2, 204, { align: 'center', col: '#ffd34d' });
         if (e > 1.6 && blinkOn) txt('TOQUE PARA JOGAR', W / 2, 250, { align: 'center' });
       }
     }
@@ -616,7 +616,7 @@ const Fuga = (() => {
   $('#fgswap').addEventListener('click', async e => { e.currentTarget.blur(); if (F.state === 'play' || F.state === 'ready' || F.state === 'caught') return; await pickYou(0); F.state = 'idle'; Music.blip(880, .06); });
 
   function hudDom(){
-    $('#fgwho').innerHTML = F.you ? `${S.front[F.you.id] ? `<img src="${S.front[F.you.id]}" alt="">` : ''}<span>VOCE: <b>${esc(pixTxt(F.you.name))}</b> · ${esc(pixTxt(moveName()))}${F.tr ? `<br>CACADOR: ${esc(pixTxt(F.tr.name))}` : ''}</span>` : 'CARREGANDO...';
+    $('#fgwho').innerHTML = F.you ? `${S.front[F.you.id] ? `<img src="${S.front[F.you.id]}" alt="">` : ''}<span>VOCÊ: <b>${esc(pixTxt(F.you.name))}</b> · ${esc(pixTxt(moveName()))}${F.tr ? `<br>CAÇADOR: ${esc(pixTxt(F.tr.name))}` : ''}</span>` : 'CARREGANDO...';
     $('#fgbest').textContent = `RECORDE ${fmtN(F.best)}`;
   }
   async function enter(){

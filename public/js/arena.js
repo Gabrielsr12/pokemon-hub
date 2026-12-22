@@ -29,10 +29,10 @@ const Arena = (() => {
   function status(k){
     const inFree = B.started && B.phase !== 'over' && !B.gym && !B.league && !B.duel && !B.tower && !B.vil;
     if (k === 'free') return inFree ? { t: 'PARTIDA EM ANDAMENTO', hot: true } : { t: 'JOGAR AGORA' };
-    if (k === 'gym') { const n = Gym.count; return { t: n >= 8 ? '8/8 INSIGNIAS' : `${n}/8 INSIGNIAS`, hot: n < 8 }; }
+    if (k === 'gym') { const n = Gym.count; return { t: n >= 8 ? '8/8 INSÍGNIAS' : `${n}/8 INSÍGNIAS`, hot: n < 8 }; }
     if (k === 'league') {
       if (Gym.count < 8) return { t: 'BLOQUEADA', lock: true };   // abre depois das 8 insígnias
-      return { t: League.titles ? `CAMPEAO x${League.titles}` : 'LIBERADA', hot: !League.titles };
+      return { t: League.titles ? `CAMPEÃO x${League.titles}` : 'LIBERADA', hot: !League.titles };
     }
     if (k === 'duel') {
       if (!online()) return { t: 'PRECISA DO SERVIDOR', lock: true };
@@ -81,7 +81,7 @@ const Arena = (() => {
   function hide(){ el().hidden = true; }
 
   // modo bloqueado: não abre, treme e diz o que falta (Liga: 8 insígnias; Torre: vencer a Liga 1 vez)
-  const WHY = { league: () => `FALTAM ${8 - Gym.count} INSIGNIAS`, tower: () => 'VENCA A LIGA 1 VEZ', duel: () => 'PRECISA DO SERVIDOR' };
+  const WHY = { league: () => `${falt(8 - Gym.count).toUpperCase()} ${8 - Gym.count} INSÍGNIA${Gym.count === 7 ? '' : 'S'}`, tower: () => 'VENÇA A LIGA 1 VEZ', duel: () => 'PRECISA DO SERVIDOR' };
   function deny(b, k){
     Music.fx('nope'); lock = 0;
     const st = b.querySelector('.am-st'), why = WHY[k] && WHY[k]();

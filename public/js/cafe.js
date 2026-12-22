@@ -65,7 +65,7 @@ const Cafe = (() => {
       <p class="kf-intro">Um turno de <b>90 segundos</b> no balcão do Café. Cada cliente pede uma bebida com <b>base</b>, <b>extra</b> e <b>cobertura</b>. Toque nos ingredientes para montar o copo e em <b>Servir</b>. Sirva rápido: a <b>paciência</b> de cada cliente vai acabando, e com 3 clientes indo embora o turno fecha.</p>
       <p class="kf-keys"><b>No PC:</b> 1 a 4 escolhem a base, Q W E o extra, A S D a cobertura; espaço serve e X joga o copo fora.</p>
       <button type="button" class="btn primary kf-go" id="kfgo" ${left > 0 ? '' : 'disabled'}>${left > 0 ? 'Abrir o Café' : 'Volte amanhã'}</button>
-      <p class="kf-small">${left > 0 ? `Faltam <b>${left}</b> turno${left === 1 ? '' : 's'} hoje. Cada pedido vale 6 PokéMoedas, +3 se o cliente ainda estava com mais da metade da paciência. Com 12 pedidos num turno, ganha 1 doce.` : 'Os turnos de hoje acabaram.'}</p></div>`;
+      <p class="kf-small">${left > 0 ? `${falt(left)} <b>${left}</b> turno${left === 1 ? '' : 's'} hoje. Cada pedido vale 6 PokéMoedas, +3 se o cliente ainda estava com mais da metade da paciência. Com 12 pedidos num turno, ganha 1 doce.` : 'Os turnos de hoje acabaram.'}</p></div>`;
     say(s.local ? 'Sem conexão: dá para jogar e ganhar PokéMoedas, mas o doce só vem com a conta conectada.' : '');
   }
 

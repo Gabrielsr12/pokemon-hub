@@ -27,7 +27,7 @@ const PC = (() => {
     P.box = Math.min(P.box, boxes - 1);
     $('#pcbox').textContent = `CAIXA ${P.box + 1} / ${boxes}`;
     const all = Safari.catches.length, filtered = l.length !== all;
-    $('#pccount').textContent = filtered ? `${l.length} DE ${all} POKEMON` : `${l.length} POKEMON · ${Safari.count} ESPECIES`;
+    $('#pccount').textContent = filtered ? `${l.length} DE ${all} POKÉMON` : `${l.length} POKÉMON · ${Safari.count} ESPÉCIES`;
     const iv = ivMode(), ivk = /^iv\d$/.test(P.sort) ? +P.sort[2] : -1;
     const page = l.slice(P.box * PER, P.box * PER + PER);
     $('#pcgrid').innerHTML = Array.from({ length: PER }, (_, k) => { const c = page[k];

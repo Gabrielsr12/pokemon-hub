@@ -54,7 +54,8 @@
 .ev-born img{width:140px;height:140px;object-fit:contain;image-rendering:pixelated;animation:evfloat 3s ease-in-out infinite}
 body.gfull #evview .ev{align-items:center;background:radial-gradient(120% 90% at 50% 20%,#1b2450,#070a1a 75%)}
 body.gfull #evview .ev-top{align-self:stretch}
-body.gfull #evview .ev-body{overflow:auto;max-height:calc(100dvh - 150px)}
+body.gfull #evview .ev-body{overflow:auto;flex:0 1 auto;min-height:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+body.gfull #evview .ev-msg{flex:none}body.gfull #evview .ev-msg:empty{display:none}
 @media (max-width:700px){
   .ev-poster{grid-template-columns:1fr}.ev-art{height:170px}.ev-art img{max-height:160px}
   .ev-txt h3{font-size:22px}

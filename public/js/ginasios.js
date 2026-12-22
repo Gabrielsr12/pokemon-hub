@@ -1,5 +1,5 @@
 // ---------- Ginásios (modo da Batalha de cartas) e Ovo diário
-const pixTxt = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+const pixTxt = s => String(s).toUpperCase();
 const GYMS = [
   { t: 'rock',     city: 'Vila Pedregal', leader: 'Tito',   badge: 'Rocha',  col: '#b8a038', spr: 'brock' },
   { t: 'water',    city: 'Porto Maré',    leader: 'Marina', f: 1, badge: 'Onda',   col: '#4f8be8', spr: 'misty' },
@@ -100,7 +100,7 @@ const Gym = (() => {
     }
     if (r.new_badge) { Y.won.set(n, new Date().toISOString()); Y.sel = Math.min(9, count() + 1); Market.credit(r.gained, r.coins); Music.fx('catch'); }
     paint();
-    if (r.new_badge) return `<span class="gymrew-badge">${badgeArt(n, true)}</span><b>INSIGNIA ${pixTxt(g.badge)}!</b><span>+${r.gained} PokéMoedas${count() >= 8 ? ' · Você venceu os 8 ginásios: a LIGA POKÉMON foi liberada no fim da estrada!' : n < 8 ? ` · O Ginásio ${n + 1} (${TYPE_PT[GYMS[n].t]}) foi liberado.` : ''}</span>`;
+    if (r.new_badge) return `<span class="gymrew-badge">${badgeArt(n, true)}</span><b>INSÍGNIA ${pixTxt(g.badge)}!</b><span>+${r.gained} PokéMoedas${count() >= 8 ? ' · Você venceu os 8 ginásios: a LIGA POKÉMON foi liberada no fim da estrada!' : n < 8 ? ` · O Ginásio ${n + 1} (${TYPE_PT[GYMS[n].t]}) foi liberado.` : ''}</span>`;
     return { revanche: `Revanche vencida! A Insígnia ${g.badge} já é sua (revanche não paga PokéMoedas).`,
              rapido: 'Vitória rápida demais: esta partida não valeu a insígnia. Tente de novo.',
              sem_partida: 'Esta partida não foi registrada no servidor. Volte ao mapa e desafie o líder de novo.' }[r.reason] || 'Sem insígnia desta vez.';
@@ -194,8 +194,8 @@ const Gym = (() => {
       ${here > 0 ? `<path d="${all.slice(0, here).join('')}" fill="none" stroke="#ffd34d" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 8" class="gym-walked"/>` : ''}</svg>`;
     const node = (i) => {
       const [x, y] = P[i], st = `left:${(x / W * 100).toFixed(2)}%;top:${y.toFixed(0)}px`;
-      if (i === 0) return `<div class="gnode home" style="${st}"><span class="gico">${HOME_ICO}</span><span class="gl">INICIO</span></div>`;
-      if (i === 9) return `<button class="gnode cup${done >= 8 ? ' done' : ' lock'}${Y.sel === 9 ? ' sel' : ''}" data-gym="9" style="${st}" aria-label="Liga Pokémon${done >= 8 ? ', liberada' : ', bloqueada'}"><span class="gico">${CUP_ICO}</span>${done >= 8 ? '' : '<span class="glock" aria-hidden="true">🔒</span>'}<span class="gl">${League.titles ? `CAMPEAO x${League.titles}` : 'LIGA'}</span></button>`;
+      if (i === 0) return `<div class="gnode home" style="${st}"><span class="gico">${HOME_ICO}</span><span class="gl">INÍCIO</span></div>`;
+      if (i === 9) return `<button class="gnode cup${done >= 8 ? ' done' : ' lock'}${Y.sel === 9 ? ' sel' : ''}" data-gym="9" style="${st}" aria-label="Liga Pokémon${done >= 8 ? ', liberada' : ', bloqueada'}"><span class="gico">${CUP_ICO}</span>${done >= 8 ? '' : '<span class="glock" aria-hidden="true">🔒</span>'}<span class="gl">${League.titles ? `CAMPEÃO x${League.titles}` : 'LIGA'}</span></button>`;
       const g = GYMS[i - 1], has = Y.won.has(i), open = isOpen(i), cls = has ? 'done' : open ? 'next' : 'lock';
       return `<button class="gnode ${cls}${Y.sel === i ? ' sel' : ''}" data-gym="${i}" style="${st};--c:${g.col}" aria-label="Ginásio ${i}, ${esc(g.city)}, tipo ${TYPE_PT[g.t]}${has ? ', insígnia ganha' : open ? ', próximo desafio' : ', bloqueado'}">
         <span class="gico">${has ? badgeArt(i, true) : GYM_HOUSE(open ? g.col : '#4a5580')}</span>${!has && !open ? '<span class="glock" aria-hidden="true">🔒</span>' : ''}<span class="gl">${i} ${pixTxt(g.city.split(' ').pop())}</span></button>`;
@@ -216,7 +216,7 @@ const Gym = (() => {
     const when = has ? new Date(Y.won.get(n)).toLocaleDateString('pt-BR') : '';
     $('#gyminfo').innerHTML = `<div class="gi-badge" style="--c:${g.col}">${has ? badgeArt(n, true) : GYM_HOUSE(open ? g.col : '#4a5580')}</div>
       <div class="gi-leader${open ? '' : ' lock'}" style="--c:${g.col}">${SPR.trainerImg(g.spr, { alt: `Líder ${g.leader}` })}</div>
-      <div class="gi-txt"><b>GINASIO ${n} · ${pixTxt(g.city)}</b>
+      <div class="gi-txt"><b>GINÁSIO ${n} · ${pixTxt(g.city)}</b>
         <span>Líder <strong>${esc(g.leader)}</strong> · ${typeTag(g.t)} · Pokémon nível ${level(n)}</span>
         <span>${has ? `Insígnia ${esc(g.badge)} conquistada em ${when}. Revanche livre, sem PokéMoedas.`
           : open ? `Prêmio: Insígnia ${esc(g.badge)} + ${prize(n)} PokéMoedas.` : `Bloqueado: vença o Ginásio ${n - 1} (${esc(GYMS[n - 2].city)}) para chegar aqui.`}</span></div>

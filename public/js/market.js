@@ -3,7 +3,7 @@ const Market = (() => {
   const PRICE = { poke: 20, great: 50, ultra: 100 }, CANDY_PRICE = 10;
   const RULE = { quiz: { gain: 5, cap: 300, cool: 1500 }, battle: { gain: 100, cap: 1000, min: 15000, ttl: 3 * 3600e3 } };
   const BALLS = [
-    { b: 'poke', name: 'POKE BOLA', plural: 'Poké Bolas', one: 'Poké Bola', desc: 'A bola de sempre. Chance de captura normal.' },
+    { b: 'poke', name: 'POKÉ BOLA', plural: 'Poké Bolas', one: 'Poké Bola', desc: 'A bola de sempre. Chance de captura normal.' },
     { b: 'great', name: 'GREAT BALL', plural: 'Great Balls', one: 'Great Ball', desc: 'Chance de captura 1,5 vez maior.' },
     { b: 'ultra', name: 'ULTRA BALL', plural: 'Ultra Balls', one: 'Ultra Ball', desc: 'Dobra a chance de captura. Boa para os raros.' }];
   const KEY = { poke: 'balls', great: 'great', ultra: 'ultra' };
@@ -32,7 +32,7 @@ const Market = (() => {
   }
   function toast(n, text){
     const t = document.createElement('div'); t.className = 'cointoast'; t.setAttribute('role', 'status');
-    t.innerHTML = `<i class="coin" aria-hidden="true"></i>${text || `+${n} POKEMOEDAS`}`; document.body.appendChild(t);
+    t.innerHTML = `<i class="coin" aria-hidden="true"></i>${text || `+${n} POKÉMOEDAS`}`; document.body.appendChild(t);
     t.animate([{ opacity: 0, transform: 'translate(-50%,12px)' }, { opacity: 1, transform: 'translate(-50%,0)', offset: .15 }, { opacity: 1, transform: 'translate(-50%,0)', offset: .8 }, { opacity: 0, transform: 'translate(-50%,-14px)' }],
       { duration: 1800, easing: 'ease-out', fill: 'forwards' }).finished.then(() => t.remove());
     Music.blip(1320, .05); setTimeout(() => Music.blip(1760, .07), 70);
@@ -162,7 +162,7 @@ const Market = (() => {
   }
   function drawTimer(){
     const bag = Safari.bag(), tot = bag.balls + bag.great + bag.ultra;
-    $('#mktimer').textContent = !tot && bag.refill ? `RECARGA GRATIS EM ${Safari.fmt(bag.refill - bag.now)}` : '';
+    $('#mktimer').textContent = !tot && bag.refill ? `RECARGA GRÁTIS EM ${Safari.fmt(bag.refill - bag.now)}` : '';
   }
   $('#mkshelf').addEventListener('click', async e => {
     const it = e.target.closest('[data-i]'); if (!it || M.busy) return;

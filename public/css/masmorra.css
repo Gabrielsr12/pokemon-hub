@@ -65,7 +65,8 @@
 .mz-got li{display:flex;align-items:center;gap:6px}
 body.gfull #mzview .mz{align-items:center;background:radial-gradient(120% 90% at 50% 15%,#241c3c,#08060f 75%)}
 body.gfull #mzview .mz-top{align-self:stretch}
-body.gfull #mzview .mz-body{overflow:auto;max-height:calc(100dvh - 150px)}
+body.gfull #mzview .mz-body{overflow:auto;flex:0 1 auto;min-height:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+body.gfull #mzview .mz-msg{flex:none}body.gfull #mzview .mz-msg:empty{display:none}
 @media (min-width:1000px){
   .mz-play{grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:16px}
   .mz-stats,.mz-end{grid-column:1/-1}

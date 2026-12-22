@@ -2,6 +2,7 @@
 .rd{display:grid;gap:10px;justify-items:center}
 .rd-top{display:flex;align-items:center;gap:8px;width:100%}
 .rd-day{flex:none;font:800 12px/1 var(--f-body);color:#1a1a1a;background:#ffb070;padding:8px 12px;border-radius:999px;white-space:nowrap}
+.rd-ws{display:none}
 .rd-week{margin-left:auto;font:800 12px/1 var(--f-body);color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:9px 12px;border-radius:999px;white-space:nowrap}
 .rd-body{width:100%;max-width:980px;box-sizing:border-box;padding:0 8px}
 .rd-msg{font-size:15px;line-height:1.45;text-align:center;min-height:2.9em;max-width:680px;padding:6px 14px;color:#fff4ea}
@@ -96,12 +97,14 @@
 .rd-plist{margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.8}
 body.gfull #raidview .rd{align-items:center;background:radial-gradient(120% 90% at 50% 20%,#4a2412,#140906 75%)}
 body.gfull #raidview .rd-top{align-self:stretch}
-body.gfull #raidview .rd-body{overflow:auto;max-height:calc(100dvh - 150px)}
+body.gfull #raidview .rd-body{overflow:auto;flex:0 1 auto;min-height:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+body.gfull #raidview .rd-msg{flex:none}body.gfull #raidview .rd-msg:empty{display:none}
 @media (max-width:700px){
   .rd-boss{grid-template-columns:1fr;justify-items:center;text-align:center}.rd-binfo{width:100%}.rd-binfo .types{justify-content:center}
   .rd-bimg{height:130px}.rd-bimg img{width:120px;height:120px}
   .rd-cols{grid-template-columns:1fr}
   .rd-mine3{grid-template-columns:1fr}.rd-atk{grid-template-columns:44px 1fr}.rd-atk img{width:44px;height:44px}
   .rd-fimg{height:140px}.rd-fimg img{width:130px;height:130px}
-  .rd-week{font-size:12px;padding:8px 10px}
+  .rd-week{font-size:12px;padding:8px 9px}.rd-wl{display:none}.rd-ws{display:inline}
+  .rd-top .tipi{margin-left:0}
 }

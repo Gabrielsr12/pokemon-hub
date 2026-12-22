@@ -102,5 +102,6 @@
 .ct-fi.off{opacity:.25;filter:grayscale(1)}
 body.gfull #contestview .ct{align-items:center;background:radial-gradient(120% 90% at 50% 20%,#4a1a52,#12081f 75%)}
 body.gfull #contestview .ct-top{align-self:stretch}
-body.gfull #contestview .ct-body{overflow:auto;max-height:calc(100dvh - 150px)}
+body.gfull #contestview .ct-body{overflow:auto;flex:0 1 auto;min-height:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+body.gfull #contestview .ct-msg{flex:none}body.gfull #contestview .ct-msg:empty{display:none}
 @media (max-width:700px){.ct-cats{grid-template-columns:repeat(3,1fr)}.ct-stage{grid-template-columns:repeat(2,1fr)}.ct-moves{grid-template-columns:repeat(2,1fr)}.ct-mon-wrap{height:64px}.ct-poke{width:62px;height:62px}.ct-msg{font-size:14px}.ct-ranks{grid-template-columns:repeat(2,1fr)}}

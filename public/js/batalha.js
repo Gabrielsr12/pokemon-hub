@@ -262,7 +262,7 @@ function drawItems(){
   if (B.phase !== 'move' || !B.ay || !B.ac || (B.busy && !B.item)) { box.innerHTML = ''; return; }
   if (B.item) {
     const it = ITEMS[B.item];
-    box.innerHTML = `<div class="ipick"><span class="iico" aria-hidden="true">${it.icon}</span><span>${esc(it.pix)}: ESCOLHA O POKEMON NO DISCO</span><button class="btn" data-icancel>Cancelar</button></div>`;
+    box.innerHTML = `<div class="ipick"><span class="iico" aria-hidden="true">${it.icon}</span><span>${esc(it.pix)}: ESCOLHA O POKÉMON NO DISCO</span><button class="btn" data-icancel>Cancelar</button></div>`;
     return;
   }
   if (!B.bagOpen) {

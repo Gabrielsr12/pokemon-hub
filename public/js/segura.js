@@ -104,7 +104,7 @@ const Held = (() => {
     const k = x.k, c = EvoItems.cat && EvoItems.cat.get(k), have = EvoItems.count(k), on = of(H.cid) === k, poor = c && (Market.coins ?? 0) < c.price, arm = H.armed === k;
     const bt = on ? '<button class="btn" type="button" data-sg="off">Guardar</button>' : have ? `<button class="btn primary" type="button" data-sg="give:${k}" ${H.busy ? 'disabled' : ''}>Dar este item</button>`
       : c ? `<button class="btn${arm ? ' primary armed' : ''}" type="button" data-sg="buy:${k}" ${H.busy || poor ? 'disabled' : ''}>${arm ? 'Confirmar compra' : `Comprar <i class="coin" aria-hidden="true"></i>${fmt(c.price)}`}</button>` : '';
-    return `<div class="sg-row${on ? ' on' : ''}">${icon(k)}<div class="sg-tx"><b>${esc(name(k))}</b>${i < 3 && x.d >= .005 ? `<i class="sg-best">${i === 0 ? 'O melhor para ele' : 'Muito bom'}</i>` : ''}${gain(x.v)}<small>${esc(text(k))}</small>${have && !on ? `<small class="sg-have">Você tem ${have} na bolsa.</small>` : ''}</div>${bt}</div>`;
+    return `<div class="sg-row${on ? ' on' : ''}">${icon(k)}<div class="sg-tx"><b>${esc(name(k))}</b>${i < 3 && x.d >= .005 ? `<i class="sg-best">${i === 0 ? 'O melhor para ele' : 'Muito bom'}</i>` : ''}${gain(x.d)}<small>${esc(text(k))}</small>${have && !on ? `<small class="sg-have">Você tem ${have} na bolsa.</small>` : ''}</div>${bt}</div>`;
   }
   function draw(msg){
     if (!Pop.el || Pop.el.id !== 'segura') return;
@@ -116,7 +116,7 @@ const Held = (() => {
       <h3 class="sg-h">OS MELHORES PARA ${n.toUpperCase()}</h3><div class="sg-list">${l.slice(0, 4).map(row).join('')}</div>
       ${own.length ? `<h3 class="sg-h">OUTROS QUE VOCÊ JÁ TEM</h3><div class="sg-list">${own.map(x => row(x, 9)).join('')}</div>` : ''}
       <details class="sg-all" ${H.all ? 'open' : ''}><summary>Ver os outros ${rest.length} itens</summary><div class="sg-list">${rest.map(x => row(x, 9)).join('')}</div></details>
-      <p class="sg-note">A conta compara as lutas 1 contra 1 dele, com e sem o item, contra as formas finais do jogo. Vale no duelo contra amigos (atacando e defendendo), no treino, na Torre e no capítulo 3 da história.</p>`;
+      <p class="sg-note">A conta compara as lutas 1 contra 1 dele, com e sem o item, contra as formas finais do jogo. Itens que prendem num golpe só ou impedem golpes de estado já contam com um desconto. Vale no duelo contra amigos (atacando e defendendo), no treino, na Torre e no capítulo 3 da história.</p>`;
     card.scrollTop = top; el.querySelector('.sg-all').addEventListener('toggle', e => { H.all = e.target.open; });
   }
   async function open(cid){

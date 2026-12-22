@@ -65,15 +65,15 @@ const Town = (() => {
     npc(1, 262, { face: 'pokemaniac', lines: ['Psiu! Quer trocar Pokémon com outro treinador?', 'Você escolhe o Pokémon dele que quer e o seu que oferece. Ele precisa aceitar, e o nível vem junto.'], ask: 'Abrir as trocas?', yes: 'TROCAR', go: 'trocas' });
     npc(2, 382 + 22, { face: 'youngster', tips: true });
     b('pc', 206, { go: 'pc', name: 'PC', plate: ['PC', '#d6312b'], face: 'nurse', lines: ['Aqui fica o PC com os Pokémon que você capturou.'], ask: 'Abrir o PC?', yes: 'ABRIR' });
-    b('market', 318, { go: 'market', name: 'POKE MARKET', plate: ['M', '#3f9a45'], face: 'clerk', lines: ['Bem-vindo ao Market! PokéMoedas viram Poké Bolas, doces e itens de batalha.'], ask: 'Entrar no Market?', yes: 'ENTRAR' });
+    b('market', 318, { go: 'market', name: 'POKÉ MARKET', plate: ['M', '#3f9a45'], face: 'clerk', lines: ['Bem-vindo ao Market! PokéMoedas viram Poké Bolas, doces e itens de batalha.'], ask: 'Entrar no Market?', yes: 'ENTRAR' });
     // v43: cientista dos fósseis (Escavação e Laboratório de fósseis)
     npc(4, 372, { face: 'scientist', lines: ['Sou o cientista dos FÓSSEIS! Na caverna da vila tem fósseis, pedras de evolução e tesouros escondidos.', 'Escolha o Pincel ou o Martelo e cave com cuidado: se a parede desabar, a escavação acaba.', 'Traga os fósseis para mim e eu revivo o Pokémon antigo para o seu PC!'], ask: 'Ir escavar na caverna?', yes: 'ESCAVAR', go: 'escavacao' });
     tree('blossom', 382);
     // v46: a contadora de histórias do Evento do mês (temas dos filmes)
     npc(3, 478, { face: 'psychicf', lines: ['Todo mês eu conto uma história nova na vila, cheia de Pokémon lendários!', 'Ache Pokémon dos tipos do mês para ganhar pontos. Com 70 pontos, o Pokémon estrela da história vem com você!'], ask: 'Ver o evento do mês?', yes: 'VER', go: 'evento' });
-    b('lab', 440, { go: 'dex', name: 'LABORATORIO', plate: ['DEX', '#2a8de0'], face: 'oak', lines: ['Olá! No Laboratório fica a Pokédex com os 1.025 Pokémon.'], ask: 'Abrir a Pokédex?', yes: 'ABRIR' });
+    b('lab', 440, { go: 'dex', name: 'LABORATÓRIO', plate: ['DEX', '#2a8de0'], face: 'oak', lines: ['Olá! No Laboratório fica a Pokédex com os 1.025 Pokémon.'], ask: 'Abrir a Pokédex?', yes: 'ABRIR' });
     lamps.push(494);
-    b('escola', 544, { go: 'jogo', name: 'ESCOLA', plate: ['?', '#8a5cc7'], face: 'teacher', lines: ['Bem-vindo à aula! Eu mostro a silhueta e você diz qual Pokémon é.'], ask: 'Começar o "Quem é esse Pokémon?"', yes: 'COMECAR' });
+    b('escola', 544, { go: 'jogo', name: 'ESCOLA', plate: ['?', '#8a5cc7'], face: 'teacher', lines: ['Bem-vindo à aula! Eu mostro a silhueta e você diz qual Pokémon é.'], ask: 'Começar o "Quem é esse Pokémon?"', yes: 'COMEÇAR' });
     tree('oak', 604);
     b('arena', 664, { go: 'batalha', name: 'ARENA', plate: ['VS', '#e0862f'], face: 'leaguestaff', lines: ['Eu sou o juiz da Arena. Aqui se joga a Batalha de cartas livre: 5 cartas contra a CPU.'], ask: 'Jogar uma partida livre?', yes: 'JOGAR' });
     // v40: organizadora do Salão de Concursos
@@ -84,12 +84,12 @@ const Town = (() => {
     signs.push({ x: 782, lines: ['RUA DOS GINÁSIOS', 'Os ginásios abrem em ordem: vença o 1 para liberar o 2, e assim por diante.'] });
     for (let n = 1; n <= 8; n++) {
       const x = 840 + (n - 1) * 100, gy = GYMS[n - 1];
-      b('gym', x, { gym: n, name: 'GINASIO ' + n, plate: [String(n), gy.col] });
+      b('gym', x, { gym: n, name: 'GINÁSIO ' + n, plate: [String(n), gy.col] });
       if (n < 8) lamps.push(x + 50);
     }
     npc(0, 1590, { face: 'acetrainer', lines: ['Com as 8 insígnias, a Liga Pokémon abre as portas logo ali.'] });
     npc(7, 1626, { face: 'policeman', guard: true });
-    b('liga', 1700, { liga: true, name: 'LIGA POKEMON', plate: ['LIGA', '#e0a81c'] });
+    b('liga', 1700, { liga: true, name: 'LIGA POKÉMON', plate: ['LIGA', '#e0a81c'] });
     // v33: lago da vila com o pescador (Pesca no Lago)
     ponds.push({ x0: 1752, x1: 1840 });
     npc(6, 1806, { face: 'fisherman', lines: ['Shhh... os Pokémon do lago se assustam fácil!', 'Segure para lançar, espere a boia afundar e puxe na hora. Depois, mantenha o Pokémon na faixa verde.', 'Com a Vara Boa e a Super Vara do Market, aparecem Pokémon maiores. Dizem que um Gyarados vermelho mora aqui...'], ask: 'Pescar no lago?', yes: 'PESCAR', go: 'pesca' });
@@ -101,7 +101,7 @@ const Town = (() => {
     for (const [k, x] of [['oak', 1930], ['autumn', 2010], ['blossom', 2090], ['oak', 2170]]) tree(k, x);
     for (const x of [1960, 2050, 2140, 2210]) bushes.push({ x, v: (x >> 3) % 2 });
     npc(0, 2262, { face: 'backpacker', lines: ['Sou o guarda do Safari. Aqui os treinadores caçam Pokémon...', 'Quer ver como é do outro lado? No SAFARI FUJÃO você é o Pokémon e tem que escapar das bolas!'], ask: 'Jogar o Safari fujão?', yes: 'FUGIR', go: 'fuga' });
-    b('centro', 2346, { centro: true, name: 'CENTRO POKEMON', plate: ['+', '#e8508a'] });
+    b('centro', 2346, { centro: true, name: 'CENTRO POKÉMON', plate: ['+', '#e8508a'] });
     lamps.push(2400);
     // v35: fotógrafo do Bosque (passeio de fotos)
     npc(2, 2424, { face: 'camper', lines: ['Sou o fotógrafo do Bosque Aurora! Estou montando um álbum com todos os Pokémon daqui.', 'Suba no carrinho e toque nos Pokémon para fotografar. Jogue uma fruta perto deles e eles fazem pose!', 'Foto grande, no centro e com pose vale mais. Dizem que um Pokémon rosa aparece às vezes...'], ask: 'Fazer um passeio de fotos?', yes: 'FOTOGRAFAR', go: 'fotos' });
@@ -598,7 +598,7 @@ const Town = (() => {
     const d = T.dlg; if (!d) { showMsg(null); return; }
     const last = d.i === d.lines.length - 1;
     if (last && d.ask) { const m = $('#twmsg'); m.hidden = false; m.classList.toggle('has-face', !!d.face);
-      m.classList.toggle('has-me', !!meFace()); m.innerHTML = `${faceImg(d.face)}${meFace()}${esc(d.lines[d.i])}<span class="tw-ask"><button data-yes="1" class="${d.sel === 0 ? 'on' : ''}">▶ ${esc(d.ask.yes || 'SIM')}</button><button data-yes="0" class="${d.sel === 1 ? 'on' : ''}">▶ ${esc(d.ask.no || 'NAO')}</button></span>`; return; }
+      m.classList.toggle('has-me', !!meFace()); m.innerHTML = `${faceImg(d.face)}${meFace()}${esc(d.lines[d.i])}<span class="tw-ask"><button data-yes="1" class="${d.sel === 0 ? 'on' : ''}">▶ ${esc(d.ask.yes || 'SIM')}</button><button data-yes="0" class="${d.sel === 1 ? 'on' : ''}">▶ ${esc(d.ask.no || 'NÃO')}</button></span>`; return; }
     showMsg(d.lines[d.i], !last, d.face);
   }
   const faceImg = f => f && SPR.trainerImg ? `<span class="tw-face">${SPR.trainerImg(f)}</span>` : '';
@@ -721,7 +721,7 @@ const Town = (() => {
         try { Safari.applyBag(r.balls, r.great, r.ultra, r.refill_at, r.server_now); Market.setCoins(r.coins); } catch (e) {}
         Object.assign(g.st, { balls: r.balls, great: r.great, ultra: r.ultra, coins: r.coins }); paint();
         T.busy = false; Music.fx('item');
-        say([`Pronto! Agora você tem ${total(g.st)} Poké Bolas.`], null, g.st.active ? null : { q: 'Começar um evento agora?', yes: 'COMECAR', go: start });
+        say([`Pronto! Agora você tem ${total(g.st)} Poké Bolas.`], null, g.st.active ? null : { q: 'Começar um evento agora?', yes: 'COMEÇAR', go: start });
       } catch (e) { T.busy = false; T.face = 'pokemonrangerf'; say([/insuficientes/.test(e.message) ? 'PokéMoedas insuficientes.' : /cheia|limite/.test(e.message) ? 'A sua bolsa está cheia.' : 'Sem conexão com o servidor. Nada foi cobrado.']); }
     }
     // posiciona os Pokémon do DOM no lugar certo do mundo (chamado a cada quadro)
@@ -799,7 +799,7 @@ const Town = (() => {
       const ev = st.event;
       if (ev && ev.active && ev.species) intro.push(`É fim de semana: ${nm([].concat(ev.species)[0])} aparece no gramado e os brilhantes estão 4 vezes mais comuns!`);
       if (total(st) <= 0) { say([...intro, st.refill_at ? `Suas Poké Bolas acabaram. Novas em ${Safari.fmt(Date.parse(st.refill_at) - now())}.` : 'Suas Poké Bolas acabaram.'], null, { q: 'Comprar Poké Bolas com PokéMoedas?', yes: 'COMPRAR', go: offerBuy }); return; }
-      say(intro, null, { q: `Começar o evento? (${total(st)} bolas)`, yes: 'COMECAR', go: start });
+      say(intro, null, { q: `Começar o evento? (${total(st)} bolas)`, yes: 'COMEÇAR', go: start });
     }
     async function start(){
       T.busy = true;
@@ -918,8 +918,8 @@ const Town = (() => {
       Music.blip(e.e > 1 ? 160 : 220, .05);
       anim(sel, [{ opacity: 1 }, { opacity: .1 }, { opacity: 1 }, { opacity: .1 }, { opacity: 1 }], ms(360));
       float(wx, `-${e.d}`, e.c ? 'crit' : '');
-      if (e.c) setTimeout(() => float(wx, 'CRITICO!', 'crit small'), 160);
-      if (e.e > 1) setTimeout(() => float(wx, 'SUPER EFETIVO!', 'sup small'), 260); else if (e.e < 1) setTimeout(() => float(wx, 'NAO MUITO EFETIVO', 'weak small'), 260);
+      if (e.c) setTimeout(() => float(wx, 'CRÍTICO!', 'crit small'), 160);
+      if (e.e > 1) setTimeout(() => float(wx, 'SUPER EFETIVO!', 'sup small'), 260); else if (e.e < 1) setTimeout(() => float(wx, 'NÃO MUITO EFETIVO', 'weak small'), 260);
       burst(wx, e.e > 1 ? '#ffd34d' : '#ffffff', e.c ? 8 : 4);
     }
     function burst(wx, col, n){ const BY = T.view ? T.view.BY : 150; for (let i = 0; i < n; i++) add({ k: 'spark', x: wx + (Math.random() - .5) * 16, y: BY - 18 - Math.random() * 16, vx: (Math.random() - .5) * 70, vy: -30 - Math.random() * 50, g: 160, life: .5 + Math.random() * .3, col, sz: Math.random() < .3 ? 2 : 1 }); }
@@ -1221,12 +1221,12 @@ const Town = (() => {
   function hud(){
     if (T.mode === 'cima') {
       const c = cell(T.tx, T.ty);
-      $('#twplace').textContent = c === 'g' ? 'GRAMA ALTA' : T.ty <= 10 ? 'LIGA POKEMON' : T.ty >= 33 ? 'ROTA 1' : T.tx >= 22 && T.ty >= 19 ? 'RUA DOS GINASIOS' : 'VILA AURORA';
-      $('#twstat').textContent = `INSIGNIAS ${Gym.count}/8${Egg.hud()}`; return;
+      $('#twplace').textContent = c === 'g' ? 'GRAMA ALTA' : T.ty <= 10 ? 'LIGA POKÉMON' : T.ty >= 33 ? 'ROTA 1' : T.tx >= 22 && T.ty >= 19 ? 'RUA DOS GINÁSIOS' : 'VILA AURORA';
+      $('#twstat').textContent = `INSÍGNIAS ${Gym.count}/8${Egg.hud()}`; return;
     }
     const z = zone(T.x), gi = W.blds.find(b => b.gym && Math.abs(b.x - T.x) < 50);
-    $('#twplace').textContent = z === 'garden' ? 'JARDIM' : inGrass(T.x) ? 'GRAMA ALTA' : z === 'route' ? 'ROTA 1' : gi ? 'RUA DOS GINASIOS' : T.x > 1640 ? 'LIGA POKEMON' : 'VILA AURORA';
-    $('#twstat').textContent = `INSIGNIAS ${Gym.count}/8${Egg.hud()}`;
+    $('#twplace').textContent = z === 'garden' ? 'JARDIM' : inGrass(T.x) ? 'GRAMA ALTA' : z === 'route' ? 'ROTA 1' : gi ? 'RUA DOS GINÁSIOS' : T.x > 1640 ? 'LIGA POKÉMON' : 'VILA AURORA';
+    $('#twstat').textContent = `INSÍGNIAS ${Gym.count}/8${Egg.hud()}`;
   }
 
   // ----- controles: ◀ ▶ andam, ▲ (ou A) entra / fala

@@ -47,7 +47,8 @@ const Raid = (() => {
     const s = R.st; if (!s) return;
     $('#rdday').textContent = `HOJE ${s.me.attacks_today}/${s.day_limit}`;
     const ms = new Date(s.ends_at) - Date.now(), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5);
-    $('#rdweek').textContent = ms > 0 ? `Novo chefe em ${d > 0 ? `${d} dia${d > 1 ? 's' : ''} e ` : ''}${h} h` : 'Novo chefe chegando';
+    // no celular vai o texto curto: o longo empurrava o botão "i" para baixo do botão de som
+    $('#rdweek').innerHTML = ms > 0 ? `<span class="rd-wl">Novo chefe em ${d > 0 ? `${d} dia${d > 1 ? 's' : ''} e ` : ''}${h} h</span><span class="rd-ws">Novo chefe: ${d > 0 ? `${d} d ` : ''}${h} h</span>` : 'Novo chefe chegando';
   }
 
   // ----- força de um Pokémon contra o chefe
@@ -75,7 +76,7 @@ const Raid = (() => {
       <section class="rd-boss${b.defeated ? ' down' : ''}" style="--bc:${tcol(types(sp)[0])}">
         <div class="rd-bimg"><img src="${S.front[sp] || ''}" alt="${esc(name)}"></div>
         <div class="rd-binfo"><small>CHEFE DA SEMANA</small><h3>${esc(name)}</h3><div class="types">${types(sp).map(typeTag).join('')}</div>
-          ${bar(b.hp, b.max_hp, 'big')}<div class="rd-hp"><b class="num">${fmt(b.hp)}</b> / ${fmt(b.max_hp)} de vida · ${s.players} treinador${s.players === 1 ? '' : 'es'} atacaram</div>
+          ${bar(b.hp, b.max_hp, 'big')}<div class="rd-hp"><b class="num">${fmt(b.hp)}</b> / ${fmt(b.max_hp)} de vida · ${s.players} ${s.players === 1 ? 'treinador atacou' : 'treinadores atacaram'}</div>
           ${b.defeated ? `<p class="rd-down">DERROTADO!${b.final_by ? ` Golpe final de <b>${esc(b.final_by)}</b>.` : ''} Um chefe novo chega na segunda.</p>` : ''}</div>
       </section>
       ${claim ? `<button type="button" class="rd-claim" data-claim="${claim.week}"><b>PEGAR O PRÊMIO DA SEMANA</b><small>Você causou ${fmt(claim.damage)} de dano em ${esc(Safari.nameOf(claim.species))}: 250 PokéMoedas e 2 Ultra Balls${claim.damage >= 5000 ? ' + 1 Diamante' : ''}</small></button>` : ''}
@@ -91,7 +92,7 @@ const Raid = (() => {
         </section>
       </div>
       <div class="rd-go"><button type="button" class="btn primary" id="rdstart" ${R.team.length && left > 0 && !b.defeated ? '' : 'disabled'}>${b.defeated ? 'O chefe já caiu' : left > 0 ? `ATACAR ${esc(name.toUpperCase())}` : 'Os ataques de hoje acabaram'}</button>
-        <small>${b.defeated ? 'Volte na segunda para o próximo lendário.' : left > 0 ? `Faltam ${left} ataque${left === 1 ? '' : 's'} hoje · até ${fmt(MAX_HIT)} de dano por ataque.` : 'Volte amanhã: são 3 por dia.'}</small></div>
+        <small>${b.defeated ? 'Volte na segunda para o próximo lendário.' : left > 0 ? `${falt(left)} ${left} ataque${left === 1 ? '' : 's'} hoje · até ${fmt(MAX_HIT)} de dano por ataque.` : 'Volte amanhã: são 3 por dia.'}</small></div>
     </div>`;
     say(s.local ? 'Sem conexão: este chefe é só seu, guardado no navegador.' : '');
   }

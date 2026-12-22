@@ -26,6 +26,12 @@ body.gfull header.top{display:none!important}
 body.gfull .sndbox{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;right:calc(10px + env(safe-area-inset-right,0px));flex-direction:column-reverse}
 body.gfull .sndbtn{width:38px;height:38px;border:0;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:1}
 body.gfull .sndbtn svg{width:20px;height:20px}
+/* celular, telas com a barra "Menu": o som fica no topo e rola junto, sem cobrir respostas nem cartões */
+@media (max-width:620px){
+  body:not(.gfull):has(#hubview[hidden]):has(#drawer[hidden]) .sndbox{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));bottom:auto;flex-direction:column-reverse}
+  body:not(.gfull):has(#hubview[hidden]):has(#drawer[hidden]) .sndbtn{width:42px;height:42px}
+  header.top .brand{padding-right:54px}
+}
 .gback,.gopt{display:none}
 .gfs{position:fixed!important;inset:0;z-index:45;margin:0!important;max-width:none!important;width:auto!important;display:flex!important;flex-direction:column;gap:0!important;overflow:hidden;background:#0a1228}
 .gfs > .gtop{position:relative;z-index:30;flex:none;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;width:auto;margin:0;padding:calc(8px + env(safe-area-inset-top,0px)) 58px 8px calc(10px + env(safe-area-inset-left,0px));min-height:54px;

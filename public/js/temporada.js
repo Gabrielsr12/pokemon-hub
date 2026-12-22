@@ -53,14 +53,14 @@ const Season = (() => {
     b.innerHTML = `<section class="sn-hero"><div class="sn-htop"><div><small>BATALHA ENTRE AMIGOS</small><h2>Temporada de ${esc(label(d.season))}</h2></div>
         <div class="sn-left"><small>Termina em</small><b data-sn-left>${leftText()}</b></div></div>
       <div class="sn-me">${medal(cur ? cur.n : 0, true)}<div class="sn-metx"><b>${cur ? 'Faixa ' + esc(cur.name) : 'Ainda sem faixa'}</b>
-          <span>${nx ? `Faltam <b>${nx.pts - p}</b> pontos para a faixa ${esc(nx.name)}` : 'Você chegou à faixa mais alta!'}</span></div>
+          <span>${nx ? `${falt(nx.pts - p)} <b>${nx.pts - p}</b> ponto${nx.pts - p === 1 ? '' : 's'} para a faixa ${esc(nx.name)}` : 'Você chegou à faixa mais alta!'}</span></div>
         <div class="sn-nums"><div><b class="num">${fmt(p)}</b><small>pontos</small></div><div><b class="num">${me ? me.pos + 'º' : '-'}</b><small>lugar</small></div></div></div>
       <div class="sn-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${Math.min(p, max)}" aria-label="Pontos da temporada"><i style="width:${pct.toFixed(1)}%"></i></div>
       ${d.pending.length ? `<div class="sn-claim"><div><b>${d.pending.length === 1 ? 'Prêmio pronto' : d.pending.length + ' prêmios prontos'}</b><span>${d.pending.map(x => esc(x.label) + (x.season !== d.season ? ` (${esc(month(x.season))})` : '')).join(', ')}</span></div><button class="btn primary" data-sn="claim" ${N.busy ? 'disabled' : ''}>Resgatar${d.pending.length > 1 ? ' tudo' : ''}</button></div>` : ''}
       <div class="sn-msg" role="status">${msg || ''}</div></section>
 
       <section class="sn-sec"><h3>FAIXAS E PRÊMIOS</h3><ol class="sn-tiers">${d.tiers.map(t => { const got = d.claimed.includes('faixa' + t.n), ok = p >= t.pts;
-        return `<li class="${got ? 'got' : ok ? 'ok' : ''}">${medal(t.n)}<b>${esc(t.name)}</b><small>${t.pts} pontos</small>${rw(t.rw)}<span class="sn-st">${got ? '✓ Resgatado' : ok ? 'Pronto' : `Faltam ${t.pts - p}`}</span></li>`; }).join('')}</ol></section>
+        return `<li class="${got ? 'got' : ok ? 'ok' : ''}">${medal(t.n)}<b>${esc(t.name)}</b><small>${t.pts} pontos</small>${rw(t.rw)}<span class="sn-st">${got ? '✓ Resgatado' : ok ? 'Pronto' : `${falt(t.pts - p)} ${t.pts - p}`}</span></li>`; }).join('')}</ol></section>
 
       <section class="sn-sec"><h3>VALEM PONTOS HOJE</h3>
         ${open.length ? `<div class="sn-riv">${open.map(r => `<div class="sn-rv">${avatarImg(r.avatar) || ''}<span class="sn-who"><b>${esc(r.nickname)}</b><small>${fmt(r.rating)} de batalha · vencer vale <b>+${r.win}</b></small></span><span class="sn-mons">${mons(r)}</span><button class="btn primary" data-sn-duel="${r.profile_id}">Desafiar</button></div>`).join('')}</div>`
