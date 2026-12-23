@@ -61,7 +61,7 @@ const Rank = (() => {
     <button type="button" class="plink pout" id="pout">Sair desta conta neste navegador</button>
   </div>`;
   document.body.appendChild(modal);
-  let pick = AVATAR_PADRAO, after = null, editing = false, mode = 'new', outArmed = false;
+  let pick = AVATAR_PADRAO, after = null, editing = false, mode = 'new', outArmed = false, gate = false;
   const saveMe = () => store.set('pokehub-profile', JSON.stringify(me));
   function drawAv(){
     const btn = (a, label) => `<button class="${a === pick ? 'on' : ''}${isTrainerAv(a) ? ' tr' : ''}${isPhotoAv(a) ? ' pf' : ''}" type="button" data-av="${a}" aria-label="${esc(label)}" aria-pressed="${a === pick}">${avatarImg(a) || a}</button>`;
@@ -100,6 +100,33 @@ const Rank = (() => {
       : m === 'edit' && !(me && me.hasKey) ? 'Sua conta ainda não tem chave. Crie uma para poder entrar nela em outro celular ou computador.'
       : 'Guarde a chave: é com ela e o apelido que você entra em outro navegador.';
     $('#perr').textContent = '';
+    if (gate) {
+      if (m === 'new' && online) $('#pintro').textContent = 'Escolha um apelido, uma chave de segurança e uma foto. Seus Pokémon e suas moedas ficam guardados nesta conta.';
+      if (m === 'new') $('#pok').textContent = 'Criar conta e jogar';
+      $('#pswitch').hidden = m !== 'recover';
+      modal.querySelectorAll('.en-tabs button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.en === 'new') === (m === 'new')));
+    }
+  }
+  // v95: página de entrada (css/entrada.css, prefixo en-). Sem conta neste navegador, ela fica no lugar do jogo e só sai
+  // depois de entrar ou criar a conta. É a mesma janela de perfil, em tela cheia, com a logo e sem o Voltar.
+  const signedIn = () => !!me && (!online || !!me.secret);
+  function enter(){
+    return new Promise(done => {
+      gate = true; modal.classList.add('en'); document.body.classList.add('en-on');
+      modal.insertAdjacentHTML('afterbegin', '<img class="en-logo" src="assets/marca/logo.webp" width="800" height="533" alt="POKE HUB">');
+      if (online) modal.querySelector('.pbox').insertAdjacentHTML('afterbegin', '<div class="en-tabs" role="group" aria-label="Entrar ou criar conta"><button type="button" data-en="login">Entrar</button><button type="button" data-en="new">Criar conta</button></div>');
+      modal.querySelectorAll('.en-tabs button').forEach(b => b.addEventListener('click', () => { modeTo(b.dataset.en); beep(660); $('#pnick').focus(); }));
+      [...document.body.children].forEach(x => { if (x !== modal && !x.inert) { x.inert = true; x.dataset.enInert = '1'; } });
+      ask(done, false, online);
+      // os dados do jogo chegam por trás; as fotos de Pokémon aparecem quando os sprites chegam
+      gameData().then(() => { if (gate) drawAv(); });
+    });
+  }
+  const gameData = async () => { try { const [i, f] = bootData(); for (const r of await i) S.byId.set(r[0], r); S.front = await f; } catch (e) {} };
+  function leaveGate(){
+    gate = false; modal.classList.remove('en'); document.body.classList.remove('en-on');
+    modal.querySelectorAll('.en-logo, .en-tabs').forEach(x => x.remove());
+    document.querySelectorAll('[data-en-inert]').forEach(x => { x.inert = false; delete x.dataset.enInert; });
   }
   function ask(next, edit = false, login = false){
     after = next;
@@ -159,7 +186,7 @@ const Rank = (() => {
     } catch (e) { $('#perr').textContent = /function|404|PGRST202/i.test(String(e && e.message)) ? 'O servidor ainda não tem esta parte (falta a migração 0041).' : 'Não foi possível baixar agora. Tente de novo.'; }
     finally { $('#pexport').disabled = false; }
   });
-  $('#pcancel').addEventListener('click', () => { const wasEdit = editing; close(); if (!wasEdit && location.hash !== '#menu' && location.hash !== '') location.hash = 'menu'; });
+  $('#pcancel').addEventListener('click', () => { if (gate) return; const wasEdit = editing; close(); if (!wasEdit && location.hash !== '#menu' && location.hash !== '') location.hash = 'menu'; });
   modal.addEventListener('keydown', e => { if (e.key === 'Escape') $('#pcancel').click(); if (e.key === 'Enter' && (e.target.id === 'pnick' || e.target.id === 'pkey' || e.target.id === 'pcode')) $('#pok').click(); e.stopPropagation(); });
   $('#pout').addEventListener('click', async () => {
     if (!me) return;
@@ -174,7 +201,9 @@ const Rank = (() => {
   });
   function finish(){
     saveMe(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
-    const next = after, wasNew = !editing; close(); drawChip(); if (wasNew) { loadLocal(); pullScores(); pushSeen(); hooks.forEach(f => f()); } if (next) next();
+    const next = after, wasNew = !editing, first = gate; close(); if (first) leaveGate(); drawChip();
+    const go = () => { if (wasNew) { loadLocal(); pullScores(); pushSeen(); hooks.forEach(f => f()); } if (next) next(); };
+    if (first) gameData().then(go); else go();   // na página de entrada o jogo ainda não carregou: espera os dados
   }
   const keyOk = k => k.length >= 6 && k.length <= 64;
   $('#pok').addEventListener('click', async () => {
@@ -234,7 +263,7 @@ const Rank = (() => {
       finish();
     } catch (err) {
       console.warn('perfil', err && err.message);
-      $('#perr').textContent = /sem troca de nome/.test(err.message || '') ? 'Trocar o apelido gasta 1 troca de nome. Você não tem nenhuma agora: compre na Loja (aba NOME). O avatar pode mudar à vontade.' : err.code === '23505' ? 'Esse apelido já está em uso. Se a conta é sua, toque em "Já tenho conta" abaixo.' : err.code === '23514' && isPhotoAv(pick) ? 'O servidor ainda não aceita as fotos de perfil (falta rodar a migração 0034). Escolha outro avatar por enquanto.' : err.code === '23514' && isTrainerAv(pick) ? 'O servidor ainda não aceita avatares de treinador (falta rodar a migração 0012). Escolha um Pokémon por enquanto.' : 'Não foi possível salvar o perfil agora. Verifique a conexão e tente de novo.';
+      $('#perr').textContent = /sem troca de nome/.test(err.message || '') ? 'Trocar o apelido gasta 1 troca de nome. Você não tem nenhuma agora: compre na Loja (aba NOME). O avatar pode mudar à vontade.' : err.code === '23505' ? 'Esse apelido já está em uso. Se a conta é sua, toque em ' + (gate ? '"Entrar", no alto.' : '"Já tenho conta" abaixo.') : mode === 'login' ? 'Sem conexão com o servidor. Tente de novo.' : err.code === '23514' && isPhotoAv(pick) ? 'O servidor ainda não aceita as fotos de perfil (falta rodar a migração 0034). Escolha outro avatar por enquanto.' : err.code === '23514' && isTrainerAv(pick) ? 'O servidor ainda não aceita avatares de treinador (falta rodar a migração 0012). Escolha um Pokémon por enquanto.' : 'Não foi possível salvar o perfil agora. Verifique a conexão e tente de novo.';
     } finally { $('#pok').disabled = false; }
   });
   // perfis antigos: descobre se já têm chave (para o botão "Criar chave" aparecer)
@@ -409,6 +438,6 @@ const Rank = (() => {
     } catch (e) { box.innerHTML = '<div class="rnote">Não foi possível carregar o ranking agora. Tente de novo em instantes. Se você administra o site, confira se a migração 0017 foi rodada no Supabase.</div>'; }
   }
 
-  return { setCos, get cos(){ return myCos; }, get me(){ return me; }, ask, drawChip, submit, sawPokemon, drawRanking, online, api, rpc, setAvatar, best, myPvp, openPanel, setTitle, onProfile: f => hooks.push(f) };
+  return { setCos, get cos(){ return myCos; }, get me(){ return me; }, ask, enter, get signedIn(){ return signedIn(); }, get gate(){ return gate; }, drawChip, submit, sawPokemon, drawRanking, online, api, rpc, setAvatar, best, myPvp, openPanel, setTitle, onProfile: f => hooks.push(f) };
 })();
 

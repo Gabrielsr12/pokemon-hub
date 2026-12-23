@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v95 · 2026-12-23 · Entrar antes de jogar
+
+- **Página de entrada:** sem conta neste navegador, o jogo abre numa página com Entrar e Criar conta, e o menu só aparece depois. Vale para qualquer endereço do site (`#mapa`, `#time`...), que abre logo depois da entrada, e para quem sai da conta.
+- É a janela de perfil de sempre em tela cheia (`Rank.enter`, `css/entrada.css`, prefixo `en-`), com o código de recuperação. Quem já tem a conta aberta não vê nada diferente, nem sem internet.
+- Os dados do jogo carregam por trás enquanto a pessoa digita (`bootData` em `core.js`).
+- Com o jogo fechado, a página de manutenção ou de erro continua vindo primeiro.
+- Sem migração. Para desfazer: voltar o merge.
+
 ## v94 · 2026-12-23 · Perfil só do painel
 
 - **O perfil de administrador não joga mais:** ele abre direto no painel, em tela inteira, com Minha conta e Sair. O menu, o mapa e o resto do jogo nem carregam (`Site.only`, `Admin.only`).

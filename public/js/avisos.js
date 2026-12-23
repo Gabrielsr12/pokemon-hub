@@ -3,6 +3,10 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '95', data: '2026-12-23', nome: 'Entrar antes de jogar', linhas: [
+    'O jogo agora abre numa página de entrada quando não há conta neste navegador: é só entrar ou criar a sua para começar.',
+    'Quem já está com a conta aberta continua indo direto para o menu.',
+  ] },
   { v: '93', data: '2026-12-23', nome: 'Avisos de manutenção', linhas: [
     'Quando o jogo parar para arrumar alguma coisa, aparece uma página com o motivo e a previsão de volta.',
     'Ela sai sozinha quando o jogo voltar. Seus Pokémon e suas moedas ficam guardados.',
