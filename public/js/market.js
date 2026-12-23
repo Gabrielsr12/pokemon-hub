@@ -31,6 +31,7 @@ const Market = (() => {
     if (M.active) draw();
     try { Luxo.paint(); } catch (e) { /* luxo.js ainda não carregou (perfil salvo abre antes dele no pacote) */ }
     Stock.draw();
+    try { Egg.shop(); } catch (e) { /* ovo.js também não */ }
     try { if (Sell.on) Sell.draw(); } catch (e) { /* vender.js também não */ }
   }
   function toast(n, text){
@@ -336,6 +337,7 @@ const Market = (() => {
     if (Rank.me) await Promise.all([Safari.load(), Bag.load(), Stock.load()]);   // bolsa sempre atualizada ao abrir a loja
     await load();
     if (typeof EvoItems !== 'undefined') EvoItems.enterMarket();
+    if (location.hash === '#incubadoras') Egg.goShop(); else { Egg.disarm(); Egg.load(); }
     clearInterval(M.clock); M.clock = setInterval(() => { if (M.active) { const b = Safari.bag(); if (!(b.balls + b.great + b.ultra) && b.refill && b.refill <= b.now && !M.reloading) { M.reloading = true; Safari.load().finally(() => { M.reloading = false; draw(); }); } drawTimer(); } }, 1000);
   }
   function leave(){ M.active = false; clearInterval(M.clock); }

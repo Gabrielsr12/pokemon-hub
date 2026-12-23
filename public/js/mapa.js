@@ -57,7 +57,7 @@ const Town = (() => {
     // começo da vila: mata
     for (const [k, x] of [['pine', 8], ['oak', 34], ['pine', 52]]) tree(k, x);
     signs.push({ x: 66, lines: ['VILA AURORA', 'Siga para a direita: PC, Market, Laboratório, Escola, Arena, os 8 Ginásios, a Liga, a Rota com grama alta e, no fim da rua, o JARDIM.'] });
-    b('casa', 106, { go: 'ovo', name: 'SUA CASA', face: 'mom-johto', lines: ['Sua casa. O ovo do dia fica aqui, no ninho.'], ask: 'Ver o ovo?', yes: 'ENTRAR' });
+    b('casa', 106, { go: 'ovo', name: 'SUA CASA', face: 'mom-johto', lines: ['Sua casa. Os seus ovos ficam aqui, no ninho e nas incubadoras.'], ask: 'Ver os ovos?', yes: 'ENTRAR' });
     // v44: o vovô da Creche Pokémon (ovos de pais)
     npc(5, 238, { face: 'gentleman', lines: ['Eu e minha esposa cuidamos da CRECHE POKÉMON da vila!', 'Deixe 2 Pokémon com a gente. Se eles se derem bem, aparece um OVO de vez em quando.', 'Do ovo nasce a primeira forma de um dos pais. E os pais ainda ganham 1 nível a cada ovo!'], ask: 'Deixar Pokémon na creche?', yes: 'ENTRAR', go: 'creche' });
     lamps.push(156);
@@ -555,7 +555,7 @@ const Town = (() => {
   function stepDone(){
     T.walked++; if (T.cool > 0) T.cool--;
     if (typeof Partner !== 'undefined' && !G.inside) Partner.step(txt => note(txt, 'item'));
-    if (T.walked % WALK_EGG === 0) Egg.step('walk').then(r => { if (r && r.gained) pop(`+1 PASSO NO OVO (${r.steps}/20)`); hud(); }).catch(() => {});
+    if (T.walked % WALK_EGG === 0) Egg.step('walk').then(r => { if (r && r.gained) pop(`+1 PASSO NO OVO (${r.steps}/${r.goal})`); hud(); }).catch(() => {});
     if (T.mode === 'cima' ? inGrassTop() : inGrass(T.x)) { Music.blip(220 + Math.random() * 60, .03); if (T.mode !== 'cima') G.rust = T.x >> 4; if (T.cool <= 0 && T.auto == null && Math.random() < .09) { encounter(); return; } }
     hud(); scheduleSave();
   }
