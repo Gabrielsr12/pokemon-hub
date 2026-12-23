@@ -2,7 +2,7 @@ const Market = (() => {
   const LKEY = 'pokehub-wallet';
   const PRICE = { poke: 20, great: 50, ultra: 100 }, CANDY_PRICE = 10;
   const MEGA_PRICE = 3;   // v96: em Diamantes (igual a pokehub_mega_price, migração 0064)
-  const RULE = { quiz: { gain: 5, cap: 300, cool: 1500 }, battle: { gain: 100, cap: 1000, min: 15000, ttl: 3 * 3600e3 } };
+  const RULE = { quiz: { gain: 5, low: 1, cap: 300, cool: 1500 }, battle: { gain: 100, cap: 1000, min: 15000, ttl: 3 * 3600e3 } };
   const BALLS = [
     { b: 'poke', name: 'POKÉ BOLA', plural: 'Poké Bolas', one: 'Poké Bola', desc: 'A bola de sempre. Chance de captura normal.' },
     { b: 'great', name: 'GREAT BALL', plural: 'Great Balls', one: 'Great Ball', desc: 'Chance de captura 1,5 vez maior.' },
@@ -29,6 +29,7 @@ const Market = (() => {
     const t = M.coins == null ? '...' : fmtN(M.coins);
     document.querySelectorAll('.coinval').forEach(e => { e.textContent = t; });
     if (M.active) draw();
+    try { drawScore(); } catch (e) { /* quiz.js também não */ }
     try { Luxo.paint(); } catch (e) { /* luxo.js ainda não carregou (perfil salvo abre antes dele no pacote) */ }
     Stock.draw();
     try { Egg.shop(); } catch (e) { /* ovo.js também não */ }
@@ -36,7 +37,7 @@ const Market = (() => {
   }
   function toast(n, text){
     const t = document.createElement('div'); t.className = 'cointoast'; t.setAttribute('role', 'status');
-    t.innerHTML = `<i class="coin" aria-hidden="true"></i>${text || `+${n} POKÉMOEDAS`}`; document.body.appendChild(t);
+    t.innerHTML = `<i class="coin" aria-hidden="true"></i>${text || `+${n} ${n === 1 ? 'POKÉMOEDA' : 'POKÉMOEDAS'}`}`; document.body.appendChild(t);
     t.animate([{ opacity: 0, transform: 'translate(-50%,12px)' }, { opacity: 1, transform: 'translate(-50%,0)', offset: .15 }, { opacity: 1, transform: 'translate(-50%,0)', offset: .8 }, { opacity: 0, transform: 'translate(-50%,-14px)' }],
       { duration: 1800, easing: 'ease-out', fill: 'forwards' }).finished.then(() => t.remove());
     Music.blip(1320, .05); setTimeout(() => Music.blip(1760, .07), 70);
@@ -60,22 +61,25 @@ const Market = (() => {
       : 'A conexão caiu e pode ter dado certo. Quando ela voltar, confira o saldo e a bolsa antes de tentar de novo.';
   }
 
-  // vitória num minijogo: o servidor decide se paga
-  async function win(game){
+  // vitória num minijogo: o servidor decide se paga. v100: no quiz, `streak` é a sequência com este acerto (migração 0067):
+  // acima do recorde paga 5 (até 300 por dia); até o recorde, ou depois das 300, paga 1, sem limite no dia
+  async function win(game, streak){
     if (!Rank.me) return null;
     let r;
     if (online()) {
-      try { r = one(await Rank.rpc('pokehub_coins_win', { ...ids(), p_game: game })); }
+      try { r = one(await Rank.rpc('pokehub_coins_win', { ...ids(), p_game: game, ...(game === 'quiz' ? { p_streak: streak } : {}) })); }
       catch (e) { console.warn('moedas', e.message); return null; }
       if (!r) return null;
-      if (game === 'quiz' && r.gained) M.quiz += r.gained;
+      if (game === 'quiz' && r.gained >= RULE.quiz.gain) M.quiz += r.gained;
       if (game === 'battle' && r.gained) M.battle += r.gained;
     } else {
       const d = lload(), R = RULE[game], t = Date.now(); let gained = 0, reason = null;
       if (game === 'quiz') {
         if (d.lastQuiz && t - d.lastQuiz < R.cool) reason = 'cooldown';
-        else if (d.quiz + R.gain > R.cap) reason = 'limite';
-        else { gained = R.gain; d.quiz += gained; d.lastQuiz = t; }
+        else {
+          gained = streak > Rank.best('quiz') && d.quiz + R.gain <= R.cap ? R.gain : R.low; d.lastQuiz = t;
+          if (gained === R.gain) d.quiz += gained;
+        }
       } else {
         if (!d.battleAt || t - d.battleAt > R.ttl) reason = 'sem_partida';
         else if (t - d.battleAt < R.min) reason = 'rapido';
@@ -88,7 +92,6 @@ const Market = (() => {
     }
     M.coins = r.coins; paint();
     if (r.gained) toast(r.gained);
-    else if (r.reason === 'limite' && game === 'quiz' && !M.capWarned) { M.capWarned = true; toast(0, 'LIMITE DE HOJE NO QUIZ'); }
     // v46.1: acerto a menos de 1,5 s do anterior não paga (regra do servidor); agora o jogo avisa
     else if (r.reason === 'cooldown' && game === 'quiz') toast(0, 'RÁPIDO DEMAIS: ESTE ACERTO NÃO PAGOU');
     return r;
@@ -167,7 +170,7 @@ const Market = (() => {
           <button class="max" data-q="max" ${maxAfford > 1 && maxAfford !== q ? '' : 'disabled'}>MAX</button></div>
         <button class="btn primary mk-buy" data-buy="${k}" ${canBuy ? '' : 'disabled'}>${room ? `Comprar por <i class="coin" aria-hidden="true"></i>${fmtN(cost)}` : `Bag cheia (${Bag.MAXI})`}</button>
       </div>`; }).join('');
-    $('#mktoday').textContent = `HOJE: ${M.quiz}/${RULE.quiz.cap} MOEDAS NO QUIZ · ${M.battle}/${RULE.battle.cap} NA BATALHA`;
+    $('#mktoday').textContent = `HOJE: ${M.quiz}/${RULE.quiz.cap} MOEDAS POR RECORDE NO QUIZ · ${M.battle}/${RULE.battle.cap} NA BATALHA`;
     // v28: troca por Diamantes (só com o servidor online)
     if (typeof EvoItems !== 'undefined') EvoItems.draw();
     const gx = $('#mkgems'); if (gx) { const on = typeof rwOnline === 'function' && rwOnline(); gx.closest('.mk-store').hidden = !on; if (on) { gx.innerHTML = Gem.exchange(M.coins); Gem.ensure(); } }
@@ -353,6 +356,6 @@ const Market = (() => {
   document.addEventListener('pokehub-gems', e => { if (!M.active) return; draw(); if (e.detail.msg) msg(e.detail.msg); });
   function setCoins(n){ M.coins = n; paint(); }
   function spend(cost){ const d = lload(); if (d.coins < cost) throw new Error('moedas insuficientes'); d.coins -= cost; lsave(d); M.coins = d.coins; paint(); }
-  return { load, unsure, win, battleStart, caught, catchGain, why, paint, enter, leave, credit, toast, setCoins, spend, get coins(){ return M.coins; } };
+  return { load, unsure, win, battleStart, caught, catchGain, why, paint, enter, leave, credit, toast, setCoins, spend, quizLeft: () => M.quiz + RULE.quiz.gain <= RULE.quiz.cap, get coins(){ return M.coins; } };
 })();
 
