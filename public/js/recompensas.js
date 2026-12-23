@@ -13,11 +13,11 @@ const Reward = (() => {
     if (k === 'coins') return `${fmtN(q)} PokéMoedas`;
     if (k === 'diamonds') return `${q} ${q > 1 ? 'Diamantes' : 'Diamante'}`;
     if (BALL[k]) return `${q} ${BALL[k]}${q > 1 ? 's' : ''}`;
-    if (k === 'candy') return `${q} Doces`;
+    if (k === 'candy') return `${q} ${q === 1 ? 'Doce' : 'Doces'}`;
     if (k === 'xp') return `+${fmtN(q)} XP do passe`;
     if (k === 'shiny') return 'Inicial brilhante surpresa';
     if (k === 'skin') { const L = typeof LUXO_BY !== 'undefined' && LUXO_BY.get(r.form); return L ? L.name : 'Pokémon com roupa'; }
-    if (typeof ITEMS !== 'undefined' && ITEMS[k]) return `${q} ${ITEMS[k].name}`;
+    if (typeof ITEMS !== 'undefined' && ITEMS[k]) return itemQty(k, q);
     return `${q} ${k}`;
   }
   function icon(r){

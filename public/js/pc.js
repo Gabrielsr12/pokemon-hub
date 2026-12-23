@@ -165,8 +165,15 @@ const PC = (() => {
         try { const m = await Golpes.teach(c, +b.dataset.slot); Music.fx('item'); await Golpes.panel(c, $('#pcact'), say); say(`${n} aprendeu ${m ? m.n : 'o golpe'}!`); }
         catch (err) { Music.fx('nope'); await Golpes.panel(c, $('#pcact'), say); say(Golpes.why(err)); }
       } else if (a === 'tmforget'){
+        const off = x => { x.classList.remove('armed'); x.textContent = 'Esquecer'; };
+        if (!b.classList.contains('armed')){
+          side.querySelectorAll('[data-a="tmforget"].armed').forEach(off); clearTimeout(P.armed);
+          const ask = Golpes.forgetAsk(c, +b.dataset.slot); b.classList.add('armed'); b.textContent = ask.btn; Music.blip(520, .05); say(ask.msg);
+          P.armed = setTimeout(() => { if (b.isConnected) { off(b); say('Nenhum golpe foi esquecido.'); } }, 6000); return;
+        }
+        clearTimeout(P.armed); b.disabled = true;
         try { await Golpes.forget(c, +b.dataset.slot); Music.blip(440, .05); await Golpes.panel(c, $('#pcact'), say); say(`${n} voltou a usar o golpe de antes.`); }
-        catch (err) { Music.fx('nope'); say(Golpes.why(err)); }
+        catch (err) { off(b); b.disabled = false; Music.fx('nope'); say(Golpes.why(err)); }
       } else if (a === 'trade'){
         location.hash = 'trocas'; setTimeout(() => { try { Trade.offer(c.id); } catch (e) {} }, 60);
       } else if (a === 'partner'){

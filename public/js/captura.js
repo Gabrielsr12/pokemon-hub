@@ -206,6 +206,7 @@ const Safari = (() => {
     const cur = C.ball;
     $('#sfpick').querySelectorAll('[data-b]').forEach(b => { const n = C[KEY[b.dataset.b]]; b.querySelector('b').textContent = n; b.disabled = !n; b.setAttribute('aria-pressed', String(b.dataset.b === cur)); });
     $('#sfcandy b').textContent = C.candy;
+    $('#sfmega').hidden = !hasMega(); $('#sfmega b').textContent = C.mega || 0;   // só mostra: ela é escolhida no encontro
     if (E.open) drawEncBar();
     const empty = g3 <= 0 && !hasMega();
     field.classList.toggle('empty', empty);

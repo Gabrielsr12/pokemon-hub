@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '97', data: '2026-12-23', nome: 'Avisos mais claros', linhas: [
+    'Se a internet cair no meio de uma compra, o jogo agora confere o saldo e a bolsa e avisa, para você não pagar duas vezes.',
+    'Meu Time mostra a vaga vazia e avisa quando o time fica incompleto, e a troca avisa antes de você dar um Pokémon do seu time.',
+    'Esquecer um golpe ensinado por MT agora pede um segundo toque. Na captura, as Megabolas aparecem junto das outras bolas.',
+  ] },
   { v: '96', data: '2026-12-23', nome: 'Megabola', linhas: [
     'Uma bola nova no Market: a Megabola, amarela, azul e branca, com 80% de chance de captura com qualquer Pokémon, até lendários.',
     'Ela custa 3 Diamantes, cabem até 10 na bolsa e não ocupa o lugar das outras bolas.',

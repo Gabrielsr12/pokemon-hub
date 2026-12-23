@@ -19,7 +19,9 @@ const Team = (() => {
   function members(){
     const t = Duel.team; if (!t || !t.catches) return [];
     const byId = new Map(Safari.catches.map(c => [c.id, c]));
-    return (def() && Defense.own() ? t.def_catches : t.catches).map(id => byId.get(id) || null);
+    const l = (def() && Defense.own() ? t.def_catches : t.catches).map(id => byId.get(id) || null);
+    while (l.length && l.length < 5) l.push(null);   // v97: o banco tira da lista quem saiu do PC, então a vaga tem de voltar aqui para o aviso aparecer
+    return l;
   }
   async function load(){
     if (!Safari.loaded) await Safari.load();
@@ -34,7 +36,7 @@ const Team = (() => {
   function todo(list){
     const out = [];
     const gone = list.filter(c => !c).length;
-    if (gone) out.push({ k: 'warn', t: `${gone} Pokémon do time saiu do PC. O time está incompleto e ninguém consegue te desafiar.`, go: 'build', b: 'Completar o time' });
+    if (gone) out.push({ k: 'warn', t: `${gone === 1 ? '1 Pokémon do time saiu' : `${gone} Pokémon do time saíram`} do PC. O time está incompleto e ninguém consegue te desafiar.`, go: 'build', b: 'Completar o time' });
     list.filter(Boolean).filter(c => Evo.ready(c)).forEach(c => out.push({ k: 'evo', t: `${Safari.label(c)} pode evoluir. Evoluído, ele fica mais forte no duelo.`, go: 'pc:' + c.id + ':evolve', b: 'Evoluir' }));
     list.filter(Boolean).filter(c => IV.grade(IV.ofCatch(c.id)).s === 0).forEach(c => out.push({ k: 'iv', t: `${Safari.label(c)} tem IVs Comuns. Um da mesma espécie com mais estrelas luta melhor.`, go: 'pciv', b: 'Procurar no PC' }));
     const bare = list.filter(c => c && !Held.of(c.id));

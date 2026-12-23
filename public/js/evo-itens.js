@@ -102,8 +102,11 @@ const EvoItems = (() => {
       if (RODS[code] && typeof Fish !== 'undefined') Fish.load();
       const el = document.querySelector(`[data-ev="${code}"]`); if (el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
     } catch (e) {
-      X.busy = false; draw(); Music.fx('nope'); const m = String(e.message || '');
-      $('#mkmsg').textContent = /moedas/.test(m) ? 'PokéMoedas insuficientes.' : /ja tem/.test(m) ? (RODS[code] ? 'Você já tem essa vara.' : 'Você já tem essa MO. Ela não acaba.') : /cheia/.test(m) ? `Cabem no máximo 99 desse item na bolsa${qty > 1 ? '. Compre menos de uma vez' : ''}.` : /function|404/.test(m) ? (code === RARE ? 'O servidor ainda não tem o Doce Raro (falta a migração 0053).' : 'O servidor ainda não tem a loja de pedras (falta a migração 0028).') : 'Sem conexão com o servidor. Tente de novo.';
+      Music.fx('nope'); const m = String(e.message || ''), sure = /moedas|ja tem|cheia|function|404/.test(m);
+      if (!sure) $('#mkmsg').textContent = 'Conferindo a compra...';
+      const lost = sure ? '' : await Market.unsure(e, load);
+      X.busy = false; draw();
+      $('#mkmsg').textContent = /moedas/.test(m) ? 'PokéMoedas insuficientes.' : /ja tem/.test(m) ? (RODS[code] ? 'Você já tem essa vara.' : 'Você já tem essa MO. Ela não acaba.') : /cheia/.test(m) ? `Cabem no máximo 99 desse item na bolsa${qty > 1 ? '. Compre menos de uma vez' : ''}.` : /function|404/.test(m) ? (code === RARE ? 'O servidor ainda não tem o Doce Raro (falta a migração 0053).' : 'O servidor ainda não tem a loja de pedras (falta a migração 0028).') : lost;
     }
   }
   document.addEventListener('click', e => {
@@ -177,7 +180,7 @@ const Golpes = (() => {
     G.pick = null;
     box.innerHTML = `<div class="gl" style="grid-column:1/-1"><div class="gl-cur">${cur.map((m, i) => row(m, i, m.taught ? `<button class="btn" data-a="tmforget" data-slot="${i}">Esquecer</button>` : '')).join('')}</div>
       ${ok.length ? `<div class="gl-hd">Ensinar com MT/MO</div><div class="gl-tms">${ok.map(x => `<button class="gl-tm" data-a="tmpick" data-tm="${x.code}"><span aria-hidden="true">${EvoItems.icon(x.code)}</span>${esc(EvoItems.label(x.code))}<small>${x.kind === 'hm' ? 'MO' : 'x' + EvoItems.count(x.code)}</small></button>`).join('')}</div>`
-        : `<p class="gl-none">${mine.length ? `Nenhuma MT/MO sua serve para ${esc(Safari.label(c))}.` : 'Você não tem MTs nem MOs.'} Compre no <a href="#market">Market</a>.</p>`}</div>
+        : `<p class="gl-none">${mine.some(x => x.compat.has(c.species)) ? `${esc(Safari.label(c))} já sabe os golpes das suas MTs e MOs que servem para ele.` : mine.length ? `Nenhuma MT/MO sua serve para ${esc(Safari.label(c))}.` : 'Você não tem MTs nem MOs.'} ${!mine.some(x => x.compat.has(c.species)) ? 'Compre' : 'Veja outras'} no <a href="#market">Market</a>.</p>`}</div>
       <button class="btn" data-a="cancel" style="grid-column:1/-1">Voltar</button>`;
     say(`Golpes de ${Safari.label(c)} nas batalhas do seu time (Torre e duelos).${ok.length ? ' Escolha uma MT/MO para ensinar.' : ''}`);
     G.cur = cur;
@@ -204,5 +207,10 @@ const Golpes = (() => {
     const m = String(e && e.message || '');
     return /nao aprende/.test(m) ? 'Esse Pokémon não aprende esse golpe.' : /ja sabe/.test(m) ? 'Ele já sabe esse golpe.' : /sem item/.test(m) ? 'Você não tem mais essa MT.' : /function|404/.test(m) ? 'O servidor ainda não tem as MTs (falta a migração 0028).' : 'Não foi possível agora. Tente de novo.';
   }
-  return { panel, pickSlot, teach, forget, why, get pick(){ return G.pick; } };
+  // v97: o que se perde ao esquecer (a MT some ao ensinar; a MO fica para sempre)
+  function forgetAsk(c, slot){
+    const id = (c.moves || [])[slot], mv = S.dict.moves[id] || {}, hm = [...EvoItems.cat.values()].some(x => x.kind === 'hm' && x.move === id);
+    return { btn: hm ? 'Confirmar?' : 'Perder a MT?', msg: `${Safari.label(c)} vai esquecer ${mv.n || 'esse golpe'}. ${hm ? 'A MO continua sua.' : 'A MT não volta para a bolsa.'} Toque de novo para confirmar.` };
+  }
+  return { panel, pickSlot, teach, forget, forgetAsk, why, get pick(){ return G.pick; } };
 })();

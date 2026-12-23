@@ -45,9 +45,18 @@ const Market = (() => {
     if (!Rank.me) { M.coins = null; paint(); return; }
     if (online()) {
       try { const r = one(await Rank.rpc('pokehub_wallet_state', ids())); M.coins = r.coins; M.quiz = r.quiz_today; M.battle = r.battle_today; }
-      catch (e) { console.warn('moedas', e.message); }
+      catch (e) { console.warn('moedas', e.message); paint(); return false; }
     } else { const d = lload(); lsave(d); M.coins = d.coins; M.quiz = d.quiz; M.battle = d.battle; }
-    paint();
+    paint(); return true;
+  }
+  // v97: uma compra (ou venda) que falhou sem resposta pode ter sido feita. Erro que veio do banco desfaz tudo; sem ele, ninguém
+  // sabe: busca de novo o saldo e a bolsa e pede para conferir. `reload` = o que mais precisa voltar do servidor.
+  async function unsure(e, ...reload){
+    if (/^(?!08|57)[0-9A-Z]{5}$|^PGRST202$/.test(String(e && e.code || ''))) return 'O servidor não aceitou. Nada mudou na sua conta. Tente de novo.';
+    let ok = false;
+    await Promise.race([Promise.all([load(), ...reload.map(f => f())]).then(r => { ok = r[0]; }).catch(() => {}), new Promise(z => setTimeout(z, 8000))]);
+    return ok ? 'A resposta do servidor se perdeu e pode ter dado certo. O saldo e a bolsa já foram atualizados: confira antes de tentar de novo.'
+      : 'A conexão caiu e pode ter dado certo. Quando ela voltar, confira o saldo e a bolsa antes de tentar de novo.';
   }
 
   // vitória num minijogo: o servidor decide se paga
@@ -200,7 +209,7 @@ const Market = (() => {
       M.busy = false; Music.fx('nope'); const m = String(e.message || '');
       if (/bolsa cheia/.test(m)) { msg(`Só cabem ${Safari.MEGA_MAX} Megabolas na bolsa.`); Safari.load().then(draw); }
       else if (/sem diamantes/.test(m)) { if (e.hint != null && e.hint !== '') Gem.set(+e.hint); msg('Diamantes insuficientes. Ganhe no login diário ou troque PokéMoedas por Diamantes aqui embaixo.'); }
-      else { msg('Sem resposta do servidor. Confira a sua bolsa antes de tentar de novo.'); Safari.load().then(draw); }
+      else { M.busy = true; draw(); msg('Conferindo a compra...'); msg(await unsure(e, Safari.load, Gem.refresh)); M.busy = false; }
       draw();
     }
   }
@@ -256,7 +265,7 @@ const Market = (() => {
   }
   async function buyItem(k, qty){
     const it = ITEMS[k], cost = it.price * qty;
-    if (!confirmBuy(`#mkitems [data-k="${k}"] [data-buy]`, cost, `${qty} ${it.name}`)) return;
+    if (!confirmBuy(`#mkitems [data-k="${k}"] [data-buy]`, cost, itemQty(k, qty))) return;
     M.busy = true; draw(); msg('Registrando a compra...');
     try {
       if (online()) M.coins = await Bag.buy(k, qty);
@@ -267,13 +276,13 @@ const Market = (() => {
       M.busy = false; M.qty[k] = 1; paint();
       Music.fx('item');
       const card = $(`#mkitems [data-k="${k}"]`); if (card) { card.classList.remove('bump'); void card.offsetWidth; card.classList.add('bump'); }
-      msg(`Obrigado! Você comprou ${qty} ${it.name} por ${fmtN(cost)} PokéMoedas. ${qty === 1 ? 'O item já está' : 'Os itens já estão'} na Bag.`);
+      msg(`Obrigado! Você comprou ${itemQty(k, qty)} por ${fmtN(cost)} PokéMoedas. ${qty === 1 ? 'O item já está' : 'Os itens já estão'} na Bag.`);
     } catch (e) {
       M.busy = false; Music.fx('nope');
       const m = String(e.message || '');
       if (/bolsa cheia/.test(m)) { msg(`A sua Bag guarda até ${Bag.MAXI} de cada item. A Mochila de Batalha, em Gadgets, aumenta.`); Bag.load(); }
       else if (/moedas insuficientes/.test(m)) { msg('PokéMoedas insuficientes. Vença no Quem é esse Pokémon?, na Batalha ou capture Pokémon para ganhar mais.'); load(); }
-      else msg('Sem conexão com o servidor. Nada foi cobrado. Tente de novo.');
+      else { M.busy = true; draw(); msg('Conferindo a compra...'); msg(await unsure(e, Bag.load)); M.busy = false; }
       draw();
     }
   }
@@ -292,7 +301,7 @@ const Market = (() => {
       const m = String(e.message || '');
       if (/bolsa cheia/.test(m)) { msg(`Não cabe tudo isso: a sua bolsa guarda ${Safari.CANDY_MAX} doces. O Pote de Doces, em Gadgets, aumenta.`); Safari.load(); }
       else if (/moedas insuficientes/.test(m)) { msg('PokéMoedas insuficientes. Vença no Quem é esse Pokémon?, na Batalha ou capture Pokémon para ganhar mais.'); load(); }
-      else msg('Sem conexão com o servidor. Nada foi cobrado. Tente de novo.');
+      else { M.busy = true; draw(); msg('Conferindo a compra...'); msg(await unsure(e, Safari.load)); M.busy = false; }
       draw();
     }
   }
@@ -317,7 +326,7 @@ const Market = (() => {
       const m = String(e.message || '');
       if (/bolsa cheia/.test(m)) { msg(`Não cabe tudo isso: a sua bolsa guarda ${max()} bolas no total. O Cinto de Bolas, em Gadgets, aumenta.`); Safari.load(); }
       else if (/moedas insuficientes/.test(m)) { msg('PokéMoedas insuficientes. Vença no Quem é esse Pokémon?, na Batalha ou capture Pokémon para ganhar mais.'); load(); }
-      else msg('Sem conexão com o servidor. Nada foi cobrado. Tente de novo.');
+      else { M.busy = true; draw(); msg('Conferindo a compra...'); msg(await unsure(e, Safari.load)); M.busy = false; }
       draw();
     }
   }
@@ -342,6 +351,6 @@ const Market = (() => {
   document.addEventListener('pokehub-gems', e => { if (!M.active) return; draw(); if (e.detail.msg) msg(e.detail.msg); });
   function setCoins(n){ M.coins = n; paint(); }
   function spend(cost){ const d = lload(); if (d.coins < cost) throw new Error('moedas insuficientes'); d.coins -= cost; lsave(d); M.coins = d.coins; paint(); }
-  return { load, win, battleStart, caught, catchGain, why, paint, enter, leave, credit, toast, setCoins, spend, get coins(){ return M.coins; } };
+  return { load, unsure, win, battleStart, caught, catchGain, why, paint, enter, leave, credit, toast, setCoins, spend, get coins(){ return M.coins; } };
 })();
 
