@@ -45,6 +45,7 @@
 <link rel="stylesheet" href="css/bolsa.css">
 <link rel="stylesheet" href="css/batalha-celular.css">
 <link rel="stylesheet" href="css/ginasios-ovo-mapa.css">
+<link rel="stylesheet" href="css/fila-ovos.css">
 <link rel="stylesheet" href="css/sprites.css">
 <link rel="stylesheet" href="css/liga-amigos.css">
 <link rel="stylesheet" href="css/mapa-fuga.css">
@@ -337,12 +338,12 @@
         <rect x="8" y="21" width="16" height="7" fill="#1a1a1a"/><rect x="9" y="22" width="14" height="5" fill="#c96a1c"/><rect x="9" y="22" width="14" height="1" fill="#f0a65a"/>
         <rect x="2" y="13" width="2" height="12" fill="#1a1a1a"/><rect x="28" y="13" width="2" height="12" fill="#1a1a1a"/>
       </svg></span><span class="hb-it-tx"><b>Bolsa</b><small>Bolas e itens</small></span></button>
-    <button class="mitem hb-it" data-go="ovo" type="button" aria-label="Ovo diário"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+    <button class="mitem hb-it" data-go="ovo" type="button" aria-label="Ovos"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="13" y="2" width="6" height="2" fill="#1a1a1a"/><rect x="10" y="4" width="12" height="2" fill="#1a1a1a"/><rect x="8" y="6" width="16" height="4" fill="#1a1a1a"/><rect x="6" y="10" width="20" height="16" fill="#1a1a1a"/><rect x="8" y="26" width="16" height="2" fill="#1a1a1a"/><rect x="11" y="28" width="10" height="2" fill="#1a1a1a"/>
         <rect x="13" y="4" width="6" height="2" fill="#fff6dc"/><rect x="10" y="6" width="12" height="4" fill="#fff6dc"/><rect x="8" y="10" width="16" height="16" fill="#fff6dc"/><rect x="11" y="26" width="10" height="2" fill="#f0dfb0"/><rect x="8" y="22" width="16" height="4" fill="#f0dfb0"/>
         <rect x="12" y="7" width="4" height="3" fill="#5cc44a"/><rect x="18" y="13" width="5" height="4" fill="#5cc44a"/><rect x="9" y="17" width="4" height="4" fill="#5cc44a"/><rect x="15" y="22" width="4" height="3" fill="#3f9a45"/>
         <rect x="11" y="11" width="2" height="3" fill="#fff"/>
-      </svg></span><span class="hb-it-tx"><b>Ovo diário</b><small>Choque um ovo por dia</small></span><b class="eggtag" hidden></b></button>
+      </svg></span><span class="hb-it-tx"><b>Ovos</b><small>Fila e incubadoras</small></span><b class="eggtag" hidden></b></button>
     <button class="mitem hb-it" data-go="creche" type="button" aria-label="Creche: ovos dos seus Pokémon"><span class="ico"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="14" y="2" width="4" height="2" fill="#1a1a1a"/><rect x="10" y="4" width="12" height="2" fill="#1a1a1a"/><rect x="6" y="6" width="20" height="2" fill="#1a1a1a"/><rect x="2" y="8" width="28" height="4" fill="#1a1a1a"/>
         <rect x="14" y="4" width="4" height="2" fill="#ef4a3f"/><rect x="10" y="6" width="12" height="2" fill="#ef4a3f"/><rect x="5" y="8" width="22" height="2" fill="#ef4a3f"/>
@@ -701,6 +702,7 @@
     <a class="lx-banner" href="#loja"><span class="lx-crown" aria-hidden="true"></span><b>LOJA DE LUXO</b><span>Skins de Pokémon, molduras, cor do nome, troca de nome e Passe Premium. Tudo com Diamantes.</span><em class="gemv"><i class="gem" aria-hidden="true"></i><span class="gemval">0</span></em><i aria-hidden="true">→</i></a>
     <div class="mk-store"><div class="mk-awning"></div><div class="mk-sign">POKÉ MARKET</div><div class="mk-shelf" id="mkshelf"></div></div>
     <div class="mk-store"><div class="mk-awning green"></div><div class="mk-sign">ITENS DE BATALHA</div><div class="mk-shelf items" id="mkitems"></div></div>
+    <div class="mk-store" hidden><div class="mk-awning orange"></div><div class="mk-sign">INCUBADORAS</div><div id="mkinc"></div></div>
     <div class="mk-store"><div class="mk-awning purple"></div><div class="mk-sign">ITENS PARA SEGURAR</div><div id="mkheld"></div></div>
     <div class="mk-store"><div class="mk-awning green"></div><div class="mk-sign">DOCE RARO</div><div class="mk-shelf" id="mkrare"></div></div>
     <div class="mk-store"><div class="mk-awning purple"></div><div class="mk-sign">PEDRAS DE EVOLUÇÃO</div><div class="mk-shelf" id="mkstones"></div></div>
@@ -952,10 +954,11 @@
       <div class="fieldmsg" id="egmsg" aria-live="polite">Carregando o ovo...</div>
     </div>
     <aside class="eg-side">
-      <h3>OVO DE HOJE</h3>
+      <h3 id="egtitle">OVO DO DIA</h3>
       <div class="eg-steps" id="egsteps" role="img"></div>
       <div class="eg-count" id="egcount">0 / 20 PASSOS</div>
       <button class="btn primary eg-hatch" id="eghatch" hidden>Chocar o ovo!</button>
+      <button class="btn" id="egmore" hidden>Ver o próximo ovo</button>
       <div class="eg-next" id="egnext"></div>
       <div class="eg-how">
         <b>COMO DAR PASSOS</b>
@@ -967,7 +970,11 @@
       <div class="eg-last" id="eglast"></div>
     </aside>
   </div>
-  <p class="note">Todo dia chega um ovo novo (à meia-noite de Brasília). Com 20 passos ele está pronto para chocar: nasce um Pokémon aleatório que vai direto para o seu PC, com 1 chance em 128 de ser brilhante (o dobro da Captura). Lendários e míticos não saem de ovo. Um ovo por dia: depois de chocar, o próximo chega à meia-noite. Se você não completar os passos hoje, eles continuam valendo amanhã. O ovo e os passos ficam guardados na sua conta.</p>
+  <section class="fo" id="foqueue" hidden>
+    <div class="fo-box"><h3>INCUBADORAS</h3><div class="fo-incs" id="foincs"></div></div>
+    <div class="fo-box"><h3>FILA DE OVOS <span class="fo-count num" id="focount"></span></h3><ol class="fo-line" id="foline"></ol><p class="fo-tip" id="fotip"></p></div>
+  </section>
+  <p class="note">Todo dia chega um ovo novo (à meia-noite de Brasília), e a primeira vitória do dia num duelo contra um amigo dá mais um. Cabem 9 ovos, contando os que estão nas incubadoras; o ovo misterioso não ocupa lugar. A incubadora do ninho é sua para sempre e pega sozinha o próximo ovo. As incubadoras do Market duram 3 ovos e deixam vários chocarem ao mesmo tempo: cada passo vale para todos eles. O Pokémon que nasce vai direto para o seu PC, com 1 chance em 128 de ser brilhante (o dobro da Captura). Lendários e míticos não saem dos ovos comuns. A fila e os passos ficam guardados na sua conta.</p>
 </main>
 
 <main class="wrap" id="bagview" hidden>

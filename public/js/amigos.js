@@ -111,7 +111,7 @@ const Duel = (() => {
   }
   function drawBuild(){
     const box = $('#dubuild'), b = D.build, all = Safari.catches;
-    if (!all.length) { box.innerHTML = '<div class="rnote">Seu PC está vazio. Capture Pokémon na Captura ou choque o Ovo diário para montar um time.</div><div class="fbtns"><button class="btn" data-db="close">Fechar</button></div>'; return; }
+    if (!all.length) { box.innerHTML = '<div class="rnote">Seu PC está vazio. Capture Pokémon na Captura ou choque um ovo para montar um time.</div><div class="fbtns"><button class="btn" data-db="close">Fechar</button></div>'; return; }
     const q = b.q.trim().toLowerCase();
     const list = all.filter(c => !q || nm(c.species).toLowerCase().includes(q) || (c.nickname || '').toLowerCase().includes(q));
     if (b.sort === 'iv') list.sort((x, y) => IV.sum(ivc(y.id)) - IV.sum(ivc(x.id)) || y.id - x.id);

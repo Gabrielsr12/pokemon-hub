@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '98', data: '2026-12-23', nome: 'O ovo misterioso', linhas: [
+    'Evento da versão beta: um ovo misterioso apareceu na fila de todos os treinadores. Ninguém sabe o que dorme lá dentro.',
+    'Agora existe uma fila de ovos, com 9 lugares. Além do ovo do dia, a primeira vitória do dia contra um amigo dá mais um.',
+    'O Market vende incubadoras para chocar vários ovos ao mesmo tempo. Cada uma dura 3 ovos e depois some.',
+  ] },
   { v: '97', data: '2026-12-23', nome: 'Avisos mais claros', linhas: [
     'Se a internet cair no meio de uma compra, o jogo agora confere o saldo e a bolsa e avisa, para você não pagar duas vezes.',
     'Meu Time mostra a vaga vazia e avisa quando o time fica incompleto, e a troca avisa antes de você dar um Pokémon do seu time.',
@@ -279,7 +284,8 @@ const Notice = (() => {
     if (kp) out.push({ k: 'du', ico: 'raid', go: 'amigos', t: `Duelo em andamento contra ${kp.o.nickname}`, s: kp.note });
     if (tagN('.dltag')) out.push({ k: 'dl', ico: 'gift', go: 'diario', t: 'Prêmio do login diário pronto', s: 'Resgate o prêmio de hoje.' });
     const egg = document.querySelector('#hubview .eggtag');
-    if (egg && !egg.hidden && egg.classList.contains('ready')) out.push({ k: 'egg', ico: 'egg', go: 'ovo', t: 'Seu ovo vai chocar!', s: 'Abra o Ovo diário para ver quem nasceu.' });
+    if (egg && !egg.hidden && egg.classList.contains('ready')) out.push({ k: 'egg', ico: 'egg', go: 'ovo', t: 'Seu ovo vai chocar!', s: 'Abra Ovos para ver quem nasceu.' });
+    if (typeof Egg !== 'undefined' && Egg.betaNew()) out.push({ k: 'ovb', ico: 'egg', go: 'ovo', t: 'Um ovo misterioso apareceu!', s: 'Presente da versão beta. Está na sua fila de ovos.', seen: () => Egg.betaSeen() });
     const tr = tagN('.trtag'); if (tr) out.push({ k: 'tr', ico: 'trade', go: 'trocas', t: `${tr} ${pl(tr, 'pedido de troca esperando', 'pedidos de troca esperando')}`, s: 'Outro treinador quer trocar com você.' });
     const ms = tagN('.mstag'); if (ms) out.push({ k: 'ms', ico: 'star', go: 'missoes', t: `${ms} ${pl(ms, 'missão pronta para resgatar', 'missões prontas para resgatar')}`, s: 'Pegue as recompensas em Missões.' });
     const ps = tagN('.pstag'); if (ps) out.push({ k: 'ps', ico: 'gift', go: 'passe', t: `${ps} ${pl(ps, 'prêmio do Passe para pegar', 'prêmios do Passe para pegar')}`, s: 'Você subiu de nível no Passe de Batalha.' });

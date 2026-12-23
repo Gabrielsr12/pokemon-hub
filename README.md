@@ -13,7 +13,7 @@ Hub de jogos Pokémon em estilo console retrô:
 - **Captura**: 30 Poké Bolas para lançar quando a grama se mexer. Se a moita tiver um Pokémon, abre uma tela de captura onde ele é revelado: dá para dar Doces (deixam ele feliz e mais fácil de pegar), lançar a bola tocando no círculo pulsante ou fugir. Quando as bolas acabam, voltam 12 horas depois.
 - **Market**: loja onde você troca PokéMoedas por Poké, Great e Ultra Balls para não esperar a recarga.
 - **Bag**: bolsa com os itens de batalha (Oran Berry, Sitrus Berry, Potion, Super Potion e Revive) e as Poké Bolas.
-- **Ovo diário**: um ovo por dia que choca com 20 passos (Captura, Batalha e Quem é?) e dá um Pokémon aleatório para o PC.
+- **Ovos**: fila de ovos e incubadoras. Um ovo por dia e um pela primeira vitória do dia contra um amigo; chocam com 20 passos (Captura, Batalha, Quem é? e mapa) e dão um Pokémon para o PC.
 - **PC**: caixas com os Pokémon capturados, para afagar, dar apelido, escolher como parceiro ou soltar. A Pokédex marca os capturados e mostra "?" nos que faltam.
 - **Ranking**: um ranking só, o da Batalha de cartas contra outros jogadores (pontos de batalha, migração 0017). Os outros modos e minijogos guardam só recordes pessoais, que aparecem no perfil.
 - **Perfil**: a foto do treinador no canto do menu abre um painel com moedas, pontos de batalha, insígnias, Liga, coleção e recordes.
@@ -59,7 +59,9 @@ O que ele cria:
 | `pokehub_bag` | itens de batalha de cada treinador (ninguém lê direto) |
 | `pokehub_sessions` | um segredo para cada navegador que entrou com apelido + chave (ninguém lê direto) |
 | `pokehub_dex_seen` | Pokémon que cada treinador já abriu na Pokédex (ninguém lê direto) |
-| `pokehub_eggs` | ovo do dia de cada treinador: passos, dia do último ovo chocado (ninguém lê direto) |
+| `pokehub_eggs` | ovos de cada treinador: total chocado, último ovo, dia do último ovo diário e de duelo (ninguém lê direto) |
+| `pokehub_egg_queue` | fila de ovos (v98): tipo, passos e em que incubadora está (ninguém lê direto) |
+| `pokehub_incubators` | incubadoras compradas e usos que restam (ninguém lê direto) |
 | `pokehub_badges` | insígnias de ginásio de cada treinador (leitura pública) |
 | `pokehub_gym_run` | partida de ginásio aberta no servidor (ninguém lê direto) |
 | `pokehub_league_run` | tentativa da Liga aberta no servidor: cartas do jogador e próxima luta (ninguém lê direto) |
@@ -154,16 +156,14 @@ Sem a configuração do Supabase, o site continua funcionando e guarda os record
 - Na Captura, 12% das moitas que não trazem bola escondem um item de batalha (Oran 35%, Sitrus 20%, Potion 25%, Super Potion 13%, Revive 7%). A bola lançada volta.
 - Tudo fica no banco (`0008_bolsa_itens.sql`).
 
-## Ovo diário
+## Ovos, fila e incubadoras (v98)
 
-- Todo dia, à meia-noite de Brasília, chega um ovo. Ele choca com **20 passos**:
-  - **Captura**: 1 passo por bola lançada (o banco conta sozinho, por gatilho na tabela das bolas).
-  - **Batalha de cartas** (livre ou ginásio): 5 passos por partida terminada, no máximo uma a cada 30 s.
-  - **Quem é esse Pokémon?**: 1 passo por acerto.
-  - **Mapa da cidade**: 1 passo a cada 25 passos andando no mapa (no máximo 10 por dia, `0014_mapa_cidade.sql`).
-- Com 20 passos, toque em **Chocar**: o banco sorteia o Pokémon (comuns aparecem mais, lendários e míticos nunca), com 1 chance em 128 de ser brilhante. Ele vai para o PC e paga PokéMoedas como uma captura.
-- Um ovo por dia: depois de chocar, o próximo chega à meia-noite. Passos de um ovo que ainda não chocou continuam valendo no dia seguinte.
-- O botão **OVO** no menu mostra os passos (ou "!" quando está pronto). Tudo fica no banco (`0011_ovo_ginasios.sql`).
+- **Fila** (`pokehub_egg_queue`, migração `0065_fila_ovos.sql`): cabem 9 ovos, contando os das incubadoras. Chega 1 por dia (na primeira visita depois da meia-noite de Brasília) e 1 pela primeira vitória do dia num duelo contra um amigo. Com a fila cheia, o ovo do dia espera uma vaga até a meia-noite.
+- **Incubadora do ninho**: de todos, não acaba e puxa sozinha o próximo da fila. **Incubadoras compradas** (Market, 300 PokéMoedas): 3 usos, até 4 por vez, e o jogador escolhe o ovo. O uso conta quando o ovo choca; no terceiro ela some.
+- **Passos** (valem para todos os ovos em incubadoras): Captura 1 por bola lançada (gatilho no banco), Batalha 5 por partida (uma a cada 30 s), Quem é? 1 por acerto, mapa 1 a cada 25 passos (10 por dia). O ovo comum pede 20.
+- Do ovo comum nasce um Pokémon aleatório (comuns aparecem mais, lendários e míticos nunca), com 1 chance em 128 de ser brilhante.
+- **Ovo misterioso da beta**: 1 por conta, 30 passos, passa na frente da fila, não ocupa vaga e sempre dá um lendário (71 espécies, mesma chance, sem míticos), com origem `beta` no PC. O jogo não conta o que há dentro. Para encerrar o evento, `pokehub_beta_open()` passa a devolver `false`.
+- Preço, usos e limites ficam em `pokehub_egg_rules()`. Tela em `js/ovo.js` e `css/fila-ovos.css` (prefixo `fo-`); arte em `scripts/incubadora-arte.py`.
 
 ## Ginásios (modo da Batalha de cartas)
 

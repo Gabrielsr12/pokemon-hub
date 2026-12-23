@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v98 · 2026-12-23 · O ovo misterioso
+
+- **Evento da versão beta:** todo treinador, novo ou antigo, recebe um ovo misterioso (30 passos) de onde sempre nasce um lendário aleatório. O jogo não conta o que há dentro; o sininho e a tela Ovos só avisam que ele apareceu. Um por conta. Para encerrar: `pokehub_beta_open()` devolve `false`.
+- **Fila de ovos:** 9 lugares. O ovo do dia não espera mais o anterior chocar, e a primeira vitória do dia num duelo contra um amigo dá mais um.
+- **Incubadoras:** a do ninho é de todos e não acaba. No Market, cada uma custa 300 PokéMoedas, choca 3 ovos e some; dá para ter 4 ao mesmo tempo. Cada passo vale para todos os ovos que estão chocando.
+- Quem já tinha um ovo começado continua com os passos. Páginas da v97 ainda abertas seguem funcionando.
+- Migração `0065_fila_ovos.sql`. Para desfazer: voltar o merge e rodar `supabase/desfazer/0065_fila_ovos_desfazer.sql`, que devolve em PokéMoedas os usos que sobraram.
+
 ## v97 · 2026-12-23 · Avisos mais claros
 
 Correções dos achados do Jumento de 23/12.

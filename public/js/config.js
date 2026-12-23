@@ -73,7 +73,7 @@ const CfgUI = (() => {
   }
   const HELP = [
     ['Como eu começo?', 'Toque em <b>JOGAR</b> para andar pela Vila Aurora. Cada prédio e cada morador abre uma parte do jogo. Os minigames também ficam na fila do menu principal (no celular, no botão <b>Minijogos</b>).'],
-    ['Como pego Pokémon?', 'Ande na grama alta da Rota 1 para achar Pokémon selvagens. Também dá para conseguir no Jardim, na Pesca, no Ovo diário, na Creche e revivendo fósseis. Bolas melhores pegam mais fácil. Quem você pega vai para o <b>PC</b>.'],
+    ['Como pego Pokémon?', 'Ande na grama alta da Rota 1 para achar Pokémon selvagens. Também dá para conseguir no Jardim, na Pesca, nos ovos, na Creche e revivendo fósseis. Bolas melhores pegam mais fácil. Quem você pega vai para o <b>PC</b>.'],
     ['Como ganho PokéMoedas?', 'Acertando no <b>Quem é esse Pokémon?</b>, vencendo batalhas e ginásios, cumprindo missões, no login diário e no Passe. Gaste no <b>Market</b> com Poké Bolas, doces e itens.'],
     ['O que são Diamantes?', 'A moeda especial da <b>Loja de Luxo</b> (skins, molduras, cor do nome e Passe Premium). Eles vêm de prêmios do próprio jogo. O POKE HUB não vende nada por dinheiro de verdade.'],
     ['Quando os prêmios do dia voltam?', 'Login diário, ovo, missões e limites do dia recomeçam à <b>meia-noite no horário de Brasília</b>. O evento do mês muda no dia 1.'],
