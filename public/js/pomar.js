@@ -141,7 +141,7 @@ const Orchard = (() => {
     catch (e) {
       Music.fx('nope');
       const m = String(e.message || '');
-      say(/sem espaco/.test(m) ? 'A bolsa de batalha está cheia (até 10 de cada fruta).' : /insuficientes/.test(m) ? 'Frutas insuficientes.' : /ja regado/.test(m) ? 'Este canteiro já foi regado nesta fase.' : /crescendo/.test(m) ? 'Ainda está crescendo.' : /conta/.test(m) ? 'A bolsa de batalha precisa da conta conectada.' : 'Não deu certo agora. Tente de novo.');
+      say(/sem espaco/.test(m) ? `A bolsa de batalha está cheia (até ${Stock.cap('items')} de cada fruta).` : /insuficientes/.test(m) ? 'Frutas insuficientes.' : /ja regado/.test(m) ? 'Este canteiro já foi regado nesta fase.' : /crescendo/.test(m) ? 'Ainda está crescendo.' : /conta/.test(m) ? 'A bolsa de batalha precisa da conta conectada.' : 'Não deu certo agora. Tente de novo.');
       try { await load(); render(); } catch (er) {}
     } finally { K.busy = false; }
   }

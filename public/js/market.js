@@ -1,5 +1,5 @@
 const Market = (() => {
-  const MAX = 30, LKEY = 'pokehub-wallet';
+  const LKEY = 'pokehub-wallet';
   const PRICE = { poke: 20, great: 50, ultra: 100 }, CANDY_PRICE = 10;
   const RULE = { quiz: { gain: 5, cap: 300, cool: 1500 }, battle: { gain: 100, cap: 1000, min: 15000, ttl: 3 * 3600e3 } };
   const BALLS = [
@@ -7,6 +7,7 @@ const Market = (() => {
     { b: 'great', name: 'GREAT BALL', plural: 'Great Balls', one: 'Great Ball', desc: 'Chance de captura 1,5 vez maior.' },
     { b: 'ultra', name: 'ULTRA BALL', plural: 'Ultra Balls', one: 'Ultra Ball', desc: 'Dobra a chance de captura. Boa para os raros.' }];
   const KEY = { poke: 'balls', great: 'great', ultra: 'ultra' };
+  const max = () => Stock.cap('balls');   // v92: o Cinto de Bolas aumenta
   const M = { coins: null, quiz: 0, battle: 0, qty: { poke: 1, great: 1, ultra: 1, oran: 1, sitrus: 1, potion: 1, superpotion: 1, revive: 1, candy: 1 }, busy: false, clock: 0, active: false };
   const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
   const ids = () => ({ p_profile: Rank.me.id, p_secret: Rank.me.secret });
@@ -28,6 +29,7 @@ const Market = (() => {
     document.querySelectorAll('.coinval').forEach(e => { e.textContent = t; });
     if (M.active) draw();
     try { Luxo.paint(); } catch (e) { /* luxo.js ainda não carregou (perfil salvo abre antes dele no pacote) */ }
+    Stock.draw();
     try { if (Sell.on) Sell.draw(); } catch (e) { /* vender.js também não */ }
   }
   function toast(n, text){
@@ -103,11 +105,10 @@ const Market = (() => {
   // ----- loja
   const msg = t => { $('#mkmsg').textContent = t; };
   function draw(){
-    const bag = Safari.bag(), tot = bag.balls + bag.great + bag.ultra, space = Math.max(0, MAX - tot);
-    const g1 = bag.balls, g2 = g1 + bag.great, g3 = g2 + bag.ultra;
-    $('#mkballs').innerHTML = Array.from({ length: MAX }, (_, i) => `<span class="ball${i < g1 ? '' : i < g2 ? ' great' : i < g3 ? ' ultra' : ' used'}"></span>`).join('');
-    $('#mkballs').setAttribute('aria-label', `${tot} de ${MAX} bolas: ${bag.balls} Poké Bolas, ${bag.great} Great Balls e ${bag.ultra} Ultra Balls`);
-    $('#mkbagtxt').textContent = `${tot} / ${MAX} BOLAS · ${space ? `CABEM MAIS ${space}` : 'BOLSA CHEIA'}`;
+    const bag = Safari.bag(), tot = bag.balls + bag.great + bag.ultra, space = Math.max(0, max() - tot);
+    $('#mkballs').innerHTML = Stock.tray(bag);
+    $('#mkballs').setAttribute('aria-label', `${tot} de ${max()} bolas: ${bag.balls} Poké Bolas, ${bag.great} Great Balls e ${bag.ultra} Ultra Balls`);
+    $('#mkbagtxt').textContent = `${tot} / ${max()} BOLAS · ${space ? `CABEM MAIS ${space}` : 'BOLSA CHEIA'}`;
     drawTimer();
     const coins = M.coins ?? 0;
     $('#mkshelf').innerHTML = BALLS.map(it => {
@@ -153,7 +154,7 @@ const Market = (() => {
           <button data-q="-1" aria-label="Menos um" ${q <= 1 ? 'disabled' : ''}>-</button><span class="n num" aria-live="polite">${q}</span>
           <button data-q="1" aria-label="Mais um" ${q >= room ? 'disabled' : ''}>+</button>
           <button class="max" data-q="max" ${maxAfford > 1 && maxAfford !== q ? '' : 'disabled'}>MAX</button></div>
-        <button class="btn primary mk-buy" data-buy="${k}" ${canBuy ? '' : 'disabled'}>${room ? `Comprar por <i class="coin" aria-hidden="true"></i>${fmtN(cost)}` : 'Bag cheia (10)'}</button>
+        <button class="btn primary mk-buy" data-buy="${k}" ${canBuy ? '' : 'disabled'}>${room ? `Comprar por <i class="coin" aria-hidden="true"></i>${fmtN(cost)}` : `Bag cheia (${Bag.MAXI})`}</button>
       </div>`; }).join('');
     $('#mktoday').textContent = `HOJE: ${M.quiz}/${RULE.quiz.cap} MOEDAS NO QUIZ · ${M.battle}/${RULE.battle.cap} NA BATALHA`;
     // v28: troca por Diamantes (só com o servidor online)
@@ -166,7 +167,7 @@ const Market = (() => {
   }
   $('#mkshelf').addEventListener('click', async e => {
     const it = e.target.closest('[data-i]'); if (!it || M.busy) return;
-    const b = it.dataset.i, bag = Safari.bag(), space = b === 'candy' ? Safari.CANDY_MAX - (bag.candy || 0) : MAX - (bag.balls + bag.great + bag.ultra);
+    const b = it.dataset.i, bag = Safari.bag(), space = b === 'candy' ? Safari.CANDY_MAX - (bag.candy || 0) : max() - (bag.balls + bag.great + bag.ultra);
     if (b === 'candy') {
       const q = e.target.closest('[data-q]');
       if (q && !q.disabled) { M.qty.candy = q.dataset.q === 'max' ? Math.max(1, Math.min(space, Math.floor((M.coins || 0) / CANDY_PRICE))) : M.qty.candy + +q.dataset.q; Music.blip(660, .04); draw(); $(`#mkshelf [data-i="candy"] [data-q="${q.dataset.q}"]`)?.focus(); return; }
@@ -221,7 +222,7 @@ const Market = (() => {
     } catch (e) {
       M.busy = false; Music.fx('nope');
       const m = String(e.message || '');
-      if (/bolsa cheia/.test(m)) { msg('A Bag guarda no máximo 10 de cada item.'); Bag.load(); }
+      if (/bolsa cheia/.test(m)) { msg(`A sua Bag guarda até ${Bag.MAXI} de cada item. A Mochila de Batalha, em Gadgets, aumenta.`); Bag.load(); }
       else if (/moedas insuficientes/.test(m)) { msg('PokéMoedas insuficientes. Vença no Quem é esse Pokémon?, na Batalha ou capture Pokémon para ganhar mais.'); load(); }
       else msg('Sem conexão com o servidor. Nada foi cobrado. Tente de novo.');
       draw();
@@ -240,7 +241,7 @@ const Market = (() => {
     } catch (e) {
       M.busy = false; Music.fx('nope');
       const m = String(e.message || '');
-      if (/bolsa cheia/.test(m)) { msg(`Não cabe tudo isso: o máximo é ${Safari.CANDY_MAX} doces.`); Safari.load(); }
+      if (/bolsa cheia/.test(m)) { msg(`Não cabe tudo isso: a sua bolsa guarda ${Safari.CANDY_MAX} doces. O Pote de Doces, em Gadgets, aumenta.`); Safari.load(); }
       else if (/moedas insuficientes/.test(m)) { msg('PokéMoedas insuficientes. Vença no Quem é esse Pokémon?, na Batalha ou capture Pokémon para ganhar mais.'); load(); }
       else msg('Sem conexão com o servidor. Nada foi cobrado. Tente de novo.');
       draw();
@@ -265,7 +266,7 @@ const Market = (() => {
     } catch (e) {
       M.busy = false; Music.fx('nope');
       const m = String(e.message || '');
-      if (/bolsa cheia/.test(m)) { msg('Não cabe tudo isso na bolsa: o máximo é 30 bolas no total.'); Safari.load(); }
+      if (/bolsa cheia/.test(m)) { msg(`Não cabe tudo isso: a sua bolsa guarda ${max()} bolas no total. O Cinto de Bolas, em Gadgets, aumenta.`); Safari.load(); }
       else if (/moedas insuficientes/.test(m)) { msg('PokéMoedas insuficientes. Vença no Quem é esse Pokémon?, na Batalha ou capture Pokémon para ganhar mais.'); load(); }
       else msg('Sem conexão com o servidor. Nada foi cobrado. Tente de novo.');
       draw();
@@ -273,9 +274,8 @@ const Market = (() => {
   }
 
   async function enter(){
-    M.active = true; if (typeof Sell !== 'undefined' && Sell.on) Sell.show(false); draw();
-    msg('Bem-vindo ao Market! Escolha o item e a quantidade.');
-    if (Rank.me) await Promise.all([Safari.load(), Bag.load()]);   // bolsa sempre atualizada ao abrir a loja
+    M.active = true; if (typeof Sell !== 'undefined') Sell.tab(location.hash === '#gadgets' ? 'up' : 'buy'); draw();
+    if (Rank.me) await Promise.all([Safari.load(), Bag.load(), Stock.load()]);   // bolsa sempre atualizada ao abrir a loja
     await load();
     if (typeof EvoItems !== 'undefined') EvoItems.enterMarket();
     clearInterval(M.clock); M.clock = setInterval(() => { if (M.active) { const b = Safari.bag(); if (!(b.balls + b.great + b.ultra) && b.refill && b.refill <= b.now && !M.reloading) { M.reloading = true; Safari.load().finally(() => { M.reloading = false; draw(); }); } drawTimer(); } }, 1000);

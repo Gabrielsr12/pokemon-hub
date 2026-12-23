@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="css/telas.css">
 <link rel="stylesheet" href="css/market.css">
 <link rel="stylesheet" href="css/vender.css">
+<link rel="stylesheet" href="css/estoque.css">
 <link rel="stylesheet" href="css/ivs.css">
 <link rel="stylesheet" href="css/golpes.css">
 <link rel="stylesheet" href="css/habilidades.css">
@@ -675,8 +676,8 @@
     </div>
     <div class="sf-last"><h3>ÚLTIMAS CAPTURAS</h3><div class="sf-strip" id="sflast"></div></div>
     <p class="note">Quando uma moita balançar, clique nela (ou aperte Espaço) para lançar uma Poké Bola. Se tiver um Pokémon escondido, abre a tela de captura e só lá você descobre quem é (essa primeira bola não é gasta). Na tela de captura aparece um círculo pulsante: toque nele (ou aperte Espaço) e a bola vai até lá. Acertar o círculo é fácil; o difícil é o Pokémon ficar na bola. Lançar quando o anel de dentro está pequeno dá um arremesso Ótimo (x1,1) ou Excelente (x1,2). A cor do círculo mostra a chance: verde é fácil, amarelo médio, laranja difícil e vermelho muito difícil. Dê até 3 <b>Doces</b> (tecla D) para o Pokémon ficar feliz: a chance de captura vai a x1,3, x1,6 e x2 e ele foge menos. Cada bola que ele escapa pode fazer ele fugir (de 5% nos comuns a 15% nos lendários). Se não quiser, aperte FUGIR. Os comuns aparecem mais e são mais fáceis de pegar; os lendários são raros e difíceis. Há 1 chance em 256 de aparecer um Pokémon brilhante. Você tem 30 Poké Bolas. Quando elas acabam, as 30 voltam 12 horas depois. Tudo que você pega vai para o PC.</p>
-    <p class="note">Itens na grama: se você tiver menos de 30 bolas, às vezes a moita esconde uma Poké Bola (16,8% das moitas), uma Great Ball (5,3%) ou uma Ultra Ball (1,9%) em vez de um Pokémon. Acertou a moita, o item é seu na hora e a bola lançada volta para a bolsa. A bolsa nunca passa de 30 bolas; com ela cheia, só aparecem Pokémon. Escolha a bola no topo (ou aperte 1, 2 e 3): a Great Ball aumenta a chance de captura em 1,5 vez e a Ultra Ball dobra.</p>
-    <p class="note">Itens de batalha: algumas moitas escondem uma Oran Berry, Sitrus Berry, Potion, Super Potion ou Revive. Eles vão para a Bag (até 10 de cada) e servem na Batalha de cartas. A bola lançada também volta para a bolsa. Às vezes a moita tem 3 Doces. Você começa com 10 doces e guarda até 50; o Market vende por 10 PokéMoedas cada.</p>
+    <p class="note">Itens na grama: se ainda couber na sua bolsa, às vezes a moita esconde uma Poké Bola (16,8% das moitas), uma Great Ball (5,3%) ou uma Ultra Ball (1,9%) em vez de um Pokémon. Acertou a moita, o item é seu na hora e a bola lançada volta para a bolsa. A bolsa começa com espaço para 30 bolas, e o Cinto de Bolas, no Market, aumenta; com ela cheia, só aparecem Pokémon. Escolha a bola no topo (ou aperte 1, 2 e 3): a Great Ball aumenta a chance de captura em 1,5 vez e a Ultra Ball dobra.</p>
+    <p class="note">Itens de batalha: algumas moitas escondem uma Oran Berry, Sitrus Berry, Potion, Super Potion ou Revive. Eles vão para a Bag (até 10 de cada, ou mais com a Mochila de Batalha) e servem na Batalha de cartas. A bola lançada também volta para a bolsa. Às vezes a moita tem 3 Doces. Você começa com 10 doces e guarda até 50, ou mais com o Pote de Doces; o Market vende por 10 PokéMoedas cada.</p>
   </div>
 </main>
 
@@ -685,10 +686,12 @@
     <div class="mk-top">
       <div class="mk-wallet"><i class="coin big" aria-hidden="true"></i><div><small>SUAS POKÉMOEDAS</small><b class="num coinval">...</b></div></div>
       <div class="mk-bag"><small>SUA BOLSA</small><div class="sf-balls" id="mkballs" role="img"></div>
-        <div class="mk-baginfo"><span id="mkbagtxt">30 / 30 BOLAS</span><span id="mktimer"></span></div></div>
+        <div class="mk-baginfo"><span id="mkbagtxt">30 / 30 BOLAS</span><span id="mktimer"></span><button type="button" class="es-go" data-esgo>Aumentar espaço</button></div></div>
     </div>
     <div class="mk-msg" id="mkmsg" aria-live="polite">Bem-vindo ao Market! Escolha o item e a quantidade.</div>
-    <div class="vd-tabs" role="tablist" aria-label="Comprar ou vender"><button type="button" role="tab" class="on" aria-selected="true" data-vtab="buy">Comprar</button><button type="button" role="tab" aria-selected="false" data-vtab="sell">Vender</button></div>
+    <div class="vd-tabs" role="tablist" aria-label="Comprar, vender ou gadgets"><button type="button" role="tab" class="on" aria-selected="true" data-vtab="buy">Comprar</button><button type="button" role="tab" aria-selected="false" data-vtab="sell">Vender</button><button type="button" role="tab" aria-selected="false" data-vtab="up">Gadgets</button></div>
+    <div class="mk-store es-store"><div class="mk-awning blue"></div><div class="mk-sign">GADGETS</div><div class="es-shelf" id="esshelf"></div>
+      <p class="es-note">Os gadgets ficam na sua conta para sempre. A recarga grátis de 12 horas continua trazendo 30 Poké Bolas. Em cada luta dá para usar até 10 de cada item, por maior que seja a Mochila.</p></div>
     <div class="mk-store vd-store"><div class="mk-awning orange"></div><div class="mk-sign">O MARKET COMPRA</div><div class="vd-head" id="vdhead"></div><div class="mk-shelf vd-shelf" id="vdshelf"></div>
       <p class="vd-note">O Market paga a metade do preço da loja. A Poké Bola vale 5, porque as bolas voltam de graça. MOs e varas de pesca não se vendem. O limite é de 500 PokéMoedas por dia em vendas e volta à meia-noite de Brasília.</p></div>
     <a class="lx-banner" href="#loja"><span class="lx-crown" aria-hidden="true"></span><b>LOJA DE LUXO</b><span>Skins de Pokémon, molduras, cor do nome, troca de nome e Passe Premium. Tudo com Diamantes.</span><em class="gemv"><i class="gem" aria-hidden="true"></i><span class="gemval">0</span></em><i aria-hidden="true">→</i></a>
@@ -709,7 +712,7 @@
       </ul>
       <div class="mk-today" id="mktoday"></div>
     </div>
-    <p class="note">Os itens de batalha vão para a Bag (no máximo 10 de cada) e são usados na Batalha de cartas. A bolsa guarda no máximo 30 bolas no total. Comprar quando as bolas acabaram cancela a espera da recarga; se elas acabarem de novo, a recarga grátis de 12 horas recomeça. Todo treinador começa com 100 PokéMoedas. O saldo e as compras ficam no servidor.</p>
+    <p class="note">Os itens de batalha vão para a Bag (10 de cada) e são usados na Batalha de cartas. A bolsa guarda 30 bolas no total. Os Gadgets aumentam esses limites. Comprar quando as bolas acabaram cancela a espera da recarga; se elas acabarem de novo, a recarga grátis de 12 horas recomeça. Todo treinador começa com 100 PokéMoedas. O saldo e as compras ficam no servidor.</p>
   </div>
 </main>
 
@@ -978,10 +981,11 @@
       <div class="bg-who"><small>ITENS NA BAG</small><b id="bgtotal">0</b></div>
       <button class="btn primary" id="bgmarket">Comprar no Market</button>
       <button class="btn" id="bgbattle">Ir para a Batalha</button>
+      <button type="button" class="es-go" data-esgo>Aumentar espaço</button>
     </aside>
     <div class="bg-main">
       <div class="bg-pocket">
-        <h3>ITENS DE BATALHA <small>ATÉ 10 DE CADA</small></h3>
+        <h3>ITENS DE BATALHA <small id="bgitemtxt">ATÉ 10 DE CADA</small></h3>
         <div class="bg-list" id="bgitems" role="list"></div>
       </div>
       <div class="bg-pocket">
@@ -1088,6 +1092,7 @@
 <script src="js/efeitos.js"></script>
 <script src="js/musica.js"></script>
 <script src="js/perfil-ranking.js"></script>
+<script src="js/estoque.js"></script>
 <script src="js/captura-fx.js"></script>
 <script src="js/captura.js"></script>
 <script src="js/pc.js"></script>

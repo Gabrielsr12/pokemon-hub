@@ -134,7 +134,7 @@ Os recordes ficam presos à conta, não ao navegador: criar ou entrar em outra c
 - **Batalha de cartas**: 100 moedas por vitória (até 1.000 por dia). A partida é aberta no servidor e precisa durar pelo menos 15 s; cada partida paga uma vez só.
 - **Captura**: 10 moedas por Pokémon capturado, +15 se for uma espécie nova no PC e +50 se for brilhante. Quem paga é um gatilho no banco, na hora da captura.
 - Todo treinador começa com 100 moedas. O dia dos limites vira à meia-noite de Brasília.
-- **Preços**: Poké Ball 20, Great Ball 50, Ultra Ball 100 (cada). A bolsa continua com no máximo 30 bolas no total. Comprar com a bolsa vazia cancela a espera da recarga; se as bolas acabarem de novo, a recarga grátis de 12 horas recomeça.
+- **Preços**: Poké Ball 20, Great Ball 50, Ultra Ball 100 (cada). A bolsa guarda 30 bolas no total (até 130 com o Cinto de Bolas, v92). Comprar com a bolsa vazia cancela a espera da recarga; se as bolas acabarem de novo, a recarga grátis de 12 horas recomeça.
 - Saldo, recompensas e compras ficam no banco (`pokehub_coins_win`, `pokehub_market_buy`), então não dá para criar moedas pelo navegador.
 
 Sem a configuração do Supabase, o site continua funcionando e guarda os recordes só no navegador.
@@ -149,7 +149,7 @@ Sem a configuração do Supabase, o site continua funcionando e guarda os record
 | Super Potion | cura 100 PS | 80 |
 | Revive | revive com metade dos PS | 150 |
 
-- Máximo de 10 de cada na Bag. Todo treinador ganha 3 Oran Berries e 1 Potion.
+- Máximo de 10 de cada na Bag (até 50 com a Mochila de Batalha, v92); em cada luta, até 10 de cada. Todo treinador ganha 3 Oran Berries e 1 Potion.
 - Na Batalha de cartas, na sua vez: BOLSA, escolha o item e depois a carta. Usar um item gasta o turno.
 - Na Captura, 12% das moitas que não trazem bola escondem um item de batalha (Oran 35%, Sitrus 20%, Potion 25%, Super Potion 13%, Revive 7%). A bola lançada volta.
 - Tudo fica no banco (`0008_bolsa_itens.sql`).
@@ -502,3 +502,10 @@ No menu, cinco ícones flutuam do lado esquerdo (só no menu): **Diário**, **Pa
 - Entrar > **Esqueci a chave**: `pokehub_recover(apelido, código, chave nova)` troca a chave, apaga o código, troca o segredo do perfil e as sessões (todos os navegadores saem) e devolve um segredo novo. Erros usam o mesmo bloqueio do login.
 - **Baixar uma cópia do meu perfil**: `pokehub_profile_export` (resumo sem segredos, em JSON).
 - Desfazer: `supabase/desfazer/0041_recuperar_conta_desfazer.sql`.
+
+## Gadgets de estoque (v92, 2026-12-23, migração 0062)
+
+- Aba **Gadgets** do Market (`#gadgets`, `js/estoque.js`): Cinto de Bolas, Mochila de Batalha e Pote de Doces. Níveis em `pokehub_storage`; base, passo e preços em `pokehub_storage_info`.
+- Compra por `pokehub_storage_buy(p_profile, p_secret, p_kind, p_level)`: `p_level` é o nível que o jogador vê, para dois toques não comprarem dois níveis.
+- Código novo que guarde bolas, itens ou doces deve usar `pokehub_storage_cap(perfil, 'balls' | 'items' | 'candy')` no banco e `Stock.cap(...)` no site.
+- Desfazer: `supabase/desfazer/0062_gadgets_desfazer.sql`.

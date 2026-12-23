@@ -267,6 +267,8 @@ function drawMoves(){
   }).join('');
 }
 // itens da Bag na batalha: escolher o item, depois a carta; gasta o turno
+// v92: a Mochila de Batalha aumenta o estoque, mas cada luta continua com até 10 de cada item
+const ITEM_FIGHT = 10, itemsLeft = k => Math.min(Bag.count(k), ITEM_FIGHT - ((B.used && B.used[k]) || 0));
 const canUse = (k, f) => { const it = ITEMS[k]; return !!it && (it.revive ? f.hp <= 0 : f.hp > 0 && f.hp < f.max); };
 function drawItems(){
   const box = $('#bitems');
@@ -277,10 +279,10 @@ function drawItems(){
     return;
   }
   if (!B.bagOpen) {
-    box.innerHTML = `<button class="ibtn bagbtn" data-bag ${B.busy ? 'disabled' : ''}><span class="iico" aria-hidden="true">${BAG_ICON}</span>BOLSA <b>${Bag.total()}</b></button>`;
+    box.innerHTML = `<button class="ibtn bagbtn" data-bag ${B.busy ? 'disabled' : ''}><span class="iico" aria-hidden="true">${BAG_ICON}</span>BOLSA <b>${ITEM_KEYS.reduce((a, k) => a + itemsLeft(k), 0)}</b></button>`;
     return;
   }
-  box.innerHTML = `<div class="ilist">${ITEM_KEYS.map(k => { const it = ITEMS[k], n = Bag.count(k);
+  box.innerHTML = `<div class="ilist">${ITEM_KEYS.map(k => { const it = ITEMS[k], n = itemsLeft(k);
     return `<button class="ibtn" data-it="${k}" ${n ? '' : 'disabled'} title="${esc(it.desc)}"><span class="iico" aria-hidden="true">${it.icon}</span><span class="inm">${esc(it.pix)}</span><b>x${n}</b></button>`; }).join('')}
     <button class="ibtn iclose" data-bag>FECHAR</button></div>`;
 }
@@ -294,9 +296,9 @@ $('#bitems').addEventListener('click', e => {
   B.item = k; Music.blip(880, .05); say(`Em qual Pokémon você vai usar ${ITEMS[k].name}?`); drawAll();
 });
 async function useItem(f){
-  const k = B.item, it = ITEMS[k]; if (!it || !canUse(k, f)) return;
+  const k = B.item, it = ITEMS[k]; if (!it || !canUse(k, f) || itemsLeft(k) < 1) return;
   B.busy = true; B.item = null; B.bagOpen = false; drawAll();
-  try { await Bag.use(k); Replay.rec.turn(); }
+  try { await Bag.use(k); (B.used = B.used || {})[k] = (B.used[k] || 0) + 1; Replay.rec.turn(); }
   catch (e) { Music.fx('nope'); say(/sem item/.test(e.message || '') ? `Você não tem mais ${it.name}.` : 'Sem conexão com o servidor. O item não foi gasto.'); B.busy = false; drawAll(); return; }
   Keep.mark({ k: 'i', it: k, i: B.you.indexOf(f) });
   await applyItem(k, f);
@@ -340,7 +342,7 @@ async function newMatch(){
   if (!S.dict) return;
   // v12: cada partida tem um número; se outra começar no meio (duas entradas seguidas), esta para e não entra duas vezes
   const run = B.run = (B.run || 0) + 1, stale = () => run !== B.run;
-  B.started = true; B.busy = true; B.phase = 'idle'; B.ay = B.ac = null; B.item = null; B.bagOpen = false; B.gmk = { you: null, cpu: null }; Hab.reset();
+  B.started = true; B.busy = true; B.phase = 'idle'; B.ay = B.ac = null; B.item = null; B.bagOpen = false; B.used = {}; B.gmk = { you: null, cpu: null }; Hab.reset();
   ['#bmy', '#bmc'].forEach(s => $(s).classList.remove('dmax'));
   ['#bmc', '#bmy', '#bhc', '#bhy'].forEach(s => $(s).hidden = true);
   $('#bfinal').hidden = true; $('#blog').innerHTML = ''; $('#bmoves').innerHTML = ''; say('Embaralhando as cartas…');

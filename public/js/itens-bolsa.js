@@ -20,7 +20,8 @@ const BAG_ICON = `<svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hid
 
 // ---------- Bag: itens de batalha guardados no servidor (sem servidor, no navegador)
 const Bag = (() => {
-  const MAXI = 10, LKEY = 'pokehub-bag', GIFT = { oran: 3, sitrus: 0, potion: 1, superpotion: 0, revive: 0 };
+  const LKEY = 'pokehub-bag', GIFT = { oran: 3, sitrus: 0, potion: 1, superpotion: 0, revive: 0 };
+  const maxi = () => Stock.cap('items');   // v92: a Mochila de Batalha aumenta
   const Q = { have: { ...GIFT }, loaded: false, err: false, active: false, sel: null };
   const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
   const ids = () => ({ p_profile: Rank.me.id, p_secret: Rank.me.secret });
@@ -28,7 +29,7 @@ const Bag = (() => {
   function lload(){
     let d = null; try { d = JSON.parse(store.get(LKEY) || 'null'); } catch (e) {}
     if (!d || typeof d !== 'object') d = { ...GIFT };
-    for (const k of ITEM_KEYS) d[k] = Math.max(0, Math.min(MAXI, Math.floor(+d[k] || 0)));
+    for (const k of ITEM_KEYS) d[k] = Math.max(0, Math.min(maxi(), Math.floor(+d[k] || 0)));
     return d;
   }
   const lsave = d => store.set(LKEY, JSON.stringify(d));
@@ -50,12 +51,12 @@ const Bag = (() => {
   // compra no Market: online devolve o saldo novo de moedas; sem servidor o Market cobra
   async function buy(k, qty){
     if (online()) { const r = one(await Rank.rpc('pokehub_market_item', { ...ids(), p_item: k, p_qty: qty })); set(r); return r.coins; }
-    const d = lload(); if (d[k] + qty > MAXI) throw new Error('bolsa cheia'); d[k] += qty; lsave(d); set(d); return null;
+    const d = lload(); if (d[k] + qty > maxi()) throw new Error('bolsa cheia'); d[k] += qty; lsave(d); set(d); return null;
   }
   // achado na grama: no servidor já foi guardado; sem servidor guarda aqui (false se não cabe)
   function found(k, server){
-    if (server) { Q.have[k] = Math.min(MAXI, count(k) + 1); paint(); return true; }
-    const d = lload(); if (d[k] >= MAXI) return false; d[k]++; lsave(d); set(d); return true;
+    if (server) { Q.have[k] = Math.min(maxi(), count(k) + 1); paint(); return true; }
+    const d = lload(); if (d[k] >= maxi()) return false; d[k]++; lsave(d); set(d); return true;
   }
 
   // ----- tela da Bag
@@ -65,12 +66,12 @@ const Bag = (() => {
     if (Q.active) draw();
   }
   function draw(){
-    $('#bgtotal').textContent = total();
+    $('#bgtotal').textContent = total(); $('#bgitemtxt').textContent = `ATÉ ${maxi()} DE CADA`;
     $('#bgitems').innerHTML = ITEM_KEYS.map(k => { const it = ITEMS[k], n = count(k);
       return `<button class="bg-row${n ? '' : ' none'}${Q.sel === k ? ' on' : ''}" data-k="${k}" role="listitem"><span class="iico" aria-hidden="true">${it.icon}</span>
-        <span class="bg-nm"><b>${esc(it.pix)}</b><span>${esc(it.desc)}</span></span><span class="bg-n">x${n}<small>/${MAXI}</small></span></button>`; }).join('');
+        <span class="bg-nm"><b>${esc(it.pix)}</b><span>${esc(it.desc)}</span></span><span class="bg-n">x${n}<small>/${maxi()}</small></span></button>`; }).join('');
     const bag = Safari.bag(), tb = bag.balls + bag.great + bag.ultra;
-    $('#bgballtxt').textContent = `${tb} / 30`;
+    $('#bgballtxt').textContent = `${tb} / ${Stock.cap('balls')}`;
     $('#bgballs').innerHTML = [['poke', 'POKÉ BOLA', bag.balls, 'Chance de captura normal.'], ['great', 'GREAT BALL', bag.great, 'Chance de captura 1,5 vez maior.'], ['ultra', 'ULTRA BALL', bag.ultra, 'Dobra a chance de captura.']]
       .map(([b, nm, n, d]) => `<div class="bg-row${n ? '' : ' none'}" role="listitem"><span class="iico" aria-hidden="true"><span class="ball${b === 'poke' ? '' : ' ' + b}">${SPR.ballImg(b)}</span></span>
         <span class="bg-nm"><b>${nm}</b><span>${d} Usada na Captura.</span></span><span class="bg-n">x${n}</span></div>`).join('')
@@ -92,6 +93,6 @@ const Bag = (() => {
   function leave(){ Q.active = false; }
   Rank.onProfile(() => { load(); });
   if (Rank.me) load();
-  return { load, use, buy, found, count, total, enter, leave, MAXI };
+  return { load, use, buy, found, count, total, enter, leave, repaint: paint, get MAXI(){ return maxi(); } };
 })();
 
