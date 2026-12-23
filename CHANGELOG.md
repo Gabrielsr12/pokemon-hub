@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v94 · 2026-12-23 · Perfil só do painel
+
+- **O perfil de administrador não joga mais:** ele abre direto no painel, em tela inteira, com Minha conta e Sair. O menu, o mapa e o resto do jogo nem carregam (`Site.only`, `Admin.only`).
+- Saíram o atalho em Ajustes e a faixa de aviso, que só serviam para o administrador dentro do jogo.
+- Com o jogo fechado, ninguém joga.
+- O administrador não aparece como online. Em Trocas, só aparecem treinadores que têm algum Pokémon.
+- Sem migração. Para desfazer: voltar o merge.
+
 ## v93 · 2026-12-23 · Painel do administrador
 
 - **Painel do administrador** (`#admin`, `js/admin.js`, `Admin`, `css/admin.css`, prefixo `adm-`): escolhe entre Jogo no ar, Manutenção e Página de erro, com recado, previsão de volta, prévia e confirmação antes de ligar. O atalho aparece em Ajustes, só para administradores.

@@ -69,7 +69,6 @@ const CfgUI = (() => {
         ${sw('cfvib', Cfg.canVib && Cfg.get('vib'), 'Vibração', Cfg.canVib ? 'Vibra ao capturar, achar brilhante ou ganhar item.' : 'Este aparelho ou navegador não deixa o site vibrar.', !Cfg.canVib)}
       </section>
       ${typeof Pwa !== 'undefined' ? Pwa.html() : ''}
-      ${typeof Admin !== 'undefined' ? Admin.cfgHtml() : ''}
       <div class="cf-foot"><button class="btn" id="cfreset" type="button">Restaurar padrão</button><span class="rw-foot">POKE HUB v${VERSAO.n}</span></div>`;
   }
   const HELP = [

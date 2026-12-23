@@ -23,6 +23,3 @@ body.sx-on{overflow:hidden}
 /* com o jogo fechado, a janela de entrar fica por cima da página e não oferece criar conta */
 body.sx-on .pmodal{z-index:10001}
 body.sx-on #pswitch{display:none}
-/* aviso para o administrador enquanto o jogo está fechado */
-.sx-strip{position:fixed;top:env(safe-area-inset-top,0px);left:50%;translate:-50% 0;z-index:130;min-height:28px;padding:4px 14px;font:900 13px/1.2 "Nunito",system-ui,sans-serif;color:#141a33;background:#ffd34d;border:2px solid #000;border-top:0;cursor:pointer}
-body:has(#admview:not([hidden])) .sx-strip{display:none}   /* no painel o estado já está no topo */

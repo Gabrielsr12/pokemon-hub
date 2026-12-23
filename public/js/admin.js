@@ -1,4 +1,5 @@
 // ---------- v93 (2026-12-23): painel do administrador (#admin). Prefixo adm-.
+// v94: o perfil de administrador só tem este painel (sem menu, mapa, batalhas ou minijogos).
 // Liga e desliga a página de manutenção e a página de erro (site.js). Quem é administrador fica no servidor
 // (pokehub_admins, migração 0063), então esconder ou mostrar o botão aqui é só conforto: quem decide é o banco.
 const Admin = (() => {
@@ -19,7 +20,7 @@ const Admin = (() => {
     const shut = T.mode !== 'aberto', P = Site.PAGES[T.mode], same = T.mode === s.mode;
     const go = !shut ? 'Abrir o jogo para todos' : same ? 'Salvar mudanças' : T.mode === 'erro' ? 'Ligar página de erro' : 'Ligar manutenção';
     box.innerHTML = `<section class="adm-now adm-${s.mode}"><i aria-hidden="true"></i><div><b>${s.mode === 'aberto' ? 'O jogo está no ar' : s.mode === 'erro' ? 'A página de erro está ligada' : 'A manutenção está ligada'}</b>
-        <span>${s.mode === 'aberto' ? 'Todos conseguem jogar.' : `Desde ${new Date(s.since).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}. Só administradores conseguem jogar.`}</span></div></section>
+        <span>${s.mode === 'aberto' ? 'Todos conseguem jogar.' : `Desde ${new Date(s.since).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}. Ninguém consegue jogar agora.`}</span></div></section>
       <section class="adm-sec"><h3 id="admh">O que os jogadores veem</h3>
         <div class="adm-opts" role="radiogroup" aria-labelledby="admh">${OPT.map(([k, t, d]) => `<button type="button" role="radio" aria-checked="${T.mode === k}" tabindex="${T.mode === k ? 0 : -1}" class="adm-opt" data-mode="${k}">
           <span class="adm-pic adm-p-${k}"><img src="${k === 'aberto' ? 'assets/marca/logo.webp' : `assets/site/${Site.PAGES[k].img}.png`}" alt=""></span><b>${t}</b><small>${d}</small></button>`).join('')}</div></section>
@@ -55,6 +56,9 @@ const Admin = (() => {
     if (o) { T.mode = o.dataset.mode; T.ask = false; say(''); Music.blip(990, .05); draw(); $(`#admview [data-mode="${T.mode}"]`).focus({ preventScroll: true }); return; }
     if (!b) return; const k = b.dataset.adm;
     if (k === 'menu') location.hash = 'menu';
+    if (k === 'chave') { Rank.ask(() => { const n = $('.adm-top span'); if (n) n.textContent = `${Rank.me.nickname} · v${VERSAO.n}`; }, true); return; }
+    if (k === 'sair') { leave(b); return; }
+    if (k === 'denovo') { enter(); return; }
     if (k === 'ver') { if (valid()) { const d = backAt(); Site.preview({ mode: T.mode, msg: T.msg.trim(), back_at: d && d.toISOString() }); } else draw(); }
     if (k === 'nao') { T.ask = false; draw(); }
     if (k === 'sim') send();
@@ -75,11 +79,21 @@ const Admin = (() => {
   let seen = ''; const sig = () => { const s = Site.st; return [s.mode, s.msg, s.back_at, s.admin].join('|'); };
   Site.on(() => { if (sig() === seen && Site.known) return; seen = sig(); if (on()) { if (!T.busy) pull(); draw(); } });
   async function enter(){ say(''); pull(); draw(); const ok = await Site.check(); if (!on()) return;
-    if (!Site.known && !ok) { $('#admbody').innerHTML = '<p class="adm-off">Sem resposta do servidor. Tente de novo daqui a pouco.</p>'; return; } draw(); }
+    if (!Site.known && !ok) { $('#admbody').innerHTML = '<p class="adm-off">Sem resposta do servidor. Tentamos de novo a cada minuto.</p>'; return; } draw(); }
 
-  // atalho em Ajustes, só para o administrador
-  const cfgHtml = () => Site.st.admin ? `<section class="cf-sec" aria-label="Administrador"><h3>Administrador</h3><div class="cf-row"><span class="cf-lb"><b>Painel do administrador</b><small>Ligar e desligar a manutenção e a página de erro.</small></span>
-      <button class="btn primary" type="button" data-adm-go>Abrir</button></div></section>` : '';
-  document.addEventListener('click', e => { if (e.target.closest('[data-adm-go]')) { Pop.close(true); location.hash = 'admin'; } });
-  return { enter, cfgHtml };
+  // ----- v94: a tela inteira da conta de administrador
+  function only(){
+    history.replaceState(null, '', '#admin'); document.title = 'POKE HUB · Administrador';
+    document.body.classList.add('adm-only'); const l = document.getElementById('loader'); if (l) l.remove();
+    $('#admbody').insertAdjacentHTML('beforebegin', `<header class="adm-top"><img src="assets/marca/logo.webp" alt="POKE HUB"><div><h1>Administrador</h1><span>${esc(Rank.me.nickname)} · v${VERSAO.n}</span></div>
+      <div class="adm-acc"><button class="btn" type="button" data-adm="chave">Minha conta</button><button class="btn" type="button" data-adm="sair">Sair</button></div></header>`);
+    $('#admview').hidden = false; enter();
+  }
+  async function leave(b){
+    if (!Rank.me.hasKey && !b.dataset.sure) { b.dataset.sure = '1'; say('Esta conta não tem chave, e sem ela você não entra de novo. Crie uma em Minha conta, ou toque em Sair outra vez.', true); draw(); return; }
+    try { await Rank.rpc('pokehub_logout', { p_profile: Rank.me.id, p_secret: Rank.me.secret }); } catch (e) {}
+    try { localStorage.removeItem('pokehub-profile'); localStorage.removeItem('pokehub-admin'); } catch (e) {}
+    history.replaceState(null, '', '#menu'); location.reload();
+  }
+  return { enter, only };
 })();
