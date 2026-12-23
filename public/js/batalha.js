@@ -13,6 +13,12 @@ const foeShort = () => B.gym ? GYMS[B.gym - 1].leader : B.league ? LEAGUE[B.leag
 const foeSpr = () => B.gym ? GYMS[B.gym - 1].spr : B.league ? LEAGUE[B.league.stage - 1].spr : B.tower ? Tower.foeSprite() : B.vil ? Vil.foeSprite() : B.foeT ? B.foeT.spr : 'unknown';
 // imagem do oponente: sprite de treinador, ou o avatar do amigo no duelo
 const foeImg = cls => B.duel ? ((cls === 'itr' ? avatarBody(B.duel.avatar, cls) : avatarImg(B.duel.avatar, cls)) || SPR.trainerImg('unknown', { cls })) : SPR.trainerImg(foeSpr(), { cls });
+// v90: cenários pintados pelo Gabriel. A ruína é a Torre (o chefe continua no estádio da Liga); o vulcão desativado divide
+// a partida livre (sorteio) e os duelos entre amigos com o campo de antes. No duelo quem decide é o número dele: a luta
+// retomada (retomar.js) e o replay (duelos.js) mostram o mesmo lugar.
+const BG_VULCAO = 'assets/cenarios/vulcao.webp', BG_RUINA = 'assets/cenarios/ruina.webp';
+const duelVulcao = id => id ? Number(id) % 2 === 0 : Math.random() < .5;   // treino não tem número: sorteia
+const duelBg = D => duelVulcao(D.id) ? BG_VULCAO : 'assets/pixellab/fundo-captura.png';
 const whenIdle = async () => { while (B.busy) await new Promise(r => setTimeout(r, 120)); };
 let backP = null;
 const getBack = () => backP || (backP = lazy('data/back.json').catch(() => ({})));
@@ -341,7 +347,7 @@ async function newMatch(){
   const g = B.gym ? GYMS[B.gym - 1] : null, L = B.league ? LEAGUE[B.league.stage - 1] : null, D = B.duel, TW = B.tower, VL = B.vil;
   B.foeT = g || L || D || TW || VL ? null : FOES[Math.floor(Math.random() * FOES.length)];
   $('#bfoe').innerHTML = foeImg('foespr') + `<span>${esc(pixTxt(foeShort()))}</span>`;
-  SPR.setBg($('#bfield'), g ? 'assets/pixellab/fundo-ginasio.png' : L || (TW && Tower.boss(TW.floor)) ? 'assets/pixellab/fundo-liga.png' : VL && VL.story && Story.foe() && Story.foe().bg ? Story.foe().bg : D || VL ? 'assets/pixellab/fundo-captura.png' : TW ? 'assets/pixellab/fundo-ginasio.png' : 'assets/pixellab/fundo-batalha.png');
+  SPR.setBg($('#bfield'), g ? 'assets/pixellab/fundo-ginasio.png' : L || (TW && Tower.boss(TW.floor)) ? 'assets/pixellab/fundo-liga.png' : VL && VL.story && Story.foe() && Story.foe().bg ? Story.foe().bg : D ? duelBg(D) : VL ? 'assets/pixellab/fundo-captura.png' : TW ? BG_RUINA : Math.random() < .5 ? BG_VULCAO : 'assets/pixellab/fundo-batalha.png');
   $('#bnew').textContent = g ? 'Mapa dos ginásios' : L ? 'Desistir da Liga' : D ? D.cup ? 'Sair da luta da Copa' : 'Voltar aos amigos' : TW ? 'Desistir da Torre' : VL ? (VL.story ? 'Voltar à história' : 'Voltar ao mapa') : 'Nova partida'; delete $('#bnew').dataset.armed;
   let you, cpu, back;
   if (L) {

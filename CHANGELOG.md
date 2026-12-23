@@ -9,6 +9,15 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v90 · 2026-12-22 · Vulcão e ruína
+
+- **Dois cenários de batalha** feitos pelo Gabriel, em `assets/cenarios/`: `vulcao.webp` (vulcão desativado) e `ruina.webp`.
+- **Torre:** todos os andares na ruína, no lugar do ginásio. Os chefes (a cada 10 andares) continuam no estádio da Liga.
+- **Duelos entre amigos e Copa:** número do duelo par = vulcão, ímpar = campo de antes, então a luta retomada e o replay mostram o mesmo lugar. Replays antigos de número par também passam a mostrar o vulcão. No treino, sorteio.
+- **Partida livre:** sorteio entre o vulcão e a arena de antes.
+- Enquadramento em `batalha-hud.css` (`--z` e `--bx`), sem `pixelated`, porque o traço destas pinturas é fino.
+- Só visual, sem migração. Para desfazer: voltar o merge.
+
 ## v89 · 2026-12-22 · Tudo no lugar
 
 - **Ranking** (e as listas da Temporada e da Torre): foto e moldura sempre redondas e no mesmo eixo, com ou sem moldura; a faixa do nome não estica mais (era atingida por `.rlist img{height:40px}`); linhas da mesma altura no Ranking; pontos alinhados à direita.
