@@ -129,7 +129,7 @@ const Replay = (() => {
     const side = (s, nick, av, tag, team) => `<div class="hd-side ${s}"><span class="hd-av">${avatarImg(av) || ''}</span><span class="hd-who"><b>${esc(nick)}</b><small>${tag}</small></span><span class="hd-five" data-five="${s}">${team.map(f => spr(f.id)).join('')}</span></div>`;
     root.innerHTML = `<div class="hd-bar"><button type="button" class="btn" data-hd="open">← Duelos</button><span>${when(L.ended_at)}</span><button type="button" class="btn" data-hd="share">Copiar link</button></div>
       <div class="hd-sides">${side('y', L.challenger_nick, L.challenger_avatar, 'atacou', o.a)}<b class="hd-x">VS</b>${side('c', L.defender_nick, L.defender_avatar, 'defendeu', o.b)}</div>
-      <div class="hd-stage" id="hdstage"><i class="hd-pad c"></i><i class="hd-pad y"></i>
+      <div class="hd-stage${duelVulcao(L.id) ? ' vulcao' : ''}" id="hdstage"><i class="hd-pad c"></i><i class="hd-pad y"></i>
         <img class="mon hd-mon c" alt="" hidden><img class="mon hd-mon y" alt="" hidden>
         ${['c', 'y'].map(s => `<div class="hd-hud ${s}" hidden><div><b></b><span class="num"></span></div><div class="hp"><i></i></div><div class="hd-fx"></div></div>`).join('')}
         <div class="ha-field hd-sky" hidden></div><div class="ha-pop" hidden></div>

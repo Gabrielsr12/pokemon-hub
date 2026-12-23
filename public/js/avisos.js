@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '90', data: '2026-12-22', nome: 'Vulcão e ruína', linhas: [
+    'Dois cenários novos de batalha: um vulcão desativado, com um lago na cratera, e uma ruína tomada pelas plantas.',
+    'A Torre de Batalha agora acontece dentro da ruína. Os chefes, a cada 10 andares, continuam no estádio da Liga.',
+    'O vulcão aparece em parte dos duelos entre amigos e das partidas livres. O replay mostra o mesmo lugar da luta.',
+  ] },
   { v: '89', data: '2026-12-22', nome: 'Tudo no lugar', linhas: [
     'Ranking arrumado: fotos redondas, faixas do tamanho certo e todas as linhas na mesma altura, no computador e no celular.',
     'O símbolo de cada tipo fica no centro da etiqueta, na Pokédex, no Guia, no PC e em todas as telas.',

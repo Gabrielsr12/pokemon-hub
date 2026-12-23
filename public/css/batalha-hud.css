@@ -111,6 +111,9 @@ html body.gfull #battleview #bfield[data-bg$="ginasio.png"].own-scene{--z:1.4;--
 html body.gfull #battleview #bfield:is([data-bg$="liga.png"],[data-bg$="trono-eclipse.webp"]).own-scene{--z:1.4;--bx:93%}
 html body.gfull #battleview #bfield[data-bg$="captura.png"].own-scene{--z:1.4;--bx:60%}
 html body.gfull #battleview #bfield[data-bg$="vila-eclipse.webp"].own-scene{--z:1.7;--bx:88%}
+/* v90: pinturas com chão alto e traço fino: aproximam menos e não usam pixelated */
+html body.gfull #battleview #bfield[data-bg$="vulcao.webp"].own-scene{--z:1.3;--bx:60%;image-rendering:auto}
+html body.gfull #battleview #bfield[data-bg$="ruina.webp"].own-scene{--z:1.3;--bx:70%;image-rendering:auto}
 html body.gfull #battleview #bfield.own-scene .mon.cpu{right:20%;top:auto;bottom:34%}
 @media (max-width:760px) and (orientation:portrait){
   html body.gfull #battleview #bfield.own-scene{--z:2;--bx:62%}
@@ -118,6 +121,8 @@ html body.gfull #battleview #bfield.own-scene .mon.cpu{right:20%;top:auto;bottom
   html body.gfull #battleview #bfield[data-bg$="ginasio.png"].own-scene{--z:1.5;--bx:22%}
   html body.gfull #battleview #bfield[data-bg$="captura.png"].own-scene{--z:1.6;--bx:70%}
   html body.gfull #battleview #bfield[data-bg$="vila-eclipse.webp"].own-scene{--z:2.1;--bx:84%}
+  html body.gfull #battleview #bfield[data-bg$="vulcao.webp"].own-scene{--z:1.4;--bx:52%}
+  html body.gfull #battleview #bfield[data-bg$="ruina.webp"].own-scene{--z:1.2;--bx:62%}
   html body.gfull #battleview #bfield.own-scene .mon.cpu{right:10%;bottom:44%}
 }
 @media (min-aspect-ratio:23/10){html body.gfull #battleview #bfield.own-scene{background-size:cover}}

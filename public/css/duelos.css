@@ -65,6 +65,8 @@
 .hd-five img.on{border-bottom-color:#ffd34d}
 .hd-five img.ko{filter:grayscale(1);opacity:.35}
 .hd-stage{position:relative;overflow:hidden;width:100%;aspect-ratio:16/9;max-height:max(300px,min(560px,56vh));border:4px solid #000;box-shadow:6px 6px 0 #000;background:linear-gradient(rgba(214,232,255,.36),rgba(214,232,255,.36)),url(../assets/pixellab/fundo-captura.png) center 62%/cover no-repeat,#6aab4f;image-rendering:pixelated}
+.hd-stage.vulcao{background-image:linear-gradient(rgba(214,232,255,.2),rgba(214,232,255,.2)),url(../assets/cenarios/vulcao.webp);background-position:center 100%;image-rendering:auto}
+.hd-stage.vulcao .hd-pad{background:rgba(20,18,22,.4)}
 .hd-stage[data-w="sun"]{box-shadow:6px 6px 0 #000,inset 0 0 120px rgba(255,170,40,.5)}
 .hd-stage[data-w="rain"]{box-shadow:6px 6px 0 #000,inset 0 0 140px rgba(40,90,200,.65)}
 .hd-stage[data-w="sand"]{box-shadow:6px 6px 0 #000,inset 0 0 140px rgba(200,150,60,.65)}

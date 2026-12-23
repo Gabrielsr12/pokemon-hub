@@ -124,7 +124,7 @@ const Keep = (() => {
     rec.on = false; Hab.reset(); Object.assign(Hab.F, st.field); Hab.drawField(); Duel.stageStart(st.start);
     for (const q of ['#bmc', '#bmy', '#bhc', '#bhy']) { const el = $(q); el.hidden = true; el.classList.remove('dmax'); }
     $('#bfinal').hidden = true; $('#blog').innerHTML = ''; $('#bmoves').innerHTML = '';
-    $('#bfoe').innerHTML = foeImg('foespr') + `<span>${esc(pixTxt(foeShort()))}</span>`; SPR.setBg($('#bfield'), 'assets/pixellab/fundo-captura.png');
+    $('#bfoe').innerHTML = foeImg('foespr') + `<span>${esc(pixTxt(foeShort()))}</span>`; SPR.setBg($('#bfield'), duelBg(D));
     $('#bnew').textContent = D.cup ? 'Sair da luta da Copa' : 'Voltar aos amigos'; delete $('#bnew').dataset.armed;
     for (const [side, f] of [['cpu', B.ac], ['you', B.ay]]) if (f) {
       showMon(side, f); const el = sideEl(side);
