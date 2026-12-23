@@ -176,7 +176,7 @@ const Cup = (() => {
       C.last = /primeiro/.test(m) ? 'O seu time está incompleto. Registre os 5 Pokémon para lutar.' : /ja usada/.test(m) ? 'Você já usou a sua luta desta rodada.' : /fora do dia/.test(m) ? 'Esta luta não está aberta agora.' : 'Sem conexão com o servidor. Tente de novo.';
       back(); return null;
     }
-    if (r.wo) { put(r.state); C.last = 'O rival está com o time incompleto, então a vitória desta luta é sua. Ele ainda pode completar o time e lutar até a meia-noite.'; back(); return null; }
+    if (r.wo) { put(r.state); C.last = 'O rival não tem 5 Pokémon para defender, então a vitória desta luta é sua. Ele ainda pode montar um time e lutar até a meia-noite.'; back(); return null; }
     return r;
   }
   async function back(){ if (B.duel && B.duel.cup) B.duel = null; location.hash = 'copa'; const m = C.last; C.last = null; if (m) { await new Promise(z => setTimeout(z, 60)); try { await load(); } catch (e) {} draw(m); } }

@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '99', data: '2026-12-23', nome: 'Duelos de hoje', linhas: [
+    'Em Batalha contra amigos, cada treinador mostra quantos pontos você ganha ou perde contra ele e quem ainda vale pontos hoje.',
+    'Mudou a regra do time incompleto: quem solta ou troca um Pokémon do time continua podendo ser desafiado. O Pokémon de nível mais alto do PC defende a vaga vazia.',
+    'Para desafiar, continua sendo preciso ter os 5 do time. Meu Time mostra quem está defendendo no lugar.',
+  ] },
   { v: '98', data: '2026-12-23', nome: 'O ovo misterioso', linhas: [
     'Evento da versão beta: um ovo misterioso apareceu na fila de todos os treinadores. Ninguém sabe o que dorme lá dentro.',
     'Agora existe uma fila de ovos, com 9 lugares. Além do ovo do dia, a primeira vitória do dia contra um amigo dá mais um.',

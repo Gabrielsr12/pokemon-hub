@@ -9,6 +9,13 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v99 · 2026-12-23 · Duelos de hoje
+
+- **Time incompleto também defende:** quem ficava com menos de 5 no time de ataque sumia da lista de adversários e protegia os pontos do ranking. Agora defende o time de defesa, se estiver completo; senão o de ataque; senão o que sobrou dele, com as vagas preenchidas pelos Pokémon de nível mais alto do PC. Só fica de fora quem nunca registrou um time ou tem menos de 5 Pokémon. Quem está incompleto continua sem poder desafiar. Vale na lista de amigos, na Temporada, no Ranking, em Treinadores online e na Copa, onde a vitória sem luta fica só para o rival sem 5 Pokémon.
+- **Duelos de hoje:** a lista de Batalha contra amigos mostra quantos pontos cada duelo vale (vitória e derrota), quem já valeu hoje, quantos faltam e o saldo do dia. Quem ainda vale pontos vem primeiro.
+- **Torre:** sem time completo, o texto e o botão levam a Meu Time, e não mais à aba Amigos.
+- Migração `0066_vaga_defendida.sql`. Para desfazer: voltar o merge e rodar `supabase/desfazer/0066_vaga_defendida_desfazer.sql`.
+
 ## v98 · 2026-12-23 · O ovo misterioso
 
 - **Evento da versão beta:** todo treinador, novo ou antigo, recebe um ovo misterioso (30 passos) de onde sempre nasce um lendário aleatório. O jogo não conta o que há dentro; o sininho e a tela Ovos só avisam que ele apareceu. Um por conta. Para encerrar: `pokehub_beta_open()` devolve `false`.
