@@ -3,6 +3,10 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '91', data: '2026-12-22', nome: 'Vila Aurora nova', linhas: [
+    'O menu principal tem uma pintura nova da Vila Aurora, com o rio, a ponte e a casa na árvore, na tela toda.',
+    'As cenas da história que acontecem na vila usam a mesma pintura, também durante o eclipse do capítulo 3.',
+  ] },
   { v: '90', data: '2026-12-22', nome: 'Vulcão e ruína', linhas: [
     'Dois cenários novos de batalha: um vulcão desativado, com um lago na cratera, e uma ruína tomada pelas plantas.',
     'A Torre de Batalha agora acontece dentro da ruína. Os chefes, a cada 10 andares, continuam no estádio da Liga.',

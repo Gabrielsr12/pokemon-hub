@@ -13,7 +13,7 @@
   {"leave": "dk", "to": "fade", "t": 0.9},
   {"leave": "prof", "to": "fade", "t": 0.2},
   {"leave": "astra", "to": "fade", "t": 0.2},
-  {"bg": "assets/marca/vila-cena.webp"},
+  {"bg": "assets/marca/vila-aurora.webp"},
   {"actor": "prof", "kind": "char", "char": "prof", "row": 1, "x": 60, "from": "fade", "t": 0.4},
   {"actor": "astra", "kind": "char", "char": 12, "row": 1, "x": 82, "from": "fade", "t": 0.4},
   {"actor": "ravi", "kind": "char", "char": "rival", "row": 2, "x": 36, "from": "left", "t": 0.7},

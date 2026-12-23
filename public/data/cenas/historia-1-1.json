@@ -1,5 +1,5 @@
 [
-  {"bg": "assets/marca/vila-panorama.jpg"},
+  {"bg": "assets/marca/vila-aurora.webp"},
   {"title": "Capítulo 1 · A Pedra Aurora", "sub": "Parte 1: o rival"},
   {"actor": "eu", "kind": "player", "x": 24, "from": "left", "t": 1.0},
   {"actor": "prof", "kind": "char", "row": 1, "x": 72, "from": "right", "t": 1.0, "char": "prof"},

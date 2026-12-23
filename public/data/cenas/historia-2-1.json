@@ -1,5 +1,5 @@
 [
-  {"bg": "assets/marca/vila-cena.webp"},
+  {"bg": "assets/marca/vila-aurora.webp"},
   {"title": "Capítulo 2 · A Torre Antiga", "sub": "Parte 1: revanche"},
   {"actor": "eu", "kind": "player", "x": 20, "from": "left", "t": 0.9},
   {"actor": "ravi", "kind": "char", "row": 1, "x": 62, "from": "right", "t": 0.9, "char": "rival"},

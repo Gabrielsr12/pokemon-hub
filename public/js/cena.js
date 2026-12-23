@@ -73,7 +73,7 @@ const Cena = (() => {
     const g = C.g, D = calm() ? 0 : 1, stage = C.el.querySelector('.cn-stage');
     if (st.bg) {
       const [a, b] = C.el.querySelectorAll('.cn-bg'); const top = C.bgFlip ? a : b, low = C.bgFlip ? b : a; C.bgFlip = !C.bgFlip;
-      top.style.backgroundImage = `url("${st.bg}")`; g.set(top, { opacity: 0, zIndex: 1 }); g.set(low, { zIndex: 0 });
+      top.style.backgroundImage = `url("${st.bg}")`; top.dataset.bg = st.bg; g.set(top, { opacity: 0, zIndex: 1 }); g.set(low, { zIndex: 0 });
       await g.to(top, { opacity: 1, duration: .6 * D });
     }
     if (st.title) {

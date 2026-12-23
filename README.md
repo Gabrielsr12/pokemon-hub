@@ -297,6 +297,7 @@ Na Liga e nos duelos, o banco controla tudo o que dá para controlar sem rodar a
 O chão do mapa, as árvores, os arbustos, as pedras, os prédios da Vila Aurora e os fundos da batalha e da captura foram gerados uma vez no [PixelLab](https://www.pixellab.ai) e ficam como PNG em `public/assets/pixellab/`. O site **não chama a API** e não precisa de chave nenhuma.
 
 - `js/pixellab.js` (módulo `PL`, carregado antes de `mapa.js`): desenha as árvores (carvalho e cerejeira com quadros de vento), os arbustos e os prédios do mapa lateral, e monta o chão do Safari fujão com tiles Wang 16 px (água, terra e grama alta). Desde a v25 os tiles de calçada e de mata e o tronco, que só serviam ao mapa visto de cima, foram removidos.
+- Vila Aurora (desde a v91): `assets/marca/vila-aurora.webp` no menu, no carregamento e nas cenas; com o eclipse, `assets/cenas/vila-aurora-eclipse.webp`.
 - Fundos: `fundo-batalha.png` (CPU), `fundo-captura.png` (captura e batalha contra amigos), `fundo-ginasio.png`, `fundo-liga.png`. Desde a v90, `assets/cenarios/vulcao.webp` (parte dos duelos e da partida livre) e `ruina.webp` (Torre), pinturas do Gabriel. O Safari fujão monta o chão com os mesmos tiles.
 - Penhasco e cachoeira do Bosque, interiores das salas e personagens continuam como antes.
 - `?pl=0` na URL faz o Safari fujão usar o chão desenhado no código. Se algum PNG faltar, ele faz o mesmo sozinho.

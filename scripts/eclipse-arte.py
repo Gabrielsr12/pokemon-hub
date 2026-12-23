@@ -29,7 +29,8 @@ def cena(src, out, disc, **g):
     if disc: im = eclipse(im, *disc)
     im.save(P + 'cenas/' + out, lossless=False, quality=90, method=6)
 
-cena('marca/vila-cena.webp', 'vila-eclipse.webp', (560, 58, 26), dark=(18, 10, 44), light=(178, 140, 226), keep=.42)
+# v91: a vila pintada pelo Gabriel (1344x756), com o sol coberto no meio do céu
+cena('marca/vila-aurora.webp', 'vila-aurora-eclipse.webp', (660, 150, 46), dark=(18, 10, 44), light=(178, 140, 226), keep=.42)
 cena('pixellab/fundo-batalha.png', 'arena-eclipse.webp', (268, 40, 20), dark=(16, 10, 40), light=(176, 138, 220), keep=.4)
 cena('pixellab/fundo-liga.png', 'trono-eclipse.webp', None, dark=(14, 6, 34), light=(204, 160, 240), keep=.5)
 

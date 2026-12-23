@@ -1,5 +1,5 @@
 [
-  {"bg": "assets/cenas/vila-eclipse.webp"},
+  {"bg": "assets/cenas/vila-aurora-eclipse.webp"},
   {"actor": "eu", "kind": "player", "x": 24, "from": "fade", "t": 0.4},
   {"actor": "ravi", "kind": "char", "char": "rival", "row": 1, "x": 60, "from": "fade", "t": 0.4},
   {"actor": "prof", "kind": "char", "char": "prof", "row": 1, "x": 80, "from": "fade", "t": 0.4},

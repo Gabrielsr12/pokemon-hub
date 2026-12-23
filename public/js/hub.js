@@ -89,13 +89,11 @@ function hubEnter(){
   hubDots();
 }
 
-// fundo animado: estrelas piscando no céu e vaga-lumes subindo sobre a vila (desligados no modo econômico e com "menos animação")
+// fundo animado: vaga-lumes subindo sobre a vila (desligados no modo econômico e com "menos animação")
 (function hubFx(){
   const fx = $('#hubview .hb-fx'); if (!fx) return;
   const R = (a, b) => a + Math.random() * (b - a);
   let h = '';
-  for (let i = 0; i < 26; i++)
-    h += `<b class="st" style="--x:${R(2, 98).toFixed(1)}%;--y:${R(2, 34).toFixed(1)}%;--s:${R(5, 11) | 0}px;--d:${R(2.4, 5).toFixed(1)}s;--w:${(-R(0, 5)).toFixed(1)}s"></b>`;
   for (let i = 0; i < 18; i++)
     h += `<i class="ff" style="--x:${R(3, 97).toFixed(1)}%;--y:${R(62, 94).toFixed(1)}%;--s:${R(3, 6) | 0}px;--d:${R(7, 14).toFixed(1)}s;--w:${(-R(0, 14)).toFixed(1)}s;--dx:${R(-40, 40) | 0}px"></i>`;
   fx.insertAdjacentHTML('beforeend', h);
