@@ -53,7 +53,7 @@ const Cafe = (() => {
   function hud(){
     const s = K.st || { shifts_today: 0, day_limit: 3, best_served: 0 };
     $('#kfday').textContent = `HOJE ${s.shifts_today}/${s.day_limit}`;
-    $('#kfbest').innerHTML = `Recorde <b>${s.best_served || 0}</b> pedidos`;
+    $('#kfbest').innerHTML = `Recorde <b>${s.best_served || 0}</b> ${s.best_served === 1 ? 'pedido' : 'pedidos'}`;
   }
 
   // ----- saguão

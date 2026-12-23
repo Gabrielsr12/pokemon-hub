@@ -106,10 +106,10 @@ const Tower = (() => {
   }
   function lost(){ if (online()) Rank.rpc('pokehub_tower_lose', ids()).then(r => { Q.st = one(r); }).catch(e => console.warn('torre', e.message)); }
   function end(won_, box){
-    const n = B.tower.floor, left = alive(B.you).length;
+    const n = B.tower.floor, left = alive(B.you).length, old = Q.st ? Q.st.best : 0, rec = Math.max(n - 1, old);   // old = recorde antes desta luta
     const title = won_ ? `Andar ${n} vencido!` : `A subida acabou no andar ${n}`;
     const sub = won_ ? `${left} dos seus Pokémon de pé. No próximo andar o time volta curado, mas a CPU fica mais forte${boss(n + 1) ? ' e vem um CHEFE' : ''}.`
-      : `Todos os seus Pokémon desmaiaram. Seu recorde: ${Math.max(n - 1, Q.st ? Q.st.best : 0)} andares.`;
+      : `Todos os seus Pokémon desmaiaram. Seu recorde: ${rec} ${rec === 1 ? 'andar' : 'andares'}.`;
     box.innerHTML = `<div class="final"><h2 style="color:${won_ ? 'var(--good)' : 'var(--bad)'}">${esc(title)}</h2><span>${sub}</span>
       ${won_ ? '<div id="tores" class="gymrew">Registrando o andar...</div>' : ''}<span class="eggline" id="begg"></span><div class="fbtns" id="tobtns"></div></div>`;
     const btns = $('#tobtns');
@@ -120,7 +120,7 @@ const Tower = (() => {
       if (r.reason) { el.textContent = r.reason === 'rapido' ? 'Vitória rápida demais: o servidor anulou esta subida.' : 'Esta subida não está mais aberta no servidor.'; B.tower.dead = true;
         btns.innerHTML = '<button class="btn primary" data-to="again">Subir de novo</button><button class="btn" data-to="home">Voltar à Torre</button>'; return; }
       Market.credit(r.gained, r.coins);
-      el.innerHTML = `<b>ANDAR ${n}!</b><span>${r.gained ? `+${r.gained} PokéMoedas · ` : 'Limite de moedas de hoje atingido · '}+25 XP para o time${r.best === n && n > 1 ? ' · NOVO RECORDE!' : ''}</span>`;
+      el.innerHTML = `<b>ANDAR ${n}!</b><span>${r.gained ? `+${r.gained} PokéMoedas · ` : 'Limite de moedas de hoje atingido · '}+25 XP para o time${r.best > old && n > 1 ? ' · NOVO RECORDE!' : ''}</span>`;
       btns.innerHTML = `<button class="btn primary" data-to="next">Andar ${n + 1}${boss(n + 1) ? ' (CHEFE)' : ''}</button><button class="btn" data-to="stop">Parar aqui</button>`;
       try { Safari.load(); } catch (e) {}
     });

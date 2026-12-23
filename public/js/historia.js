@@ -20,7 +20,7 @@ const Story = (() => {
       { n: 1, name: 'Revanche', desc: 'Ravi treinou a semana inteira e seus Pokémon evoluíram.', prize: '250 PokéMoedas + 3 Ultra Balls',
         foe: { name: 'Rival Ravi', short: 'Ravi', spr: 'acetrainer', team: [196, 398, 260, 181, 59], lv: 52 }, video: 'rival' },
       { n: 2, name: 'Guardas da torre', desc: 'Vera, Dante e o Bigodão bloqueiam a porta da Torre Antiga.', prize: '350 PokéMoedas + 1 Revive',
-        foe: { name: 'Vera e Dante', short: 'Vera', spr: 'rocketgruntf', team: [24, 110, 42, 262, 510], lv: 54 } },
+        foe: { name: 'Vera e Dante', plural: true, short: 'Vera', spr: 'rocketgruntf', team: [24, 110, 42, 262, 510], lv: 54 } },
       { n: 3, name: 'O plano do Dr. Vulto', desc: 'Dentro da torre, o Oficial Tadeu descobre a máquina da Equipe Eclipse.', prize: '200 PokéMoedas', foe: null },
       { n: 4, name: 'O topo da torre', desc: 'O Dr. Vulto liga o Amplificador Sombrio. Só você pode pará-lo.', prize: '700 PokéMoedas + 1 Revive + 2 Diamantes',
         foe: { name: 'Dr. Vulto', short: 'Vulto', spr: 'scientist', team: [462, 474, 601, 437, 579], lv: 56 } },
@@ -177,7 +177,7 @@ const Story = (() => {
     const n = B.vil.story, c = B.vil.ch || 1, p = part(n, c);
     // o servidor exige 20 s de batalha: espera o que falta antes de registrar
     if (won) S.pending = (async () => { const left = 20500 - (Date.now() - (B.vil && B.vil.at || 0)); if (left > 0) await new Promise(z => setTimeout(z, left)); return finish(n, c); })();
-    box.innerHTML = `<div class="final"><h2 style="color:${won ? 'var(--good)' : 'var(--bad)'}">${won ? `Você venceu ${esc(p.foe.name)}!` : `${esc(p.foe.name)} venceu...`}</h2>
+    box.innerHTML = `<div class="final"><h2 style="color:${won ? 'var(--good)' : 'var(--bad)'}">${won ? `Você venceu ${esc(p.foe.name)}!` : `${esc(p.foe.name)} ${p.foe.plural ? 'venceram' : 'venceu'}...`}</h2>
       <span>${won ? 'A história continua.' : 'Cure seus Pokémon e tente de novo. A cena não precisa ser vista outra vez.'}</span>
       <span class="eggline" id="begg"></span>
       <div class="fbtns">${won ? '<button class="btn primary" id="stgo">Continuar a história</button>' : '<button class="btn primary" id="stagain">Tentar de novo</button>' + (p.foe.own ? '<button class="btn" id="sttime">Cuidar do meu time</button>' : '') + '<button class="btn" id="stback">Voltar à história</button>'}</div></div>`;

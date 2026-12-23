@@ -21,7 +21,7 @@ const Trade = (() => {
     $('#trnew').hidden = false; msg('');
     if (!Safari.loaded) await Safari.load();
     $('#trlists').innerHTML = '<div class="rnote">Carregando trocas...</div>';
-    try { await load(); draw(); } catch (e) { $('#trlists').innerHTML = `<div class="rnote">${errTxt(e)}</div>`; }
+    try { await Promise.all([load(), Duel.loadTeam()]); draw(); } catch (e) { $('#trlists').innerHTML = `<div class="rnote">${errTxt(e)}</div>`; }
     if (T.pre) { const p = T.pre; T.pre = null; openBuild(p); }
   }
   function leave(){ closeBuild(); }
@@ -106,7 +106,7 @@ const Trade = (() => {
     if (T.busy) return;
     if (accept && !btn.classList.contains('armed')) {
       btn.classList.add('armed'); btn.textContent = 'Confirmar troca?';
-      const t = T.data.incoming.find(x => x.id === id); if (t) msg(`Você vai dar ${nm(t.want_species)} e receber ${nm(t.offer_species)}. Toque de novo em "Confirmar troca?" para trocar.`);
+      const t = T.data.incoming.find(x => x.id === id); if (t) msg(`Você vai dar ${nm(t.want_species)} e receber ${nm(t.offer_species)}. ${isInTeam(t.want_catch) ? `Atenção: ${nm(t.want_species)} está no seu time de batalha e sai dele se você trocar. ` : ''}Toque de novo em "Confirmar troca?" para trocar.`);
       return;
     }
     T.busy = true;

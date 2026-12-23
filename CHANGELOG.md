@@ -9,6 +9,20 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v97 · 2026-12-23 · Avisos mais claros
+
+Correções dos achados do Jumento de 23/12.
+
+- **Compra sem resposta:** o Market dizia "Nada foi cobrado" quando a resposta se perdia, mas a compra podia ter sido feita, e quem tentava de novo pagava duas vezes. Agora `Market.unsure` busca o saldo e a bolsa e pede para conferir. Vale para bolas, doces, itens, Megabola (com os Diamantes), pedras, MTs, varas, itens para segurar, vendas e troca por Diamantes.
+- **Time incompleto:** Meu Time mostra a vaga vazia e o aviso de que ninguém consegue te desafiar. O banco encurta a lista quando um Pokémon sai do PC, e o aviso esperava uma vaga vazia.
+- **Trocas:** quem aceita também é avisado quando o Pokémon que vai dar está no time de batalha.
+- **Golpes de MT:** Esquecer pede um segundo toque e diz se a MT se perde. Quando o Pokémon já sabe os golpes das suas MTs, a tela diz isso.
+- **Captura:** as Megabolas aparecem junto das outras bolas do topo.
+- **Torre:** "NOVO RECORDE!" só aparece quando o recorde aumenta.
+- **Copa:** a vitória contra um time incompleto não promete mais que você passou; o rival ainda pode lutar até a meia-noite.
+- **Textos:** "1 pedido" no Café, "Vera e Dante venceram", "2 Revives" e "um Pokémon saiu do PC".
+- Sem migração. Para desfazer: voltar o merge.
+
 ## v96 · 2026-12-23 · Megabola
 
 - **Megabola:** bola nova com o sprite da Park Ball (amarela, azul e branca) e 80% de chance de captura com qualquer Pokémon. Doces e a qualidade do arremesso não mudam essa chance; brilhante continua garantido.

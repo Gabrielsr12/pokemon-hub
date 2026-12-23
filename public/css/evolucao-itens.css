@@ -44,6 +44,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .gl-row small{grid-column:1/3;grid-row:2;color:var(--muted);font-size:12px;font-weight:700}
 .gl-row .type{grid-column:2;grid-row:1;justify-self:end;width:auto}
 .gl-row .btn{grid-column:3;grid-row:1/3;font-size:13px;padding:8px 10px;white-space:nowrap}
+.gl-row .btn.armed{background:var(--red);color:#fff}
 .gl-row.taught{background:linear-gradient(90deg,rgba(255,211,77,.14),transparent 60%),var(--panel)}
 .gl-hd{font-weight:900;font-size:14px;margin-top:4px}
 .gl-tms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}

@@ -105,7 +105,7 @@ const Sell = (() => {
       const m = String(e.message || '');
       if (/limite/.test(m)) { msg('Esta venda passa do limite de 500 PokéMoedas por dia. Venda menos ou volte amanhã.'); await loadState(); }
       else if (/sem item/.test(m)) { msg('Você não tem essa quantidade. A bolsa foi atualizada.'); await Promise.all([Safari.load(), Bag.load()]).catch(() => {}); }
-      else msg('Sem conexão com o servidor. Nada foi vendido. Tente de novo.');
+      else { msg('Conferindo a venda...'); const t = await Market.unsure(e, loadState, Safari.load, Bag.load, EvoItems.load); msg(t); }
     } finally { V.busy = false; draw(); }
   }
 

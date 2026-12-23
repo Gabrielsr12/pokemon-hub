@@ -50,6 +50,8 @@ const Gem = (() => {
     if (G.v != null || G.asked || typeof rwOnline !== 'function' || !rwOnline()) return; G.asked = true;
     try { const d = rwOne(await Rank.rpc('pokehub_shop_state', rwIds())); set(d.diamonds, d.rate); } catch (e) { G.asked = false; }
   }
+  // busca o saldo de novo (compra sem resposta do servidor)
+  async function refresh(){ try { const d = rwOne(await Rank.rpc('pokehub_shop_state', rwIds())); set(d.diamonds, d.rate); } catch (e) { console.warn('diamantes', e.message); } }
   // quadro de troca (Loja de Luxo e Market)
   function exchange(coins, rate, busy){
     rate = rate || G.rate; coins = coins ?? (typeof Market !== 'undefined' ? Market.coins : 0) ?? 0;
@@ -69,11 +71,12 @@ const Gem = (() => {
       Market.setCoins(d.coins); set(d.diamonds); try { Music.fx('catch'); } catch (e) {}
       G.busy = false; changed(`+${q} ${q > 1 ? 'Diamantes' : 'Diamante'}! Agora você tem ${fmt(d.diamonds)}.`, d);
     } catch (e) {
-      G.busy = false; try { Music.fx('nope'); } catch (er) {}
-      changed(/insuficientes/.test(e.message) ? 'PokéMoedas insuficientes para essa troca.' : rwErr(e, '0027'));
+      try { Music.fx('nope'); } catch (er) {}
+      const m = /insuficientes/.test(e.message) ? 'PokéMoedas insuficientes para essa troca.' : e.code ? rwErr(e, '0027') : await Market.unsure(e, refresh);
+      G.busy = false; changed(m);
     }
   }
   const changed = (msg, d) => document.dispatchEvent(new CustomEvent('pokehub-gems', { detail: { msg, d } }));
   document.addEventListener('click', e => { const b = e.target.closest('[data-gem-buy]'); if (b && !b.disabled) buy(+b.dataset.gemBuy); });
-  return { ICON, n, set, ensure, exchange, buy, get v(){ return G.v; }, get rate(){ return G.rate; } };
+  return { ICON, n, set, ensure, refresh, exchange, buy, get v(){ return G.v; }, get rate(){ return G.rate; } };
 })();

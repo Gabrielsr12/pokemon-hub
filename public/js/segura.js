@@ -142,7 +142,7 @@ const Held = (() => {
       await give(H.cid, act === 'off' ? null : k); Music.fx('item'); msg = act === 'off' ? 'O item voltou para a sua bolsa.' : `${esc(n)} agora segura ${name(k)}!`;
     } catch (err) {
       const m = String(err.message || ''); Music.fx('nope');
-      msg = bought ? `Você comprou ${name(k)}, mas não deu para entregar agora. Ele está na sua bolsa: toque em Dar este item.` : /moedas/.test(m) ? 'PokéMoedas insuficientes.' : /sem item/.test(m) ? 'Esse item não está mais na sua bolsa.' : /nao encontrado/.test(m) ? 'Esse Pokémon não está mais no seu PC.' : 'Sem conexão com o servidor. Tente de novo.';
+      msg = bought ? `Você comprou ${name(k)}, mas não deu para entregar agora. Ele está na sua bolsa: toque em Dar este item.` : /moedas/.test(m) ? 'PokéMoedas insuficientes.' : /sem item/.test(m) ? 'Esse item não está mais na sua bolsa.' : /nao encontrado/.test(m) ? 'Esse Pokémon não está mais no seu PC.' : act === 'buy' ? await Market.unsure(err, EvoItems.load) : 'Sem conexão com o servidor. Tente de novo.';
     }
     H.busy = false; draw(msg);
   });

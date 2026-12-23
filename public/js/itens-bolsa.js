@@ -16,6 +16,8 @@ const ITEMS = {
   revive: { name: 'Revive', pix: 'REVIVE', revive: .5, price: 150, desc: 'Traz de volta um Pokémon que desmaiou, com metade dos PS.', icon: SPR.img(SPR.item('revive'), { fb: REVIVE_ICON, cls: 'ispr' }), svg: REVIVE_ICON }
 };
 const ITEM_KEYS = Object.keys(ITEMS);
+// "1 Revive", "2 Revives", "3 Oran Berries"
+const itemQty = (k, q) => `${q} ${q === 1 ? ITEMS[k].name : ITEMS[k].name.replace(/y$/, 'ie') + 's'}`;
 const BAG_ICON = `<svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true"><rect x="11" y="2" width="10" height="2" fill="#1a1a1a"/><rect x="9" y="4" width="3" height="5" fill="#1a1a1a"/><rect x="20" y="4" width="3" height="5" fill="#1a1a1a"/><rect x="4" y="8" width="24" height="22" fill="#1a1a1a"/><rect x="5" y="9" width="22" height="20" fill="#e0862f"/><rect x="5" y="9" width="22" height="8" fill="#c96a1c"/><rect x="7" y="10" width="4" height="2" fill="#f0a65a"/><rect x="5" y="17" width="22" height="1" fill="#1a1a1a"/><rect x="14" y="14" width="4" height="6" fill="#1a1a1a"/><rect x="15" y="15" width="2" height="4" fill="#ffd34d"/><rect x="8" y="21" width="16" height="7" fill="#1a1a1a"/><rect x="9" y="22" width="14" height="5" fill="#c96a1c"/><rect x="9" y="22" width="14" height="1" fill="#f0a65a"/><rect x="2" y="13" width="2" height="12" fill="#1a1a1a"/><rect x="28" y="13" width="2" height="12" fill="#1a1a1a"/></svg>`;
 
 // ---------- Bag: itens de batalha guardados no servidor (sem servidor, no navegador)
