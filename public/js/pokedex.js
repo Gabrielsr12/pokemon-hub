@@ -83,6 +83,7 @@ function ensureAbilIndex(){
 function route(){
   const h = location.hash.slice(1);
   if (h === 'mapa') { setMode('town'); return; }
+  if (h === 'admin') { setMode('admin'); return; }
   if (h === 'jogo') { setMode('game'); return; }
   if (h === 'arena') { Gym.mode = 'menu'; setMode('battle'); return; }
   if (h === 'batalha') { Gym.mode = 'free'; setMode('battle'); return; }

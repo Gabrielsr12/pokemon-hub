@@ -3,6 +3,10 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '93', data: '2026-12-23', nome: 'Avisos de manutenção', linhas: [
+    'Quando o jogo parar para arrumar alguma coisa, aparece uma página com o motivo e a previsão de volta.',
+    'Ela sai sozinha quando o jogo voltar. Seus Pokémon e suas moedas ficam guardados.',
+  ] },
   { v: '92', data: '2026-12-23', nome: 'Gadgets', linhas: [
     'O Market ganhou a aba Gadgets: três aparelhos que aumentam para sempre o que cabe na sua bolsa. Cada nível custa mais que o anterior.',
     'Cinto de Bolas: de 30 até 130 bolas. Mochila de Batalha: de 10 até 50 de cada item. Pote de Doces: de 50 até 200 doces.',

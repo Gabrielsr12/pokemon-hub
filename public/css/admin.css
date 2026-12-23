@@ -1,0 +1,40 @@
+/* v93: painel do administrador (#admin), prefixo adm- */
+.adm{display:grid;gap:18px;max-width:860px;margin:0 auto;padding:16px 0 40px;font-family:var(--f-display)}
+.adm-now{display:flex;align-items:center;gap:14px;padding:16px;color:#fff;background:linear-gradient(160deg,#24418f,#122561);border:4px solid #000;box-shadow:6px 6px 0 #000}
+.adm-now i{flex:none;width:20px;height:20px;border-radius:50%;border:3px solid #000;background:#6cd08a}
+.adm-now.adm-manutencao i{background:#ffd34d}.adm-now.adm-erro i{background:#ff7a6b}
+.adm-now b{display:block;font-size:21px;line-height:1.2;font-weight:900}
+.adm-now span{font-size:15px;font-weight:600;color:#dfe6ff}
+.adm-sec h3{margin:0 0 10px;font-size:16px;font-weight:900;color:var(--fg)}
+.adm-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.adm-opt{display:grid;gap:4px;align-content:start;padding:0 0 12px;text-align:left;background:var(--panel);color:var(--fg);border:3px solid var(--line);cursor:pointer}
+.adm-opt b{padding:8px 12px 0;font-size:17px;font-weight:900}
+.adm-opt small{padding:0 12px;font-size:14px;line-height:1.35;color:var(--muted)}
+.adm-opt[aria-checked="true"]{border-color:#ffd34d;box-shadow:4px 4px 0 #000}
+.adm-opt:focus-visible{outline:3px solid #ffd34d;outline-offset:3px}
+.adm-pic{display:grid;place-items:end center;height:112px;padding:8px;background:url(../assets/marca/vila-aurora.webp) center/cover}
+.adm-p-aberto{place-items:center}
+.adm-p-manutencao{background-image:linear-gradient(rgba(10,20,52,.55),rgba(10,20,52,.55)),url(../assets/marca/vila-aurora.webp)}
+.adm-p-erro{background-image:url(../assets/cenas/vila-aurora-eclipse.webp)}
+.adm-pic img{image-rendering:pixelated}
+.adm-p-aberto img{height:72px;width:auto;image-rendering:auto}
+.adm-form{display:grid;gap:8px;padding:14px;background:var(--panel);border:3px solid var(--line)}
+.adm-form label{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--fg)}
+.adm-form label span,.adm-form small{font-size:14px;color:var(--muted)}
+.adm-form small+label{margin-top:10px}
+.adm-form textarea,.adm-form select,.adm-form input{width:100%;min-height:44px;padding:10px;font:700 16px/1.4 var(--f-display);color:var(--fg);background:var(--sunk);border:2px solid var(--line)}
+.adm-form textarea{resize:vertical}
+.adm-when{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.adm-msg{margin:0;font-size:16px;font-weight:800;color:#7ddc9a}.adm-msg.bad{color:#ff9d92}.adm-msg:empty{display:none}
+.adm-act{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.adm-act .btn{min-height:48px;padding:10px 20px;font:800 16px/1.2 var(--f-display)}
+.adm-ask{display:grid;gap:12px;padding:14px;background:var(--panel);border:3px solid #ffd34d}
+.adm-ask p{margin:0;font-size:16px;line-height:1.45}
+.adm-off{display:grid;justify-items:center;gap:10px;padding:48px 16px;text-align:center;font-size:16px}
+.adm-off h2,.adm-off p{margin:0}
+@media (max-width:640px){
+  .adm-opts{grid-template-columns:1fr}
+  .adm-opt{grid-template-columns:128px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:0;padding:0}
+  .adm-pic{grid-row:1/3;height:92px}.adm-opt small{padding-bottom:10px}
+  .adm-act .btn{flex:1}
+}

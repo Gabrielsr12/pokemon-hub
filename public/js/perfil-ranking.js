@@ -24,7 +24,7 @@ const Rank = (() => {
     if (/^eyJ/.test(CFG.supabaseKey)) headers.Authorization = 'Bearer ' + CFG.supabaseKey;
     const res = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + path, { ...opts, headers: { ...headers, ...(opts.headers || {}) } });
     const txt = await res.text(); let body = null; try { body = txt ? JSON.parse(txt) : null; } catch (e) {}
-    if (!res.ok) { const err = new Error((body && body.message) || res.statusText); err.code = body && body.code; throw err; }
+    if (!res.ok) { const err = new Error((body && body.message) || res.statusText); err.code = body && body.code; if (err.message === 'site fechado') Site.check(); throw err; }
     return body;
   }
   const rpc = (fn, args) => api('rpc/' + fn, { method: 'POST', body: JSON.stringify(args) });

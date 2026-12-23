@@ -9,6 +9,16 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v93 · 2026-12-23 · Painel do administrador
+
+- **Painel do administrador** (`#admin`, `js/admin.js`, `Admin`, `css/admin.css`, prefixo `adm-`): escolhe entre Jogo no ar, Manutenção e Página de erro, com recado, previsão de volta, prévia e confirmação antes de ligar. O atalho aparece em Ajustes, só para administradores.
+- **Páginas de manutenção e de erro** (`js/site.js`, `Site`, `css/site.css`, prefixo `sx-`): ficam no lugar do jogo e saem sozinhas quando ele volta. Quem está jogando é avisado em até 1 minuto. O administrador entra por "Entrar como administrador" e vê uma faixa enquanto o jogo está fechado.
+- **O bloqueio também é no banco:** com o jogo fechado, `pokehub_check` responde `site fechado` para quem não é administrador.
+- A previsão é só um aviso: o jogo não abre sozinho. O prazo de 3 horas dos duelos continua correndo com o jogo fechado.
+- Administradores ficam em `pokehub_admins` e só entram por SQL no servidor.
+- Sem a migração, o jogo fica sempre aberto.
+- Migração `0063_painel_admin.sql`. Para desfazer: voltar o merge e rodar `supabase/desfazer/0063_painel_admin_desfazer.sql`.
+
 ## v92 · 2026-12-23 · Gadgets
 
 - **Aba Gadgets no Market** (`#gadgets`, `js/estoque.js`, `Stock`, `css/estoque.css`, prefixo `es-`): três upgrades permanentes de estoque, pagos com PokéMoedas, com preço que sobe a cada nível.
