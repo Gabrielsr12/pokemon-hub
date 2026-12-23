@@ -1,5 +1,5 @@
 [
-  {"bg": "assets/marca/vila-cena.webp"},
+  {"bg": "assets/marca/vila-aurora.webp"},
   {"actor": "eu", "kind": "player", "x": 24, "from": "fade", "t": 0.4},
   {"actor": "ravi", "kind": "char", "row": 1, "x": 60, "from": "fade", "t": 0.4, "char": "rival"},
   {"say": "Ainda não deu... Você é forte demais, {nick}.", "who": "Ravi", "focus": "ravi"},

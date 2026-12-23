@@ -1,6 +1,6 @@
 /* v48 (2026-12-20): tela de loading (#loader). Fica por cima de tudo enquanto os dados da Pokédex chegam. */
 .ld{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;box-sizing:border-box;color:#fff;font-family:Nunito,system-ui,sans-serif;
-  background:radial-gradient(120% 90% at 50% 30%,rgba(23,40,92,.82),rgba(5,8,22,.96) 70%),url(../assets/marca/vila-panorama.jpg) center/cover no-repeat #050816;transition:opacity .45s ease,visibility .45s}
+  background:radial-gradient(120% 90% at 50% 30%,rgba(23,40,92,.82),rgba(5,8,22,.96) 70%),url(../assets/marca/vila-aurora.webp) center/cover no-repeat #050816;transition:opacity .45s ease,visibility .45s}
 .ld.out{opacity:0;visibility:hidden;pointer-events:none}
 .ld-in{display:grid;justify-items:center;gap:14px;width:min(420px,100%);text-align:center}
 .ld-logo{width:min(320px,80vw);height:auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,.55))}

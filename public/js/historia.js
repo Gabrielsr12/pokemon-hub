@@ -29,7 +29,7 @@ const Story = (() => {
     // (o mesmo dos duelos contra amigos), no nível do oponente ou acima; sem time completo, valem 5 cartas sorteadas nesse nível.
     { n: 3, name: 'A Imperatriz do Eclipse', sub: 'O sol sumiu do céu da Vila Aurora. A Imperatriz da Equipe Eclipse enfim apareceu.', parts: [
       { n: 1, name: 'O rival nas sombras', desc: 'Ravi sumiu e voltou diferente. Vença a batalha para trazer seu amigo de volta.', prize: '300 PokéMoedas + 4 Ultra Balls',
-        foe: { name: 'Rival Ravi', short: 'Ravi', spr: 'acetrainer', team: [196, 398, 260, 181, 59], lv: 58, bg: 'assets/cenas/vila-eclipse.webp', own: true }, video: 'rival' },
+        foe: { name: 'Rival Ravi', short: 'Ravi', spr: 'acetrainer', team: [196, 398, 260, 181, 59], lv: 58, bg: 'assets/cenas/vila-aurora-eclipse.webp', own: true }, video: 'rival' },
       { n: 2, name: 'O portão da fortaleza', desc: 'O Comandante Nox guarda a entrada, mas parece ter dúvidas.', prize: '450 PokéMoedas + 1 Revive',
         foe: { name: 'Comandante Nox', short: 'Nox', spr: 'psychic', team: [197, 359, 430, 229, 635], lv: 59, bg: 'assets/cenas/arena-eclipse.webp', own: true } },
       { n: 3, name: 'As duas irmãs', desc: 'A Professora Celeste conta quem é a Imperatriz.', prize: '250 PokéMoedas', foe: null },

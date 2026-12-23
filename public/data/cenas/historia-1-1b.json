@@ -1,5 +1,5 @@
 [
-  {"bg": "assets/marca/vila-panorama.jpg"},
+  {"bg": "assets/marca/vila-aurora.webp"},
   {"actor": "eu", "kind": "player", "x": 30, "from": "fade", "t": 0.4},
   {"actor": "ravi", "kind": "char", "row": 1, "x": 66, "from": "fade", "t": 0.4, "char": "rival"},
   {"emote": "ravi", "icon": "…"},

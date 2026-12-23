@@ -1,5 +1,5 @@
 /* ===== v62 (2026-12-20): tela inicial de RPG =====
-   Fundo: céu azul-marinho com estrelas, lua e nuvens + a Vila Aurora (assets/marca/vila-cena.webp) em tela cheia, com movimento lento.
+   Fundo: a Vila Aurora (assets/marca/vila-aurora.webp, pintura do Gabriel, v91) em tela cheia, com movimento lento.
    Topo: cartão do treinador (avatar, nome, nível do Passe, PokéMoedas e Diamantes) e, à direita, Avisos e Ajustes.
    Centro: logo e JOGAR. Pé: 5 grupos que abrem um painel com os atalhos (os mesmos botões de antes, nenhum foi tirado).
    Vem depois de menu.css e passe.css e manda neles dentro de #hubview. */
@@ -9,35 +9,17 @@
 
 /* ----- cenário */
 .hb-scene{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
-.hb-sky{position:absolute;inset:0;background:linear-gradient(180deg,#050a20 0%,#0b1640 28%,#173174 52%,#2a5bb3 70%,#3d78cf 100%)}
-.hb-moon{position:absolute;right:12%;top:9%;width:58px;height:58px;border-radius:50%;
-  background:radial-gradient(circle at 38% 36%,#fffbe8 0 38%,#ffeaa8 62%,#e9c770 100%);
-  box-shadow:0 0 30px 8px rgba(255,234,168,.35),0 0 110px 40px rgba(255,211,77,.12)}
-.hb-moon::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 64% 60%,rgba(200,160,70,.35) 0 9%,transparent 10%),radial-gradient(circle at 40% 68%,rgba(200,160,70,.3) 0 6%,transparent 7%)}
-.hb-cloud{position:absolute;height:22px;border-radius:12px;background:rgba(170,195,255,.16);filter:blur(1px);animation:hbcloud linear infinite}
-.hb-cloud::before,.hb-cloud::after{content:"";position:absolute;bottom:6px;border-radius:50%;background:inherit}
-.hb-cloud::before{left:18%;width:44%;height:28px}.hb-cloud::after{left:48%;width:34%;height:20px}
-.hb-cloud.c1{top:14%;width:180px;animation-duration:140s;animation-delay:-30s}
-.hb-cloud.c2{top:24%;width:120px;opacity:.7;animation-duration:110s;animation-delay:-80s}
-.hb-cloud.c3{top:7%;width:240px;opacity:.55;animation-duration:180s;animation-delay:-120s}
-@keyframes hbcloud{from{left:-260px}to{left:100%}}
-/* a vila: altura de pelo menos 58% da tela e sempre cobrindo a largura; o recorte mostra do lago até o Centro Pokémon */
-.hb-vila{position:absolute;left:50%;bottom:0;height:max(60vh,calc(100vw / 3.936));aspect-ratio:1224/311;translate:-58% 0;
-  background:url(../assets/marca/vila-cena.webp) center/100% 100% no-repeat;
-  -webkit-mask:linear-gradient(to bottom,transparent 0,#000 22%);mask:linear-gradient(to bottom,transparent 0,#000 22%);
-  filter:brightness(.86) saturate(1.05);animation:hbpan 48s ease-in-out infinite alternate}
-@keyframes hbpan{from{transform:translateX(-1.2%) scale(1.02)}to{transform:translateX(1.2%) scale(1.02)}}
-/* luz: azul-marinho no alto (logo e topo legíveis), noite chegando sobre a vila e pé escuro para o menu */
+/* v91: a vila pintada pelo Gabriel cobre a tela toda (o céu já vem nela); --vx escolhe o trecho que aparece em telas estreitas */
+.hb-vila{--vx:50%;position:absolute;inset:-2%;background:url(../assets/marca/vila-aurora.webp) var(--vx) 60%/cover no-repeat;animation:hbpan 48s ease-in-out infinite alternate}
+@keyframes hbpan{from{transform:translateX(-1.2%)}to{transform:translateX(1.2%)}}
+/* luz: escurece só o alto (cartão), um pouco atrás do logo e o pé (menu) */
 .hb-shade{position:absolute;inset:0;background:
-  radial-gradient(60% 45% at 50% 38%,rgba(255,211,77,.10),transparent 70%),
-  linear-gradient(180deg,rgba(5,10,32,.0) 0%,rgba(8,16,48,.0) 40%,rgba(8,16,52,.42) 62%,rgba(5,10,32,.25) 78%,rgba(4,8,26,.82) 100%),
-  radial-gradient(130% 100% at 50% 45%,transparent 55%,rgba(2,5,18,.65) 100%)}
+  linear-gradient(180deg,rgba(8,16,48,.42) 0%,rgba(8,16,48,0) 20%,rgba(8,16,48,0) 66%,rgba(6,12,36,.62) 100%),
+  radial-gradient(46% 42% at 50% 44%,rgba(8,16,48,.34),transparent 72%)}
 
-/* estrelas e vaga-lumes (spans criados em hub.js) */
+/* vaga-lumes (spans criados em hub.js) */
 #hubview .hb-fx{z-index:-1}
 #hubview .hb-fx::before,#hubview .hb-fx::after{display:none}
-.hb-fx b.st{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);background:#fff;opacity:0;
-  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 3px #fff8d0);animation:hbtw var(--d) ease-in-out var(--w) infinite}
 .hb-fx i.ff{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:#fff3a0;opacity:0;
   box-shadow:0 0 8px 3px rgba(255,226,110,.55);animation:hbff var(--d) ease-in-out var(--w) infinite}
 @keyframes hbff{0%{opacity:0;transform:translate(0,0)}20%{opacity:.9}50%{opacity:.35;transform:translate(calc(var(--dx) * .5),-30px)}80%{opacity:.85}100%{opacity:0;transform:translate(var(--dx),-70px)}}
@@ -147,8 +129,7 @@
   .hb-money .coin,.hb-money .gem{width:13px;height:13px}
   #hubview .hb-icons{gap:6px}
   #hubview .hb-ico{width:42px;height:42px}#hubview .hb-ico .ico{width:22px;height:22px}
-  .hb-vila{translate:-80% 0;height:max(58vh,calc(100vw / 3.936))}
-  .hb-moon{width:40px;height:40px;right:8%;top:16%}
+  .hb-vila{--vx:36%}
   #hubview .hb-logo img{width:min(86vw,380px)}
   #hubview .hb-play{padding:12px 34px 10px 38px}
   .hb-dock{left:10px;right:10px;translate:none;gap:5px;padding:6px;border-radius:18px;justify-content:space-between}
@@ -173,10 +154,10 @@
   .hb-sheet{bottom:96px;max-height:calc(100dvh - 170px)}
 }
 @media (prefers-reduced-motion:reduce){
-  .hb-vila,.hb-cloud,.hb-fx b.st,.hb-fx i.ff,#hubview .hb-play::before,.hb-sheet,.hb-veil,.hb-dk-dot{animation:none!important}
+  .hb-vila,.hb-fx i.ff,#hubview .hb-play::before,.hb-sheet,.hb-veil,.hb-dk-dot{animation:none!important}
   .hb-dk,.hb-it{transition:none}
 }
-body.cfg-calm .hb-vila,body.cfg-calm .hb-cloud,body.cfg-calm #hubview .hb-play::before{animation:none}
+body.cfg-calm .hb-vila,body.cfg-calm #hubview .hb-play::before{animation:none}
 /* missões e trocas usavam o estilo só dentro de .hb-ico */
 #hubview .hb-it .mstag,#hubview .hb-it .trtag{min-width:18px;padding:3px 4px 2px;font-family:var(--f-small);font-size:12px;font-weight:400;line-height:1.3;color:#fff;background:var(--red);border:2px solid #1a1a1a;box-shadow:2px 2px 0 #000;text-align:center;animation:tagpulse .8s steps(2) infinite}
 #hubview .hb-it .mstag[hidden],#hubview .hb-it .trtag[hidden]{display:none}

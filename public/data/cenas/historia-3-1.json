@@ -1,11 +1,11 @@
 [
-  {"bg": "assets/marca/vila-cena.webp"},
+  {"bg": "assets/marca/vila-aurora.webp"},
   {"title": "Capítulo 3 · A Imperatriz do Eclipse", "sub": "Parte 1: o rival nas sombras"},
   {"actor": "eu", "kind": "player", "x": 20, "from": "left", "t": 0.9},
   {"actor": "prof", "kind": "char", "char": "prof", "row": 1, "x": 62, "from": "right", "t": 0.9},
   {"say": "{nick}, você viu o Ravi? Ele saiu ontem à noite para treinar perto da torre e não voltou.", "who": "Professora Celeste", "focus": "prof"},
   {"flash": "#3a2a66"},
-  {"bg": "assets/cenas/vila-eclipse.webp"},
+  {"bg": "assets/cenas/vila-aurora-eclipse.webp"},
   {"emote": "prof", "icon": "!"},
   {"say": "O sol... está sumindo! Um eclipse no meio do dia? Isso não estava em nenhum calendário!", "who": "Professora Celeste", "focus": "prof"},
   {"actor": "ravi", "kind": "char", "char": "rival", "row": 1, "x": 82, "from": "right", "t": 1.4},

@@ -9,6 +9,16 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v91 · 2026-12-22 · Vila Aurora nova
+
+- **Pintura nova da Vila Aurora**, enviada pelo Gabriel: `assets/marca/vila-aurora.webp` (1344x756).
+- **Menu principal:** a pintura cobre a tela toda. Saíram o céu azul-marinho, a lua, as nuvens e as estrelas, porque o céu já vem na pintura; os vaga-lumes ficaram.
+- **Tela de carregamento:** a mesma pintura, escurecida como antes.
+- **Cenas na vila** (chegada e capítulos 1, 2 e 3): fundo novo. O tamanho segue a linha dos pés (`--pe` em `cena.css`), para os personagens pisarem no chão e na ponte, não na água.
+- **Eclipse do capítulo 3:** `assets/cenas/vila-aurora-eclipse.webp`, a mesma vila com a luz roxa (`scripts/eclipse-arte.py`), nas cenas e na batalha contra o Ravi.
+- Os arquivos antigos (`vila-cena.webp`, `vila-panorama.jpg`, `vila-eclipse.webp`) continuam no site para quem ainda tem os roteiros guardados no aparelho.
+- Só visual, sem migração. Para desfazer: voltar o merge.
+
 ## v90 · 2026-12-22 · Vulcão e ruína
 
 - **Dois cenários de batalha** feitos pelo Gabriel, em `assets/cenarios/`: `vulcao.webp` (vulcão desativado) e `ruina.webp`.
