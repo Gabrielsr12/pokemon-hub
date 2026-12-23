@@ -47,3 +47,4 @@ body.adm-only>:not(#admview):not(.pmodal):not(.sx){display:none!important}
 .adm-acc{display:flex;gap:8px;margin-left:auto}
 .adm-acc .btn{min-height:44px;font:800 15px/1.2 var(--f-display)}
 @media (max-width:640px){.adm-top{flex-wrap:wrap}.adm-top img{height:52px}.adm-acc{width:100%}.adm-acc .btn{flex:1}}
+.adm-act .btn:disabled{opacity:.45;cursor:default}

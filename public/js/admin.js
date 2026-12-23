@@ -33,7 +33,7 @@ const Admin = (() => {
       <p class="adm-msg${T.bad ? ' bad' : ''}" role="status">${esc(T.note)}</p>
       ${T.ask ? `<div class="adm-ask"><p><b>${T.mode === 'erro' ? 'Ligar a página de erro agora?' : 'Ligar a manutenção agora?'}</b> Todos os jogadores saem do jogo em até 1 minuto. Um duelo parado no meio pode ser retomado até 3 horas depois de começar.</p>
           <div class="adm-act"><button class="btn" type="button" data-adm="nao">Cancelar</button><button class="btn primary" type="button" data-adm="sim">Sim, ligar</button></div></div>`
-      : `<div class="adm-act">${shut ? '<button class="btn" type="button" data-adm="ver">Ver prévia</button>' : ''}<button class="btn primary" type="button" data-adm="ok"${T.busy || !changed() ? ' disabled' : ''}>${T.busy ? 'Salvando...' : go}</button></div>`}`;
+      : !shut && same ? '' : `<div class="adm-act">${shut ? '<button class="btn" type="button" data-adm="ver">Ver prévia</button>' : ''}<button class="btn primary" type="button" data-adm="ok"${T.busy || !changed() ? ' disabled' : ''}>${T.busy ? 'Salvando...' : go}</button></div>`}`;
   }
   function form(){ const g = $('#admview [data-adm="ok"]'); if (g) g.disabled = T.busy || !changed(); }
   const say = (t, bad) => { T.note = t; T.bad = !!bad; };
