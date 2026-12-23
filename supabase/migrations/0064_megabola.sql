@@ -3,7 +3,7 @@
 --
 -- Ela tem lugar próprio: não ocupa espaço do Cinto de Bolas e não conta na recarga grátis de 12 h.
 -- Não aparece em moitas, prêmios nem drops, e não se vende. O Jardim (automático) nunca gasta Megabolas.
--- Para mudar o preço ou a chance, edite pokehub_mega_price / pokehub_mega_chance (e PRICE.mega em market.js).
+-- Para mudar o preço ou a chance, edite pokehub_mega_price / pokehub_mega_chance (e MEGA_PRICE em market.js).
 
 alter table public.pokehub_balls add column if not exists mega int not null default 0;
 alter table public.pokehub_balls drop constraint if exists pokehub_balls_mega_check;
