@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '96', data: '2026-12-23', nome: 'Megabola', linhas: [
+    'Uma bola nova no Market: a Megabola, amarela, azul e branca, com 80% de chance de captura com qualquer Pokémon, até lendários.',
+    'Ela custa 3 Diamantes, cabem até 10 na bolsa e não ocupa o lugar das outras bolas.',
+    'Na tela de captura, toque em MEGA para usar. Ela nunca é gasta sozinha.',
+  ] },
   { v: '95', data: '2026-12-23', nome: 'Entrar antes de jogar', linhas: [
     'O jogo agora abre numa página de entrada quando não há conta neste navegador: é só entrar ou criar a sua para começar.',
     'Quem já está com a conta aberta continua indo direto para o menu.',

@@ -77,7 +77,7 @@ const PC = (() => {
     Hab.load().then(() => { const el = $('#habpc'), h = Hab.info(c.species); if (el && h) { el.innerHTML = `Habilidade: <b>${esc(h.n)}</b>. ${esc(h.d)}`; el.hidden = false; } });
   }
   // v31: dados de captura (bola, dia e hora, origem, treinador original, troca)
-  const BALLN = { poke: 'Poké Bola', great: 'Great Ball', ultra: 'Ultra Ball' };
+  const BALLN = { poke: 'Poké Bola', great: 'Great Ball', ultra: 'Ultra Ball', mega: 'Megabola' };
   const ORIG = { captura: 'Capturado na grama', jardim: 'Capturado no Jardim', ovo: 'Chocou de um ovo', presente: 'Prêmio', loja: 'Veio da Loja de Luxo', pesca: 'Pescado no lago', fossil: 'Revivido de um fóssil', creche: 'Nasceu na Creche', evento: 'Prêmio do Evento do mês' };
   const dt = t => { const d = new Date(t); return `${d.toLocaleDateString('pt-BR')} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`; };
   function captureInfo(c){

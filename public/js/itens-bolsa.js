@@ -72,9 +72,9 @@ const Bag = (() => {
         <span class="bg-nm"><b>${esc(it.pix)}</b><span>${esc(it.desc)}</span></span><span class="bg-n">x${n}<small>/${maxi()}</small></span></button>`; }).join('');
     const bag = Safari.bag(), tb = bag.balls + bag.great + bag.ultra;
     $('#bgballtxt').textContent = `${tb} / ${Stock.cap('balls')}`;
-    $('#bgballs').innerHTML = [['poke', 'POKÉ BOLA', bag.balls, 'Chance de captura normal.'], ['great', 'GREAT BALL', bag.great, 'Chance de captura 1,5 vez maior.'], ['ultra', 'ULTRA BALL', bag.ultra, 'Dobra a chance de captura.']]
+    $('#bgballs').innerHTML = [['poke', 'POKÉ BOLA', bag.balls, 'Chance de captura normal.'], ['great', 'GREAT BALL', bag.great, 'Chance de captura 1,5 vez maior.'], ['ultra', 'ULTRA BALL', bag.ultra, 'Dobra a chance de captura.'], ...(bag.mega == null ? [] : [['mega', 'MEGABOLA', bag.mega, '80% de chance com qualquer Pokémon. Não ocupa o Cinto de Bolas.']])]
       .map(([b, nm, n, d]) => `<div class="bg-row${n ? '' : ' none'}" role="listitem"><span class="iico" aria-hidden="true"><span class="ball${b === 'poke' ? '' : ' ' + b}">${SPR.ballImg(b)}</span></span>
-        <span class="bg-nm"><b>${nm}</b><span>${d} Usada na Captura.</span></span><span class="bg-n">x${n}</span></div>`).join('')
+        <span class="bg-nm"><b>${nm}</b><span>${d} Usada na Captura.</span></span><span class="bg-n">x${n}${b === 'mega' ? `<small>/${Safari.MEGA_MAX}</small>` : ''}</span></div>`).join('')
       + `<div class="bg-row${bag.candy ? '' : ' none'}" role="listitem"><span class="iico" aria-hidden="true">${Safari.CANDY_SVG}</span>
         <span class="bg-nm"><b>DOCE</b><span>Dê na tela de captura (até 3 por Pokémon): ele fica feliz e fica mais fácil de pegar.</span></span><span class="bg-n">x${bag.candy || 0}<small>/${Safari.CANDY_MAX}</small></span></div>`;
   }

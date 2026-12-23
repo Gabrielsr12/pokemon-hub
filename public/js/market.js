@@ -1,6 +1,7 @@
 const Market = (() => {
   const LKEY = 'pokehub-wallet';
   const PRICE = { poke: 20, great: 50, ultra: 100 }, CANDY_PRICE = 10;
+  const MEGA_PRICE = 3;   // v96: em Diamantes (igual a pokehub_mega_price, migração 0064)
   const RULE = { quiz: { gain: 5, cap: 300, cool: 1500 }, battle: { gain: 100, cap: 1000, min: 15000, ttl: 3 * 3600e3 } };
   const BALLS = [
     { b: 'poke', name: 'POKÉ BOLA', plural: 'Poké Bolas', one: 'Poké Bola', desc: 'A bola de sempre. Chance de captura normal.' },
@@ -8,7 +9,7 @@ const Market = (() => {
     { b: 'ultra', name: 'ULTRA BALL', plural: 'Ultra Balls', one: 'Ultra Ball', desc: 'Dobra a chance de captura. Boa para os raros.' }];
   const KEY = { poke: 'balls', great: 'great', ultra: 'ultra' };
   const max = () => Stock.cap('balls');   // v92: o Cinto de Bolas aumenta
-  const M = { coins: null, quiz: 0, battle: 0, qty: { poke: 1, great: 1, ultra: 1, oran: 1, sitrus: 1, potion: 1, superpotion: 1, revive: 1, candy: 1 }, busy: false, clock: 0, active: false };
+  const M = { coins: null, quiz: 0, battle: 0, qty: { poke: 1, great: 1, ultra: 1, oran: 1, sitrus: 1, potion: 1, superpotion: 1, revive: 1, candy: 1, mega: 1 }, busy: false, clock: 0, active: false };
   const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
   const ids = () => ({ p_profile: Rank.me.id, p_secret: Rank.me.secret });
   const one = x => Array.isArray(x) ? x[0] : x;
@@ -125,7 +126,7 @@ const Market = (() => {
           <button data-q="1" aria-label="Mais uma" ${q >= space ? 'disabled' : ''}>+</button>
           <button class="max" data-q="max" ${maxAfford > 1 && maxAfford !== q ? '' : 'disabled'}>MAX</button></div>
         <button class="btn primary mk-buy" data-buy="${it.b}" ${canBuy ? '' : 'disabled'}>Comprar por <i class="coin" aria-hidden="true"></i>${fmtN(cost)}</button>
-      </div>`; }).join('') + (() => {
+      </div>`; }).join('') + megaCard(bag) + (() => {
       const p = CANDY_PRICE, room = Math.max(0, Safari.CANDY_MAX - (bag.candy || 0));
       const q = M.qty.candy = Math.max(1, Math.min(M.qty.candy || 1, Math.max(1, room))), cost = p * q;
       const canBuy = room > 0 && coins >= cost && M.coins != null && !M.busy, maxAfford = Math.min(room, Math.floor(coins / p));
@@ -161,12 +162,60 @@ const Market = (() => {
     if (typeof EvoItems !== 'undefined') EvoItems.draw();
     const gx = $('#mkgems'); if (gx) { const on = typeof rwOnline === 'function' && rwOnline(); gx.closest('.mk-store').hidden = !on; if (on) { gx.innerHTML = Gem.exchange(M.coins); Gem.ensure(); } }
   }
+  // Megabola: paga com Diamantes, até 10, em lugar próprio. Só aparece com o servidor (bag.mega nulo = sem conta ou sem a 0064)
+  const megaRoom = () => Math.max(0, Safari.MEGA_MAX - (Safari.bag().mega || 0));
+  const megaMax = () => Math.max(1, Math.min(megaRoom(), Math.floor((Gem.v || 0) / MEGA_PRICE)));
+  function megaCard(bag){
+    if (bag.mega == null || !online()) return '';
+    if (Gem.v == null) Gem.ensure().then(() => { if (Gem.v != null && M.active) draw(); });
+    const room = megaRoom(), q = M.qty.mega = Math.max(1, Math.min(M.qty.mega, Math.max(1, room))), cost = MEGA_PRICE * q;
+    const gems = Gem.v, falta = gems == null ? 0 : cost - gems;
+    return `<div class="mk-item mk-mega" data-i="mega">
+        <span class="ball mega" aria-hidden="true">${SPR.ballImg('mega')}</span>
+        <h3>MEGABOLA</h3><p>80% de chance de captura com qualquer Pokémon, até lendários.</p>
+        <div class="mk-price">${Gem.ICON}${MEGA_PRICE} <small>CADA</small></div>
+        <div class="mk-own">NA BOLSA: ${bag.mega} / ${Safari.MEGA_MAX}</div>
+        <div class="mk-qty" role="group" aria-label="Quantidade de Megabolas">
+          <button data-q="-1" aria-label="Menos uma" ${q <= 1 ? 'disabled' : ''}>-</button><span class="n num" aria-live="polite">${q}</span>
+          <button data-q="1" aria-label="Mais uma" ${q >= room ? 'disabled' : ''}>+</button>
+          <button class="max" data-q="max" ${room && megaMax() > 1 && megaMax() !== q ? '' : 'disabled'}>MAX</button></div>
+        <button class="btn primary mk-buy" data-buy="mega" ${room && gems != null && falta <= 0 && !M.busy ? '' : 'disabled'}>${!room ? `Bolsa cheia (${Safari.MEGA_MAX})` : falta > 0 ? `Faltam ${Gem.ICON}${fmtN(falta)}` : `Comprar por ${Gem.ICON}${fmtN(cost)}`}</button>
+      </div>`;
+  }
+  async function buyMega(qty){
+    const cost = MEGA_PRICE * qty, what = `${qty} ${qty === 1 ? 'Megabola' : 'Megabolas'}`, dia = n => `${fmtN(n)} ${n === 1 ? 'Diamante' : 'Diamantes'}`;
+    // Diamante é caro: sempre pede o segundo toque
+    const sel = '#mkshelf [data-i="mega"] [data-buy]', key = sel + ':' + cost;
+    if (M.armed !== key) {
+      M.armed = key; Music.blip(520, .05); const bt = $(sel); if (bt) { bt.classList.add('armed'); bt.textContent = 'Confirmar compra'; }
+      msg(`Comprar ${what} por ${dia(cost)}? Toque em "Confirmar compra" para fechar. Depois sobram ${dia(Math.max(0, Gem.v - cost))}.`); return;
+    }
+    M.armed = null; M.busy = true; draw(); msg('Registrando a compra...');
+    try {
+      const r = one(await Rank.rpc('pokehub_mega_buy', { ...ids(), p_qty: qty }));
+      M.busy = false; M.qty.mega = 1; Gem.set(r.diamonds); Safari.setMega(r.mega); paint(); Music.fx('item');
+      const card = $('#mkshelf [data-i="mega"]'); if (card) { card.classList.remove('bump'); void card.offsetWidth; card.classList.add('bump'); }
+      msg(`Obrigado! Você comprou ${what} por ${dia(cost)}. Na tela de captura, toque em MEGA para usar.`);
+    } catch (e) {
+      M.busy = false; Music.fx('nope'); const m = String(e.message || '');
+      if (/bolsa cheia/.test(m)) { msg(`Só cabem ${Safari.MEGA_MAX} Megabolas na bolsa.`); Safari.load().then(draw); }
+      else if (/sem diamantes/.test(m)) { if (e.hint != null && e.hint !== '') Gem.set(+e.hint); msg('Diamantes insuficientes. Ganhe no login diário ou troque PokéMoedas por Diamantes aqui embaixo.'); }
+      else { msg('Sem resposta do servidor. Confira a sua bolsa antes de tentar de novo.'); Safari.load().then(draw); }
+      draw();
+    }
+  }
   function drawTimer(){
     const bag = Safari.bag(), tot = bag.balls + bag.great + bag.ultra;
     $('#mktimer').textContent = !tot && bag.refill ? `RECARGA GRÁTIS EM ${Safari.fmt(bag.refill - bag.now)}` : '';
   }
   $('#mkshelf').addEventListener('click', async e => {
     const it = e.target.closest('[data-i]'); if (!it || M.busy) return;
+    if (it.dataset.i === 'mega') {
+      const q = e.target.closest('[data-q]');
+      if (q && !q.disabled) { M.armed = null; M.qty.mega = q.dataset.q === 'max' ? megaMax() : M.qty.mega + +q.dataset.q; Music.blip(660, .04); draw(); $(`#mkshelf [data-i="mega"] [data-q="${q.dataset.q}"]`)?.focus(); return; }
+      const bt = e.target.closest('[data-buy]'); if (bt && !bt.disabled) buyMega(M.qty.mega);
+      return;
+    }
     const b = it.dataset.i, bag = Safari.bag(), space = b === 'candy' ? Safari.CANDY_MAX - (bag.candy || 0) : max() - (bag.balls + bag.great + bag.ultra);
     if (b === 'candy') {
       const q = e.target.closest('[data-q]');

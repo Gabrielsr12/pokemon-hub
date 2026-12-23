@@ -509,3 +509,9 @@ No menu, cinco ícones flutuam do lado esquerdo (só no menu): **Diário**, **Pa
 - Compra por `pokehub_storage_buy(p_profile, p_secret, p_kind, p_level)`: `p_level` é o nível que o jogador vê, para dois toques não comprarem dois níveis.
 - Código novo que guarde bolas, itens ou doces deve usar `pokehub_storage_cap(perfil, 'balls' | 'items' | 'candy')` no banco e `Stock.cap(...)` no site.
 - Desfazer: `supabase/desfazer/0062_gadgets_desfazer.sql`.
+
+## Megabola (v96, 2026-12-23, migração 0064)
+
+- Bola comprada com Diamantes por `pokehub_mega_buy(p_profile, p_secret, p_qty)`; fica em `pokehub_balls.mega` (0 a 10), fora do total do Cinto de Bolas e da recarga grátis.
+- Preço em `pokehub_mega_price` (e `MEGA_PRICE` em `market.js`); chance em `pokehub_mega_chance` (e `MEGA_P` em `captura.js`).
+- Desfazer: `supabase/desfazer/0064_megabola_desfazer.sql`.

@@ -8,6 +8,7 @@ const PokeBall = (() => {
     poke:  { top: '#e83a30', sh: '#a8231a', hi: '#ff9b8a' },
     great: { top: '#2f74e8', sh: '#1c4aa8', hi: '#9cc4ff', mark: '#e83a30' },
     ultra: { top: '#2e2e2e', sh: '#161616', hi: '#686868', mark: '#ffd34d' },
+    mega:  { top: '#f7d652', sh: '#de9c29', hi: '#fff3b8', band: '#296bce', btn: ['#ff8c31', '#ad5a19'] },   // Park Ball: amarelo, azul e branco
   };
   const OUT = '#151515', BOT = '#f4f4f4', BSH = '#c3c3cf', BHI = '#ffffff';
   function cell(kind, x, y){
@@ -17,8 +18,8 @@ const PokeBall = (() => {
     if (!ins(x - 1, y) || !ins(x + 1, y) || !ins(x, y - 1) || !ins(x, y + 1)) return [OUT, y < C ? 't' : 'b'];
     const ax = Math.abs(dx), ay = Math.abs(dy);
     // botão: anel escuro e miolo claro (fica na metade de baixo)
-    if (Math.max(ax, ay) <= 3 && ax + ay <= 5) return Math.max(ax, ay) <= 2 && ax + ay <= 3.5 ? [ax + ay <= 1.5 ? '#ffffff' : '#e6e6ee', 'n'] : [OUT, 'b'];
-    if (y === 6 || y === 7) return [OUT, y < C ? 't' : 'b'];
+    if (Math.max(ax, ay) <= 3 && ax + ay <= 5) return Math.max(ax, ay) <= 2 && ax + ay <= 3.5 ? [ax + ay <= 1.5 ? (P.btn ? P.btn[0] : '#ffffff') : (P.btn ? P.btn[1] : '#e6e6ee'), 'n'] : [OUT, 'b'];
+    if (y === 6 || y === 7) return [P.band || OUT, y < C ? 't' : 'b'];
     const lit = dx * .55 + dy * .75;           // luz vindo de cima à esquerda
     if (y < 6){
       if (P.mark && kind === 'great' && (x === 2 || x === 3 || x === 10 || x === 11) && y >= 2 && y <= 4) return [P.mark, 't'];

@@ -9,6 +9,15 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v96 · 2026-12-23 · Megabola
+
+- **Megabola:** bola nova com o sprite da Park Ball (amarela, azul e branca) e 80% de chance de captura com qualquer Pokémon. Doces e a qualidade do arremesso não mudam essa chance; brilhante continua garantido.
+- **Compra com Diamantes** no Market: 3 cada (`pokehub_mega_price` no banco, `MEGA_PRICE` em `market.js`), sempre com confirmação. Cabem até 10.
+- **Lugar próprio na bolsa** (`pokehub_balls.mega`): não ocupa o Cinto de Bolas, não conta na recarga grátis de 12 h, não aparece em moitas, prêmios ou drops e não se vende.
+- **Só sai quando é escolhida:** botão MEGA (tecla 4) na tela de captura. A cada Pokémon novo, a escolha volta para a bola comum. O Jardim nunca gasta Megabolas.
+- Sem a migração, ela não aparece.
+- Migração `0064_megabola.sql`. Para desfazer: voltar o merge e rodar `supabase/desfazer/0064_megabola_desfazer.sql`, que devolve em Diamantes as que sobraram na bolsa.
+
 ## v95 · 2026-12-23 · Entrar antes de jogar
 
 - **Página de entrada:** sem conta neste navegador, o jogo abre numa página com Entrar e Criar conta, e o menu só aparece depois. Vale para qualquer endereço do site (`#mapa`, `#time`...), que abre logo depois da entrada, e para quem sai da conta.
