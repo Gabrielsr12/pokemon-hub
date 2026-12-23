@@ -62,7 +62,8 @@ const SPR = (() => {
   const TR_FB = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="6" height="2" fill="#d6312b"/><rect x="4" y="3" width="8" height="1" fill="#1a1a1a"/><rect x="5" y="4" width="6" height="4" fill="#f2c79a"/><rect x="6" y="5" width="1" height="1" fill="#1a1a1a"/><rect x="9" y="5" width="1" height="1" fill="#1a1a1a"/><rect x="4" y="8" width="8" height="5" fill="#2f74e8"/><rect x="3" y="9" width="1" height="3" fill="#f2c79a"/><rect x="12" y="9" width="1" height="3" fill="#f2c79a"/><rect x="5" y="13" width="2" height="3" fill="#1a1a1a"/><rect x="9" y="13" width="2" height="3" fill="#1a1a1a"/></svg>`;
   const trainerImg = (name, o = {}) => img(trainer(name), { fb: TR_FB, alt2: trainerAlt(name), ...o, cls: 'trspr' + (o.cls ? ' ' + o.cls : '') });
   // bola: o desenho em CSS fica por baixo e some só quando o sprite carregar
-  const ballImg = kind => `<img class="bspr" src="${item(kind + '-ball')}" alt="" aria-hidden="true" decoding="async" draggable="false" onload="this.parentNode&&this.parentNode.classList.add('has-spr')" onerror="this.remove()">`;
+  // a Megabola (v96) usa o sprite da Park Ball
+  const ballImg = kind => `<img class="bspr" src="${item((kind === 'mega' ? 'park' : kind) + '-ball')}" alt="" aria-hidden="true" decoding="async" draggable="false" onload="this.parentNode&&this.parentNode.classList.add('has-spr')" onerror="this.remove()">`;
   // pré-carrega um cenário e só aplica se a imagem existir
   function setBg(el, file){
     if (!el) return; const url = bg(file); el.dataset.bg = file;
