@@ -9,6 +9,19 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v92 · 2026-12-23 · Gadgets
+
+- **Aba Gadgets no Market** (`#gadgets`, `js/estoque.js`, `Stock`, `css/estoque.css`, prefixo `es-`): três upgrades permanentes de estoque, pagos com PokéMoedas, com preço que sobe a cada nível.
+  - **Cinto de Bolas:** 30 bolas no total, +10 por nível, até 130 (10 níveis, de 300 a 6.600).
+  - **Mochila de Batalha:** 10 de cada item, +5 por nível, até 50 (8 níveis, de 400 a 5.300).
+  - **Pote de Doces:** 50 doces, +25 por nível, até 200 (6 níveis, de 200 a 2.200).
+- **O limite novo vale em tudo:** Market, moitas, prêmio de captura, Passe, login, promoções, Pomar e Jardim. O resto do código pergunta `Stock.cap('balls' | 'items' | 'candy')`; no banco, `pokehub_storage_cap`.
+- **Equilíbrio:** até 10 de cada item por luta (`ITEM_FIGHT` em `batalha.js`), guardado também no duelo retomado. A recarga grátis de 12 h continua em 30 Poké Bolas.
+- Com mais de 30 bolas de espaço, as bolinhas da bolsa viram uma barra com os três tipos.
+- Arte própria em `assets/gadgets/` (`scripts/gadgets-arte.py`).
+- Sem a migração, os limites antigos continuam e a aba avisa.
+- Migração `0062_gadgets.sql`. Para desfazer: voltar o merge e rodar `supabase/desfazer/0062_gadgets_desfazer.sql`, que devolve as PokéMoedas gastas e paga o que passar dos limites antigos.
+
 ## v91 · 2026-12-22 · Vila Aurora nova
 
 - **Pintura nova da Vila Aurora**, enviada pelo Gabriel: `assets/marca/vila-aurora.webp` (1344x756).

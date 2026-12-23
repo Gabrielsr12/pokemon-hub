@@ -23,7 +23,7 @@ const Keep = (() => {
   // act = o que o treinador acabou de escolher: { k: 'm', id } golpe · { k: 'c', i } carta · { k: 'i', it, i } item (já gasto na bolsa)
   function mark(act){
     if (!real()) return; const s = read(); if (!s || s.duel.id !== B.duel.id || s.end) return;
-    s.st = { you: B.you, cpu: B.cpu, y: B.you.indexOf(B.ay), c: B.cpu.indexOf(B.ac), gmk: B.gmk, phase: B.ay || act ? B.phase : 'pick', field: { ...Hab.F }, start: Duel.startAt, rec: Replay.rec.d, last: Replay.rec.last, act: act || null };
+    s.st = { you: B.you, cpu: B.cpu, y: B.you.indexOf(B.ay), c: B.cpu.indexOf(B.ac), gmk: B.gmk, used: B.used, phase: B.ay || act ? B.phase : 'pick', field: { ...Hab.F }, start: Duel.startAt, rec: Replay.rec.d, last: Replay.rec.last, act: act || null };
     write(s);
   }
   // a luta acabou: guarda o resultado até o servidor confirmar
@@ -120,7 +120,7 @@ const Keep = (() => {
     Object.assign(B, { started: true, busy: true, phase: 'idle', item: null, bagOpen: false, foeT: null, ay: null, ac: null });
     const [back] = await Promise.all([getBack(), Hab.load(), Golpe.load(), Bag.load && Bag.load()]); if (run !== B.run) return;
     const D = B.duel, rec = Replay.rec;
-    Object.assign(B, { you: st.you, cpu: st.cpu, back, gmk: st.gmk, ay: st.you[st.y] || null, ac: st.cpu[st.c] || null });
+    Object.assign(B, { you: st.you, cpu: st.cpu, back, gmk: st.gmk, used: st.used || {}, ay: st.you[st.y] || null, ac: st.cpu[st.c] || null });
     rec.on = false; Hab.reset(); Object.assign(Hab.F, st.field); Hab.drawField(); Duel.stageStart(st.start);
     for (const q of ['#bmc', '#bmy', '#bhc', '#bhy']) { const el = $(q); el.hidden = true; el.classList.remove('dmax'); }
     $('#bfinal').hidden = true; $('#blog').innerHTML = ''; $('#bmoves').innerHTML = '';

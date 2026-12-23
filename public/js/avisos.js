@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '92', data: '2026-12-23', nome: 'Gadgets', linhas: [
+    'O Market ganhou a aba Gadgets: três aparelhos que aumentam para sempre o que cabe na sua bolsa. Cada nível custa mais que o anterior.',
+    'Cinto de Bolas: de 30 até 130 bolas. Mochila de Batalha: de 10 até 50 de cada item. Pote de Doces: de 50 até 200 doces.',
+    'Em cada luta continua valendo o máximo de 10 de cada item, então os duelos entre amigos seguem equilibrados.',
+  ] },
   { v: '91', data: '2026-12-22', nome: 'Vila Aurora nova', linhas: [
     'O menu principal tem uma pintura nova da Vila Aurora, com o rio, a ponte e a casa na árvore, na tela toda.',
     'As cenas da história que acontecem na vila usam a mesma pintura, também durante o eclipse do capítulo 3.',

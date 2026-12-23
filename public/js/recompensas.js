@@ -197,7 +197,7 @@ const Promo = (() => {
     } catch (e) {
       P.busy = false; Music.fx('nope');
       const m = String(e.message || '');
-      draw(/sem espaco/.test(m) ? 'Não cabe na sua Bolsa (máximo de 30 bolas, 10 de cada item e 50 doces). Use alguns antes de comprar.'
+      draw(/sem espaco/.test(m) ? `Não cabe na sua Bolsa (${Stock.cap('balls')} bolas, ${Stock.cap('items')} de cada item e ${Stock.cap('candy')} doces). Use alguns ou aumente o espaço em Gadgets, no Market.`
         : /moedas/.test(m) ? 'PokéMoedas insuficientes.' : /ja comprou/.test(m) ? 'Você já comprou esta oferta hoje.' : /encerrada/.test(m) ? 'Esta oferta acabou. Abra de novo para ver as de hoje.' : rwErr(e));
     }
   }

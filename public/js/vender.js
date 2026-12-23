@@ -48,7 +48,7 @@ const Sell = (() => {
     const items = list();
     if (!items.length) { box.innerHTML = '<p class="vd-empty">Sua bolsa está vazia. Capture, colha e ganhe itens para vender.</p>'; return; }
     box.innerHTML = items.map(it => {
-      const maxQ = Math.max(1, Math.min(it.have, Math.floor(room / it.price)));
+      const maxQ = Math.max(1, Math.min(it.have, 99, Math.floor(room / it.price)));
       const q = V.qty[it.k] = Math.max(1, Math.min(V.qty[it.k] || 1, maxQ)), gain = it.price * q;
       const can = !V.busy && room >= gain && it.have >= q;
       const armed = V.armed === it.k + ':' + q;
@@ -69,10 +69,12 @@ const Sell = (() => {
     if (!online()) { V.st = null; return; }
     try { V.st = one(await Rank.rpc('pokehub_sell_state', ids())); } catch (e) { console.warn('vender', e.message); V.st = { coins_today: 0, cap: CAP, off: true }; }
   }
-  async function show(on){
-    V.on = on; V.armed = null;
-    $('.mk').classList.toggle('vd-on', on);
-    document.querySelectorAll('[data-vtab]').forEach(b => { const me = (b.dataset.vtab === 'sell') === on; b.classList.toggle('on', me); b.setAttribute('aria-selected', me); });
+  // v92: três abas no Market: 'buy' (comprar), 'sell' (vender) e 'up' (gadgets, estoque.js)
+  async function tab(t){
+    const on = t === 'sell'; V.on = on; V.armed = null;
+    $('.mk').classList.toggle('vd-on', on); $('.mk').classList.toggle('es-on', t === 'up');
+    document.querySelectorAll('[data-vtab]').forEach(b => { const me = b.dataset.vtab === t; b.classList.toggle('on', me); b.setAttribute('aria-selected', me); });
+    Stock.show(t === 'up'); if (t === 'up') return;
     if (!on) { msg('Bem-vindo ao Market! Escolha o item e a quantidade.'); return; }
     msg('O Market compra os itens da sua bolsa pela metade do preço. Escolha o item e a quantidade.');
     $('#vdshelf').innerHTML = '<p class="vd-empty">Olhando a sua bolsa...</p>';
@@ -112,7 +114,7 @@ const Sell = (() => {
     const k = card.dataset.v, it = list().find(x => x.k === k); if (!it) return;
     const q = e.target.closest('[data-q]');
     if (q && !q.disabled) {
-      const maxQ = Math.max(1, Math.min(it.have, Math.floor(left() / it.price)));
+      const maxQ = Math.max(1, Math.min(it.have, 99, Math.floor(left() / it.price)));
       V.qty[k] = q.dataset.q === 'max' ? maxQ : (V.qty[k] || 1) + +q.dataset.q; V.armed = null;
       Music.blip(660, .04); draw(); $(`#vdshelf [data-v="${CSS.escape(k)}"] [data-q="${q.dataset.q}"]`)?.focus(); return;
     }
@@ -120,9 +122,9 @@ const Sell = (() => {
   });
   document.querySelector('.vd-tabs').addEventListener('click', e => {
     const b = e.target.closest('[data-vtab]'); if (!b) return;
-    const on = b.dataset.vtab === 'sell'; if (on === V.on) return;
-    Music.blip(on ? 880 : 660, .04); show(on);
+    const t = b.dataset.vtab; if (b.classList.contains('on')) return;
+    Music.blip(t === 'buy' ? 660 : 880, .04); tab(t);
   });
-  Rank.onProfile(() => { V.st = null; V.qty = {}; if (V.on) show(true); });
-  return { show, draw, list, get on(){ return V.on; } };
+  Rank.onProfile(() => { V.st = null; V.qty = {}; if (V.on) tab('sell'); });
+  return { tab, draw, list, get on(){ return V.on; } };
 })();

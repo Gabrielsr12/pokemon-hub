@@ -3,8 +3,10 @@ const Safari = (() => {
   const MAX = 30, REFILL_MS = 12 * 3600e3, LKEY = 'pokehub-safari';
   const C = { loaded:false, balls:MAX, great:0, ultra:0, candy:10, enc:null, ball:'poke', refill:null, skew:0, catches:[], species:new Set(), busy:false, active:false, rustle:-1, rtimer:0, clock:0, err:false };
   const BALL = { poke: 'Poké Bola', great: 'Great Ball', ultra: 'Ultra Ball' }, BONUS = { poke: 1, great: 1.5, ultra: 2 };
-  const CANDY_MAX = 50, HAPPY = [1, 1.3, 1.6, 2], QUAL = [1, 1.1, 1.2];
+  const HAPPY = [1, 1.3, 1.6, 2], QUAL = [1, 1.1, 1.2];
   const KEY = { poke: 'balls', great: 'great', ultra: 'ultra' };
+  // v92: quanto cabe depende dos gadgets (estoque.js); MAX continua sendo a recarga grátis
+  const room = () => Stock.cap('balls'), candyMax = () => Stock.cap('candy');
   const total = () => C.balls + C.great + C.ultra;
   // bola que será lançada: a escolhida, ou outra se ela acabou (mesma regra do banco)
   const usable = () => C[KEY[C.ball]] > 0 ? C.ball : C.balls > 0 ? 'poke' : C.great > 0 ? 'great' : 'ultra';
@@ -89,7 +91,7 @@ const Safari = (() => {
     Egg.thrown(false); d.enc = null;
     const out = item => { lsave(d); setState(d.balls, d.great, d.ultra, d.refill); C.candy = d.candy; return { species: null, item }; };
     // item na moita: só com espaço na bolsa (24%: Poké 70%, Great 22%, Ultra 8%)
-    if (ltotal(d) < MAX && Math.random() < .24){
+    if (ltotal(d) < room() && Math.random() < .24){
       const q = Math.random(), item = q < .7 ? 'poke' : q < .92 ? 'great' : 'ultra';
       d[KEY[item]]++; d.refill = null; return out(item);
     }
@@ -98,7 +100,7 @@ const Safari = (() => {
       const q = Math.random(), k = q < .35 ? 'oran' : q < .55 ? 'sitrus' : q < .8 ? 'potion' : q < .93 ? 'superpotion' : 'revive';
       if (Bag.found(k, false)) return out(k);
     }
-    if (d.candy <= CANDY_MAX - 3 && Math.random() < .08){ d.candy += 3; return out('candy'); }
+    if (d.candy <= candyMax() - 3 && Math.random() < .08){ d.candy += 3; return out('candy'); }
     const sp = pickSpecies(), shiny = Math.random() < 1 / 256;
     d.enc = { species: sp, shiny, candy: 0, at: Date.now() }; lsave(d);
     C.enc = { species: sp, shiny, candy: 0 };
@@ -135,8 +137,8 @@ const Safari = (() => {
     if (caught && (shiny || Math.random() < .3)){
       const v = Math.random();
       drop = v < .25 ? 'oran' : v < .45 ? 'potion' : v < .6 ? 'sitrus' : v < .75 ? 'candy' : v < .85 ? 'superpotion' : v < .92 ? 'great' : v < .97 ? 'revive' : 'ultra';
-      if (drop === 'candy') { if (d.candy + 2 <= CANDY_MAX) d.candy += 2; else drop = null; }
-      else if (drop === 'great' || drop === 'ultra') { if (ltotal(d) < MAX) { d[KEY[drop]]++; d.refill = null; } else drop = null; }
+      if (drop === 'candy') { if (d.candy + 2 <= candyMax()) d.candy += 2; else drop = null; }
+      else if (drop === 'great' || drop === 'ultra') { if (ltotal(d) < room()) { d[KEY[drop]]++; d.refill = null; } else drop = null; }
       else if (!Bag.found(drop, false)) drop = null;
     }
     C.candy = d.candy;
@@ -191,10 +193,10 @@ const Safari = (() => {
   function msg(t){ $('#sfmsg').textContent = t; }
   function fmt(ms){ ms = Math.max(0, ms); const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3), s = Math.floor(ms % 60e3 / 1e3); return [h, m, s].map(v => String(v).padStart(2, '0')).join(':'); }
   function drawHud(){
-    const g1 = C.balls, g2 = g1 + C.great, g3 = g2 + C.ultra;
-    $('#sfballs').innerHTML = Array.from({ length: MAX }, (_, i) => `<span class="ball${i < g1 ? '' : i < g2 ? ' great' : i < g3 ? ' ultra' : ' used'}"></span>`).join('');
-    $('#sfballs').setAttribute('aria-label', `${g3} de ${MAX} bolas: ${C.balls} Poké Bolas, ${C.great} Great Balls e ${C.ultra} Ultra Balls`);
-    $('#sfleft').textContent = `${g3} / ${MAX} BOLAS · ${C.species.size} ESPÉCIES${(() => { try { return Egg.hud(); } catch (e) { return ''; } })()}`;
+    const g3 = total();
+    $('#sfballs').innerHTML = Stock.tray(C);
+    $('#sfballs').setAttribute('aria-label', `${g3} de ${room()} bolas: ${C.balls} Poké Bolas, ${C.great} Great Balls e ${C.ultra} Ultra Balls`);
+    $('#sfleft').textContent = `${g3} / ${room()} BOLAS · ${C.species.size} ESPÉCIES${(() => { try { return Egg.hud(); } catch (e) { return ''; } })()}`;
     if (g3 && !C[KEY[C.ball]]) C.ball = usable();   // a escolhida acabou: passa para a que tiver
     const cur = C.ball;
     $('#sfpick').querySelectorAll('[data-b]').forEach(b => { const n = C[KEY[b.dataset.b]]; b.querySelector('b').textContent = n; b.disabled = !n; b.setAttribute('aria-pressed', String(b.dataset.b === cur)); });
@@ -628,14 +630,14 @@ const Safari = (() => {
   function localBuy(ball, qty){
     const d = lload();
     if (!ltotal(d) && d.refill && d.refill <= Date.now()){ d.balls = MAX; d.great = d.ultra = 0; d.refill = null; }
-    if (ltotal(d) + qty > MAX) { const e = new Error('bolsa cheia'); e.hint = String(MAX - ltotal(d)); throw e; }
+    if (ltotal(d) + qty > room()) { const e = new Error('bolsa cheia'); e.hint = String(room() - ltotal(d)); throw e; }
     d[KEY[ball]] += qty; d.refill = null; lsave(d); applyBag(d.balls, d.great, d.ultra, null);
     return { balls: d.balls, great: d.great, ultra: d.ultra };
   }
   const bag = () => ({ balls: C.balls, great: C.great, ultra: C.ultra, candy: C.candy, refill: C.refill, now: now(), loaded: C.loaded, err: C.err });
   // doces comprados no Market (online o banco devolve o total; sem servidor guarda aqui)
   function setCandy(n){ C.candy = n; drawHud(); }
-  function localCandy(qty){ const d = lload(); if (d.candy + qty > CANDY_MAX) { const e = new Error('bolsa cheia'); e.hint = String(CANDY_MAX - d.candy); throw e; } d.candy += qty; lsave(d); setCandy(d.candy); return d.candy; }
+  function localCandy(qty){ const d = lload(); if (d.candy + qty > candyMax()) { const e = new Error('bolsa cheia'); e.hint = String(candyMax() - d.candy); throw e; } d.candy += qty; lsave(d); setCandy(d.candy); return d.candy; }
   // ovo chocado: no servidor já está no PC; sem servidor guarda aqui
   function addCatch(c){ if (C.loaded) { C.catches.unshift(c); C.species.add(c.species); } render(); drawLast(); PC.refresh(); }
   function localAdd(sp, shiny){
@@ -653,6 +655,6 @@ const Safari = (() => {
   // evolução e troca: o banco já gravou; aqui só atualiza a lista do PC
   function patchCatch(id, o){ const c = C.catches.find(k => k.id === id); if (c) Object.assign(c, o); syncSpecies(); render(); drawLast(); PC.refresh(); }
   function dropCatch(id){ C.catches = C.catches.filter(k => k.id !== id); syncSpecies(); render(); drawLast(); PC.refresh(); }
-  return { mapEncounter, load, enter, leave, act, setForm, patchCatch, dropCatch, label, nameOf, applyBag, localBuy, bag, fmt, addCatch, localAdd, drawHud, setCandy, localCandy, CANDY_MAX, CANDY_SVG, has: sid => C.species.has(sid), get count(){ return C.species.size; }, get catches(){ return C.catches; }, get loaded(){ return C.loaded; } };
+  return { mapEncounter, load, enter, leave, act, setForm, patchCatch, dropCatch, label, nameOf, applyBag, localBuy, bag, fmt, addCatch, localAdd, drawHud, setCandy, localCandy, get CANDY_MAX(){ return candyMax(); }, CANDY_SVG, has: sid => C.species.has(sid), get count(){ return C.species.size; }, get catches(){ return C.catches; }, get loaded(){ return C.loaded; } };
 })();
 

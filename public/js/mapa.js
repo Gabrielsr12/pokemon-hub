@@ -708,9 +708,9 @@ const Town = (() => {
     }
     // ---- comprar Poké Bolas com PokéMoedas sem sair do Jardim
     function offerBuy(){
-      const st = g.st || {}, coins = st.coins != null ? st.coins : 0, room = Math.max(0, 30 - total(st)), qty = Math.min(10, room, Math.floor(coins / 20));
+      const st = g.st || {}, coins = st.coins != null ? st.coins : 0, room = Math.max(0, Stock.cap('balls') - total(st)), qty = Math.min(10, room, Math.floor(coins / 20));
       T.face = 'pokemonrangerf';
-      if (!room) { say(['A sua bolsa de Poké Bolas está cheia (30).']); return; }
+      if (!room) { say([`A sua bolsa de Poké Bolas está cheia (${Stock.cap('balls')}).`]); return; }
       if (qty <= 0) { say([`Você tem ${coins} PokéMoedas e cada Poké Bola custa 20. Ganhe moedas nas missões, na Batalha ou no Quem é esse Pokémon?.`]); return; }
       say([`Posso te vender Poké Bolas aqui mesmo. Você tem ${coins} PokéMoedas.`], null, { q: `Comprar ${qty} Poké Bolas por ${qty * 20} moedas?`, yes: 'COMPRAR', go: () => buy(qty) });
     }

@@ -112,7 +112,7 @@ function route(){
   if (h === 'ranking') { setMode('ranking'); return; }
   if (h === 'captura') { setMode('safari'); return; }
   if (h === 'pc') { setMode('pc'); return; }
-  if (h === 'market') { setMode('market'); return; }
+  if (h === 'market' || h === 'gadgets') { setMode('market'); return; }
   if (h === 'luxo' || h === 'loja') { setMode('luxo'); return; }
   if (h === 'bolsa') { setMode('bag'); return; }
   if (h === 'fuga') { setMode('fuga'); return; }
