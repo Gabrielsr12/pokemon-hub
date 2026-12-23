@@ -9,6 +9,12 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v101 · 2026-12-23 · Revanche justa
+
+- **História, capítulo 2:** as cartas sorteadas vinham no nível 50 e de qualquer espécie contra times evoluídos de nível maior. Em mais de 100 lutas cada, um robô que joga bem, sem usar itens, venceu 12% contra o Dr. Vulto (nível 56) e 34% contra o Ravi da parte 1 (nível 52). Agora as cartas chegam no nível do oponente, e 1 (Vulto) ou 2 (Ravi) das 5 têm vantagem de tipo, marcadas com ★ como nos ginásios. O mesmo robô passou a vencer 52% contra o Vulto e 60% contra o Ravi. Os times, os níveis e os prêmios dos rivais não mudaram. É o campo `hand` em `CHS` (`js/historia.js`).
+- **Meu Time:** quando os 5 do time saem do PC, o topo da tela avisa, diz quem está defendendo no lugar e leva a montar outro time. Antes aparecia a tela de quem nunca montou um time. Amigos e o botão do menu também dizem isso.
+- Sem migração. Para desfazer: voltar o merge.
+
 ## v100 · 2026-12-23 · Todo acerto vale
 
 - **Quem é esse Pokémon?:** cada acerto paga 1 PokéMoeda até a sequência passar o recorde pessoal. Acima do recorde, paga 5, até 300 dessas por dia; depois das 300, volta a pagar 1. As de 1 não têm limite por dia. Antes eram 5 por acerto e nada depois de 300.

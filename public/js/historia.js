@@ -6,6 +6,9 @@ const storyDex = S;   // a Pokédex (dentro de Story, S é o estado da história
 const Story = (() => {
   // v63: capítulo 2, "A Torre Antiga" (cenas data/cenas/historia-2-*.json, migração 0044). O servidor guarda o capítulo atual e as partes
   // feitas nele; terminar as 4 partes de um capítulo libera o seguinte.
+  // v101: hand = quantas das 5 cartas sorteadas chegam com vantagem de tipo; com ele, a mão inteira vem no nível do oponente.
+  // Sem isso, cartas de qualquer espécie no nível 50 pegavam times evoluídos de nível maior: um robô que joga bem, sem usar
+  // itens, venceu 12% das lutas contra o Dr. Vulto e 34% contra o Ravi da parte 1 (mais de 100 lutas cada). Com ele, 52% e 60%.
   const CHS = [
     { n: 1, name: 'A Pedra Aurora', sub: 'A Equipe Eclipse quer roubar a pedra que acalma os Pokémon da Vila Aurora.', parts: [
       { n: 1, name: 'O rival', desc: 'Ravi, o ajudante da Professora Celeste, quer testar você numa batalha.', prize: '200 PokéMoedas + 3 Great Balls',
@@ -18,12 +21,12 @@ const Story = (() => {
     ] },
     { n: 2, name: 'A Torre Antiga', sub: 'Uma luz roxa pisca no alto da torre abandonada do lago. A Equipe Eclipse voltou.', parts: [
       { n: 1, name: 'Revanche', desc: 'Ravi treinou a semana inteira e seus Pokémon evoluíram.', prize: '250 PokéMoedas + 3 Ultra Balls',
-        foe: { name: 'Rival Ravi', short: 'Ravi', spr: 'acetrainer', team: [196, 398, 260, 181, 59], lv: 52 }, video: 'rival' },
+        foe: { name: 'Rival Ravi', short: 'Ravi', spr: 'acetrainer', team: [196, 398, 260, 181, 59], lv: 52, hand: 2 }, video: 'rival' },
       { n: 2, name: 'Guardas da torre', desc: 'Vera, Dante e o Bigodão bloqueiam a porta da Torre Antiga.', prize: '350 PokéMoedas + 1 Revive',
         foe: { name: 'Vera e Dante', plural: true, short: 'Vera', spr: 'rocketgruntf', team: [24, 110, 42, 262, 510], lv: 54 } },
       { n: 3, name: 'O plano do Dr. Vulto', desc: 'Dentro da torre, o Oficial Tadeu descobre a máquina da Equipe Eclipse.', prize: '200 PokéMoedas', foe: null },
       { n: 4, name: 'O topo da torre', desc: 'O Dr. Vulto liga o Amplificador Sombrio. Só você pode pará-lo.', prize: '700 PokéMoedas + 1 Revive + 2 Diamantes',
-        foe: { name: 'Dr. Vulto', short: 'Vulto', spr: 'scientist', team: [462, 474, 601, 437, 579], lv: 56 } },
+        foe: { name: 'Dr. Vulto', short: 'Vulto', spr: 'scientist', team: [462, 474, 601, 437, 579], lv: 56, hand: 1 } },
     ] },
     // v78: capítulo 3 (cenas historia-3-*.json, migração 0054). bg = cenário da batalha; own = a luta usa o time de batalha do jogador
     // (o mesmo dos duelos contra amigos), no nível do oponente ou acima; sem time completo, valem 5 cartas sorteadas nesse nível.
@@ -69,11 +72,32 @@ const Story = (() => {
   }
   // os 5 do time (IVs e golpes do PC), ou 5 cartas sorteadas; o brilho da Pedra Aurora põe todos pelo menos no nível do oponente
   async function fighters(){
-    const f = foe(); if (!f || !f.own) return null;
+    const f = foe(); if (!f) return null;
+    if (f.hand != null) return hand(f);
+    if (!f.own) return null;
     await loadTeam();
     if (!teamFull()) return Promise.all(randomHand(5, new Set(f.team)).map(id => fighter(id, f.lv)));
     const t = Duel.team, mv = new Map((await teamMoves(Rank.me.id)).map(x => [x.id, x])), pc = new Map(Safari.catches.map(c => [c.id, c]));
     return Promise.all(t.catches.map((id, i) => fighter(t.species[i], Math.max(f.lv, Tower.youLv((pc.get(id) || {}).level)), (mv.get(id) || {}).moves || null, IV.ofCatch(id), (mv.get(id) || {}).held)));
+  }
+  // v101: 5 cartas sorteadas no nível do oponente; f.hand delas têm golpe super efetivo contra pelo menos 3 dos 5 dele e não são
+  // fracas contra os tipos da maioria do time (a mesma ideia das cartas ★ dos ginásios, v85)
+  async function hand(f){
+    const foes = f.team.map(id => storyDex.byId.get(id)), used = new Set(f.team), out = [], tot = r => r[4].reduce((a, b) => a + b, 0);
+    const safe = r => foes.filter(e => e[3].some(t => eff(t, r[3]) > 1)).length <= 2;
+    const covers = c => foes.filter(e => c.moves.some(m => m.c !== 'status' && m.p >= 40 && (m.a == null || m.a >= 70) && !Golpe.SELFKO.has(m.id) && c.types.includes(m.t) && eff(m.t, e[3]) > 1)).length;
+    if (f.hand) for (const r of storyDex.index.filter(r => !r[6].includes('F') && storyDex.front[r[0]] && !used.has(r[0]) && tot(r) >= 450 && safe(r)).sort(() => Math.random() - .5)) {
+      const c = await fighter(r[0], f.lv); if (covers(c) < 3) continue;
+      c.adv = true; out.push(c); used.add(r[0]); if (out.length >= f.hand) break;
+    }
+    out.push(...await Promise.all(randomHand(5 - out.length, used).map(id => fighter(id, f.lv))));
+    return out.sort(() => Math.random() - .5);
+  }
+  // linha do começo da luta
+  function handLine(){
+    const f = foe(); if (!f || f.hand == null) return '';
+    const l = B.you.filter(c => c.adv).map(c => `<b>${esc(c.name)}</b>`);
+    return `As suas cartas chegaram no nível ${f.lv}, o mesmo do oponente.${l.length ? ` ${l.join(' e ')} ${l.length > 1 ? 'têm' : 'tem'} vantagem de tipo.` : ''}`;
   }
   const teamHtml = () => teamFull()
     ? `<span class="st-team"><b>Você luta com o Meu Time</b><span>${Duel.team.species.map((s, i) => `<img src="${(Duel.team.shiny && Duel.team.shiny[i] && storyDex.shiny[s]) || storyDex.front[s] || ''}" alt="${esc((storyDex.byId.get(s) || [0, 'Pokémon'])[1])}">`).join('')}</span><button type="button" class="btn" data-st-time>Ver time</button></span>`
@@ -194,5 +218,5 @@ const Story = (() => {
     Music.fx(won ? 'catch' : 'escape');
   }
   Rank.onProfile(() => { S.st = null; });
-  return { open, load, team, fighters, end, foe, get st(){ return S.st; }, CHS };
+  return { open, load, team, fighters, handLine, end, foe, get st(){ return S.st; }, CHS };
 })();

@@ -236,9 +236,9 @@ function drawHand(){
   $('#bhand').classList.toggle('locked', B.busy || B.phase === 'over');
   $('#bhand').innerHTML = B.you.map((f, i) => {
     const o = i - mid, pct = f.hp / f.max * 100;
-    const label = f.hp <= 0 ? '<span class="res" style="background:var(--bad)">FORA</span>' : f === B.ay ? '<span class="res" style="background:var(--good)">EM CAMPO</span>' : B.gym && f.adv ? '<span class="res gn-adv">VANTAGEM</span>' : '';
+    const label = f.hp <= 0 ? '<span class="res" style="background:var(--bad)">FORA</span>' : f === B.ay ? '<span class="res" style="background:var(--good)">EM CAMPO</span>' : f.adv ? '<span class="res gn-adv">VANTAGEM</span>' : '';
     return `<button class="pcard${f.hp <= 0 ? ' ko' : ''}${f === B.ay ? ' onfield' : ''}${B.item && pickable(f) ? ' target' : ''}" data-b="${i}" ${pickable(f) ? '' : 'disabled'}
-      style="--x:${o * spread}px;--y:${Math.abs(o) ** 1.6 * 9}px;--r:${o * rot}deg;--z:${i + 1}" aria-label="${esc(f.name)}, ${f.hp} de ${f.max} PS${B.gym && f.adv ? ', vantagem contra o ginásio' : ''}">
+      style="--x:${o * spread}px;--y:${Math.abs(o) ** 1.6 * 9}px;--r:${o * rot}deg;--z:${i + 1}" aria-label="${esc(f.name)}, ${f.hp} de ${f.max} PS${f.adv ? ', vantagem contra o oponente' : ''}">
       ${label}<div class="art"><img src="${S.front[f.id]}" alt=""></div>
       <span class="nm">${esc(f.name)}</span><span class="types">${f.types.map(typeTag).join('')}</span><span class="tmini">${f.types.map(t => `<i style="background:${tcol(t)}">${esc((TYPE_PT[t]||t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').slice(0,3).toUpperCase())}</i>`).join('')}</span>
       <div class="hp"><i style="width:${Math.max(0, pct)}%;background:${hpCol(pct)}"></i></div>
@@ -363,7 +363,7 @@ async function newMatch(){
     [you, cpu, back] = await Promise.all([Tower.fighters(), Promise.all(ci.map(id => fighter(id, Tower.cpuLv(TW.floor), null, cpuIv()))), getBack()]);
   } else if (VL) {
     // v36: Equipe Eclipse (o seu lado são 5 cartas sorteadas, como na batalha livre)
-    // v78: no capítulo 3 da história o seu lado é o time de batalha (Story.fighters)
+    // v78: no capítulo 3 da história o seu lado é o time de batalha (Story.fighters); v101: contra o Ravi e o Dr. Vulto do capítulo 2, cartas no nível deles, com vantagem
     const vt = Vil.team(), own = VL.story ? await Story.fighters() : null, yi = own ? [] : randomHand(5, new Set(vt.list));
     [you, cpu, back] = await Promise.all([own || Promise.all(yi.map(id => fighter(id))), Promise.all(vt.list.map(id => fighter(id, vt.lv, null, cpuIv()))), getBack()]);
   } else if (D) {
@@ -392,9 +392,10 @@ async function newMatch(){
   if (stale()) return;
   log(`<strong>${g ? `Ginásio ${B.gym} · ${esc(g.city)}!` : L ? `Liga Pokémon · luta ${B.league.stage} de 5!` : D ? `${D.cup ? 'Copa dos Amigos' : D.train ? 'Treino' : 'Duelo'} contra ${D.train && D.info.self ? 'a sua defesa' : `o time de ${esc(D.nickname)}`}!${D.train ? ' Não vale pontos.' : ''}` : TW ? `Torre de Batalha · andar ${TW.floor}${Tower.boss(TW.floor) ? ' · CHEFE' : ''}!` : VL ? (VL.story ? `Modo História · parte ${VL.story}!` : `Equipe Eclipse · round ${VL.round} de 3!`) : 'Nova partida!'}</strong> ${esc(foe())} mandou ${esc(B.ac.name)} para o campo.`);
   if (g) log(Gym.advLine());
+  if (VL && VL.story) { const t = Story.handLine(); if (t) log(t); }
   if (B.you.every(f => f.iv)) log(`IVs da sua mão: ${B.you.map(f => `${esc(f.name)} <span class="iv-t ${IV.grade(f.iv).c}">${IV.grade(f.iv).n}</span>`).join(' · ')}. Toque no <b>IV</b> do seu Pokémon para ver os detalhes.`);
   if (L && B.league.stage > 1) log(`Seus Pokémon continuam com a vida da luta anterior: ${B.you.map(f => `${esc(f.name)} ${Math.max(0, f.hp)}/${f.max}`).join(' · ')}.`);
-  say(`${foe()} mandou ${B.ac.name}! Escolha o seu Pokémon.${g ? ' A ★ marca quem tem vantagem.' : ''}`);
+  say(`${foe()} mandou ${B.ac.name}! Escolha o seu Pokémon.${B.you.some(f => f.adv) ? ' A ★ marca quem tem vantagem.' : ''}`);
   B.busy = false; B.phase = 'pick'; Keep.mark(); drawAll();
 }
 $('#bnew').addEventListener('click', () => {
@@ -802,7 +803,7 @@ function showIvs(){
   if (!B.you || !B.you.length) return;
   Music.blip(880, .04);
   Pop.open('ivs', `<h2 class="rw-h">IVs DA SUA MÃO</h2><p class="rw-sub">Cada atributo tem um IV de 0 a 31. Quanto maior, mais forte: um 31 vale até +15 no atributo no nível 50. As cartas sorteadas ganham IVs novos a cada partida.</p>${B.gym ? `<p class="rw-sub gn-ivs">${Gym.advLine()} O maior total do outro lado é <b>${Gym.bestIv(B.cpu)} de 186</b>.</p>` : ''}
-    <div class="iv-list">${B.you.map(f => `<div class="iv-card${f === B.ay ? ' on' : ''}"><div class="iv-who"><img src="${S.front[f.id]}" alt=""><b>${esc(f.name)}</b>${B.gym && f.adv ? '<span class="gn-adv in">VANTAGEM</span>' : ''}</div>${IV.bars(f.iv || [31, 31, 31, 31, 31, 31])}</div>`).join('')}</div>`, 'IVs da sua mão');
+    <div class="iv-list">${B.you.map(f => `<div class="iv-card${f === B.ay ? ' on' : ''}"><div class="iv-who"><img src="${S.front[f.id]}" alt=""><b>${esc(f.name)}</b>${f.adv ? '<span class="gn-adv in">VANTAGEM</span>' : ''}</div>${IV.bars(f.iv || [31, 31, 31, 31, 31, 31])}</div>`).join('')}</div>`, 'IVs da sua mão');
 }
 $('#bhy').addEventListener('click', e => { if (e.target.closest('[data-ivs]')) showIvs(); });
 $('#bhy').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-ivs]')) { e.preventDefault(); showIvs(); } });
