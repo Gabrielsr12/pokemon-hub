@@ -9,6 +9,14 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v100 · 2026-12-23 · Todo acerto vale
+
+- **Quem é esse Pokémon?:** cada acerto paga 1 PokéMoeda até a sequência passar o recorde pessoal. Acima do recorde, paga 5, até 300 dessas por dia; depois das 300, volta a pagar 1. As de 1 não têm limite por dia. Antes eram 5 por acerto e nada depois de 300.
+- Quem nunca jogou não tem recorde, então começa ganhando 5.
+- O banco compara a sequência com o recorde guardado. A tela mostra quanto vale o próximo acerto. Continua valendo no máximo 1 acerto pago a cada 1,5 s.
+- Páginas da v99 ainda abertas seguem com a regra antiga até recarregar.
+- Migração `0067_quiz_recorde.sql`. Para desfazer: voltar o merge e rodar `supabase/desfazer/0067_quiz_recorde_desfazer.sql`.
+
 ## v99 · 2026-12-23 · Duelos de hoje
 
 - **Time incompleto também defende:** quem ficava com menos de 5 no time de ataque sumia da lista de adversários e protegia os pontos do ranking. Agora defende o time de defesa, se estiver completo; senão o de ataque; senão o que sobrou dele, com as vagas preenchidas pelos Pokémon de nível mais alto do PC. Só fica de fora quem nunca registrou um time ou tem menos de 5 Pokémon. Quem está incompleto continua sem poder desafiar. Vale na lista de amigos, na Temporada, no Ranking, em Treinadores online e na Copa, onde a vitória sem luta fica só para o rival sem 5 Pokémon.

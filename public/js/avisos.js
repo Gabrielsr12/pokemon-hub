@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '100', data: '2026-12-23', nome: 'Todo acerto vale', linhas: [
+    'No Quem é esse Pokémon?, todo acerto paga 1 PokéMoeda, mesmo quando você recomeça a sequência, e isso não tem limite por dia.',
+    'Quando você passa do seu recorde, cada acerto paga 5, até 300 dessas por dia. Depois disso, volta a pagar 1.',
+    'A tela mostra quanto vale o próximo acerto.',
+  ] },
   { v: '99', data: '2026-12-23', nome: 'Duelos de hoje', linhas: [
     'Em Batalha contra amigos, cada treinador mostra quantos pontos você ganha ou perde contra ele e quem ainda vale pontos hoje.',
     'Mudou a regra do time incompleto: quem solta ou troca um Pokémon do time continua podendo ser desafiado. O Pokémon de nível mais alto do PC defende a vaga vazia.',

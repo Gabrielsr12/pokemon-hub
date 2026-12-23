@@ -132,7 +132,7 @@ Os recordes ficam presos à conta, não ao navegador: criar ou entrar em outra c
 
 ## PokéMoedas e Market
 
-- **Quem é esse Pokémon?**: 5 moedas por acerto (até 300 por dia, no máximo 1 acerto pago a cada 1,5 s).
+- **Quem é esse Pokémon?**: 1 moeda por acerto até a sequência passar o recorde pessoal, sem limite por dia. Acima do recorde, 5 por acerto (até 300 por dia; depois, 1). No máximo 1 acerto pago a cada 1,5 s.
 - **Batalha de cartas**: 100 moedas por vitória (até 1.000 por dia). A partida é aberta no servidor e precisa durar pelo menos 15 s; cada partida paga uma vez só.
 - **Captura**: 10 moedas por Pokémon capturado, +15 se for uma espécie nova no PC e +50 se for brilhante. Quem paga é um gatilho no banco, na hora da captura.
 - Todo treinador começa com 100 moedas. O dia dos limites vira à meia-noite de Brasília.
