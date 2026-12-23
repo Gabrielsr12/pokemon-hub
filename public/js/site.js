@@ -1,15 +1,16 @@
 // ---------- v93 (2026-12-23): jogo aberto, em manutenção ou com erro (pedido do Gabriel). Prefixo sx-.
 // O administrador liga e desliga as duas páginas em #admin (admin.js); o estado fica no servidor (migração 0063).
+// v94: o perfil de administrador não joga: ele abre direto no painel e o jogo nem carrega.
 // Quem não é administrador vê a página no lugar do jogo, e ela sai sozinha quando o jogo abre. O último estado fica
 // guardado no aparelho: com o jogo fechado, main.js pergunta ao servidor antes de carregar; aberto, não espera nada.
 const Site = (() => {
-  const KEY = 'pokehub-site', EVERY = 60000;
+  const KEY = 'pokehub-site', AKEY = 'pokehub-admin', EVERY = 60000;
   const PAGES = {
     manutencao: { kick: 'MANUTENÇÃO', h: 'A Vila Aurora está em obras', p: 'Estamos arrumando o jogo. Seus Pokémon e suas moedas estão guardados.', img: 'obra' },
     erro: { kick: 'ERRO', h: 'Algo deu errado', p: 'O jogo teve um problema e já estamos consertando. Seus Pokémon e suas moedas estão guardados.', img: 'erro' }
   };
   const OPEN = { mode: 'aberto', msg: '', back_at: null, admin: false };
-  let st = OPEN, known = false, el = null, booted = false, timer = 0; const subs = [];
+  let st = OPEN, known = false, el = null, booted = false, timer = 0, only = false; const subs = [];
   const closed = s => !!PAGES[s.mode];
   const cred = () => Rank.me && Rank.me.secret ? { p_profile: Rank.me.id, p_secret: Rank.me.secret } : {};
   const saved = () => { try { const s = JSON.parse(store.get(KEY) || 'null'); return s && closed(s) ? s : null; } catch (e) { return null; } };
@@ -59,17 +60,14 @@ const Site = (() => {
   addEventListener('keydown', e => { if (!el) return; if (e.key === 'Escape' && el.querySelector('.sx-prev')) { hide(); e.stopPropagation(); return; }
     if (!e.target.closest || !e.target.closest('.pmodal')) e.stopPropagation(); }, true);
 
-  // ----- faixa para o administrador não esquecer o jogo fechado
-  function strip(){
-    let b = document.getElementById('sxstrip'); const on = booted && st.admin && closed(st);
-    if (!on) { if (b) b.remove(); return; }
-    if (!b) { b = document.createElement('button'); b.id = 'sxstrip'; b.type = 'button'; b.className = 'sx-strip'; b.onclick = () => { location.hash = 'admin'; }; document.body.appendChild(b); }
-    b.textContent = st.mode === 'erro' ? 'Página de erro ligada' : 'Manutenção ligada'; b.setAttribute('aria-label', b.textContent + '. Abrir o painel do administrador');
-  }
-
   // ----- estado
   function apply(s){
     st = { ...OPEN, ...s }; known = true; save(st);
+    // v94: a conta de administrador só tem o painel. Entrou agora ou deixou de ser: recarrega para trocar de tela.
+    if (st.admin !== only) {
+      store.set(AKEY, st.admin ? Rank.me.id : '');
+      if ((store.get(AKEY) || '') === (st.admin ? Rank.me.id : '')) { location.reload(); return; }
+    }
     const lock = closed(st) && !st.admin;
     if (lock && booted) {
       // estava jogando: recarrega para parar música, relógios e pedidos. Sem memória no aparelho, só cobre a tela.
@@ -77,7 +75,7 @@ const Site = (() => {
       show(st);
     } else if (lock) show(st);
     else if (el && !el.querySelector('.sx-prev')) { location.reload(); return; }
-    strip(); subs.forEach(f => f(st));
+    subs.forEach(f => f(st));
   }
   async function check(){
     if (!Rank.online) return false;
@@ -91,14 +89,15 @@ const Site = (() => {
   // main.js entrega o boot() aqui
   async function gate(go){
     const old = saved(); watch();
+    if (Rank.me && store.get(AKEY) === Rank.me.id) { only = true; Admin.only(); return; }   // nem carrega o jogo
     if (old) {
       st = { ...OPEN, ...old }; show(st);
       let r = null; try { r = Rank.online ? { ...OPEN, ...await Rank.rpc('pokehub_site_status', cred()) } : OPEN; } catch (e) { if (navigator.onLine === false) r = OPEN; }
       if (!r) return;                                  // servidor sem resposta: fica na página e tenta a cada minuto
       if (closed(r) && !r.admin) { apply(r); return; }
-      hide(); booted = true; apply(r); return go();
+      hide(); booted = true; apply(r); return r.admin ? undefined : go();
     }
     booted = true; check(); return go();
   }
-  return { gate, check, apply, preview: s => show(s, true), on: f => subs.push(f), PAGES, backTxt, closed: () => closed(st), get st(){ return st; }, get known(){ return known; } };
+  return { gate, check, apply, preview: s => show(s, true), on: f => subs.push(f), PAGES, backTxt, closed: () => closed(st), get st(){ return st; }, get only(){ return only; }, get known(){ return known; } };
 })();

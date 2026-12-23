@@ -38,3 +38,13 @@
   .adm-pic{grid-row:1/3;height:92px}.adm-opt small{padding-bottom:10px}
   .adm-act .btn{flex:1}
 }
+/* v94: conta de administrador, só o painel na tela */
+body.adm-only>:not(#admview):not(.pmodal):not(.sx){display:none!important}
+.adm-top{display:flex;align-items:center;gap:14px;max-width:860px;margin:0 auto;padding:16px 0 4px;font-family:var(--f-display)}
+.adm-top img{height:64px;width:auto}
+.adm-top h1{margin:0;font-size:24px;line-height:1.15;font-weight:900;color:var(--fg)}
+.adm-top span{font-size:14px;font-weight:700;color:var(--muted);overflow-wrap:anywhere}
+.adm-acc{display:flex;gap:8px;margin-left:auto}
+.adm-acc .btn{min-height:44px;font:800 15px/1.2 var(--f-display)}
+@media (max-width:640px){.adm-top{flex-wrap:wrap}.adm-top img{height:52px}.adm-acc{width:100%}.adm-acc .btn{flex:1}}
+.adm-act .btn:disabled{opacity:.45;cursor:default}

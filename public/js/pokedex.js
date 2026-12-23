@@ -81,6 +81,7 @@ function ensureAbilIndex(){
 
 // ---------- routing
 function route(){
+  if (Site.only) return;   // v94: a conta de administrador só tem o painel
   const h = location.hash.slice(1);
   if (h === 'mapa') { setMode('town'); return; }
   if (h === 'admin') { setMode('admin'); return; }

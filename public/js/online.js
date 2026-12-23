@@ -19,7 +19,7 @@ const Online = (() => {
 
   // ----- sinal de presença: ao abrir, a cada 60 s com a aba visível e ao mudar de tela
   async function ping(force){
-    if (!online() || document.hidden) return;
+    if (!online() || document.hidden || Site.only) return;
     if (!force && Date.now() - O.lastPing < 20000) return;
     O.lastPing = Date.now();
     try { const r = one(await Rank.rpc('pokehub_presence_ping', { ...ids(), p_place: place() })); O.n = r.online || 0; O.err = false; badge(); }

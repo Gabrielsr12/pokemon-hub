@@ -58,7 +58,7 @@ const Trade = (() => {
   async function searchPeople(q){
     T.q = q;
     const f = q.trim().replace(/[^\p{L}\p{N}_ .-]/gu, '');
-    try { T.people = await Rank.api(`pokehub_profiles?select=id,nickname,avatar&id=neq.${Rank.me.id}${f ? `&nickname=ilike.*${encodeURIComponent(f)}*` : ''}&order=created_at.desc&limit=24`) || []; }
+    try { T.people = await Rank.api(`pokehub_profiles?select=id,nickname,avatar,pokehub_catches!inner(id)&pokehub_catches.limit=1&id=neq.${Rank.me.id}${f ? `&nickname=ilike.*${encodeURIComponent(f)}*` : ''}&order=created_at.desc&limit=24`) || []; }
     catch (e) { T.people = null; }
     if (T.step === 1) drawBuild();
   }
