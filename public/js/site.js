@@ -86,6 +86,15 @@ const Site = (() => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
   Rank.onProfile(() => { if (booted) check(); });   // entrou em outra conta: pode ser a do administrador
 
+  // v95: sem conta neste navegador, a página de entrada vem antes do jogo
+  async function start(go){
+    if (!Rank.signedIn) {
+      await Rank.enter(); await check();
+      if (closed(st) && !st.admin) return;                               // o jogo fechou enquanto a pessoa entrava
+      if (st.admin && store.get(AKEY) === Rank.me.id) return;            // administrador: apply() já recarrega no painel
+    }
+    return go();
+  }
   // main.js entrega o boot() aqui
   async function gate(go){
     const old = saved(); watch();
@@ -95,9 +104,9 @@ const Site = (() => {
       let r = null; try { r = Rank.online ? { ...OPEN, ...await Rank.rpc('pokehub_site_status', cred()) } : OPEN; } catch (e) { if (navigator.onLine === false) r = OPEN; }
       if (!r) return;                                  // servidor sem resposta: fica na página e tenta a cada minuto
       if (closed(r) && !r.admin) { apply(r); return; }
-      hide(); booted = true; apply(r); return r.admin ? undefined : go();
+      hide(); booted = true; apply(r); return r.admin ? undefined : start(go);
     }
-    booted = true; check(); return go();
+    booted = true; check(); return start(go);
   }
   return { gate, check, apply, preview: s => show(s, true), on: f => subs.push(f), PAGES, backTxt, closed: () => closed(st), get st(){ return st; }, get only(){ return only; }, get known(){ return known; } };
 })();

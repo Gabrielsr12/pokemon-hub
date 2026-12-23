@@ -1,0 +1,32 @@
+/* v95: página de entrada (Rank.enter em js/perfil-ranking.js), prefixo en-. É a janela de perfil em tela cheia,
+   por cima até do loading, enquanto não há conta neste navegador. */
+body.en-on{overflow:hidden}
+.pmodal.en{z-index:10000;overflow:auto;place-items:start center;align-content:safe center;gap:14px;
+  padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(rgba(8,16,44,.2),rgba(8,16,44,.62)),url(../assets/marca/vila-aurora.webp) center/cover #0b1a44}
+.en-logo{width:min(190px,48vw);height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+.en .pbox{box-sizing:border-box;width:min(460px,100%);max-height:none;padding:0 20px 20px;gap:12px;background:#13225a;border-color:#000;box-shadow:6px 6px 0 #000}
+.en-tabs{display:grid;grid-template-columns:1fr 1fr;margin:0 -20px 6px}
+.en-tabs button{min-height:52px;font:800 17px/1.2 "Nunito",system-ui,sans-serif;color:#c3cff2;background:#0b1638;border:0;cursor:pointer}
+.en-tabs button[aria-pressed=true]{color:#141a33;background:#ffd34d}
+.en-tabs button:not([aria-pressed=true]):hover{color:#fff;background:#1c2f73}
+.en .pbox h2{margin:0;font-size:24px;line-height:1.2;color:#fff;text-shadow:none}
+.en .pintro{font-size:16px;line-height:1.45;color:#dbe4ff}
+.en .plabel{font-size:14px;color:#dbe4ff}
+.en .phint{font-size:14px;line-height:1.45;color:#c3cff2}
+.en .pbox input{min-height:48px;box-sizing:border-box}
+.en .pkeyrow .btn{min-width:68px;font-size:14px}
+/* as fotos rolam dentro da caixa, para o botão de criar a conta ficar sempre perto */
+.en .pav{max-height:212px;overflow-y:auto;padding:4px;background:#0b1638;border-radius:8px;scrollbar-color:#93a9da transparent}
+.en .perr{color:#ffb0a6;font-weight:700}
+.en .perr:empty{display:none}
+.en #pcancel{display:none}
+.en #pok{width:100%;min-height:52px;font:900 18px/1.2 "Nunito",system-ui,sans-serif}
+.en .plink{min-height:44px}
+.en button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.en-tabs button:focus-visible{outline-offset:-5px}
+/* tela larga: a logo de um lado e o cartão do outro */
+@media (min-width:900px){
+  .pmodal.en{grid-template-columns:minmax(0,560px) 460px;place-items:center;place-content:safe center;gap:clamp(24px,5vw,80px)}
+  .en-logo{width:100%}
+}

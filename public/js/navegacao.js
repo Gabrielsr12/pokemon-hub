@@ -4,7 +4,7 @@ const VIEWS = { admin:'#admview', town:'#townview', dex:'#dexview', game:'#gamev
 const TITLES = { admin:'ADMINISTRADOR', town:'MAPA DA CIDADE', dex:'POKÉDEX', game:'QUEM É ESSE POKÉMON?', battle:'BATALHA DE CARTAS', ranking:'RANKING', safari:'CAPTURA', pc:'PC DO TREINADOR', market:'POKÉ MARKET', bag:'BAG', egg:'OVO DIÁRIO', fuga:'SAFARI FUJÃO', luxo:'LOJA DE LUXO', missions:'MISSÕES E CONQUISTAS', trade:'TROCAS', pass:'PASSE DE BATALHA', fish:'PESCA NO LAGO', photo:'FOTÓGRAFO DO BOSQUE', contest:'CONCURSO POKÉMON', raid:'REIDE DA SEMANA', dig:'ESCAVAÇÃO', lasso:'LAÇO AMIGO', dungeon:'MASMORRA', orchard:'POMAR', bugs:'CONCURSO DE INSETOS', pinball:'PINBALL DA VILA', cafe:'CAFÉ DA VILA', amie:'CARINHO', daycare:'CRECHE POKÉMON', event:'EVENTO DO MÊS', team:'MEU TIME', season:'TEMPORADA DO MÊS', cup:'COPA DOS AMIGOS', duels:'DUELOS', guide:'GUIA DO TIME' };
 const TRACK = { admin:'hub', town:'town', hub:'hub', ranking:'hub', dex:'dex', game:'quiz', battle:'battle', safari:'safari', pc:'pc', market:'pc', bag:'pc', egg:'pc', fuga:'fuga', luxo:'pc', missions:'pc', trade:'pc', pass:'pc', fish:'town', photo:'town', contest:'town', raid:'battle', dig:'town', lasso:'town', dungeon:'battle', orchard:'town', bugs:'town', pinball:'town', cafe:'town', amie:'town', team:'battle', season:'battle', cup:'battle', duels:'battle', guide:'pc' };
 function setMode(m){
-  if (Site.only) return;
+  if (Site.only || Rank.gate) return;   // painel do administrador ou página de entrada: nada do jogo abre
   if (m !== 'hub' && m !== 'ranking' && !Rank.me) { setMode('hub'); Rank.ask(() => setMode(m)); return; }
   const hub = m === 'hub';
   for (const [k, v] of Object.entries(VIEWS)) $(v).hidden = k !== m;

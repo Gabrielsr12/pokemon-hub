@@ -198,14 +198,18 @@ async function fetchJSON(url, track){
 const cache = {};
 const lazy = url => cache[url] || (cache[url] = fetchJSON(url));
 
+// v95: os dados podem começar a chegar antes do boot(), por trás da página de entrada. Se falharem ali, o boot() tenta de novo.
+let dataP = null;
+function bootData(){
+  if (dataP) return dataP;
+  loaded = 0; total = 3.9e6; // v56: sprites em PNG com paleta (mesmos pixels, metade do peso)
+  const p = dataP = ['index', 'front', 'dict', 'species', 'chunks'].map(n => fetchJSON(`data/${n}.json`, true));
+  p.forEach(x => x.catch(() => { if (dataP === p) dataP = null; }));
+  return p;
+}
 async function boot(){
   if (!location.hash || location.hash === '#menu') setMode('hub');
-  total = 3.9e6; // v56: sprites em PNG com paleta (mesmos pixels, metade do peso)
-  const idxP = fetchJSON('data/index.json', true);
-  const frontP = fetchJSON('data/front.json', true);
-  const dictP = fetchJSON('data/dict.json', true);
-  const specP = fetchJSON('data/species.json', true);
-  const chP = fetchJSON('data/chunks.json', true);
+  const [idxP, frontP, dictP, specP, chP] = bootData();
   S.index = await idxP;
   for (const r of S.index) S.byId.set(r[0], r);
   buildFilters(); applyFilters();
