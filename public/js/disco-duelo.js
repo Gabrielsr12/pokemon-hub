@@ -99,10 +99,10 @@ const DuelDisk = (() => {
       s.img.hidden = !u; if (u) setSrc(s.img, u); else el.classList.add('nospr');
       want(f, key);
     }
-    el.className = 'dd-slot' + (ko ? ' ko' : '') + (f === B.ay && !ko ? ' on' : '') + (!ko && pct <= 20 ? ' low' : '') + (pick ? ' pick' : '') + (el.classList.contains('nospr') ? ' nospr' : '') + (B.gym && f.adv ? ' adv' : '');
+    el.className = 'dd-slot' + (ko ? ' ko' : '') + (f === B.ay && !ko ? ' on' : '') + (!ko && pct <= 20 ? ' low' : '') + (pick ? ' pick' : '') + (el.classList.contains('nospr') ? ' nospr' : '') + (f.adv ? ' adv' : '');
     el.tabIndex = pick ? 0 : -1; el.setAttribute('aria-disabled', pick ? 'false' : 'true');
     s.bar.style.width = pct + '%'; s.bar.style.background = hpCol(pct);
-    const txt = `${f.name}${f.lv ? `, nível ${f.lv}` : ''}: ${ko ? 'desmaiado' : `${Math.max(0, f.hp)} de ${f.max} PS`}${B.gym && f.adv ? ', com vantagem contra o líder' : ''}${f === B.ay && !ko ? ', em campo' : ''}${pick ? (B.item ? '. Tocar para usar o item' : '. Tocar para mandar ao campo') : ''}`;
+    const txt = `${f.name}${f.lv ? `, nível ${f.lv}` : ''}: ${ko ? 'desmaiado' : `${Math.max(0, f.hp)} de ${f.max} PS`}${f.adv ? ', com vantagem contra o oponente' : ''}${f === B.ay && !ko ? ', em campo' : ''}${pick ? (B.item ? '. Tocar para usar o item' : '. Tocar para mandar ao campo') : ''}`;
     el.setAttribute('aria-label', txt); el.title = txt;
   }
   function render(){

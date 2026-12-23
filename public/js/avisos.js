@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '101', data: '2026-12-23', nome: 'Revanche justa', linhas: [
+    'No capítulo 2 da história, as lutas contra o Dr. Vulto e a revanche do Ravi ficaram mais justas: as suas cartas chegam no mesmo nível das deles.',
+    'Contra o Dr. Vulto, 1 das 5 cartas tem vantagem de tipo. Contra o Ravi, são 2. A ★ mostra quais são.',
+    'Se os 5 Pokémon do seu time saírem do PC, Meu Time avisa e mostra quem está defendendo no lugar.',
+  ] },
   { v: '100', data: '2026-12-23', nome: 'Todo acerto vale', linhas: [
     'No Quem é esse Pokémon?, todo acerto paga 1 PokéMoeda, mesmo quando você recomeça a sequência, e isso não tem limite por dia.',
     'Quando você passa do seu recorde, cada acerto paga 5, até 300 dessas por dia. Depois disso, volta a pagar 1.',

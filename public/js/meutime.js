@@ -20,7 +20,7 @@ const Team = (() => {
     const t = Duel.team; if (!t || !t.catches) return [];
     const byId = new Map(Safari.catches.map(c => [c.id, c]));
     const l = (def() && Defense.own() ? t.def_catches : t.catches).map(id => byId.get(id) || null);
-    while (l.length && l.length < 5) l.push(null);   // v97: o banco tira da lista quem saiu do PC, então a vaga tem de voltar aqui para o aviso aparecer
+    while (l.length < 5) l.push(null);   // v97: o banco tira da lista quem saiu do PC, então a vaga tem de voltar aqui para o aviso aparecer (v101: também quando saíram os 5)
     return l;
   }
   async function load(){
@@ -46,7 +46,7 @@ const Team = (() => {
   function todo(list){
     const out = [];
     const gone = list.filter(c => !c).length;
-    if (gone) out.push({ k: 'warn', t: `${gone === 1 ? '1 Pokémon do time saiu' : `${gone} Pokémon do time saíram`} do PC. ${guardTxt()} Para desafiar os amigos, complete o time.`, go: 'build', b: 'Completar o time' });
+    if (gone && gone < 5) out.push({ k: 'warn', t: `${gone === 1 ? '1 Pokémon do time saiu' : `${gone} Pokémon do time saíram`} do PC. ${guardTxt()} Para desafiar os amigos, complete o time.`, go: 'build', b: 'Completar o time' });   // os 5 fora: o aviso fica no topo da tela
     list.filter(Boolean).filter(c => Evo.ready(c)).forEach(c => out.push({ k: 'evo', t: `${Safari.label(c)} pode evoluir. Evoluído, ele fica mais forte no duelo.`, go: 'pc:' + c.id + ':evolve', b: 'Evoluir' }));
     list.filter(Boolean).filter(c => IV.grade(IV.ofCatch(c.id)).s === 0).forEach(c => out.push({ k: 'iv', t: `${Safari.label(c)} tem IVs Comuns. Um da mesma espécie com mais estrelas luta melhor.`, go: 'pciv', b: 'Procurar no PC' }));
     const bare = list.filter(c => c && !Held.of(c.id));
@@ -94,7 +94,7 @@ const Team = (() => {
     const b = box(); if (!b) return;
     if (!online()) { b.innerHTML = '<div class="rnote">O time de batalha fica no servidor. Entre com o seu perfil para ver e cuidar do seu time.</div>'; return; }
     const t = Duel.team, list = members();
-    if (!t || !t.catches || !t.catches.length) {
+    if (!t || !t.catches) {
       b.innerHTML = `<section class="mt-hero"><div class="mt-htx"><small>O JOGO PRINCIPAL</small><h2>Monte o seu time de batalha</h2>
         <p>Escolha 5 Pokémon do seu PC. Com eles você desafia os times dos amigos, e os amigos desafiam o seu. Tudo no POKE HUB (capturas, minijogos, moedas, MTs, IVs) serve para deixar esse time mais forte.</p>
         <div class="mt-btns"><button class="btn primary" data-mt="build">Montar meu time</button><button class="btn gt-open" data-mt="guia">Escolher para mim</button></div></div></section>`;
@@ -106,11 +106,11 @@ const Team = (() => {
     const me = Rank.me.id;
     const logRow = d => { const mine = d.challenger === me, win = mine ? d.won : !d.won;
       return `<li class="${win ? 'w' : 'l'}"><b>${win ? 'VITÓRIA' : 'DERROTA'}</b><span>${mine ? `Você desafiou ${esc(d.defender_nick)}` : `${esc(d.challenger_nick)} desafiou o seu time`}${mine && d.coins ? ` · +${d.coins} moedas` : ''}</span><small>${new Date(d.ended_at).toLocaleDateString('pt-BR')}</small></li>`; };
-    b.innerHTML = `<section class="mt-hero"><div class="mt-htx"><small>O JOGO PRINCIPAL</small><h2>Meu time de batalha</h2>
-        <p>${Defense.ready() ? 'Com o time de ataque você desafia os amigos, sobe a Torre e joga a história. O time de defesa protege os seus pontos quando eles desafiam você.' : 'É com este time que você duela contra os amigos e defende os seus pontos quando eles te desafiam.'} Todos lutam no nível 50, com os IVs e os golpes que aparecem aqui.</p></div>
+    b.innerHTML = `<section class="mt-hero"><div class="mt-htx"><small>O JOGO PRINCIPAL</small><h2>${ok.length ? 'Meu time de batalha' : 'O seu time saiu do PC'}</h2>
+        <p>${!ok.length ? `Os 5 Pokémon do time não estão mais no seu PC. ${guardTxt()} Para desafiar os amigos, monte outro time.` : `${Defense.ready() ? 'Com o time de ataque você desafia os amigos, sobe a Torre e joga a história. O time de defesa protege os seus pontos quando eles desafiam você.' : 'É com este time que você duela contra os amigos e defende os seus pontos quando eles te desafiam.'} Todos lutam no nível 50, com os IVs e os golpes que aparecem aqui.`}</p></div>
         <div class="mt-score"><div><b class="num">${Number(t.rating ?? 1000).toLocaleString('pt-BR')}</b><small>pontos</small></div><div><b class="num">${rec(t.atk_wins, t.atk_losses)}</b><small>atacando</small></div><div><b class="num">${rec(t.def_wins, t.def_losses)}</b><small>defendendo</small></div>
-          <div><b class="num ${gAvg.c}">${gAvg.n}</b><small>${def() && Defense.own() ? 'IVs da defesa' : 'IVs do time'}</small></div><div><b class="num">${pow}</b><small>${def() && Defense.own() ? 'força da defesa' : 'força total'}</small></div></div>
-        <div class="mt-btns"><button class="btn primary mt-duel" data-mt="duel">Desafiar amigos</button><button class="btn" data-mt="build">${full(t) && Defense.ready() ? 'Trocar Pokémon do ataque' : 'Trocar Pokémon do time'}</button><button class="btn gt-open" data-mt="guia">Guia: montar o melhor time</button></div></section>
+          <div><b class="num ${ok.length ? gAvg.c : ''}">${ok.length ? gAvg.n : '–'}</b><small>${def() && Defense.own() ? 'IVs da defesa' : 'IVs do time'}</small></div><div><b class="num">${pow}</b><small>${def() && Defense.own() ? 'força da defesa' : 'força total'}</small></div></div>
+        <div class="mt-btns">${ok.length ? `<button class="btn primary mt-duel" data-mt="duel">Desafiar amigos</button><button class="btn" data-mt="build">${full(t) && Defense.ready() ? 'Trocar Pokémon do ataque' : 'Trocar Pokémon do time'}</button>` : '<button class="btn primary mt-duel" data-mt="build">Montar outro time</button>'}<button class="btn gt-open" data-mt="guia">Guia: montar o melhor time</button></div></section>
       ${tabs(t)}
       ${def() ? `<section class="mt-sec" id="mtdef">${defHead(t)}</section>` : '<div id="mtcp"></div><div id="mtsn"></div>'}
       <section class="mt-sec"><h3>${def() ? Defense.own() ? 'OS 5 DA DEFESA' : 'QUEM DEFENDE HOJE: O TIME DE ATAQUE' : full(t) && Defense.ready() ? 'OS 5 DO ATAQUE' : 'OS 5 DO TIME'}</h3><div class="mt-list">${cards.join('')}</div></section>
@@ -150,7 +150,7 @@ const Team = (() => {
   function hubPaint(){
     const el = $('#hbteam'); if (!el) return;
     const t = Duel.team, row = $('#hbteamrow'), sub = $('#hbteamsub');
-    if (!t || !t.species || !t.species.length) { row.innerHTML = ''; sub.textContent = online() ? 'Monte o seu time para duelar' : 'Duelos contra amigos'; return; }
+    if (!t || !t.species) { row.innerHTML = ''; sub.textContent = online() ? 'Monte o seu time para duelar' : 'Duelos contra amigos'; return; }
     row.innerHTML = t.species.map((s, i) => `<img src="${(t.shiny && t.shiny[i] && S.shiny[s]) || S.front[s] || ''}" alt="" loading="lazy">`).join('');
     sub.textContent = full(t) ? `${Number(t.rating ?? 1000).toLocaleString('pt-BR')} pontos · ${rec(t.atk_wins, t.atk_losses)}` : 'Time incompleto: toque para arrumar';
   }
