@@ -32,7 +32,7 @@
 .cn-arcoiris{background:linear-gradient(90deg,#ff4d4d,#ffb84d,#fff24d,#5dff6b,#4dd2ff,#8a5cff,#ff4dc4,#ff4d4d);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:300% 100%;animation:cnmove 3s linear infinite}
 .cn-passe{background:linear-gradient(90deg,#ffd34d,#c9a5ff,#ffd34d);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:cnmove 2.5s linear infinite}
 @keyframes cnmove{to{background-position:-200% 0}}
-.crib{width:22px;height:22px;margin-left:4px;vertical-align:-5px;image-rendering:pixelated}
+.crib{width:22px;height:22px;margin-left:4px;vertical-align:middle;margin-top:-4px;margin-bottom:-2px;image-rendering:pixelated}
 .has-card{position:relative;background:linear-gradient(135deg,var(--cc1),var(--cc2))!important;isolation:isolate;overflow:hidden}
 .has-card::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--ccimg) 0 0/32px 32px repeat;opacity:.22;image-rendering:pixelated}
 .has-card,.has-card small,.has-card h2{color:#fff}

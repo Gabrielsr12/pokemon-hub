@@ -144,13 +144,13 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
 .pkeywrap,#pavwrap{display:flex;flex-direction:column;gap:10px}.pkeywrap[hidden],#pavwrap[hidden],.plink[hidden]{display:none}
 .rank{max-width:720px;margin:20px auto 60px;display:flex;flex-direction:column;gap:14px}
 .rlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.rlist li{display:grid;grid-template-columns:44px 44px minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--panel);border:3px solid var(--line);box-shadow:3px 3px 0 #000;padding:4px 12px}
+.rlist li{display:grid;grid-template-columns:44px 44px minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--panel);border:3px solid var(--line);box-shadow:3px 3px 0 #000;padding:6px 12px;min-height:72px;box-sizing:border-box}
 .rlist li:nth-child(1) .rpos{color:#ffd34d}.rlist li:nth-child(2) .rpos{color:#d8e0f0}.rlist li:nth-child(3) .rpos{color:#e09a5a}
 .rlist li.me{border-color:var(--accent);background:#22337a}
-.rlist img{height:40px;image-rendering:pixelated}
-.rpos{font-size:26px;text-align:center}.rnick{font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rscore{font-size:26px;color:var(--accent)}
+.rlist li>img,.rlist li>svg,.rlist .cfr>img,.rlist .cfr>svg{width:40px;height:40px;image-rendering:pixelated}
+.rpos{font-size:26px;text-align:center}.rnick{font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rscore{min-width:2.4em;text-align:right;font-size:26px;color:var(--accent)}
 .rnote{background:var(--panel);border:3px solid var(--line);padding:14px;color:var(--muted);font-size:15px}
-@media (max-width:620px){.rlist li{grid-template-columns:34px 36px minmax(0,1fr) auto;gap:6px}}
+@media (max-width:620px){.rlist li{gap:8px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* captura no campo de grama */
@@ -284,7 +284,7 @@ td{border-color:var(--line)} .cls{border-radius:0;background:var(--sunk)}
 .card.unk:hover .pic img{opacity:.8}
 .capt{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-small);font-size:12px;line-height:1.6;padding:4px 6px;margin-top:6px;border:2px solid var(--line);background:var(--sunk);color:var(--muted);font-weight:600}
 .capt.yes{border-color:var(--good);color:var(--good)}
-.capt .ball{width:14px;height:14px}
+.capt .ball{width:14px;height:14px;flex:none}
 
 @media (max-width:760px){
   .pc{grid-template-columns:1fr}

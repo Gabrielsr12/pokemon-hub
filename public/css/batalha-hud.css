@@ -25,7 +25,7 @@ html body.gfull #battleview #bfield .hud .hp i{border-radius:99px}
 html body.gfull #battleview #bfield .hud .hpn{font-size:12px;color:#dbe6ff;margin:0;text-align:right;order:3}
 html body.gfull #battleview #bfield .hud .cpuhand{order:4;gap:4px;flex-wrap:nowrap}
 html body.gfull #battleview #bfield .hud .cpuhand .ball{width:11px;height:11px;border-width:1.5px}
-html body.gfull #battleview #bfield .hud .cpuhand .ball::after{width:3px;height:3px;border-width:1px}
+html body.gfull #battleview #bfield .hud .cpuhand .ball::after{width:5px;height:5px;border-width:1px}
 html body.gfull #battleview #bfield .hud.cpu .cpuhand{justify-content:flex-end}
 /* mensagem da batalha no alto, no meio */
 html body.gfull #battleview #bfield .fieldmsg{top:calc(60px + env(safe-area-inset-top,0px));bottom:auto;width:min(600px,calc(100% - 800px));min-width:280px}
@@ -34,9 +34,7 @@ html body.gfull #battleview #bfield .mon.cpu{top:auto;right:14%;bottom:44%;heigh
 html body.gfull #battleview #bfield .pad.cpu{top:auto;right:9%;bottom:41%;width:28%;height:7%}
 html body.gfull #battleview #bfield .mon.you{left:9%;bottom:13%;height:42%}
 html body.gfull #battleview #bfield .pad.you{left:4%;bottom:10%;width:36%;height:8%}
-html body.gfull #battleview #bfield.own-scene .mon.cpu{right:20%;bottom:38%}
 html body.gfull #battleview #bfield.own-scene .mon.you{left:10%;bottom:12%}
-html body.gfull #battleview #bfield[data-bg$="liga.png"].own-scene .mon.cpu{bottom:32%}
 /* camada das ações */
 html body.gfull #battleview .bt-dock{position:absolute;inset:0;z-index:30;display:block;padding:0;background:none;border:0;box-shadow:none;pointer-events:none}
 html body.gfull #battleview .bt-dock > *{pointer-events:auto}
@@ -84,10 +82,7 @@ html body.gfull #battleview .bt-sheet .mbtn{min-height:64px}
   html body.gfull #battleview #bfield .pad.cpu{right:2%;bottom:49.5%;width:56%;height:5%}
   html body.gfull #battleview #bfield .mon.you{left:2%;bottom:112px;height:min(32%,60vw)}
   html body.gfull #battleview #bfield .pad.you{left:0;bottom:100px;width:62%;height:5%}
-  html body.gfull #battleview #bfield.own-scene .mon.cpu{right:10%;bottom:44%}
   html body.gfull #battleview #bfield.own-scene .mon.you{left:2%;bottom:112px}
-  html body.gfull #battleview #bfield[data-bg$="arena-cpu.jpg"].own-scene .mon.cpu{bottom:39%}
-  html body.gfull #battleview #bfield[data-bg$="liga.png"].own-scene .mon.cpu{bottom:33%}
 }
 /* celular deitado */
 @media (max-height:520px) and (orientation:landscape){
@@ -108,3 +103,21 @@ html body.gfull #battleview .bt-sheet .mbtn{min-height:64px}
   html body.gfull #battleview .bt[data-ui="mon"] .bt-sheet{width:min(560px,74vw)}
   html body.gfull #battleview .bt-sheet .mbtn{min-height:44px}
 }
+
+/* v89: os dois Pokémon pisam no chão do cenário. O chão das pinturas começa baixo (--z aproxima a imagem a partir do pé da tela
+   até a linha do chão subir para onde ficam os pés do adversário); --bx escolhe o trecho que aparece. */
+html body.gfull #battleview #bfield.own-scene{--z:1.5;--bx:55%;background:var(--scene) var(--bx) 100%/auto calc(var(--z) * 100%) no-repeat,#5a4a3a}
+html body.gfull #battleview #bfield[data-bg$="ginasio.png"].own-scene{--z:1.4;--bx:50%}
+html body.gfull #battleview #bfield:is([data-bg$="liga.png"],[data-bg$="trono-eclipse.webp"]).own-scene{--z:1.4;--bx:93%}
+html body.gfull #battleview #bfield[data-bg$="captura.png"].own-scene{--z:1.4;--bx:60%}
+html body.gfull #battleview #bfield[data-bg$="vila-eclipse.webp"].own-scene{--z:1.7;--bx:88%}
+html body.gfull #battleview #bfield.own-scene .mon.cpu{right:20%;top:auto;bottom:34%}
+@media (max-width:760px) and (orientation:portrait){
+  html body.gfull #battleview #bfield.own-scene{--z:2;--bx:62%}
+  html body.gfull #battleview #bfield:is([data-bg$="liga.png"],[data-bg$="trono-eclipse.webp"]).own-scene{--z:1.6;--bx:84%}
+  html body.gfull #battleview #bfield[data-bg$="ginasio.png"].own-scene{--z:1.5;--bx:22%}
+  html body.gfull #battleview #bfield[data-bg$="captura.png"].own-scene{--z:1.6;--bx:70%}
+  html body.gfull #battleview #bfield[data-bg$="vila-eclipse.webp"].own-scene{--z:2.1;--bx:84%}
+  html body.gfull #battleview #bfield.own-scene .mon.cpu{right:10%;bottom:44%}
+}
+@media (min-aspect-ratio:23/10){html body.gfull #battleview #bfield.own-scene{background-size:cover}}

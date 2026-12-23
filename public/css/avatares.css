@@ -7,7 +7,7 @@ img.avpf{display:block;aspect-ratio:1;border-radius:50%;object-fit:cover;image-r
 .pp-av img.avpf{width:100%;height:100%;box-shadow:none}
 .rk-you img.avpf{width:48px;height:48px}
 .rk-you .cfr img.avpf{width:42px;height:42px}   /* com moldura: cabe na coluna de 48px sem virar oval */
-.rlist img.avpf{width:40px;height:40px}
+.rlist img.avpf{width:40px;height:40px;image-rendering:auto}
 .du-who img.avpf,.on-av img.avpf{object-fit:cover}
 .tr-person img.avpf{width:34px;height:34px}
 .gme img.avpf{border:2px solid #ffd34d}

@@ -95,7 +95,7 @@ const Requests = (() => {
 const Medals = (() => {
   // assunto da conquista pelo começo do código (catch_100 -> catch)
   const ICON = {
-    catch: '<rect x="5" y="5" width="14" height="14" rx="7" fill="#ef4a3f"/><rect x="5" y="12" width="14" height="7" fill="#f3f3f3"/><rect x="5" y="11" width="14" height="2" fill="#1a1a1a"/><rect x="10" y="10" width="4" height="4" fill="#fff" stroke="#1a1a1a"/>',
+    catch: '<rect x="5" y="5" width="14" height="14" rx="7" fill="#ef4a3f"/><path d="M5 12a7 7 0 0 0 14 0z" fill="#f3f3f3"/><rect x="5" y="11" width="14" height="2" fill="#1a1a1a"/><rect x="10" y="10" width="4" height="4" fill="#fff" stroke="#1a1a1a"/>',
     dex: '<rect x="6" y="4" width="12" height="16" fill="#d6312b"/><rect x="8" y="9" width="8" height="6" fill="#9ff0cc"/><rect x="8" y="5" width="3" height="3" fill="#2a8de0"/>',
     shiny: '<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z" fill="#ffd34d"/>',
     badges: '<path d="M12 3l8 5v8l-8 5-8-5V8z" fill="#7fd6ff"/><path d="M12 7l4 3v4l-4 3-4-3v-4z" fill="#2a8de0"/>',
