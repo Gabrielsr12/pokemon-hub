@@ -132,3 +132,9 @@
   .hd-ctl .hd-pp{min-width:104px}
   .hd-ctl .btn{min-width:42px;padding-inline:8px}
 }
+
+/* v99: duelos de hoje, na lista de Batalha contra amigos (prefixo dh-) */
+.dh-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:10px 12px;background:var(--panel);border:3px solid #ffd34d;box-shadow:3px 3px 0 #000;font:600 15px/1.4 var(--f-body)}
+.dh-head>b{font:900 14px/1.3 var(--f-body);letter-spacing:.06em;color:#ffd34d}
+.du-row .du-who .dh-row{white-space:normal}
+.du-row .du-who .dh-row b{font:900 14px/1.4 var(--f-body)}

@@ -4,7 +4,7 @@
 // O menu principal ganhou o botão MEU TIME (com os 5 Pokémon) logo abaixo de JOGAR, e o perfil mostra o time no topo.
 // Sem migração: lê pokehub_teams, pokehub_duel_log e o PC, que já existem.
 const Team = (() => {
-  const T = { log: [], busy: false, side: 'atk' };
+  const T = { log: [], busy: false, side: 'atk', guard: [] };
   const online = () => !!(Rank.online && Rank.me && Rank.me.secret);
   const one = x => Array.isArray(x) ? x[0] : x;
   const nm = sid => (S.byId.get(sid) || [0, '#' + sid])[1];
@@ -28,15 +28,25 @@ const Team = (() => {
     await Promise.all([Duel.loadTeam(), Held.load(), Evo.load().catch(() => {})]);
     if (!online()) return;
     const me = Rank.me.id;
+    // v99: com o time incompleto, o banco preenche as vagas da defesa com Pokémon do PC. T.guard = quem entrou no lugar
+    T.guard = [];
+    if (Duel.team && !full(Duel.team) && !Defense.own()) { TMV.clear(); const l = await teamMoves(me, true), mine = new Set(Duel.team.catches || []); if (l.length === 5) T.guard = l.filter(x => !mine.has(x.id)).map(x => x.id); }
     try { T.log = await Rank.api(`pokehub_duel_log?select=challenger,challenger_nick,defender,defender_nick,won,result,coins,ended_at&or=(challenger.eq.${me},defender.eq.${me})&order=ended_at.desc&limit=5`) || []; }
     catch (e) { T.log = []; }
+  }
+
+  function guardTxt(){
+    if (Defense.own()) return 'Os amigos continuam podendo te desafiar, e o seu time de defesa segue lutando.';
+    const l = T.guard.map(id => Safari.catches.find(c => c.id === id)).filter(Boolean).map(c => Safari.label(c));
+    if (!l.length) return 'Sem 5 Pokémon no PC, ninguém consegue te desafiar.';
+    return `Os amigos continuam podendo te desafiar: ${l.length > 1 ? `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]} defendem` : `${l[0]} defende`} no lugar, por ${l.length > 1 ? 'serem os' : 'ser o'} de nível mais alto do seu PC.`;
   }
 
   // ----- o que dá para melhorar agora (os avisos mais úteis primeiro)
   function todo(list){
     const out = [];
     const gone = list.filter(c => !c).length;
-    if (gone) out.push({ k: 'warn', t: `${gone === 1 ? '1 Pokémon do time saiu' : `${gone} Pokémon do time saíram`} do PC. O time está incompleto e ninguém consegue te desafiar.`, go: 'build', b: 'Completar o time' });
+    if (gone) out.push({ k: 'warn', t: `${gone === 1 ? '1 Pokémon do time saiu' : `${gone} Pokémon do time saíram`} do PC. ${guardTxt()} Para desafiar os amigos, complete o time.`, go: 'build', b: 'Completar o time' });
     list.filter(Boolean).filter(c => Evo.ready(c)).forEach(c => out.push({ k: 'evo', t: `${Safari.label(c)} pode evoluir. Evoluído, ele fica mais forte no duelo.`, go: 'pc:' + c.id + ':evolve', b: 'Evoluir' }));
     list.filter(Boolean).filter(c => IV.grade(IV.ofCatch(c.id)).s === 0).forEach(c => out.push({ k: 'iv', t: `${Safari.label(c)} tem IVs Comuns. Um da mesma espécie com mais estrelas luta melhor.`, go: 'pciv', b: 'Procurar no PC' }));
     const bare = list.filter(c => c && !Held.of(c.id));

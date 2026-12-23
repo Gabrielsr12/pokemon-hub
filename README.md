@@ -236,7 +236,7 @@ No mapa dos Ginásios, toque na **LIGA** no fim da estrada. Ela abre quando voc�
 - Os dois times vêm do banco (`pokehub_duel_start`), então o navegador não escolhe quem luta.
 - Vitória: **50 PokéMoedas**, até 5 vitórias pagas por dia e 1 por adversário por dia. Vitória em menos de 20 s não vale. Sair no meio de um duelo com mais de 20 s conta como derrota.
 - O seu time ganha uma vitória de **defesa** quando alguém perde para ele, e uma derrota quando alguém vence. **Últimos duelos** mostra quem desafiou você e o resultado.
-- Soltar do PC um Pokémon que está no time tira ele do time; o time fica incompleto (some da lista de adversários) até você montar de novo.
+- Soltar do PC um Pokémon que está no time tira ele do time; o time fica incompleto e não pode desafiar até você montar de novo. Ele continua na lista de adversários: a vaga é defendida pelo Pokémon de nível mais alto do PC (migração 0066).
 - No Ranking, a aba **Amigos** conta as vitórias como desafiante.
 
 ### O que o banco valida (e o que não)
