@@ -9,6 +9,8 @@ const FOES = [
   { spr: 'scientist', name: 'Cientista Otto' }, { spr: 'sailor', name: 'Marinheiro Gil' }, { spr: 'gentleman', name: 'Cavalheiro Hugo' },
   { spr: 'pokemaniac', name: 'Pokémaníaco Nico' }, { spr: 'psychicf', name: 'Médium Sol' }, { spr: 'scientistf', name: 'Cientista Vera' }];
 const foe = () => B.gym ? `Líder ${GYMS[B.gym - 1].leader}` : B.league ? League.who(B.league.stage) : B.duel ? B.duel.nickname : B.tower ? Tower.foeName() : B.vil ? Vil.foeName() : B.foeT ? B.foeT.name : 'A CPU';
+// v102: "X mandou" ou, quando o rival é uma dupla da história (foe.plural), "X mandaram"
+const foeSent = () => `${foe()} ${B.vil && B.vil.story && Story.foe() && Story.foe().plural ? 'mandaram' : 'mandou'}`;
 const foeShort = () => B.gym ? GYMS[B.gym - 1].leader : B.league ? LEAGUE[B.league.stage - 1].name : B.duel ? B.duel.nickname : B.tower ? Tower.foeName().split(' ').pop() : B.vil ? Vil.foeShort() : B.foeT ? B.foeT.name.split(' ').pop() : 'CPU';
 const foeSpr = () => B.gym ? GYMS[B.gym - 1].spr : B.league ? LEAGUE[B.league.stage - 1].spr : B.tower ? Tower.foeSprite() : B.vil ? Vil.foeSprite() : B.foeT ? B.foeT.spr : 'unknown';
 // imagem do oponente: sprite de treinador, ou o avatar do amigo no duelo
@@ -388,14 +390,14 @@ async function newMatch(){
   say(g ? `${foe()}: “${g.q}”` : L ? `${foe()} quer batalhar!` : D ? D.train ? D.info.self ? 'Teste da sua defesa!' : `Treino contra o time de ${D.nickname}!` : D.cup ? `Copa dos Amigos: ${D.nickname} quer batalhar!` : `Duelo: ${D.nickname} quer batalhar!` : TW ? `Torre, andar ${TW.floor}: ${foe()} quer batalhar!` : VL ? (VL.story ? `Modo História: ${foe()} desafia você!` : `A ${foe()} quer batalhar! (round ${VL.round} de 3)`) : 'Uma batalha vai começar!');
   if (!reduced && !(VL && VL.vid)) await FX.intro({ cpu: foeImg('itr'), cpuName: g ? g.leader : L ? `${L.title} ${L.name}` : D ? D.nickname : TW || VL ? foe() : B.foeT.name, you: Rank.me ? avatarBody(Rank.me.avatar, 'itr') : '', youName: Rank.me ? Rank.me.nickname : 'Você' });
   if (stale()) return;
-  B.ac = g ? Gym.next(B.cpu) : B.cpu[Math.floor(Math.random() * B.cpu.length)]; say(`${foe()} mandou ${B.ac.name}!`); await sendOut('cpu', B.ac);
+  B.ac = g ? Gym.next(B.cpu) : B.cpu[Math.floor(Math.random() * B.cpu.length)]; say(`${foeSent()} ${B.ac.name}!`); await sendOut('cpu', B.ac);
   if (stale()) return;
-  log(`<strong>${g ? `Ginásio ${B.gym} · ${esc(g.city)}!` : L ? `Liga Pokémon · luta ${B.league.stage} de 5!` : D ? `${D.cup ? 'Copa dos Amigos' : D.train ? 'Treino' : 'Duelo'} contra ${D.train && D.info.self ? 'a sua defesa' : `o time de ${esc(D.nickname)}`}!${D.train ? ' Não vale pontos.' : ''}` : TW ? `Torre de Batalha · andar ${TW.floor}${Tower.boss(TW.floor) ? ' · CHEFE' : ''}!` : VL ? (VL.story ? `Modo História · parte ${VL.story}!` : `Equipe Eclipse · round ${VL.round} de 3!`) : 'Nova partida!'}</strong> ${esc(foe())} mandou ${esc(B.ac.name)} para o campo.`);
+  log(`<strong>${g ? `Ginásio ${B.gym} · ${esc(g.city)}!` : L ? `Liga Pokémon · luta ${B.league.stage} de 5!` : D ? `${D.cup ? 'Copa dos Amigos' : D.train ? 'Treino' : 'Duelo'} contra ${D.train && D.info.self ? 'a sua defesa' : `o time de ${esc(D.nickname)}`}!${D.train ? ' Não vale pontos.' : ''}` : TW ? `Torre de Batalha · andar ${TW.floor}${Tower.boss(TW.floor) ? ' · CHEFE' : ''}!` : VL ? (VL.story ? `Modo História · parte ${VL.story}!` : `Equipe Eclipse · round ${VL.round} de 3!`) : 'Nova partida!'}</strong> ${esc(foeSent())} ${esc(B.ac.name)} para o campo.`);
   if (g) log(Gym.advLine());
   if (VL && VL.story) { const t = Story.handLine(); if (t) log(t); }
   if (B.you.every(f => f.iv)) log(`IVs da sua mão: ${B.you.map(f => `${esc(f.name)} <span class="iv-t ${IV.grade(f.iv).c}">${IV.grade(f.iv).n}</span>`).join(' · ')}. Toque no <b>IV</b> do seu Pokémon para ver os detalhes.`);
   if (L && B.league.stage > 1) log(`Seus Pokémon continuam com a vida da luta anterior: ${B.you.map(f => `${esc(f.name)} ${Math.max(0, f.hp)}/${f.max}`).join(' · ')}.`);
-  say(`${foe()} mandou ${B.ac.name}! Escolha o seu Pokémon.${B.you.some(f => f.adv) ? ' A ★ marca quem tem vantagem.' : ''}`);
+  say(`${foeSent()} ${B.ac.name}! Escolha o seu Pokémon.${B.you.some(f => f.adv) ? ' A ★ marca quem tem vantagem.' : ''}`);
   B.busy = false; B.phase = 'pick'; Keep.mark(); drawAll();
 }
 $('#bnew').addEventListener('click', () => {
@@ -485,7 +487,7 @@ async function afterTurn(){
     await sleep(400);
     B.ac = B.gym ? Gym.next(next) : next[Math.floor(Math.random() * next.length)];
     const main = B.gym && B.ac.base === GYMS[B.gym - 1].ace; if (main) { say(`${foe()}: “Agora é a vez do meu principal!”`); await sleep(1100); }
-    say(`${foe()} mandou ${B.ac.name}!`); log(`${foe()} mandou ${esc(B.ac.name)} para o campo.`); await sendOut('cpu', B.ac); await sleep(300); await Hab.enter();
+    say(`${foeSent()} ${B.ac.name}!`); log(`${foeSent()} ${esc(B.ac.name)} para o campo.`); await sendOut('cpu', B.ac); await sleep(300); await Hab.enter();
     if (B.ac.hp <= 0) return afterTurn();
   }
   if (B.ay.hp <= 0) {

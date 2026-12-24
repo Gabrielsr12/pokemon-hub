@@ -9,6 +9,13 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v102 · 2026-12-24 · Presente não se troca
+
+- **Trocas:** o Pokémon que nasce do ovo misterioso da beta (origem `beta`) não pode mais ser oferecido nem pedido, para ninguém criar outra conta e passar o lendário para a principal. Vale também para quem evoluir depois e para os que já nasceram. Ninguém perde Pokémon: cada um fica com o dono atual. O banco recusa, e a tela mostra um cadeado e explica. O PC também avisa em Trocar e nos dados de captura, e a tela Ovos diz isso quando ele nasce.
+- Propostas abertas com um deles são encerradas pela migração (no dia da entrega não havia nenhuma, nem troca feita).
+- **História:** contra Vera e Dante, a luta dizia "Vera e Dante mandou". Agora diz "mandaram" (`foeSent` em `js/batalha.js`, achado 15 do Jumento).
+- Migração `0068_beta_sem_troca.sql`. Para desfazer: voltar o merge e rodar `supabase/desfazer/0068_beta_sem_troca_desfazer.sql`.
+
 ## v101 · 2026-12-23 · Revanche justa
 
 - **História, capítulo 2:** as cartas sorteadas vinham no nível 50 e de qualquer espécie contra times evoluídos de nível maior. Em mais de 100 lutas cada, um robô que joga bem, sem usar itens, venceu 12% contra o Dr. Vulto (nível 56) e 34% contra o Ravi da parte 1 (nível 52). Agora as cartas chegam no nível do oponente, e 1 (Vulto) ou 2 (Ravi) das 5 têm vantagem de tipo, marcadas com ★ como nos ginásios. O mesmo robô passou a vencer 52% contra o Vulto e 60% contra o Ravi. Os times, os níveis e os prêmios dos rivais não mudaram. É o campo `hand` em `CHS` (`js/historia.js`).

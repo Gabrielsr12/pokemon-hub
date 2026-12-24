@@ -135,7 +135,7 @@ const Keep = (() => {
     drawAll(); say('A luta continua de onde parou!'); await sleep(1300); if (run !== B.run) return;
     rec.on = !!st.rec;   // daqui em diante a gravação do replay segue
     // fechou durante a abertura, antes de o adversário mandar o primeiro
-    if (!B.ac) { B.ac = B.cpu[Math.floor(Math.random() * B.cpu.length)]; say(`${foe()} mandou ${B.ac.name}!`); log(`${esc(foe())} mandou ${esc(B.ac.name)} para o campo.`); await sendOut('cpu', B.ac); if (run !== B.run) return; }
+    if (!B.ac) { B.ac = B.cpu[Math.floor(Math.random() * B.cpu.length)]; say(`${foeSent()} ${B.ac.name}!`); log(`${esc(foeSent())} ${esc(B.ac.name)} para o campo.`); await sendOut('cpu', B.ac); if (run !== B.run) return; }
     B.phase = st.phase; const a = st.act;
     if (a && a.k === 'm') return playTurn(B.ay.charging || B.ay.moves.find(m => m.id === a.id) || B.ay.moves[0]);
     if (a && a.k === 'c') return chooseCard(B.you[a.i]);
