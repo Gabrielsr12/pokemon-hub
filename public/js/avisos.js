@@ -3,6 +3,11 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '102', data: '2026-12-24', nome: 'Presente não se troca', linhas: [
+    'O Pokémon que nasce do ovo misterioso da versão beta é só seu: ele não pode mais ser trocado.',
+    'Nas trocas, um cadeado mostra quem não pode ser trocado. Todos os outros Pokémon continuam livres.',
+    'Na história, a luta contra Vera e Dante agora diz que os dois "mandaram" o Pokémon.',
+  ] },
   { v: '101', data: '2026-12-23', nome: 'Revanche justa', linhas: [
     'No capítulo 2 da história, as lutas contra o Dr. Vulto e a revanche do Ravi ficaram mais justas: as suas cartas chegam no mesmo nível das deles.',
     'Contra o Dr. Vulto, 1 das 5 cartas tem vantagem de tipo. Contra o Ravi, são 2. A ★ mostra quais são.',

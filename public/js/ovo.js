@@ -124,7 +124,7 @@ const Egg = (() => {
     if (r.state) setState(r.state); else if (r.local) fromLocal(r.local); else { single(0, true); E.next = Date.parse(r.next_at); E.total = r.hatched; E.last = { species: r.species, shiny: r.shiny }; }
     E.hatchedNow = r; E.sel = null; E.busy = false; paint();
     const nm = Safari.nameOf(r.species), sh = r.shiny ? ' BRILHANTE' : '';
-    msg(`${r.kind === 'beta' ? `Do ovo misterioso nasceu ${nm}${sh}, um LENDÁRIO! Obrigado por jogar a versão beta.` : `Do ovo nasceu ${nm}${sh}!`} Ele foi para o PC.${r.is_new ? ' Espécie nova!' : ''}${r.uses === 0 ? ' A incubadora gastou o último uso.' : r.uses ? ` A incubadora ainda tem ${r.uses} ${r.uses === 1 ? 'uso' : 'usos'}.` : ''}`);
+    msg(`${r.kind === 'beta' ? `Do ovo misterioso nasceu ${nm}${sh}, um LENDÁRIO! Obrigado por jogar a versão beta. Ele é só seu: não pode ser trocado.` : `Do ovo nasceu ${nm}${sh}!`} Ele foi para o PC.${r.is_new ? ' Espécie nova!' : ''}${r.uses === 0 ? ' A incubadora gastou o último uso.' : r.uses ? ` A incubadora ainda tem ${r.uses} ${r.uses === 1 ? 'uso' : 'usos'}.` : ''}`);
   }
   async function animate(r, g){
     const egg = $('#egegg'), mon = $('#egmon'), stage = $('#egstage'), name = Safari.nameOf(r.species);

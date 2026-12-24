@@ -13,7 +13,11 @@ const Trade = (() => {
   const errTxt = e => { const m = String(e && e.message || '');
     return /function|404|PGRST202/i.test(m) ? 'O servidor ainda não tem as trocas (falta rodar a migração 0021 no Supabase).'
       : /muitas/.test(m) ? 'Você já tem 5 propostas abertas. Cancele uma para enviar outra.' : /ja oferecido/.test(m) ? 'Esse Pokémon já está numa proposta sua aberta.'
-      : /nao encontrado/.test(m) ? 'Um dos Pokémon não está mais no PC.' : /fechada/.test(m) ? 'Essa proposta já foi fechada.' : 'Sem conexão com o servidor. Tente de novo.'; };
+      : /nao encontrado/.test(m) ? 'Um dos Pokémon não está mais no PC.' : /preso ao dono/.test(m) ? 'Um dos Pokémon ' + LOCK : /fechada/.test(m) ? 'Essa proposta já foi fechada.' : 'Sem conexão com o servidor. Tente de novo.'; };
+
+  // v102 (0068): quem nasceu do ovo misterioso da beta fica com o dono atual. O banco também recusa.
+  const locked = c => !!c && c.origin === 'beta';
+  const LOCK = 'nasceu do ovo misterioso da versão beta e não pode ser trocado.';
 
   async function load(){ T.data = one(await Rank.rpc('pokehub_trade_list', ids())); return T.data; }
   async function enter(){
@@ -64,11 +68,11 @@ const Trade = (() => {
   }
   async function pickWho(p){
     T.who = p; T.step = 2; drawBuild();
-    try { T.their = await Rank.api(`pokehub_catches?select=id,species,shiny,nickname,level,form&profile_id=eq.${p.id}&order=level.desc,id.desc&limit=600`) || []; }
+    try { T.their = await Rank.api(`pokehub_catches?select=id,species,shiny,nickname,level,form,origin&profile_id=eq.${p.id}&order=level.desc,id.desc&limit=600`) || []; }
     catch (e) { try { T.their = await Rank.api(`pokehub_catches?select=id,species,shiny,nickname&profile_id=eq.${p.id}&order=id.desc&limit=600`) || []; } catch (x) { T.their = null; } }
     if (T.step === 2) drawBuild();
   }
-  const grid = (list, sel, attr) => `<div class="tr-grid">${list.map(c => `<button class="pc-slot${c.id === sel ? ' on' : ''}" ${attr}="${c.id}" title="${esc(c.nickname || nm(c.species))}${c.level != null ? ' · Nv. ' + c.level : ''}"><img src="${catchSprite(c)}" alt=""${c.form ? ' class="lximg"' : ''}>${c.shiny ? '<span class="shiny"><i class="star">★</i></span>' : ''}${c.level != null ? `<span class="lvtag">${c.level}</span>` : ''}</button>`).join('')}</div>`;
+  const grid = (list, sel, attr) => `<div class="tr-grid">${list.map(c => `<button class="pc-slot${c.id === sel ? ' on' : ''}${locked(c) ? ' tr-lock' : ''}"${locked(c) ? ' aria-disabled="true"' : ''} ${attr}="${c.id}" title="${esc(c.nickname || nm(c.species))}${c.level != null ? ' · Nv. ' + c.level : ''}${locked(c) ? ' · não pode ser trocado' : ''}"><img src="${catchSprite(c)}" alt=""${c.form ? ' class="lximg"' : ''}>${c.shiny ? '<span class="shiny"><i class="star">★</i></span>' : ''}${c.level != null ? `<span class="lvtag">${c.level}</span>` : ''}${locked(c) ? '<span class="tr-lk" aria-hidden="true">🔒</span>' : ''}</button>`).join('')}</div>`;
   function drawBuild(){
     const box = $('#trbuild'); if (!box || !T.step) return;
     const steps = ['Treinador', 'Pokémon dele', 'Seu Pokémon', 'Confirmar'].map((s, i) => `<span class="${i + 1 === T.step ? 'on' : i + 1 < T.step ? 'ok' : ''}">${i + 1}. ${s}</span>`).join('');
@@ -93,6 +97,7 @@ const Trade = (() => {
     const q = $('#trq'); if (q) { q.addEventListener('input', () => { clearTimeout(T.qt); T.qt = setTimeout(() => searchPeople(q.value), 300); }); if (T.step === 1 && document.activeElement !== q && !matchMedia('(pointer:coarse)').matches) q.focus(); }
     const mq = $('#trmq'); if (mq) mq.addEventListener('input', () => { T.mineQ = mq.value; const pos = mq.selectionStart; drawBuild(); const m2 = $('#trmq'); m2.focus(); try { m2.setSelectionRange(pos, pos); } catch (e) {} });
   }
+  const refuse = c => { Music.fx('nope'); msg(`${c.nickname || nm(c.species)} ${LOCK}`); $('#trmsg').scrollIntoView({ block: 'nearest' }); };
   const isInTeam = id => { const t = Duel.team; return !!(t && ((t.catches || []).includes(id) || (t.def_catches || []).includes(id))); };
   async function send(btn){
     if (T.busy) return;
@@ -136,8 +141,8 @@ const Trade = (() => {
     if (t.closest('#trback')) { T.step = Math.max(1, T.step - 1); drawBuild(); return; }
     if (t.closest('#trsend')) { send(t.closest('#trsend')); return; }
     const w = t.closest('[data-who]'); if (w) { const p = T.people.find(x => x.id === w.dataset.who); if (p) { Music.blip(880, .04); pickWho(p); } return; }
-    const wa = t.closest('[data-want]'); if (wa) { T.want = T.their.find(x => x.id === +wa.dataset.want); Music.blip(880, .04); T.step = T.offer ? 4 : 3; drawBuild(); return; }
-    const of = t.closest('[data-offer]'); if (of) { T.offer = +of.dataset.offer; Music.blip(880, .04); T.step = 4; drawBuild(); return; }
+    const wa = t.closest('[data-want]'); if (wa) { const c = T.their.find(x => x.id === +wa.dataset.want); if (locked(c)) { refuse(c); return; } T.want = c; msg(''); Music.blip(880, .04); T.step = T.offer ? 4 : 3; drawBuild(); return; }
+    const of = t.closest('[data-offer]'); if (of) { const c = Safari.catches.find(x => x.id === +of.dataset.offer); if (locked(c)) { refuse(c); return; } T.offer = c.id; msg(''); Music.blip(880, .04); T.step = 4; drawBuild(); return; }
     const a = t.closest('[data-acc]'); if (a) { respond(+a.dataset.acc, true, a); return; }
     const d = t.closest('[data-dec]'); if (d) { respond(+d.dataset.dec, false, d); return; }
     const c = t.closest('[data-can]'); if (c) { cancel(+c.dataset.can); return; }
@@ -145,5 +150,5 @@ const Trade = (() => {
   // vindo do PC ("Trocar"): abre a proposta com o seu Pokémon já escolhido
   function offer(id){ if ($('#tradeview').hidden) T.pre = id; else openBuild(id); }
   Rank.onProfile(() => { T.data = null; T.lastCheck = 0; badge(0); });
-  return { enter, leave, check, offer };
+  return { enter, leave, check, offer, locked, LOCK };
 })();

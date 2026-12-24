@@ -87,6 +87,7 @@ const PC = (() => {
       [c.origin === 'ovo' || c.origin === 'beta' || c.origin === 'creche' ? 'Chocou em' : c.origin === 'fossil' ? 'Revivido em' : 'Capturado em', met ? dt(met) : '—'],
       ...(ball ? [['Poké Bola', ball]] : []),
       ...(c.origin ? [['Origem', ORIG[c.origin] || c.origin]] : []),
+      ...(Trade.locked(c) ? [['Troca', 'Não pode ser trocado']] : []),
       ...(c.ot && c.ot !== me ? [['Treinador original', esc(c.ot)]] : []),
       ...(c.traded_at ? [['Recebido em troca', dt(c.traded_at) + (c.trade_evo_from ? ` · evoluiu de ${esc(Safari.nameOf(c.trade_evo_from))}` : '')]] : [])];
     return `<dl class="pc-cap">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
@@ -175,6 +176,7 @@ const PC = (() => {
         try { await Golpes.forget(c, +b.dataset.slot); Music.blip(440, .05); await Golpes.panel(c, $('#pcact'), say); say(`${n} voltou a usar o golpe de antes.`); }
         catch (err) { off(b); b.disabled = false; Music.fx('nope'); say(Golpes.why(err)); }
       } else if (a === 'trade'){
+        if (Trade.locked(c)) { Music.fx('nope'); say(`${n} ${Trade.LOCK}`); return; }
         location.hash = 'trocas'; setTimeout(() => { try { Trade.offer(c.id); } catch (e) {} }, 60);
       } else if (a === 'partner'){
         await Rank.setAvatar(c.species); Music.fx('click'); draw(`${n} agora é o seu parceiro no menu e no ranking!`);
