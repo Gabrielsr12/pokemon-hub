@@ -59,21 +59,25 @@ const Amie = (() => {
 
   // ----- tela principal
   function team(){
-    const all = (Safari.catches || []).slice();
+    const all = (Safari.catches || []).filter(monFinder(K.q));
     all.sort((a, b) => (b.friendship || 0) - (a.friendship || 0) || (b.level || 5) - (a.level || 5) || a.species - b.species);
-    return all.slice(0, 30);
+    // v105: a busca alcança o PC inteiro; quem está escolhido aparece sempre
+    const l = all.slice(0, 30), c = !K.q && cur(); if (c && !l.includes(c)) l.unshift(c);
+    return l;
   }
+  const cards = list => list.length ? list.map(x => `<button type="button" class="ki-mon${x.id === K.pick ? ' on' : ''}" data-pick="${x.id}" aria-pressed="${x.id === K.pick}">
+        <img src="${MINI(x.species)}" alt=""><b>${esc(name(x))}</b><small>${'♥'.repeat(Math.floor(hearts(x.friendship)))}${'♡'.repeat(5 - Math.floor(hearts(x.friendship)))}</small></button>`).join('') : '<p class="ki-none">Nenhum Pokémon com esse nome.</p>';
   function home(){
     K.phase = 'home'; stopLoop();
     const list = team();
-    if (!K.pick || !list.some(c => c.id === K.pick)) K.pick = list[0] && list[0].id;
+    if (!cur()) K.pick = (list[0] || (Safari.catches || [])[0] || {}).id;
     const c = cur();
     if (!c) { body().innerHTML = '<div class="ki-empty"><p>Seu PC está vazio.</p><p>Capture um Pokémon na Captura e volte aqui para fazer carinho nele!</p></div>'; say(''); return; }
     const s = K.st, f = c.friendship || 0, hz = Math.floor(hearts(f));
     const b = s.berries || {}, nb = Object.values(b).reduce((a, q) => a + (q || 0), 0);
     body().innerHTML = `<div class="ki-wrap">
-      <section class="ki-team" aria-label="Escolha o Pokémon">${list.map(x => `<button type="button" class="ki-mon${x.id === K.pick ? ' on' : ''}" data-pick="${x.id}" aria-pressed="${x.id === K.pick}">
-        <img src="${MINI(x.species)}" alt=""><b>${esc(name(x))}</b><small>${'♥'.repeat(Math.floor(hearts(x.friendship)))}${'♡'.repeat(5 - Math.floor(hearts(x.friendship)))}</small></button>`).join('')}</section>
+      <div class="ki-side"><input type="search" class="ki-q" id="kiq" placeholder="Buscar Pokémon" maxlength="16" value="${esc(K.q || '')}" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Buscar Pokémon do PC">
+      <section class="ki-team" id="kiteam" aria-label="Escolha o Pokémon">${cards(list)}</section></div>
       <section class="ki-main">
         <div class="ki-stage" id="kistage"><div class="ki-floor" aria-hidden="true"></div><img class="ki-pk" id="kipk" src="${big(c)}" alt="${esc(name(c))}" draggable="false"><div class="ki-fx" id="kifx" aria-hidden="true"></div></div>
         <div class="ki-name"><b>${esc(name(c))}</b><span class="num">Amizade ${f}/255</span></div>
@@ -274,6 +278,7 @@ const Amie = (() => {
   });
   addEventListener('pointerup', () => { K.down = false; if (K.g && K.phase === 'pet') { K.g.x = null; const pk = $('#kipk'); if (pk) pk.classList.remove('wig'); } });
 
+  $('#kibody').addEventListener('input', e => { if (e.target.id !== 'kiq') return; K.q = e.target.value; $('#kiteam').innerHTML = cards(team()); });
   async function enter(){
     K.active = true;
     if (K.phase === 'busy') return;

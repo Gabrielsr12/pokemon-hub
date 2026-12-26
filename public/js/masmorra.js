@@ -38,23 +38,27 @@ const Dungeon = (() => {
   }
 
   // ----- saguão: escolher o explorador no PC
+  const picked = () => (Safari.catches || []).find(c => c.id === K.pick);
   function team(){
-    const all = (Safari.catches || []).slice();
+    const all = (Safari.catches || []).filter(monFinder(K.q));
     all.sort((a, b) => (b.level || 5) - (a.level || 5) || a.species - b.species);
-    return all.slice(0, 24);
+    // v105: a busca alcança o PC inteiro; quem está escolhido aparece sempre
+    const l = all.slice(0, 24), c = !K.q && picked(); if (c && !l.includes(c)) l.unshift(c);
+    return l;
   }
+  const cards = list => list.length ? list.map(c => `<button type="button" class="mz-mon${c.id === K.pick ? ' on' : ''}" data-pick="${c.id}" aria-pressed="${c.id === K.pick}">
+        <img src="${ICON(c.species)}" alt=""><b>${esc(c.nickname || nm(c.species))}</b><small>Nv ${c.level || 5}</small></button>`).join('') : '<p class="ki-none">Nenhum Pokémon com esse nome.</p>';
   function lobby(){
     K.phase = 'lobby';
     const s = K.st, left = s.day_limit - s.runs_today, list = team();
-    if (!K.pick || !list.some(c => c.id === K.pick)) K.pick = list[0] && list[0].id;
+    if (!picked()) K.pick = (list[0] || (Safari.catches || [])[0] || {}).id;
     body().innerHTML = `<div class="mz-lobby">
       <section class="mz-gate"><div class="mz-gate-art" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="mz-gate-txt"><h3>Masmorra Misteriosa</h3>
         <p>Escolha um Pokémon do PC para explorar <b>5 andares</b> que mudam a cada expedição. Cada passo é um turno: os Pokémon selvagens andam junto com você e a <b>barriga</b> vai esvaziando. Junte moedas, frutas e maçãs e ache a escada. No fim do 5º andar está o <b>tesouro</b>!</p>
-        <button type="button" class="btn primary" id="mzstart" ${left > 0 && list.length ? '' : 'disabled'}>${!list.length ? 'Capture um Pokémon primeiro' : left > 0 ? 'ENTRAR NA MASMORRA' : 'As expedições de hoje acabaram'}</button>
+        <button type="button" class="btn primary" id="mzstart" ${left > 0 && K.pick ? '' : 'disabled'}>${!K.pick ? 'Capture um Pokémon primeiro' : left > 0 ? 'ENTRAR NA MASMORRA' : 'As expedições de hoje acabaram'}</button>
         <small>${left > 0 ? `${falt(left)} ${left} expediç${left === 1 ? 'ão' : 'ões'} hoje. Recorde: ${s.best_floor || 0}º andar.` : 'Volte amanhã: são 2 por dia.'}</small></div></section>
-      <section class="mz-pick"><h3>EXPLORADOR</h3>${list.length ? `<div class="mz-team">${list.map(c => `<button type="button" class="mz-mon${c.id === K.pick ? ' on' : ''}" data-pick="${c.id}" aria-pressed="${c.id === K.pick}">
-        <img src="${ICON(c.species)}" alt=""><b>${esc(c.nickname || nm(c.species))}</b><small>Nv ${c.level || 5}</small></button>`).join('')}</div>` : '<p class="mz-empty">Seu PC está vazio. Vá até a Captura e volte aqui!</p>'}
+      <section class="mz-pick"><h3>EXPLORADOR</h3>${K.pick ? `<input type="search" class="ki-q" id="mzq" placeholder="Buscar Pokémon" maxlength="16" value="${esc(K.q || '')}" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Buscar Pokémon do PC"><div class="mz-team" id="mzteam">${cards(list)}</div>` : '<p class="mz-empty">Seu PC está vazio. Vá até a Captura e volte aqui!</p>'}
         <p class="mz-tip">Nível alto aguenta mais golpes e bate mais forte. Se achar o tesouro, o explorador ganha +1 nível.</p></section></div>`;
     say(s.local ? 'Sem conexão: dá para jogar e ganhar PokéMoedas, mas o prêmio completo precisa da conta conectada.' : '');
   }
@@ -350,6 +354,7 @@ const Dungeon = (() => {
       act(Math.round(Math.cos(k * Math.PI / 4)), Math.round(Math.sin(k * Math.PI / 4)));
     }
   });
+  $('#mzbody').addEventListener('input', e => { if (e.target.id !== 'mzq') return; K.q = e.target.value; $('#mzteam').innerHTML = cards(team()); });
   const KEYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], q: [-1, -1], e: [1, -1], z: [-1, 1], c: [1, 1], ' ': [0, 0] };
   addEventListener('keydown', e => {
     if (!K.active || K.phase !== 'play' || Pop.el || e.ctrlKey || e.metaKey || e.altKey) return;

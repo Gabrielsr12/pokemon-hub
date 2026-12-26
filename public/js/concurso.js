@@ -71,8 +71,8 @@ const Contest = (() => {
   // ----- tela de preparação
   function setup(){
     K.phase = 'setup';
-    const all = (Safari.catches || []).slice(), q = K.q.trim().toLowerCase();
-    const list = all.map(c => ({ c, a: aptitude(c, K.cat) })).filter(x => !q || Safari.label(x.c).toLowerCase().includes(q)).sort((a, b) => b.a - a.a).slice(0, 60);
+    const all = (Safari.catches || []).slice(), hit = monFinder(K.q);
+    const list = all.map(c => ({ c, a: aptitude(c, K.cat) })).filter(x => hit(x.c)).sort((a, b) => b.a - a.a).slice(0, 60);
     if (K.pick && !all.find(c => c.id === K.pick.id)) K.pick = null;
     if (!K.pick && list.length) K.pick = list[0].c;
     if (!open(K.cat, K.rank)) K.rank = 1;

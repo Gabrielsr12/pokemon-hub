@@ -67,12 +67,17 @@ const Trade = (() => {
     if (T.step === 1) drawBuild();
   }
   async function pickWho(p){
-    T.who = p; T.step = 2; drawBuild();
-    try { T.their = await Rank.api(`pokehub_catches?select=id,species,shiny,nickname,level,form,origin&profile_id=eq.${p.id}&order=level.desc,id.desc&limit=600`) || []; }
-    catch (e) { try { T.their = await Rank.api(`pokehub_catches?select=id,species,shiny,nickname&profile_id=eq.${p.id}&order=id.desc&limit=600`) || []; } catch (x) { T.their = null; } }
+    T.who = p; T.step = 2; T.their = []; T.theirQ = ''; T.wait = true; drawBuild();
+    // v105: de 1.000 em 1.000 até o fim (antes parava em 600)
+    const all = async (cols, order) => { const out = []; for (let off = 0; off < 100000; off += 1000) { const l = await Rank.api(`pokehub_catches?select=${cols}&profile_id=eq.${p.id}&order=${order}&limit=1000&offset=${off}`) || []; out.push(...l); if (l.length < 1000) break; } return out; };
+    let l; try { l = await all('id,species,shiny,nickname,level,form,origin', 'level.desc,id.desc'); }
+    catch (e) { try { l = await all('id,species,shiny,nickname', 'id.desc'); } catch (x) { l = null; } }
+    if (T.who !== p) return; T.their = l; T.wait = false;
     if (T.step === 2) drawBuild();
   }
   const grid = (list, sel, attr) => `<div class="tr-grid">${list.map(c => `<button class="pc-slot${c.id === sel ? ' on' : ''}${locked(c) ? ' tr-lock' : ''}"${locked(c) ? ' aria-disabled="true"' : ''} ${attr}="${c.id}" title="${esc(c.nickname || nm(c.species))}${c.level != null ? ' · Nv. ' + c.level : ''}${locked(c) ? ' · não pode ser trocado' : ''}"><img src="${catchSprite(c)}" alt=""${c.form ? ' class="lximg"' : ''}>${c.shiny ? '<span class="shiny"><i class="star">★</i></span>' : ''}${c.level != null ? `<span class="lvtag">${c.level}</span>` : ''}${locked(c) ? '<span class="tr-lk" aria-hidden="true">🔒</span>' : ''}</button>`).join('')}</div>`;
+  const none = '<div class="rnote">Nenhum Pokémon com esse nome.</div>';
+  const theirs = () => { const l = T.their.filter(monFinder(T.theirQ)); return `<input class="du-search" id="trtq" type="search" placeholder="Buscar entre os ${T.their.length} Pokémon" maxlength="16" value="${esc(T.theirQ || '')}" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Buscar no PC de ${esc(T.who.nickname)}">${l.length ? grid(l, T.want && T.want.id, 'data-want') : none}`; };
   function drawBuild(){
     const box = $('#trbuild'); if (!box || !T.step) return;
     const steps = ['Treinador', 'Pokémon dele', 'Seu Pokémon', 'Confirmar'].map((s, i) => `<span class="${i + 1 === T.step ? 'on' : i + 1 < T.step ? 'ok' : ''}">${i + 1}. ${s}</span>`).join('');
@@ -82,11 +87,11 @@ const Trade = (() => {
         <div class="tr-people">${T.people === null ? '<div class="rnote">Não foi possível buscar agora.</div>' : !T.people.length ? '<div class="rnote">Nenhum treinador encontrado.</div>'
           : T.people.map(p => `<button class="tr-person" data-who="${p.id}">${avatarImg(p.avatar) || ''}<b>${esc(p.nickname)}</b></button>`).join('')}</div>`;
     } else if (T.step === 2) {
-      inner = `<p class="tr-q">Qual Pokémon de <b>${esc(T.who.nickname)}</b> você quer?</p>${T.their === null ? '<div class="rnote">Não foi possível abrir o PC dele.</div>' : !T.their.length ? '<div class="rnote">Carregando o PC...</div>' : grid(T.their, T.want && T.want.id, 'data-want')}`;
+      inner = `<p class="tr-q">Qual Pokémon de <b>${esc(T.who.nickname)}</b> você quer?</p>${T.their === null ? '<div class="rnote">Não foi possível abrir o PC dele.</div>' : T.wait ? '<div class="rnote">Carregando o PC...</div>' : !T.their.length ? '<div class="rnote">O PC dele está vazio.</div>' : theirs()}`;
     } else if (T.step === 3) {
-      const mine = Safari.catches.filter(c => !T.mineQ || nm(c.species).toLowerCase().includes(T.mineQ.toLowerCase()) || (c.nickname || '').toLowerCase().includes(T.mineQ.toLowerCase()));
+      const mine = Safari.catches.filter(monFinder(T.mineQ));
       inner = `<p class="tr-q">Você quer ${mon(T.want.species, T.want.shiny, T.want.level, T.want.nickname)}. O que você oferece?</p>
-        <input class="du-search" id="trmq" type="search" placeholder="Filtrar o seu PC" maxlength="16" value="${esc(T.mineQ)}" autocomplete="off" aria-label="Filtrar o seu PC">${grid(mine, T.offer, 'data-offer')}`;
+        <input class="du-search" id="trmq" type="search" placeholder="Filtrar o seu PC" maxlength="16" value="${esc(T.mineQ)}" autocomplete="off" aria-label="Filtrar o seu PC">${mine.length || !T.mineQ ? grid(mine, T.offer, 'data-offer') : none}`;
     } else {
       const o = Safari.catches.find(c => c.id === T.offer);
       inner = `<div class="tr-confirm"><div><small>VOCÊ DÁ</small>${mon(o.species, o.shiny, o.level, o.nickname)}</div><i aria-hidden="true">⇄</i><div><small>VOCÊ RECEBE</small>${mon(T.want.species, T.want.shiny, T.want.level, T.want.nickname)}</div></div>
@@ -95,7 +100,7 @@ const Trade = (() => {
     }
     box.innerHTML = `<div class="tr-steps">${steps}</div>${inner}<div class="tr-nav">${T.step > 1 ? '<button class="btn" id="trback">‹ Voltar</button>' : ''}<button class="btn" id="trclose">Cancelar</button></div>`;
     const q = $('#trq'); if (q) { q.addEventListener('input', () => { clearTimeout(T.qt); T.qt = setTimeout(() => searchPeople(q.value), 300); }); if (T.step === 1 && document.activeElement !== q && !matchMedia('(pointer:coarse)').matches) q.focus(); }
-    const mq = $('#trmq'); if (mq) mq.addEventListener('input', () => { T.mineQ = mq.value; const pos = mq.selectionStart; drawBuild(); const m2 = $('#trmq'); m2.focus(); try { m2.setSelectionRange(pos, pos); } catch (e) {} });
+    for (const [id, k] of [['#trmq', 'mineQ'], ['#trtq', 'theirQ']]) { const mq = $(id); if (mq) mq.addEventListener('input', () => { T[k] = mq.value; const pos = mq.selectionStart; drawBuild(); const m2 = $(id); m2.focus(); try { m2.setSelectionRange(pos, pos); } catch (e) {} }); }
   }
   const refuse = c => { Music.fx('nope'); msg(`${c.nickname || nm(c.species)} ${LOCK}`); $('#trmsg').scrollIntoView({ block: 'nearest' }); };
   const isInTeam = id => { const t = Duel.team; return !!(t && ((t.catches || []).includes(id) || (t.def_catches || []).includes(id))); };

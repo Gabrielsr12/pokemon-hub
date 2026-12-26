@@ -46,7 +46,7 @@ const Raid = (() => {
   function hud(){
     const s = R.st; if (!s) return;
     $('#rdday').textContent = `HOJE ${s.me.attacks_today}/${s.day_limit}`;
-    const ms = new Date(s.ends_at) - Date.now(), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5);
+    const ms = new Date(s.ends_at) - Safari.now(), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5);
     // no celular vai o texto curto: o longo empurrava o botão "i" para baixo do botão de som
     $('#rdweek').innerHTML = ms > 0 ? `<span class="rd-wl">Novo chefe em ${d > 0 ? `${d} dia${d > 1 ? 's' : ''} e ` : ''}${h} h</span><span class="rd-ws">Novo chefe: ${d > 0 ? `${d} d ` : ''}${h} h</span>` : 'Novo chefe chegando';
   }
@@ -66,8 +66,8 @@ const Raid = (() => {
   // ----- saguão: chefe, ranking da semana e montagem da equipe
   function lobby(){
     R.phase = 'lobby';
-    const s = R.st, b = s.boss, sp = b.species, all = (Safari.catches || []).slice(), q = R.q.trim().toLowerCase();
-    const list = all.map(c => ({ c, p: power(c, sp) })).filter(x => !q || Safari.label(x.c).toLowerCase().includes(q)).sort((a, z) => z.p.score - a.p.score).slice(0, 60);
+    const s = R.st, b = s.boss, sp = b.species, all = (Safari.catches || []).slice(), hit = monFinder(R.q);
+    const list = all.map(c => ({ c, p: power(c, sp) })).filter(x => hit(x.c)).sort((a, z) => z.p.score - a.p.score).slice(0, 60);
     R.team = R.team.filter(id => all.find(c => c.id === id));
     if (!R.team.length && !R.auto) { R.team = list.slice(0, TEAM).map(x => x.c.id); R.auto = true; }
     const left = s.day_limit - s.me.attacks_today, claim = (s.claims || [])[0];

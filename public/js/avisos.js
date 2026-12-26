@@ -3,6 +3,12 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '105', data: '2026-12-26', nome: 'Achei o meu Pokémon', linhas: [
+    'Busca igual em todo o jogo: "flabebe", "mr mime" e "ho oh" acham no PC, na Creche, no Concurso, no Reide, nas trocas e ao montar o time.',
+    'Carinho e Masmorra ganharam a busca: agora dá para escolher qualquer Pokémon do seu PC.',
+    'Trocas: aparece o PC inteiro do amigo, também com busca.',
+    '"Duelos de hoje" e o prazo do Reide usam a hora do servidor, mesmo com o relógio do celular errado.',
+  ] },
   { v: '104', data: '2026-12-26', nome: 'A luta certa, o prêmio certo', linhas: [
     'Liga: se a internet cair depois da vitória, a tentativa continua aberta e dá para tentar registrar de novo.',
     'Reide: o prêmio só aparece quando o servidor confirma, e dá para tentar de novo se a conexão cair.',
