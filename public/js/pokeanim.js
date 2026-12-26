@@ -51,6 +51,11 @@ const PokeAnim = (() => {
       for (let y = h - 1; y >= 0; y--) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 24) return h - 1 - y;
       return 0; } catch (e) { return 0; }
   }
+  // v106: o Showdown não deixa medir (sem CORS). A medida vem pronta em data/sprites-base.json (scripts/sprites-base.py)
+  async function below(u){
+    const m = /\/sprites\/(gen5(?:ani)?(?:-back)?)(?:-shiny)?\/([^/]+)\.\w+$/.exec(u); if (!m) return 0;
+    try { const t = await lazy('data/sprites-base.json'); return (t[m[1]] && t[m[1]][m[2]]) || 0; } catch (e) { return 0; }
+  }
   function load1(u, cors){
     return new Promise(res => { const im = new Image(); if (cors) im.crossOrigin = 'anonymous';
       im.onload = () => res(im); im.onerror = () => res(null); im.src = u; });
@@ -71,7 +76,7 @@ const PokeAnim = (() => {
         const L = await loadUrl(u);
         if (!L) { miss.add(u); keep(); continue; }
         // still: pixel art parada (gen5 .png) — ganha a animação procedural completa, em passos de 1 pixel
-        return { url: u, w: L.im.naturalWidth, h: L.im.naturalHeight, tb: L.cors ? measure(L.im) : 0, cors: L.cors, div: 1, still: /\.png$/.test(u) };
+        return { url: u, w: L.im.naturalWidth, h: L.im.naturalHeight, tb: L.cors ? measure(L.im) : await below(u), cors: L.cors, div: 1, still: /\.png$/.test(u) };
       }
       return null;
     })();

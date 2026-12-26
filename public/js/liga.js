@@ -156,7 +156,7 @@ const League = (() => {
     box.innerHTML = `<div class="gi-badge" style="--c:#ffd34d">${CUP_ICO}</div>
       <div class="gi-txt"><b>LIGA POKÉMON</b>
         <span>${open ? 'Elite 4 e Campeã, uma luta depois da outra. Você recebe 5 cartas fortes de nível 60 (uma com vantagem contra cada membro da Elite) e <strong>não</strong> cura entre as lutas: só itens da BOLSA.' : `Bloqueada: vença os 8 ginásios para entrar (você tem ${Gym.count}).`}</span>
-        <span class="lg-list">${LEAGUE.map((L, i) => `<span class="lg-foe${open ? '' : ' lock'}" style="--c:${L.col}">${SPR.trainerImg(L.spr, { alt: who(i + 1) })}<small>${i + 1}. ${esc(L.title)} ${esc(L.name)}</small><small>${L.t ? typeTag(L.t) : 'vários'} · ${L.n}×Nv.${L.lv}</small></span>`).join('')}</span>
+        <span class="lg-list">${LEAGUE.map((L, i) => `<span class="lg-foe${open ? '' : ' lock'}" style="--c:${L.col}">${SPR.trainerImg(L.spr, { alt: who(i + 1) })}<small>${i + 1}. ${esc(L.title)} ${esc(L.name)}</small><small>${L.t ? typeTag(L.t) : 'vários'}<span class="lg-sep"> · </span><span class="lg-nv">${L.n}×Nv.${L.lv}</span></small></span>`).join('')}</span>
         <span>${Q.titles ? `Você já entrou no Hall da Fama <strong>${Q.titles}</strong> ${Q.titles > 1 ? 'vezes' : 'vez'}.` : 'Prêmio: Hall da Fama + 1.000 PokéMoedas no primeiro título (300 nos seguintes, 1 por dia).'}</span>
         <span><button class="btn" id="lghall" type="button">Ver o Hall da Fama</button></span>
         <span class="lg-msg" id="lgmsg" role="alert"></span></div>

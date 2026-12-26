@@ -1,0 +1,57 @@
+/* v106: textos e imagens que cortavam em telas pequenas (achados 16 a 21, 32, 39, 43 e 46 do Jumento) */
+/* 16: a barra VIDA da Masmorra herdava o estilo da barra de vida da batalha */
+.mz-bar.hp{height:auto;overflow:visible;background:none;box-shadow:none;border:0;margin:0}
+/* 17: Pesca, as varas ganham uma linha só delas: ícone em todas e nome na escolhida */
+@media (max-width:420px){
+  .fs-top.gtop{flex-wrap:wrap!important;row-gap:6px}
+  .fs-rods{order:9;flex:1 0 100%}
+  .fs-count{margin-left:auto}
+}
+/* 18: Liga, 3 cartões em cima e 2 embaixo */
+@media (max-width:620px){
+  .lg-list{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px}
+  .lg-foe{grid-column:span 2;padding:4px 3px}
+  .lg-foe:nth-child(4){grid-column:2 / span 2}
+  .lg-foe small{overflow:visible;white-space:normal}
+  .lg-foe .type{padding:2px 1px;letter-spacing:0}.lg-foe .type .tico{display:none}
+  .lg-foe .lg-sep{display:none}.lg-foe .lg-nv{display:block}
+}
+/* 19: Copa, fases em 2 x 2 */
+@media (max-width:360px){.cp-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 21 e 39: listas com posição, avatar, nome e pontos em telas muito estreitas */
+@media (max-width:360px){
+  .sn .rnick,.sn .rnick small{white-space:normal}
+  .rlist li,.rlist.to-board li{grid-template-columns:24px 40px minmax(0,1fr) auto;gap:6px;padding:6px 8px}
+  .rpos,.rscore{font-size:20px}
+  .df-list li{gap:8px;padding:8px}
+  .df-who{gap:8px}.df-who img,.df-who svg{width:36px;height:36px}
+  .df-who b{overflow-wrap:anywhere;white-space:normal}
+}
+/* 39: abaixo de 300 px (página ampliada), a barra de cima usa duas linhas e o botão "i" continua à vista */
+@media (max-width:300px){
+  .rd-top.gtop,.dc-top.gtop,.ki-top.gtop{flex-wrap:wrap!important;row-gap:6px}
+  #battleview>.bmodes{flex-wrap:wrap}
+  .df-list li{grid-template-columns:minmax(0,1fr)}
+  .mt-log li{grid-template-columns:auto minmax(0,1fr)}.mt-log li small{grid-column:2}
+}
+/* 32: apelido largo não empurra a outra vaga da Creche */
+@media (max-width:640px){.dc-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.dc-slot{min-width:0}.dc-slot b{max-width:100%;overflow-wrap:anywhere}
+/* 43: preço do Passe legível no botão amarelo */
+.ps-prize.prem .ps-buy .gemv,.ps-prize.prem .ps-buy .gemv *{color:inherit}
+/* 46: cenas com o celular deitado. O fundo cresce até a margem ficar na linha dos pés, e os personagens usam a escala 2x */
+.cn-bg[data-bg*="vila-aurora"]{--w:max(100vw,178vh,calc((100vh - var(--pe)) * 2.466),calc(var(--pe) * 6.4))}
+@media (max-height:520px) and (orientation:landscape){
+  .cn-bg[data-bg*="vila-aurora"]{--pe:122px}
+  .cn-stage{bottom:calc(122px + env(safe-area-inset-bottom,0px))}
+  .cn-box{min-height:84px;padding:12px 18px 14px}
+  .cn-txt{font-size:15px;line-height:1.4;min-height:2.8em;margin:2px 0 0}
+  .cn-ch{width:64px;height:64px;background-size:192px 2816px;background-position:0 calc((var(--k,0) * 4 + var(--r,0)) * -64px)}
+  .cn-ch.imp{background-size:192px 320px}
+  .cn-ch.fr{background-size:704px 64px;background-position:calc(var(--k,0) * -64px) 0}
+  .cn-npc{width:48px;height:96px;background-size:144px 3072px;background-position:0 calc(var(--n,0) * -384px + var(--r,0) * -96px)}
+}
+/* 46: batalha com o celular deitado, o seu Pokémon cabe embaixo do cartão de vida */
+@media (max-height:520px) and (orientation:landscape){
+  html body.gfull #battleview #bfield .mon.you{height:min(46%,calc(78% - 158px))}
+}
