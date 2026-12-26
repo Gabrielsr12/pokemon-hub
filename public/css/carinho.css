@@ -11,6 +11,11 @@
 .ki-empty{text-align:center;font-size:15px;line-height:1.5;padding:30px;background:rgba(0,0,0,.25);border-radius:16px}
 .ki-wrap{display:grid;grid-template-columns:260px 1fr;gap:14px;align-items:start}
 .ki-team{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:560px;overflow:auto;padding:8px;border-radius:14px;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.14)}
+.ki-side{display:grid;gap:8px;min-width:0}
+.ki-q{width:100%;box-sizing:border-box;height:38px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font:600 16px var(--f-body)}
+.ki-q::placeholder{color:rgba(255,255,255,.72)}
+.ki-none{grid-column:1/-1;margin:0;padding:10px;font-size:14px}
+.mz-pick .ki-q{margin-bottom:8px}
 .ki-mon{display:grid;justify-items:center;gap:1px;padding:6px 4px;border-radius:10px;border:2px solid transparent;background:rgba(255,255,255,.06);color:#fff;font:inherit;cursor:pointer;min-width:0}
 .ki-mon img{width:40px;height:30px;object-fit:contain;image-rendering:pixelated}
 .ki-mon b{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

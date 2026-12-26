@@ -46,7 +46,7 @@ const Duel = (() => {
     D.today = null; if (!online()) return;
     try {
       const l = await Rank.api(`pokehub_duel_log?select=defender,won,rating_delta,started_at&challenger=eq.${Rank.me.id}&rated=is.true&started_at=gte.${encodeURIComponent(new Date(Date.now() - 26 * 36e5).toISOString())}`) || [];
-      const day = brDay(Date.now()); D.today = new Map(l.filter(d => brDay(d.started_at) === day).map(d => [d.defender, d]));
+      const day = brDay(Safari.now()); D.today = new Map(l.filter(d => brDay(d.started_at) === day).map(d => [d.defender, d]));
     } catch (e) { console.warn('amigos', e.message); }
   }
   // quantos pontos o duelo valeria agora: a mesma conta de pokehub_pvp_rate, com o arredondamento do banco (meio para longe do zero)
@@ -141,8 +141,7 @@ const Duel = (() => {
   function drawBuild(){
     const box = $('#dubuild'), b = D.build, all = Safari.catches;
     if (!all.length) { box.innerHTML = '<div class="rnote">Seu PC está vazio. Capture Pokémon na Captura ou choque um ovo para montar um time.</div><div class="fbtns"><button class="btn" data-db="close">Fechar</button></div>'; return; }
-    const q = b.q.trim().toLowerCase();
-    const list = all.filter(c => !q || nm(c.species).toLowerCase().includes(q) || (c.nickname || '').toLowerCase().includes(q));
+    const list = all.filter(monFinder(b.q));
     if (b.sort === 'iv') list.sort((x, y) => IV.sum(ivc(y.id)) - IV.sum(ivc(x.id)) || y.id - x.id);
     else if (b.sort === 'pow') list.sort((x, y) => power(y) - power(x) || y.id - x.id);
     list.splice(300);

@@ -11,8 +11,8 @@ const PC = (() => {
   const inTeam = id => { try { const t = Duel.team; return !!(t && ((t.catches || []).includes(id) || (t.def_catches || []).includes(id))); } catch (e) { return false; } };
   const ivMode = () => /^iv/.test(P.sort) || /^(iv|perf)/.test(P.filt);
   function sorted(){
-    const q = P.q.trim().toLowerCase(), f = FILT[P.filt] || FILT.all;
-    const l = Safari.catches.filter(c => f(c) && (!q || Safari.label(c).toLowerCase().includes(q) || Safari.nameOf(c.species).toLowerCase().includes(q) || String(c.species) === q));
+    const hit = monFinder(P.q), f = FILT[P.filt] || FILT.all;
+    const l = Safari.catches.filter(c => f(c) && hit(c));
     if (P.sort === 'iv') l.sort((a, b) => IV.sum(ivOf(b)) - IV.sum(ivOf(a)) || b.id - a.id);
     else if (/^iv\d$/.test(P.sort)) { const k = +P.sort[2]; l.sort((a, b) => ivOf(b)[k] - ivOf(a)[k] || IV.sum(ivOf(b)) - IV.sum(ivOf(a)) || b.id - a.id); }
     if (P.sort === 'dex') l.sort((a, b) => a.species - b.species || a.id - b.id);
@@ -33,7 +33,7 @@ const PC = (() => {
     $('#pcgrid').innerHTML = Array.from({ length: PER }, (_, k) => { const c = page[k];
       return c ? `<button class="pc-slot" role="option" data-c="${c.id}" aria-selected="${c.id === P.sel}" aria-label="${esc(Safari.label(c))}" title="${esc(Safari.label(c))}"><img src="${sprite(c)}" alt=""${c.form ? ' class="lximg"' : ''}>${c.shiny ? '<span class="shiny"><i class="star">★</i></span>' : ''}${c.form ? '<span class="lxtag" aria-hidden="true">♛</span>' : ''}${c.level != null ? `<span class="lvtag" aria-hidden="true">${c.level}</span>` : ''}${Evo.ready(c) ? '<span class="evotag" title="Pode evoluir">EVO</span>' : ''}${iv ? ivTag(c, ivk) : ''}</button>`
                : '<div class="pc-slot empty" aria-hidden="true"></div>'; }).join('');
-    if (!l.length) $('#pcgrid').insertAdjacentHTML('afterbegin', `<p class="pf-none">Nenhum Pokémon com esse filtro. <button class="btn" type="button" id="pfclear">Limpar filtros</button></p>`);
+    if (!l.length && all) $('#pcgrid').insertAdjacentHTML('afterbegin', `<p class="pf-none">Nenhum Pokémon com esse filtro. <button class="btn" type="button" id="pfclear">Limpar filtros</button></p>`);
   }
   // etiqueta de IV no quadradinho: estrelas da nota, ou o valor do atributo escolhido na ordem
   function ivTag(c, k){

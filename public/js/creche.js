@@ -65,14 +65,14 @@ const Daycare = (() => {
       body().innerHTML = `<div class="dc-home"><p class="dc-off">A creche guarda os seus Pokémon no servidor. ${online() ? 'Sem conexão agora: tente de novo daqui a pouco.' : 'Entre com a sua conta (apelido e chave) para usar a creche.'}</p></div>`;
       return;
     }
-    const q = K.q.trim().toLowerCase(), list = mine().filter(c => !q || Safari.label(c).toLowerCase().includes(q)).slice(0, 90);
+    const all = mine(), list = all.filter(monFinder(K.q)).slice(0, 90);
     body().innerHTML = `<div class="dc-home">
       <section class="dc-yard"><div class="dc-sky" aria-hidden="true"></div>
         <div class="dc-pair">${slot(K.da, 'a')}${eggBox()}${slot(K.db, 'b')}</div></section>
       <section class="dc-pc"><div class="dc-pch"><h3>SEU PC</h3><input type="search" id="dcq" placeholder="Buscar Pokémon" value="${esc(K.q)}" aria-label="Buscar Pokémon"></div>
         ${list.length ? `<div class="dc-grid">${list.map(c => { const on = String(c.id) === String(K.da) || String(c.id) === String(K.db);
           return `<button type="button" class="dc-mon${on ? ' on' : ''}" data-mon="${c.id}"><img src="${spr(c)}" alt=""><span>${esc(Safari.label(c))}</span><small>Nv. ${c.level || 5}</small></button>`; }).join('')}</div>`
-          : '<p class="dc-off">Você ainda não tem Pokémon no PC. Capture alguns na grama alta!</p>'}</section></div>`;
+          : all.length ? '<p class="dc-off">Nenhum Pokémon com esse nome.</p>' : '<p class="dc-off">Você ainda não tem Pokémon no PC. Capture alguns na grama alta!</p>'}</section></div>`;
   }
   function tick(){
     if (!K.active || !K.st || !K.st.ready_at || changed()) return;

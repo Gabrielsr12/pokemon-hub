@@ -17,6 +17,15 @@ const COLOR = {black:'Preto',blue:'Azul',brown:'Marrom',gray:'Cinza',green:'Verd
 const HAB = {cave:'Caverna',forest:'Floresta',grassland:'Campo','mountain':'Montanha',rare:'Raro','rough-terrain':'Terreno acidentado',sea:'Mar',urban:'Urbano','waters-edge':'Beira d’água'};
 const SHAPE = {ball:'Bola',squiggle:'Serpentino',fish:'Peixe',arms:'Com braços',blob:'Amorfo',upright:'Ereto',legs:'Com pernas',quadruped:'Quadrúpede',wings:'Com asas',tentacles:'Tentáculos',heads:'Várias cabeças',humanoid:'Humanoide','bug-wings':'Inseto alado',armor:'Blindado'};
 const EGG = {'Amorphous':'Amorfo','Bug':'Inseto','Ditto':'Ditto','Dragon':'Dragão','Fairy':'Fada','Field':'Campo','Flying':'Voador','Grass':'Planta','Human-Like':'Humanoide','Mineral':'Mineral','Monster':'Monstro','Undiscovered':'Desconhecido','Water 1':'Água 1','Water 2':'Água 2','Water 3':'Água 3'};
+// v105: busca única de Pokémon do PC (PC, Creche, Carinho, Masmorra, Concurso, Reide, trocas e montar time).
+// Sem acento, espaço ou sinal: "flabebe", "mr mime" e "ho oh" acham. Vale o apelido, o nome da espécie e o número exato.
+const findKey = s => String(s || '').normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
+function monFinder(text){
+  const raw = String(text || '').trim().toLowerCase(), q = findKey(raw);
+  if (!raw) return () => true;
+  if (!q) return c => (c.nickname || '').toLowerCase().includes(raw) || Safari.nameOf(c.species).toLowerCase().includes(raw);   // só sinais, como ♀
+  return c => findKey(c.nickname).includes(q) || findKey(Safari.nameOf(c.species)).includes(q) || String(c.species) === q;
+}
 const LANG = {ja:'Japonês','ja-roma':'Japonês (romaji)',ko:'Coreano',zh:'Chinês',fr:'Francês',de:'Alemão',es:'Espanhol',it:'Italiano'};
 const tcol = t => `var(--t-${MAIN_TYPES.includes(t)||t==='stellar'?t:'unknown'})`;
 const typeTag = t => `<span class="type" style="background:${tcol(t)}">${SPR.typeIco(t) ? `<img class="tico" src="${SPR.typeIco(t)}" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.remove()">` : ''}${esc(TYPE_PT[t]||t)}</span>`;

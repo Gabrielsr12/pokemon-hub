@@ -121,7 +121,7 @@ const Loja = (() => {
     return `<section class="lj-sec"><h3>NOME PERSONALIZADO<small>Trocar o apelido do treinador gasta 1 troca de nome. O avatar muda de graça em Editar perfil.</small></h3>
       <div class="lj-name"><div class="lj-namecur"><small>SEU NOME AGORA</small><b>${Cosm.name(d.nickname, eq.name_color, eq.ribbon)}</b>
         <span>Trocas de nome disponíveis: <b class="num">${d.rename_credits}</b></span></div>
-        <form class="lj-nameform" data-rename><label><span>Novo apelido</span><input name="nick" maxlength="16" autocomplete="off" placeholder="2 a 16 letras" ${d.rename_credits ? '' : 'disabled'}></label>
+        <form class="lj-nameform" data-rename><label><span>Novo apelido</span><input name="nick" maxlength="16" autocomplete="off" placeholder="3 a 16 letras" ${d.rename_credits ? '' : 'disabled'}></label>
           <button class="btn primary" ${d.rename_credits && !X.busy ? '' : 'disabled'}>Trocar nome</button></form>
         ${it ? `<div class="lj-namebuy"><span>${esc(it.descr)}</span>${buyBtn(it, 'Comprar troca')}</div>` : ''}</div>
       <p class="rw-foot">Quer o nome colorido ou com faixa? Veja a aba VISUAL. O Passe Premium também dá 1 troca de nome.</p></section>`;
@@ -201,7 +201,7 @@ const Loja = (() => {
   }
   async function rename(nick){
     nick = String(nick || '').trim();
-    if (nick.length < 2) { msg('O apelido precisa ter pelo menos 2 letras.'); return; }
+    if (nick.length < 3) { msg('O apelido precisa ter pelo menos 3 letras.'); return; }
     if (X.busy) return; X.busy = true;
     try {
       await Rank.rpc('pokehub_update_profile', { ...rwIds(), p_nickname: nick, p_avatar: Rank.me.avatar });

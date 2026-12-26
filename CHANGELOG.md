@@ -9,6 +9,18 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v105 · 2026-12-26 · Achei o meu Pokémon
+
+Correção de 5 achados do Jumento (31, 36, 37, 38 e 41), sem migração.
+
+- **Busca única (37):** `monFinder` (`js/core.js`) ignora acento, espaço e sinal, e olha o apelido e o nome da espécie. Vale no PC, Creche, Concurso, Reide, trocas, Carinho, Masmorra e ao montar o time.
+- **Quem tem muitos Pokémon (36):** campo de busca no Carinho e na Masmorra. Trocas carrega o PC do amigo de 1.000 em 1.000 até o fim (antes parava em 600) e também tem busca.
+- **Hora do servidor (38):** `Safari.now()` em "Duelos de hoje" e no prazo do Reide.
+- **PC vazio (41):** a frase "Nenhum Pokémon com esse filtro" só aparece para quem tem Pokémon.
+- **Trocar o apelido (31):** o campo pede de 3 a 16 letras, como o banco.
+
+Para desfazer: reverter o PR.
+
 ## v104 · 2026-12-26 · A luta certa, o prêmio certo
 
 Correção de 9 achados do Jumento (22, 23, 25, 27, 30, 34, 35, 45 e o prêmio do Reide).
