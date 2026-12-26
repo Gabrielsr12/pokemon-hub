@@ -114,7 +114,7 @@ const Keep = (() => {
     } finally { K.busy = false; }
   }
   async function play(s){
-    B.gym = B.league = B.tower = B.vil = null; B.duel = s.duel; Gym.mode = 'duel'; Gym.tabs(); Gym.showBt(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
+    B.free = false; B.gym = B.league = B.tower = B.vil = null; B.duel = s.duel; Gym.mode = 'duel'; Gym.tabs(); Gym.showBt(); beep(880, .08); setTimeout(() => beep(1320, .1), 90);
     const st = s.st; if (!st) return newMatch();
     const run = B.run = (B.run || 0) + 1;
     Object.assign(B, { started: true, busy: true, phase: 'idle', item: null, bagOpen: false, foeT: null, ay: null, ac: null });

@@ -667,6 +667,6 @@ const Safari = (() => {
   // evolução e troca: o banco já gravou; aqui só atualiza a lista do PC
   function patchCatch(id, o){ const c = C.catches.find(k => k.id === id); if (c) Object.assign(c, o); syncSpecies(); render(); drawLast(); PC.refresh(); }
   function dropCatch(id){ C.catches = C.catches.filter(k => k.id !== id); syncSpecies(); render(); drawLast(); PC.refresh(); }
-  return { mapEncounter, load, enter, leave, act, setForm, patchCatch, dropCatch, label, nameOf, applyBag, localBuy, bag, fmt, addCatch, localAdd, drawHud, setCandy, setMega, MEGA_MAX, localCandy, get CANDY_MAX(){ return candyMax(); }, CANDY_SVG, has: sid => C.species.has(sid), get count(){ return C.species.size; }, get catches(){ return C.catches; }, get loaded(){ return C.loaded; } };
+  return { now, mapEncounter, load, enter, leave, act, setForm, patchCatch, dropCatch, label, nameOf, applyBag, localBuy, bag, fmt, addCatch, localAdd, drawHud, setCandy, setMega, MEGA_MAX, localCandy, get CANDY_MAX(){ return candyMax(); }, CANDY_SVG, has: sid => C.species.has(sid), get count(){ return C.species.size; }, get catches(){ return C.catches; }, get loaded(){ return C.loaded; } };
 })();
 

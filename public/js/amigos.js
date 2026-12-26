@@ -287,6 +287,8 @@ const Duel = (() => {
     Egg.step('battle').then(r => { const el = $('#begg'); if (el && r) el.innerHTML = Egg.line(r, 'Duelo terminado'); });
     say(title);
   }
-  return { show, end, stageStart, wantKeep(){ D.wantDuel = { keep: true, at: Date.now() }; }, challenge, train, build: openBuild, saveDefense, loadTeam: loadMine, wantBuild(ids, side){ D.wantBuild = { ids: Array.isArray(ids) ? ids : null, side }; }, from(opp){ D.wantDuel = { opp, at: Date.now() }; location.hash = 'amigos'; }, fromCup(id){ D.wantDuel = { cup: id, at: Date.now() }; location.hash = 'amigos'; }, fromTrain(info, raw){ D.wantDuel = { info, raw, at: Date.now() }; location.hash = 'amigos'; }, get startAt(){ return D.startAt; }, get team(){ return D.team; } };
+  // v104: virou o dia com a lista aberta: só os "Duelos de hoje" mudam (um time sendo montado fica como está)
+  async function newDay(){ if (!online() || $('#duelview').hidden) return; await Promise.all([loadToday(), loadList()]); drawList(); Duels.decorate(); }
+  return { show, newDay, end, stageStart, wantKeep(){ D.wantDuel = { keep: true, at: Date.now() }; }, challenge, train, build: openBuild, saveDefense, loadTeam: loadMine, wantBuild(ids, side){ D.wantBuild = { ids: Array.isArray(ids) ? ids : null, side }; }, from(opp){ D.wantDuel = { opp, at: Date.now() }; location.hash = 'amigos'; }, fromCup(id){ D.wantDuel = { cup: id, at: Date.now() }; location.hash = 'amigos'; }, fromTrain(info, raw){ D.wantDuel = { info, raw, at: Date.now() }; location.hash = 'amigos'; }, get startAt(){ return D.startAt; }, get team(){ return D.team; } };
 })();
 

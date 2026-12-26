@@ -148,7 +148,7 @@ const Story = (() => {
   async function play(n){
     if (S.busy || n !== done() + 1) return;
     const p = part(n), c = S.ch; Pop.close(true);
-    await Cena.play(`historia-${c}-${n}`);
+    if (S.seen !== `${c}-${n}`) await Cena.play(`historia-${c}-${n}`);   // v104: a cena não repete se só a luta não abriu
     if (p.foe) { fight(n); return; }
     S.busy = true; const r = await finish(n); S.busy = false;
     reopen(r);
@@ -162,7 +162,11 @@ const Story = (() => {
   async function fight(n){
     if (S.busy) return; S.busy = true;
     try {
-      if (online() && !(S.st && S.st.local)) { try { await Rank.rpc('pokehub_story_start', { ...ids(), p_part: n, p_chapter: S.ch }); } catch (e) { console.warn('historia', e.message); } }
+      if (online() && !(S.st && S.st.local)) {   // v104: a luta só abre se o servidor responder; sem isso a vitória não valeria
+        try { await Rank.rpc('pokehub_story_start', { ...ids(), p_part: n, p_chapter: S.ch }); }
+        catch (e) { console.warn('historia', e.message); S.seen = `${S.ch}-${n}`; S.busy = false; reopen(e.code ? 'O servidor não abriu esta batalha. Confira o seu progresso e tente de novo.' : 'Sem conexão com o servidor. A batalha não começou: toque em Jogar para tentar de novo.'); return; }
+      }
+      S.seen = null;
       await whenIdle();
       // v77: batalha de rivais abre com o vídeo do duelo (os dois de boné se encarando)
       const vid = part(n).video && typeof Abertura !== 'undefined' ? await Abertura.play(part(n).video) : false;

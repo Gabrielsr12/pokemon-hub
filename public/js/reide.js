@@ -175,7 +175,8 @@ const Raid = (() => {
     const wait = MIN_MS - (Date.now() - f.t0); if (wait > 0) await new Promise(r => setTimeout(r, wait));
     if (R.f !== f) return;
     let r = null;
-    if (!R.st.local) { try { r = one(await Rank.rpc('pokehub_raid_hit', { ...ids(), p_damage: f.dmg })); R.st = r; } catch (e) { console.warn('reide', e.message); } }
+    // v104: com conta, só o servidor conta o dano e paga. Se a internet cair, tenta de novo e pergunta antes de desistir
+    if (!R.st.local) { r = await Market.settle('pokehub_raid_hit', { p_damage: f.dmg }); if (R.f !== f) return; if (!r.lost) R.st = r; }
     if (!r) {
       const d = lload(), dealt = Math.min(f.dmg, d.hp), fin = dealt > 0 && dealt >= d.hp, g = Math.min(60, Math.floor(dealt / 50)) + (fin ? 100 : 0);
       d.hp -= dealt; d.dmg += dealt; d.att++; lsave(d); if (g) Market.credit(g, null);
@@ -185,12 +186,12 @@ const Raid = (() => {
   }
   function result(r){
     R.phase = 'result'; const f = R.f;
-    const why = r.reason === 'rapido' ? 'Ataque rápido demais: não valeu.' : r.reason === 'sem_ataque' ? 'Este ataque não estava mais aberto no servidor.' : r.reason === 'derrotado' ? 'Outro treinador derrubou o chefe antes de você!' : '';
-    $('#rdteam').innerHTML = `<div class="rd-res"><h3>${r.final ? `VOCÊ DERRUBOU ${esc(f.name.toUpperCase())}!` : why ? 'Ataque sem efeito' : `${fmt(r.dealt || 0)} de dano!`}</h3>
+    const why = r.note ? r.note : r.reason === 'rapido' ? 'Ataque rápido demais: não valeu.' : r.reason === 'sem_ataque' ? 'Este ataque não estava mais aberto no servidor.' : r.reason === 'derrotado' ? 'Outro treinador derrubou o chefe antes de você!' : '';
+    $('#rdteam').innerHTML = `<div class="rd-res"><h3>${r.final ? `VOCÊ DERRUBOU ${esc(f.name.toUpperCase())}!` : r.note ? r.lost ? 'Ataque não registrado' : 'Fim do ataque' : why ? 'Ataque sem efeito' : `${fmt(r.dealt || 0)} de dano!`}</h3>
       ${why ? `<p>${why}</p>` : `<p>A vida do chefe agora é <b class="num">${fmt(R.st.boss.hp)}</b> de ${fmt(R.st.boss.max_hp)}. Seu dano na semana: <b class="num">${fmt(R.st.me.damage)}</b>.</p>
       <p class="rd-prize"><i class="coin" aria-hidden="true"></i> +${r.gained || 0} PokéMoedas${r.final ? ' (com +100 do golpe final)' : ''}</p>`}
       <div class="fbtns"><button type="button" class="btn primary" id="rdback">Voltar ao chefe</button></div></div>`;
-    say(r.final ? 'O chefe caiu! Todo mundo que ajudou já pode pegar o prêmio da semana.' : R.st.me.attacks_today < R.st.day_limit ? 'Quer atacar de novo? Tente uma equipe com tipos fortes contra o chefe.' : 'Acabaram os ataques de hoje. Volte amanhã!');
+    say(r.lost ? 'A internet caiu e este ataque não contou.' : r.final ? 'O chefe caiu! Todo mundo que ajudou já pode pegar o prêmio da semana.' : R.st.me.attacks_today < R.st.day_limit ? 'Quer atacar de novo? Tente uma equipe com tipos fortes contra o chefe.' : 'Acabaram os ataques de hoje. Volte amanhã!');
     Music.fx(r.final ? 'catch' : 'pop');
     if (r.final && typeof FX !== 'undefined' && FX.confetti) try { FX.confetti(); } catch (e) {}
     $('#rdback').addEventListener('click', () => { R.f = null; lobby(); });

@@ -139,7 +139,8 @@ function route(){
 // desce. Janelas (avisos, ajustes, diário...) têm animação própria e trocam direto. Sem suporte, com Reduzir animações,
 // modo economia ou aba escondida, a troca é imediata como antes.
 const VT_POP = /^#(config|ajuda|creditos|erro|diario|promocoes|online|avisos|novidades|historia)$/;
-function routeVT(){
+function routeVT(ev){
+  if (Quit.hold(ev)) return;   // v104: jogo no meio, pergunta antes de sair
   if (!document.startViewTransition || Cfg.calm() || document.hidden || VT_POP.test(location.hash) || document.querySelector('body > .cena')) { route(); return; }
   const toHub = !location.hash || location.hash === '#menu', fromHub = !$('#hubview').hidden;
   if (toHub && fromHub) { route(); return; }

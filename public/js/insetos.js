@@ -327,7 +327,7 @@ const Bugs = (() => {
     if (t.closest('#isresume')) { judge(K.st.open.caught); say('Você saiu no meio da rodada. Escolha quem inscrever.'); return; }
     if (t.closest('#isthrow')) { throwBall(); return; }
     if (t.closest('#isskip')) { skip(); return; }
-    if (t.closest('#isstop') && K.phase === 'play' && !K.run.ball) { end('stop'); return; }
+    if (t.closest('#isstop') && K.phase === 'play' && !K.run.ball) { const r = K.run; Quit.ask('Encerrar a rodada?', r.net.length ? 'A rodada de hoje já foi gasta. Você vai escolher um inseto da rede para inscrever.' : 'A rodada de hoje já foi gasta e a rede ainda está vazia.', 'Encerrar', () => { if (K.run === r && K.phase === 'play' && !r.ball) end('stop'); }); return; }
     const pk = t.closest('[data-pick]');
     if (pk && K.phase === 'judge') { K.pick = +pk.dataset.pick; document.querySelectorAll('.is-pick').forEach(el => { const on = +el.dataset.pick === K.pick; el.classList.toggle('on', on); el.setAttribute('aria-pressed', on); }); return; }
     if (t.closest('#issend')) { send(); return; }

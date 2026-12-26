@@ -22,9 +22,15 @@ async function newRound(){
   // enquanto a imagem carrega não dá para responder (as opções da pergunta anterior somem)
   G.answer = ans; G.done = true; $('#gopts').innerHTML = ''; $('#gopen').hidden = true; $('#gameview .scn').textContent = '???';
   const img = $('#gimg'); img.classList.add('sil');
-  const src = (await getArt(ans[0])) || S.front[ans[0]];
+  // v104: a pergunta só aparece com a imagem pronta. Sem internet, tenta a imagem menor e, se nem ela vier, avisa e oferece tentar de novo
+  img.style.visibility = 'hidden'; $('#gnext').textContent = 'Carregando...'; $('#gnext').disabled = true; $('#gopts').innerHTML = '<p class="gload" role="status">Carregando a silhueta...</p>';
+  const show = src => new Promise(z => { if (!src) return z(false); const t = new Image(), end = ok => { clearTimeout(k); t.onload = t.onerror = null; z(ok && src); }, k = setTimeout(() => end(false), 12000); t.onload = () => end(true); t.onerror = () => end(false); t.src = src; });
+  let art = null; try { art = await Promise.race([getArt(ans[0]), new Promise(z => setTimeout(z, 12000))]); } catch (e) { console.warn('quiz', e.message); }
+  const src = await show(art) || (S.front[ans[0]] !== art && await show(S.front[ans[0]]));
   if (tok !== roundTok) return;   // outra pergunta foi pedida enquanto esta carregava
-  img.src = src; G.done = false;
+  $('#gnext').disabled = false;
+  if (!src) { G.answer = null; $('#gopts').innerHTML = '<p class="gload" role="status">A imagem não chegou. Confira a internet e tente de novo. A sua sequência continua valendo.</p>'; $('#gnext').textContent = 'Tentar de novo'; $('#gnext').title = ''; drawScore(); return; }
+  img.src = src; img.style.visibility = ''; G.done = false;
   $('#gopts').innerHTML = [...opts].sort(() => Math.random()-.5).map(id => `<button data-g="${id}">${esc(S.byId.get(id)[1])}</button>`).join('');
   $('#gnext').textContent = 'Pular'; $('#gnext').title = 'Pular esta pergunta zera a sua sequência';
   drawScore();

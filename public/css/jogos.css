@@ -99,3 +99,6 @@
   .dexlist div{grid-template-columns:1fr;gap:0}
 }
 
+/* v104: aviso de carregamento do quiz e janela que pergunta antes de sair de um minijogo */
+.opts .gload{grid-column:1/-1;margin:0;padding:12px;text-align:center;font-weight:700}
+.qt-row{justify-content:center;flex-wrap:wrap;border-top:0}

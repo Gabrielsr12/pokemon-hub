@@ -101,10 +101,11 @@ const Gym = (() => {
   }
   // linha do começo da luta: quem tem vantagem
   const advLine = () => { const l = B.you.filter(f => f.adv).map(f => `<b>${esc(f.name)}</b>`); return l.length ? `${l.join(' e ')} ${l.length > 1 ? 'chegaram' : 'chegou'} com vantagem de tipo e IVs maiores que os de todo o time d${GYMS[B.gym - 1].f ? 'a' : 'o'} ${esc(foe())}.` : ''; };
-  function serverStart(n){
-    Y.startAt = Date.now();
-    if (online()) Rank.rpc('pokehub_gym_start', { ...ids(), p_gym: n }).catch(e => console.warn('ginasio', e.message));
+  // v104: a luta só abre depois que o servidor responde; sem isso a vitória não valeria (o erro vai para "A luta não carregou")
+  async function serverStart(n){
+    if (online()) await Rank.rpc('pokehub_gym_start', { ...ids(), p_gym: n });
     else { const d = lload(); d._run = { n, at: Date.now() }; store.set(lkey(), JSON.stringify(d)); }
+    Y.startAt = Date.now();
   }
   // vitória: o servidor decide se dá a insígnia; devolve o HTML do prêmio
   async function won(n, left5 = 1){
@@ -170,7 +171,8 @@ const Gym = (() => {
       Tower.show(); return;
     }
     showBt();
-    const stale = () => !B.started || B.gym || B.league || B.duel || B.tower || B.vil;
+    // v104: B.free diz se a luta guardada é livre. Só olhar os modos não basta: eles são limpos ao sair do duelo, da Torre ou da Liga
+    const stale = () => !B.started || !B.free || B.gym || B.league || B.duel || B.tower || B.vil;
     // v12: confere de novo depois de esperar (dois toques seguidos iniciavam duas partidas ao mesmo tempo)
     if (stale()) { await whenIdle(); if (Y.mode !== 'free' || !stale()) return; B.gym = null; B.league = null; B.duel = null; B.tower = null; B.vil = null; newMatch(); }
   }

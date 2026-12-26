@@ -292,7 +292,7 @@ const Lasso = (() => {
   $('#lcbody').addEventListener('click', e => {
     const t = e.target;
     const tr = t.closest('[data-tier]'); if (tr && !tr.disabled) { start(tr.dataset.tier); return; }
-    if (t.closest('#lcstop') && K.phase === 'play') { lose('stop'); return; }
+    if (t.closest('#lcstop') && K.phase === 'play') { const r = K.run; Quit.ask('Desistir desta saída?', 'O Pokémon volta para o mato e a saída de hoje já foi gasta.', 'Desistir', () => { if (K.run === r && K.phase === 'play') lose('stop'); }); return; }
   });
   async function enter(){
     K.active = true;
