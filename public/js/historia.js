@@ -115,6 +115,7 @@ const Story = (() => {
         <span class="st-n" aria-hidden="true">${ok ? '✓' : p.n}</span>
         <span class="st-tx"><b>Parte ${p.n} · ${esc(p.name)}</b><small>${esc(p.desc)}</small><em>${p.foe ? 'Cena e batalha' : 'Cena'} · Prêmio: ${esc(p.prize)}</em>${now && p.foe && p.foe.own ? teamHtml() : ''}</span>
         ${ok ? `<button type="button" class="btn" data-st-rever="${p.n}">Rever cena</button>`
+          : now && redo(p.n, c.n) ? `<button type="button" class="btn primary" data-st-redo ${S.busy ? 'disabled' : ''}>Tentar registrar de novo</button>`
           : now ? `<button type="button" class="btn primary" data-st-play="${p.n}" ${S.busy ? 'disabled' : ''}>Jogar</button>`
           : '<span class="st-lock">Bloqueada</span>'}</li>`; }).join('');
     const last = c.n === CHS[CHS.length - 1].n;
@@ -122,10 +123,17 @@ const Story = (() => {
       <div class="st-ch"><span class="st-chn">Capítulo ${c.n}</span><b>${esc(c.name)}</b><small>${esc(c.sub)}</small>
         <div class="st-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${P.length}" aria-valuenow="${d}" aria-label="Partes concluídas"><i style="width:${pct}%"></i></div>
         <span class="st-cnt">${d} de ${P.length} partes</span></div>
-      <div class="rw-msg" aria-live="polite">${S.msg || ''}</div>
+      <div class="rw-msg${S.redo && !S.busy ? ' bad' : ''}" aria-live="polite">${S.msg || ''}</div>
       <ol class="st-list">${cards}</ol>
       ${d >= P.length ? `<p class="rw-foot"><b>Capítulo ${c.n} completo!</b> ${last ? 'Você terminou a saga da Equipe Eclipse. Obrigado por jogar!' : `O capítulo ${c.n + 1} já está liberado.`}</p>` : ''}
       ${S.st && S.st.local ? '<p class="rw-foot">Sem conexão com o servidor: o progresso fica só neste aparelho e os prêmios não são pagos.</p>' : ''}`;
+  }
+  const redo = (n, c) => !!S.redo && S.redo.n === n && S.redo.c === c;
+  async function again(){
+    if (S.busy || !S.redo) return;
+    S.busy = true; S.msg = 'Registrando a vitória...'; draw();
+    try { S.msg = await finish(S.redo.n, S.redo.c); } finally { S.busy = false; }
+    draw(); S.msg = '';
   }
   function draw(){ const m = Pop.el; if (!m || m.id !== 'stpop') return; m.querySelector('.rwin').innerHTML = html(); }
   async function open(){
@@ -135,11 +143,16 @@ const Story = (() => {
     m.addEventListener('click', e => {
       if (e.target.closest('[data-st-time]')) { location.hash = 'time'; return; }
       const p = e.target.closest('[data-st-play]'), r = e.target.closest('[data-st-rever]'), t = e.target.closest('[data-st-ch]');
-      if (p && !p.disabled) play(+p.dataset.stPlay); else if (r) rever(+r.dataset.stRever);
+      if (e.target.closest('[data-st-redo]')) again();
+      else if (p && !p.disabled) play(+p.dataset.stPlay); else if (r) rever(+r.dataset.stRever);
       else if (t && !t.disabled && +t.dataset.stCh !== S.ch) { S.ch = +t.dataset.stCh; S.msg = ''; Music.blip(880, .05); draw(); }
     });
     if (S.pending) { try { await S.pending; } catch (e) {} S.pending = null; }
-    await Promise.all([load(), loadTeam()]); if (!S.ch || !open_(S.ch)) S.ch = pickCh(); draw();
+    // v107: ficou uma parte por registrar: tenta de novo sozinho; sem internet, a tela segue com o último progresso que veio do servidor
+    const had = S.st;
+    if (S.redo) S.msg = await finish(S.redo.n, S.redo.c, 1);
+    await Promise.all([load(), loadTeam()]); if (S.redo && S.st.local && had && !had.local) S.st = had;
+    if (!S.ch || !open_(S.ch)) S.ch = pickCh(); draw();
     S.msg = '';
   }
   const reopen = msg => { S.msg = msg || ''; if (location.hash === '#historia') open(); else leaveVil('historia'); };
@@ -178,11 +191,23 @@ const Story = (() => {
     } finally { S.busy = false; }
   }
   // registra a parte (servidor ou aparelho) e devolve o texto do resultado
-  async function finish(n, c = S.ch){
-    if (online() && !(S.st && S.st.local)) {
+  // v107: sem resposta, a parte fica em S.redo e a janela oferece registrar de novo em vez de mandar jogar outra vez
+  async function finish(n, c = S.ch, tries = 3){
+    if (online() && (S.redo || !(S.st && S.st.local))) {
+      const me = Rank.me.id, q = await Market.report('pokehub_story_done', { p_part: n, p_chapter: c }, tries, !!(S.redo && S.redo.maybe)), r = q.r;
+      if (!Rank.me || Rank.me.id !== me) return '';
+      if (!r) {
+        S.redo = { n, c, maybe: q.maybe };
+        return `${q.err.code ? 'O servidor não aceitou o resultado agora' : 'Sem conexão com o servidor'}: a parte ${n} ainda não foi registrada.${part(n, c).foe ? ' A batalha fica aberta por 30 minutos desde o começo.' : ''} Não feche o jogo e toque em Tentar registrar de novo.`;
+      }
+      S.redo = null;
       try {
-        const r = one(await Rank.rpc('pokehub_story_done', { ...ids(), p_part: n, p_chapter: c }));
         S.st = { ...r, server: true };
+        // a resposta de uma tentativa anterior se perdeu, mas a parte já tinha valido
+        if (r.reason === 'fora_de_ordem' && q.maybe && doneIn(c) >= n) {
+          Market.load(); Reward.refresh(); if (typeof Gem !== 'undefined') Gem.refresh(); Music.fx('catch');
+          return `${n === NP ? `Capítulo ${c} completo!` : `Parte ${n} concluída!`} O prêmio já está na sua conta.`;
+        }
         if (r.reason === 'rapido') return 'Batalha rápida demais: o servidor não registrou. Jogue a parte de novo.';
         if (r.reason === 'sem_batalha') return 'Esta batalha não está mais aberta no servidor. Jogue a parte de novo.';
         if (r.reason) return 'Esta parte já foi registrada.';
@@ -190,7 +215,7 @@ const Story = (() => {
         const dg = (r.got || []).filter(g => g.kind === 'diamonds').reduce((t, g) => t + g.qty, 0); if (dg && typeof Gem !== 'undefined' && Gem.v != null) Gem.set(Gem.v + dg);
         Music.fx('catch');
         return `${n === NP ? `Capítulo ${c} completo!` : `Parte ${n} concluída!`} Você ganhou: ${esc(Reward.gotText(r.got))}.`;
-      } catch (e) { console.warn('historia', e.message); return 'Sem conexão com o servidor. A parte não foi registrada; tente de novo.'; }
+      } catch (e) { console.warn('historia', e.message); return 'Parte registrada. Confira o seu saldo e a bolsa.'; }
     }
     const d = lload();
     if (c === d.chapter + 1 && d.parts_done >= NP) { d.chapter = c; d.parts_done = 0; }
@@ -221,6 +246,6 @@ const Story = (() => {
     const tm = $('#sttime'); if (tm) tm.addEventListener('click', () => { B.vil = null; location.hash = 'time'; });
     Music.fx(won ? 'catch' : 'escape');
   }
-  Rank.onProfile(() => { S.st = null; });
+  Rank.onProfile(() => { S.st = null; S.redo = null; });
   return { open, load, team, fighters, handLine, end, foe, get st(){ return S.st; }, CHS };
 })();

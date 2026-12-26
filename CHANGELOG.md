@@ -9,6 +9,18 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v107 · 2026-12-26 · Vitória guardada
+
+A vitória de ginásio, da Equipe Eclipse e do Modo História se perdia quando a internet caía no fim da luta. Sem migração.
+
+- **`Market.report`** (`js/market.js`): manda o resultado até 3 vezes, com 12 s de limite cada, e diz se uma tentativa pode ter valido sem resposta.
+- **Ginásio:** botão "Tentar registrar de novo"; "Revanche" só aparece depois do registro, porque abriria outra luta por cima. Se só a resposta se perdeu, `pokehub_badges` diz se a vitória valeu.
+- **Equipe Eclipse:** o mesmo botão; a vitória que já tinha valido é reconhecida por `total_wins`.
+- **História:** a parte fica em `S.redo`; a janela troca Jogar por "Tentar registrar de novo" e tenta sozinha ao abrir. Sem internet, ela mantém o último progresso que veio do servidor.
+- Prazo do servidor: 3 horas no ginásio, 30 minutos na Eclipse e na história. Fechar ou recarregar o jogo antes de registrar ainda perde a vitória.
+
+Para desfazer: reverter o PR.
+
 ## v106 · 2026-12-26 · Tudo cabe na tela
 
 Correção de 13 achados do Jumento (16 a 21, 32, 39, 40, 42, 43, 44 e 46), sem migração. O visual fica em `css/ajustes-v106.css`.

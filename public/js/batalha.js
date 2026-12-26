@@ -821,7 +821,17 @@ function endMatch(won){
   const bm = $('#bmap'); if (bm) bm.addEventListener('click', () => Gym.showMap());
   if (won && !g) Market.win('battle').then(r => { const el = $('#bcoins'); if (!el) return;
     el.innerHTML = '<i class="coin"></i>' + (!r ? 'Não foi possível pagar as PokéMoedas agora.' : r.gained ? `+${r.gained} PokéMoedas!` : Market.why(r.reason)); });
-  if (won && g) Gym.won(gi, alive(B.you).length).then(html => { const el = $('#bgym'); if (el) el.innerHTML = html; });
+  // v107: sem resposta do servidor a luta continua aberta lá. "Revanche" abriria outra por cima, então só aparece depois do registro
+  if (won && g) {
+    const el = $('#bgym'), more = $('#bagain'), left = alive(B.you).length, run = {};
+    const register = () => { more.hidden = true; el.textContent = 'Conferindo a insígnia...'; Gym.won(gi, left, run).then(r => {
+      if ($('#bgym') !== el) return;
+      el.innerHTML = r.retry ? r.html + '<button class="btn primary" id="bgretry">Tentar registrar de novo</button>' : r;
+      if (r.retry) $('#bgretry').addEventListener('click', register); else more.hidden = false;
+      bm.classList.toggle('primary', !r.retry);
+    }); };
+    register();
+  }
   Egg.step('battle').then(r => { const el = $('#begg'); if (el && r) el.innerHTML = Egg.line(r, 'Partida terminada'); });
   say(msg[0]);
 }

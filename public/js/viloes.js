@@ -123,7 +123,7 @@ const Vil = (() => {
       // v104: com conta, a luta só abre se o servidor responder; sem isso a vitória não valeria
       if (online()) { try { V.st = one(await Rank.rpc('pokehub_villain_start', ids())); } catch (e) { if (/sem viloes/.test(e.message)) { await load(); return 'A Equipe Eclipse já foi embora daqui.'; } console.warn('viloes', e.message); return 'Sem conexão com o servidor. A batalha não começou: tente de novo.'; } }
       await whenIdle();
-      B.gym = null; B.league = null; B.duel = null; B.tower = null; B.vil = { round: round(), at: Date.now() };
+      B.gym = null; B.league = null; B.duel = null; B.tower = null; B.vil = { round: round(), at: Date.now(), had: V.st ? V.st.total_wins : 0 };
       Gym.mode = 'villain'; Gym.tabs(); Gym.showBt();
       Music.blip(330, .1); setTimeout(() => Music.blip(260, .12), 120);
       newMatch();
@@ -131,10 +131,14 @@ const Vil = (() => {
     } finally { V.busy = false; }
   }
   function team(){ if (sf()) return Story.team(); const [list, lv] = TEAMS[Math.min(2, round() - 1)]; const L = list.slice(0, 5); if (!L.includes(list[list.length - 1])) L[4] = list[list.length - 1]; return { list: L, lv }; }
-  async function win(){
-    if (online() && !(V.st && V.st.local)) {
-      const left = 25500 - (Date.now() - (B.vil && B.vil.at || 0)); if (left > 0) await new Promise(z => setTimeout(z, left));
-      try { const r = one(await Rank.rpc('pokehub_villain_win', ids())); V.st = r; return r; } catch (e) { console.warn('viloes', e.message); return { err: true }; }
+  async function win(run){
+    if (online()) {   // v104: com conta, a luta só abre com o servidor avisado
+      const left = 25500 - (Date.now() - run.at); if (left > 0) await new Promise(z => setTimeout(z, left));
+      const q = await Market.report('pokehub_villain_win', {}, 3, run.maybe), r = q.r; run.maybe = q.maybe;
+      if (!r) return { err: true, no: !!q.err.code };
+      V.st = r;
+      // a resposta de uma tentativa anterior se perdeu, mas a vitória já tinha valido
+      return r.reason === 'sem_batalha' && q.maybe && r.total_wins > run.had ? { ...r, reason: null, won_round: r.wins_today, late: true } : r;
     }
     const d = lload(), rr = d.wins + 1, prize = [[150, 'great', 3], [250, 'ultra', 2], [400, 'revive', 1]][rr - 1] || [0];
     d.wins = rr; d.total = (d.total || 0) + 1; d.next = Date.now() + 90 * 60000; d.spot = (d.spot + 1 + Math.floor(Math.random() * 5)) % SPOTS.length; lsave(d);
@@ -153,15 +157,22 @@ const Vil = (() => {
     box.innerHTML = `<div class="final"><h2 style="color:${won ? 'var(--good)' : 'var(--bad)'}">${title}</h2><span>${sub}</span>
       ${won ? '<div id="vilres" class="gymrew">Abrindo o saco...</div>' : ''}<span class="eggline" id="begg"></span><div class="fbtns"><button class="btn primary" id="vilmap">Voltar ao mapa</button></div></div>`;
     $('#vilmap').addEventListener('click', () => { B.vil = null; leaveVil('mapa'); });
-    if (won) win().then(r => {
-      const el = $('#vilres'); if (!el) return;
-      if (!r || r.err) { el.textContent = 'Sem conexão com o servidor. O prêmio não foi registrado.'; return; }
+    const run = { at: B.vil.at || 0, had: B.vil.had || 0 }, el = $('#vilres');
+    const register = () => { el.textContent = 'Abrindo o saco...'; win(run).then(r => {
+      if ($('#vilres') !== el) return;
+      $('#vilmap').classList.toggle('primary', !r.err);
+      if (r.err) {   // v107: a batalha continua aberta no servidor por 30 minutos
+        el.innerHTML = `<span>${r.no ? 'O servidor não aceitou o resultado agora' : 'Sem conexão com o servidor'}: o prêmio ainda não foi registrado. <b>A batalha fica aberta por 30 minutos desde o começo.</b> Se você sair agora, vai precisar vencer o trio de novo.</span><button class="btn primary" id="vilretry">Tentar registrar de novo</button>`;
+        $('#vilretry').addEventListener('click', register); return;
+      }
       if (r.reason) { el.textContent = r.reason === 'rapido' ? 'Vitória rápida demais: o servidor não registrou esta batalha.' : 'Esta batalha não está mais aberta no servidor.'; return; }
       const coins = (r.got || []).reduce((a, g) => a + (g.kind === 'coins' ? g.qty : 0) + (g.coins || 0), 0), dia = (r.got || []).filter(g => g.kind === 'diamonds').reduce((a, g) => a + g.qty, 0);
-      if (!r.local) { Market.credit(coins, r.coins); if (dia && typeof Gem !== 'undefined' && Gem.v != null) Gem.set(Gem.v + dia); try { Safari.load(); } catch (e) {} }
-      el.innerHTML = `<b>ROUND ${r.won_round} DE 3 VENCIDO!</b><span>${esc(prizeText(r.got))}</span><span>${r.won_round >= 3 ? 'O trio sumiu por hoje. Amanhã eles voltam a aprontar!' : 'O trio volta a aparecer em outro ponto do mapa daqui a 90 minutos.'}</span>`;
+      if (r.late) { Market.load(); if (typeof Gem !== 'undefined') Gem.refresh(); try { Safari.load(); Bag.load(); } catch (e) {} }
+      else if (!r.local) { Market.credit(coins, r.coins); if (dia && typeof Gem !== 'undefined' && Gem.v != null) Gem.set(Gem.v + dia); try { Safari.load(); } catch (e) {} }
+      el.innerHTML = `<b>ROUND ${r.won_round} DE 3 VENCIDO!</b><span>${r.late ? 'O prêmio já está na sua conta.' : esc(prizeText(r.got))}</span><span>${r.won_round >= 3 ? 'O trio sumiu por hoje. Amanhã eles voltam a aprontar!' : 'O trio volta a aparecer em outro ponto do mapa daqui a 90 minutos.'}</span>`;
       V.blast = -1; V.blastX = V.fx || x();
-    });
+    }); };
+    if (won) register();
     Music.fx(won ? 'catch' : 'escape');
   }
   // ao voltar para o mapa depois da vitória, o trio decola do lugar onde estava

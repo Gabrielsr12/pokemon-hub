@@ -3,6 +3,10 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '107', data: '2026-12-26', nome: 'Vitória guardada', linhas: [
+    'Ginásios, Equipe Eclipse e Modo História: se a internet cair no fim da luta, a vitória não se perde. O jogo tenta de novo sozinho e, se precisar, mostra o botão Tentar registrar de novo.',
+    'Quando só a resposta do servidor se perde, o jogo confere e mostra o prêmio que já entrou, com o saldo certo.',
+  ] },
   { v: '106', data: '2026-12-26', nome: 'Tudo cabe na tela', linhas: [
     'Batalha: o nome e o nível aparecem inteiros no celular, e o selo de IV foi para a linha da habilidade.',
     'Batalha: Pokémon das gerações novas não flutuam mais acima do chão.',
