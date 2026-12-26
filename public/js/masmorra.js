@@ -311,7 +311,7 @@ const Dungeon = (() => {
     if (wait > 0) { say((clear ? '<b>Você achou o tesouro!</b> ' : '') + 'Saindo da masmorra...'); await new Promise(z => setTimeout(z, wait)); }
     if (K.run !== r) return;
     let res = null;
-    if (!K.st.local) { try { res = one(await Rank.rpc('pokehub_dungeon_end', { ...ids(), p_floor: fl, p_coins: found, p_clear: !!clear })); K.st = res; } catch (e) { console.warn('masmorra', e.message); } }
+    if (!K.st.local) { res = await Market.settle('pokehub_dungeon_end', { p_floor: fl, p_coins: found, p_clear: !!clear }); if (!res.lost) K.st = res; }
     if (!res) {
       const c = clear ? found + 150 : Math.floor(found / 2); if (c) Market.credit(c, null);
       if (K.st.local) { const d = lload(); d.best = Math.max(d.best, fl); if (clear) d.clears++; lsave(d); K.st.best_floor = d.best; K.st.clears = d.clears; }
@@ -324,7 +324,7 @@ const Dungeon = (() => {
   }
   function result(res, r){
     K.phase = 'result';
-    const why = res.reason === 'rapido' ? 'Expedição rápida demais: não valeu.' : res.reason === 'sem_expedicao' ? 'Esta expedição não estava mais aberta no servidor.' : '';
+    const why = res.note || (res.reason === 'rapido' ? 'Expedição rápida demais: não valeu.' : res.reason === 'sem_expedicao' ? 'Esta expedição não estava mais aberta no servidor.' : '');
     Pop.open('mzres', `<h2 class="rw-h">${res.clear ? 'TESOURO ENCONTRADO!' : 'FIM DA EXPEDIÇÃO'}</h2>
       <div class="mz-res"><img src="${ICON(r.sp)}" alt="">${res.clear ? '<span class="mz-chest" aria-hidden="true"></span>' : ''}</div>
       <p class="rw-sub">${why || (res.clear ? `${esc(r.c.nickname || nm(r.sp))} passou pelos 5 andares${res.local ? '' : ` e subiu para o nível ${res.level || r.lv + 1}`}!` : `Você chegou ao ${res.floor}º andar e juntou ${res.found} PokéMoedas.`)}</p>

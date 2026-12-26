@@ -78,7 +78,7 @@ const Photo = (() => {
     F.state = 'busy'; say('Revelando as fotos...');
     const photos = F.shots.filter(s => s.s).map(s => ({ s: s.s, p: s.p }));
     let r = null;
-    if (online()) { try { r = one(await Rank.rpc('pokehub_photo_end', { ...ids(), p_photos: photos })); } catch (e) { console.warn('fotos', e.message); } }
+    if (online()) { r = await Market.settle('pokehub_photo_end', { p_photos: photos }); }
     if (!r) {
       const d = lload(), total = photos.reduce((a, b) => a + b.p, 0), gain = Math.max(0, Math.min(Math.floor(total / 150), 60, 200 - d.coins)), nw = [], up = [];
       for (const ph of photos) { const o = d.album[ph.s]; if (o == null) { d.album[ph.s] = ph.p; nw.push(ph.s); } else if (ph.p > o) { d.album[ph.s] = ph.p; up.push(ph.s); } }
@@ -233,7 +233,7 @@ const Photo = (() => {
   function results(r){
     const box = $('#ftres'), newS = new Set(r.new || []), upS = new Set(r.better || []), top = new Map();
     for (const s of F.shots) if (s.s && (!top.has(s.s) || s.p > top.get(s.s).p)) top.set(s.s, s);
-    const why = r.reason === 'limite' ? 'Você já ganhou as 200 PokéMoedas de fotos de hoje.' : r.reason === 'rapido' ? 'Passeio rápido demais: não valeu moedas.' : r.reason === 'sem_passeio' ? 'Este passeio não valeu moedas. Comece outro!' : '';
+    const why = r.note || (r.reason === 'limite' ? 'Você já ganhou as 200 PokéMoedas de fotos de hoje.' : r.reason === 'rapido' ? 'Passeio rápido demais: não valeu moedas.' : r.reason === 'sem_passeio' ? 'Este passeio não valeu moedas. Comece outro!' : '');
     box.innerHTML = `<div class="ft-card"><h3>FOTOS DO PASSEIO</h3>
       <p class="ft-sum">Total: <b>${(r.total || 0).toLocaleString('pt-BR')}</b> pontos · <i class="coin" aria-hidden="true"></i> <b>+${r.gained || 0}</b> PokéMoedas${why ? `<br><span>${why}</span>` : ''}</p>
       <div class="ft-grid">${F.shots.map(s => `<figure class="ft-shot${s.s ? '' : ' empty'}"><img src="${s.url}" alt=""><figcaption>${s.s ? `<b>${esc(Safari.nameOf(s.s))}</b> ${'★'.repeat(stars(s.p))}<span>${s.p} pts</span>${top.get(s.s) !== s ? '' : newS.has(s.s) ? '<em>NOVA NO ÁLBUM</em>' : upS.has(s.s) ? '<em>RECORDE</em>' : ''}` : '<span>Só paisagem</span>'}</figcaption></figure>`).join('') || '<p>Nenhuma foto tirada.</p>'}</div>

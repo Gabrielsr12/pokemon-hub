@@ -277,7 +277,7 @@ const Pinball = (() => {
     cancelAnimationFrame(K.raf); const st = $('#pbstop'); if (st) st.disabled = true;
     say('Fim de jogo! Contando os pontos...');
     let res = null;
-    if (!K.st.local) { try { res = one(await Rank.rpc('pokehub_pinball_end', { ...ids(), p_score: g.score, p_caught: g.caught.length })); K.st = res; } catch (e) { console.warn('pinball', e.message); } }
+    if (!K.st.local) { res = await Market.settle('pokehub_pinball_end', { p_score: g.score, p_caught: g.caught.length }); if (!res.lost) K.st = res; }
     if (!res) {
       const c = Math.min(100, Math.floor(g.score / 400)); if (c) Market.credit(c, null);
       const d = lload(), rec = g.score > d.best; d.best = Math.max(d.best, g.score); lsave(d); if (K.st.local) K.st.best_score = d.best;
@@ -290,9 +290,9 @@ const Pinball = (() => {
   }
   function result(res){
     K.phase = 'result';
-    const why = res.reason === 'sem_partida' ? 'Esta partida não estava mais aberta no servidor.' : '';
+    const why = res.note || (res.reason === 'sem_partida' ? 'Esta partida não estava mais aberta no servidor.' : '');
     const got = res.caught || [];
-    Pop.open('pbres', `<h2 class="rw-h">${why ? 'NÃO VALEU' : 'FIM DE JOGO'}</h2>
+    Pop.open('pbres', `<h2 class="rw-h">${res.note ? 'RESULTADO' : why ? 'NÃO VALEU' : 'FIM DE JOGO'}</h2>
       ${why ? `<p class="rw-sub">${why}</p>` : `<p class="pb-final num">${(res.score || 0).toLocaleString('pt-BR')}</p><p class="rw-sub pb-pts">${res.record ? '<b>Novo recorde!</b> ' : ''}pontos</p>
       ${got.length ? `<div class="pb-got">${got.map(m => `<figure><img src="${spr(m.sp, m.sh)}" alt=""><figcaption>${esc(nm(m.sp))}${m.sh ? ' ★' : ''} · nv. ${m.lv}</figcaption></figure>`).join('')}</div>
         <p class="rw-sub">${res.local ? 'Com a conta conectada, eles iriam para o seu PC.' : `${got.length === 1 ? 'Foi' : 'Foram'} para o seu PC.`}</p>` : '<p class="rw-sub">Nenhum Pokémon capturado desta vez. Acenda o Ninho com os pára-choques!</p>'}`}

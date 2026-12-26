@@ -3,7 +3,7 @@
 // Aqui ficam as regras de estados, atributos, golpes de 2 turnos, recarga e textos em português. O motor fica em batalha.js.
 const Golpe = (() => {
   let META = null, P = null;
-  const load = () => P || (P = lazy('data/golpes.json').then(d => { META = (d && d.m) || {}; return META; }).catch(() => { META = {}; return META; }));
+  const load = () => P || (P = lazy('data/golpes.json').then(d => { META = (d && d.m) || {}; return META; }).catch(() => { META = {}; P = null; return META; }));
   const EMPTY = { cat: 0, ail: 0, ailC: 0, flinch: 0, minH: 0, maxH: 0, minT: 0, maxT: 0, drain: 0, heal: 0, crit: 0, statC: 0, target: 10, stats: [] };
   function info(m){   // v81: golpes.json também tem fl = marcas dos golpes (contato, soco, mordida, som...) para as habilidades
     const r = META && m && META[m.id];

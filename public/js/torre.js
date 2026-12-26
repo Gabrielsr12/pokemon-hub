@@ -53,20 +53,24 @@ const Tower = (() => {
     if (!st) { box.innerHTML = `<div class="rnote">${/function|404|PGRST202/i.test(String(Q.err && Q.err.message)) ? 'O servidor ainda não tem a Torre (falta rodar a migração 0021 no Supabase).' : 'Sem conexão com o servidor.'}</div>`; return; }
     const t = Duel.team, full = t && (t.catches || []).length === 5;
     const lv = id => { const c = Safari.catches.find(k => k.id === id); return c && c.level != null ? c.level : null; };
-    const slots = full ? t.species.map((s, i) => { const L = lv(t.catches[i]); return `<span class="du-slot${t.shiny[i] ? ' sh' : ''}"><img src="${(t.shiny[i] && S.shiny[s]) || S.front[s] || ''}" alt="${esc(nm(s))}" title="${esc(nm(s))}">${L != null ? `<b class="to-lv">${youLv(L)}</b>` : ''}</span>`; }).join('')
+    const open = st.floor > 0, climb = st.team || [], gone = open && climb.length !== 5;   // v103: gone = alguém da subida saiu do PC
+    const nf = gone ? 1 : st.floor || 1;
+    const other = open && !gone && full && climb.some(c => !t.catches.includes(c.id));
+    const slots = open ? climb.map(c => `<span class="du-slot${c.shiny ? ' sh' : ''}"><img src="${(c.shiny && S.shiny[c.species]) || S.front[c.species] || ''}" alt="${esc(nm(c.species))}" title="${esc(nm(c.species))}"><b class="to-lv">${youLv(c.level)}</b></span>`).join('') + '<span class="du-slot empty">?</span>'.repeat(Math.max(0, 5 - climb.length))
+      : full ? t.species.map((s, i) => { const L = lv(t.catches[i]); return `<span class="du-slot${t.shiny[i] ? ' sh' : ''}"><img src="${(t.shiny[i] && S.shiny[s]) || S.front[s] || ''}" alt="${esc(nm(s))}" title="${esc(nm(s))}">${L != null ? `<b class="to-lv">${youLv(L)}</b>` : ''}</span>`; }).join('')
       : Array.from({ length: 5 }, () => '<span class="du-slot empty">?</span>').join('');
-    const open = st.floor > 0;
     box.innerHTML = `<div class="du-card to-card"><div class="to-floors"><div><small>RECORDE</small><b class="num">${st.best}</b><small>andar${st.best === 1 ? '' : 'es'}</small></div>
         <div><small>HOJE</small><b class="num">${st.coins_today}</b><small>de 600 moedas</small></div></div>
       <div class="du-slots">${slots}</div>
-      ${locked() ? `<div class="to-go"><button class="btn primary" id="toleague">Ir para a Liga</button></div><div class="rnote to-lock">🔒 A Torre de Batalha abre depois que você vencer a Liga Pokémon pelo menos uma vez. Faça as 8 insígnias dos Ginásios e vença a Elite 4 e a Campeã.</div>` : `<div class="to-go">${full ? `<button class="btn primary" id="tostart">${open ? `Continuar no andar ${st.floor}` : 'Começar no andar 1'}</button>${open ? '<button class="btn" id="torestart">Recomeçar do 1</button>' : ''}` : '<button class="btn primary" id="toteam">Montar o time</button>'}</div></div>
-      ${full ? '' : '<div class="rnote">A Torre usa o seu time de batalha. Escolha os 5 Pokémon na tela Meu Time.</div>'}`}
-      <p class="to-next">Próximo andar: ${size(st.floor || 1)} Pokémon da CPU no nível ${cpuLv(st.floor || 1)}${boss(st.floor || 1) ? ' · <b>CHEFE</b>' : ''}. Seus Pokémon lutam no nível 50 + nível do PC ÷ 4 (o número em cada um).</p>`;
+      ${locked() ? `<div class="to-go"><button class="btn primary" id="toleague">Ir para a Liga</button></div><div class="rnote to-lock">🔒 A Torre de Batalha abre depois que você vencer a Liga Pokémon pelo menos uma vez. Faça as 8 insígnias dos Ginásios e vença a Elite 4 e a Campeã.</div>` : `<div class="to-go">${open && !gone ? `<button class="btn primary" id="tostart">Continuar no andar ${st.floor}</button>${full ? '<button class="btn" id="torestart">Recomeçar do 1</button>' : ''}` : full ? `<button class="btn primary" id="torestart">${gone ? 'Recomeçar do' : 'Começar no'} andar 1</button>` : '<button class="btn primary" id="toteam">Montar o time</button>'}</div></div>
+      ${gone ? `<div class="rnote" id="togone">Um Pokémon desta subida saiu do seu PC, então ela não pode continuar. ${full ? 'Recomece do andar 1 com o seu time atual.' : 'Monte o time e recomece do andar 1.'} O seu recorde não muda.</div>` : other ? '<div class="rnote">Esta subida continua com o time que a começou. O seu time atual entra quando você recomeçar.</div>' : ''}
+      ${full || open ? '' : '<div class="rnote">A Torre usa o seu time de batalha. Escolha os 5 Pokémon na tela Meu Time.</div>'}`}
+      <p class="to-next">Próximo andar: ${size(nf)} Pokémon da CPU no nível ${cpuLv(nf)}${boss(nf) ? ' · <b>CHEFE</b>' : ''}. Seus Pokémon lutam no nível 50 + nível do PC ÷ 4 (o número em cada um).</p>`;
     const me = Rank.me && Rank.me.id;
     $('#toboard').innerHTML = Q.board.length ? `<ol class="rlist to-board">${Q.board.map(r => `<li class="${r.profile_id === me ? 'me' : ''}${r.position <= 3 ? ' top' + r.position : ''}"><span class="rpos num">${r.position}</span>${avatarImg(r.avatar) || '<span></span>'}
         <span class="rnick">${esc(r.nickname)}${r.title ? `<small class="rtitle">${esc(r.title)}</small>` : ''}</span><span class="rscore num">${r.best}<small> andar${r.best === 1 ? '' : 'es'}</small></span></li>`).join('')}</ol>`
       : '<div class="rnote">Ninguém subiu a Torre ainda. Seja o primeiro!</div>';
-    const s = $('#tostart'); if (s) s.addEventListener('click', () => start(!open));
+    const s = $('#tostart'); if (s) s.addEventListener('click', () => start(false));
     const r = $('#torestart'); if (r) r.addEventListener('click', () => start(true));
     const lg = $('#toleague'); if (lg) lg.addEventListener('click', () => { Gym.select(9); location.hash = 'ginasios'; });
     const tm = $('#toteam'); if (tm) tm.addEventListener('click', () => { location.hash = 'time'; });
@@ -79,7 +83,7 @@ const Tower = (() => {
     let st = Q.st;
     try { if (fresh || !st || st.floor <= 0) st = Q.st = one(await Rank.rpc('pokehub_tower_start', ids())); }
     catch (e) { Music.fx('nope'); $('#tomy').insertAdjacentHTML('beforeend', `<div class="rnote">${/sem liga/.test(e.message) ? '🔒 Vença a Liga Pokémon pelo menos uma vez para abrir a Torre.' : /sem time/.test(e.message) ? 'Complete o seu time de 5 Pokémon na tela Meu Time.' : 'Sem conexão com o servidor. Tente de novo.'}</div>`); return; }
-    if (!st.team || st.team.length !== 5) { Music.fx('nope'); return; }
+    if (!st.team || st.team.length !== 5) { Music.fx('nope'); draw(); return; }
     B.gym = null; B.league = null; B.duel = null; B.vil = null;
     B.tower = { floor: st.floor, team: st.team, you: null };
     Gym.mode = 'tower'; Gym.tabs(); Gym.showBt(); beep(660, .08); setTimeout(() => beep(990, .08), 90); setTimeout(() => beep(1320, .12), 180);
@@ -114,20 +118,31 @@ const Tower = (() => {
       ${won_ ? '<div id="tores" class="gymrew">Registrando o andar...</div>' : ''}<span class="eggline" id="begg"></span><div class="fbtns" id="tobtns"></div></div>`;
     const btns = $('#tobtns');
     if (!won_) { lost(); btns.innerHTML = '<button class="btn primary" data-to="again">Subir de novo do andar 1</button><button class="btn" data-to="home">Voltar à Torre</button>'; }
-    else won(n).then(r => {
-      const el = $('#tores'); if (!el || !B.tower) return;
-      if (!r || r.err) { el.textContent = 'Sem conexão com o servidor. O andar não foi registrado e a subida acabou.'; btns.innerHTML = '<button class="btn primary" data-to="again">Subir de novo</button><button class="btn" data-to="home">Voltar à Torre</button>'; B.tower.dead = true; return; }
+    else register();
+    // v103: sem internet a subida continua guardada no servidor, então dá para registrar o mesmo andar de novo
+    function register(){ const el0 = $('#tores'), T = B.tower; el0.textContent = 'Registrando o andar...'; btns.innerHTML = ''; won(n).then(r => {
+      const el = $('#tores'); if (el !== el0 || B.tower !== T) return;
+      if (!r || r.err) { el.innerHTML = `<span>Sem conexão com o servidor: o andar ainda não foi registrado. <b>A sua subida está guardada.</b> Se você sair agora, talvez precise vencer o andar ${n} de novo.</span>`; btns.innerHTML = '<button class="btn primary" data-to="retry">Tentar registrar de novo</button><button class="btn" data-to="home">Voltar à Torre</button>'; return; }
+      // a resposta anterior se perdeu, mas o andar já tinha valido
+      if (r.reason === 'sem_partida' && r.floor === n + 1) { if (r.coins != null) Market.setCoins(r.coins); el.innerHTML = `<b>ANDAR ${n}!</b><span>O andar já estava registrado. O seu saldo foi atualizado.</span>`; next(); return; }
+      if (r.reason === 'sem_partida' && r.floor === n) { el.textContent = `Passou tempo demais e esta vitória não valeu, mas a sua subida continua guardada no andar ${n}.`;
+        btns.innerHTML = `<button class="btn primary" data-to="same">Lutar o andar ${n} de novo</button><button class="btn" data-to="home">Voltar à Torre</button>`; return; }
       if (r.reason) { el.textContent = r.reason === 'rapido' ? 'Vitória rápida demais: o servidor anulou esta subida.' : 'Esta subida não está mais aberta no servidor.'; B.tower.dead = true;
         btns.innerHTML = '<button class="btn primary" data-to="again">Subir de novo</button><button class="btn" data-to="home">Voltar à Torre</button>'; return; }
       Market.credit(r.gained, r.coins);
       el.innerHTML = `<b>ANDAR ${n}!</b><span>${r.gained ? `+${r.gained} PokéMoedas · ` : 'Limite de moedas de hoje atingido · '}+25 XP para o time${r.best > old && n > 1 ? ' · NOVO RECORDE!' : ''}</span>`;
+      next();
+    }); }
+    function next(){
       btns.innerHTML = `<button class="btn primary" data-to="next">Andar ${n + 1}${boss(n + 1) ? ' (CHEFE)' : ''}</button><button class="btn" data-to="stop">Parar aqui</button>`;
       try { Safari.load(); } catch (e) {}
-    });
+    }
     btns.onclick = e => {
       const b = e.target.closest('[data-to]'); if (!b || B.busy) return;
       const a = b.dataset.to;
       if (a === 'next') { B.tower.floor = n + 1; newMatch(); }
+      else if (a === 'same') newMatch();
+      else if (a === 'retry') register();
       else if (a === 'again') { B.tower = null; start(true); }
       else if (a === 'stop') { lost(); B.tower = null; show(); }
       else { B.tower = null; show(); }

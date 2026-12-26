@@ -349,13 +349,46 @@ const Market = (() => {
 
   // prêmio de ginásio: online o banco já pagou (coins = saldo novo); sem servidor paga aqui
   function credit(gained, coins){
-    if (coins == null) { const d = lload(); d.coins += gained; lsave(d); M.coins = d.coins; } else M.coins = coins;
+    if (coins == null && online()) {   // v103: com conta, só o servidor paga; o saldo do aparelho é outro e não pode aparecer aqui
+      load(); if (coins === null) { if (gained) toast(0, 'SEM CONEXÃO: O PRÊMIO NÃO FOI REGISTRADO'); return; }
+    } else if (coins == null) { const d = lload(); d.coins += gained; lsave(d); M.coins = d.coins; } else M.coins = coins;
     paint(); if (gained) setTimeout(() => toast(gained), 1200);
+  }
+  // v103: fim de minijogo com conta. Tenta 3 vezes e, se a internet não voltar, pergunta antes de desistir do prêmio.
+  // Volta a resposta do servidor; `note` = o que dizer no lugar do prêmio; `lost` = nada foi registrado (não é o estado do jogo).
+  async function settle(fn, args){
+    const who = ids(), had = M.coins; let maybe = false;   // maybe = uma tentativa ficou sem resposta e pode ter valido
+    for (;;) {
+      for (let k = 0; k < 3; k++) {
+        if (k) await new Promise(z => setTimeout(z, 1500 * k));
+        try {
+          const r = one(await Rank.rpc(fn, { ...who, ...args }));
+          if (!maybe || !/^sem_/.test(r.reason || '')) return r;
+          const ok = await load(), got = ok && had != null ? M.coins - had : 0; try { Safari.load(); } catch (e) {}
+          return { ...r, coins_gained: 0, gained: 0, note: got > 0 ? `A resposta do servidor se perdeu, mas o prêmio entrou: +${fmtN(got)} PokéMoedas.` : 'A resposta do servidor se perdeu. O resultado já pode estar registrado: confira o seu saldo e o PC.' };
+        } catch (e) {
+          console.warn(fn, e.message);
+          if (e.code) { load(); return { lost: true, note: 'O servidor não aceitou o resultado. O prêmio não foi registrado.' }; }
+          maybe = true;
+        }
+      }
+      if (!(await askAgain())) { load(); return { lost: true, note: 'Sem conexão com o servidor: o prêmio desta partida não foi registrado.' }; }
+    }
+  }
+  function askAgain(){
+    return new Promise(done => {
+      const m = document.createElement('div'); m.className = 'pmodal rwmodal'; m.id = 'mksettle';
+      m.innerHTML = `<div class="rwcard" role="alertdialog" aria-modal="true" aria-label="Prêmio não registrado"><div class="rwin"><h2 class="rw-h">A INTERNET CAIU</h2>
+        <p class="rw-sub">O prêmio desta partida ainda não foi registrado. Quando a conexão voltar, toque em Tentar de novo.</p>
+        <div class="fbtns"><button type="button" class="btn primary" data-s="1">Tentar de novo</button><button type="button" class="btn" data-s="">Sair sem o prêmio</button></div></div></div>`;
+      m.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { m.remove(); done(!!b.dataset.s); } });
+      document.body.appendChild(m); setTimeout(() => m.querySelector('button').focus({ preventScroll: true }), 30);
+    });
   }
   // Loja de Luxo e Diamantes: online o banco devolve o saldo
   document.addEventListener('pokehub-gems', e => { if (!M.active) return; draw(); if (e.detail.msg) msg(e.detail.msg); });
   function setCoins(n){ M.coins = n; paint(); }
   function spend(cost){ const d = lload(); if (d.coins < cost) throw new Error('moedas insuficientes'); d.coins -= cost; lsave(d); M.coins = d.coins; paint(); }
-  return { load, unsure, win, battleStart, caught, catchGain, why, paint, enter, leave, credit, toast, setCoins, spend, quizLeft: () => M.quiz + RULE.quiz.gain <= RULE.quiz.cap, get coins(){ return M.coins; } };
+  return { load, unsure, settle, win, battleStart, caught, catchGain, why, paint, enter, leave, credit, toast, setCoins, spend, quizLeft: () => M.quiz + RULE.quiz.gain <= RULE.quiz.cap, get coins(){ return M.coins; } };
 })();
 

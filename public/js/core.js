@@ -197,7 +197,8 @@ async function fetchJSON(url, track){
   const blob = new Blob(parts); return JSON.parse(await blob.text());
 }
 const cache = {};
-const lazy = url => cache[url] || (cache[url] = fetchJSON(url));
+// v103: um arquivo que falhou não fica guardado como falha; o próximo pedido busca de novo
+const lazy = url => cache[url] || (cache[url] = fetchJSON(url).catch(e => { delete cache[url]; throw e; }));
 
 // v95: os dados podem começar a chegar antes do boot(), por trás da página de entrada. Se falharem ali, o boot() tenta de novo.
 let dataP = null;

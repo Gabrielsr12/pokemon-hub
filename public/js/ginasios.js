@@ -163,7 +163,7 @@ const Gym = (() => {
     }
     if (Y.mode === 'villain') {
       if (B.vil && playing) return;
-      location.hash = B.vil && B.vil.story ? 'historia' : 'mapa'; return;
+      leaveVil(B.vil ? B.vil.story ? 'historia' : 'mapa' : ''); return;
     }
     if (Y.mode === 'tower') {
       if (B.tower && playing) return;

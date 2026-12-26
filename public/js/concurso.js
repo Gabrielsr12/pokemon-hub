@@ -184,7 +184,7 @@ const Contest = (() => {
     say('Os juízes estão somando os corações...');
     const wait = MIN_MS - (Date.now() - c.t0); if (wait > 0) await new Promise(r => setTimeout(r, wait));
     let r = null;
-    if (online() && !(K.st && K.st.local)) { try { r = one(await Rank.rpc('pokehub_contest_end', { ...ids(), p_place: place })); K.st = r; } catch (e) { console.warn('concurso', e.message); } }
+    if (online() && !(K.st && K.st.local)) { r = await Market.settle('pokehub_contest_end', { p_place: place }); if (!r.lost) K.st = r; }
     if (!r) {
       const d = lload(), g = Math.round(PRIZE[place] * MULT[K.rank]); d.plays++; let nw = false;
       if (place === 1) { const f = d.rib.find(x => x.cat === K.cat && x.rank === K.rank); if (f) f.wins++; else { d.rib.push({ cat: K.cat, rank: K.rank, wins: 1 }); nw = true; } }
@@ -194,12 +194,12 @@ const Contest = (() => {
   }
   function result(order, place, r){
     K.phase = 'result';
-    const why = r.reason === 'rapido' ? 'Concurso rápido demais: não valeu prêmio.' : r.reason === 'sem_concurso' ? 'Este concurso não estava mais aberto no servidor.' : '';
+    const why = r.note || (r.reason === 'rapido' ? 'Concurso rápido demais: não valeu prêmio.' : r.reason === 'sem_concurso' ? 'Este concurso não estava mais aberto no servidor.' : '');
     $('#ctmoves').innerHTML = `<div class="ct-res"><h3>${place === 1 ? 'VOCÊ VENCEU O CONCURSO!' : `Você ficou em ${place}º lugar`}</h3>
       <ol class="ct-rank-list">${order.map((x, k) => `<li class="${x.p.you ? 'me' : ''}"><b>${k + 1}º</b><img src="${S.front[x.p.sid] || ''}" alt=""><span>${esc(x.p.mon)} <small>de ${esc(x.p.name)}</small></span><i class="num">${x.p.pts} ♥</i></li>`).join('')}</ol>
       <p class="ct-prize">${why || `<i class="coin" aria-hidden="true"></i> +${r.gained || 0} PokéMoedas`}${place === 1 && !why ? `<br>${ribbon(K.cat, K.rank)} <b>Fita ${CATS[K.cat].n} ${RANKS[K.rank]}</b>${r.new_ribbon ? ' · NOVA!' : ''}${K.rank < 4 && r.new_ribbon ? ` · o nível ${RANKS[K.rank + 1]} abriu!` : ''}` : ''}</p>
       <div class="fbtns"><button type="button" class="btn primary" id="ctagain">Outro concurso</button><button type="button" class="btn" data-ctfitas>Ver fitas</button></div></div>`;
-    say(place === 1 ? 'Parabéns! Os juízes entregaram a fita.' : 'Boa apresentação! Tente outra categoria ou outro Pokémon.');
+    say(why ? 'O concurso terminou.' : place === 1 ? 'Parabéns! Os juízes entregaram a fita.' : 'Boa apresentação! Tente outra categoria ou outro Pokémon.');
     Music.fx(place === 1 ? 'catch' : 'pop');
     if (place === 1 && typeof FX !== 'undefined' && FX.confetti) try { FX.confetti(); } catch (e) {}
     $('#ctagain').addEventListener('click', () => { K.c = null; setup(); });
