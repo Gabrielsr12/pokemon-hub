@@ -375,6 +375,23 @@ const Market = (() => {
       if (!(await askAgain())) { load(); return { lost: true, note: 'Sem conexão com o servidor: o prêmio desta partida não foi registrado.' }; }
     }
   }
+  // v107: fim de luta (ginásio, Equipe Eclipse e história). Manda o resultado até `n` vezes. Volta { r, maybe } com a resposta do servidor
+  // ou { err, maybe } se ela não veio: a luta continua aberta no banco, então a tela oferece tentar de novo.
+  // maybe = uma tentativa ficou sem resposta e pode ter valido; quem chama confere isso quando o servidor diz que a luta já fechou.
+  async function report(fn, args, n = 3, maybe = false){
+    const who = ids();
+    for (let k = 0; ; k++) {
+      let clock;
+      try {
+        const late = new Promise((_, no) => { clock = setTimeout(() => no(new Error('sem resposta')), 12000); });
+        return { r: one(await Promise.race([Rank.rpc(fn, { ...who, ...args }), late])), maybe };
+      } catch (e) {
+        console.warn(fn, e.message); if (!e.code) maybe = true;
+        if (e.code || k >= n - 1) return { err: e, maybe };
+      } finally { clearTimeout(clock); }
+      await new Promise(z => setTimeout(z, 1500 * (k + 1)));
+    }
+  }
   function askAgain(){
     return new Promise(done => {
       const m = document.createElement('div'); m.className = 'pmodal rwmodal'; m.id = 'mksettle';
@@ -389,6 +406,6 @@ const Market = (() => {
   document.addEventListener('pokehub-gems', e => { if (!M.active) return; draw(); if (e.detail.msg) msg(e.detail.msg); });
   function setCoins(n){ M.coins = n; paint(); }
   function spend(cost){ const d = lload(); if (d.coins < cost) throw new Error('moedas insuficientes'); d.coins -= cost; lsave(d); M.coins = d.coins; paint(); }
-  return { load, unsure, settle, win, battleStart, caught, catchGain, why, paint, enter, leave, credit, toast, setCoins, spend, quizLeft: () => M.quiz + RULE.quiz.gain <= RULE.quiz.cap, get coins(){ return M.coins; } };
+  return { load, unsure, settle, report, win, battleStart, caught, catchGain, why, paint, enter, leave, credit, toast, setCoins, spend, quizLeft: () => M.quiz + RULE.quiz.gain <= RULE.quiz.cap, get coins(){ return M.coins; } };
 })();
 

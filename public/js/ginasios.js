@@ -107,13 +107,16 @@ const Gym = (() => {
     else { const d = lload(); d._run = { n, at: Date.now() }; store.set(lkey(), JSON.stringify(d)); }
     Y.startAt = Date.now();
   }
-  // vitória: o servidor decide se dá a insígnia; devolve o HTML do prêmio
-  async function won(n, left5 = 1){
+  // vitória: o servidor decide se dá a insígnia; devolve o HTML do prêmio, ou { retry, html } se ela ainda não foi registrada (v107)
+  async function won(n, left5 = 1, run = {}){
     const g = GYMS[n - 1]; let r;
     // o servidor exige 20 s de partida: numa vitória muito rápida espera o resto antes de pedir a insígnia
     const left = 21000 - (Date.now() - (Y.startAt || 0)); if (left > 0) await new Promise(z => setTimeout(z, left));
     if (online()) {
-      try { r = one(await Rank.rpc('pokehub_gym_win', { ...ids(), p_gym: n, p_left: left5 })); } catch (e) { console.warn('ginasio', e.message); return 'Sem conexão com o servidor. A insígnia não foi registrada: tente de novo.'; }
+      const q = await Market.report('pokehub_gym_win', { p_gym: n, p_left: left5 }, 3, run.maybe); run.maybe = q.maybe; r = q.r;
+      // a resposta de uma tentativa anterior se perdeu: a tabela de insígnias diz se a vitória já tinha valido
+      if (r && r.reason === 'sem_partida' && q.maybe) { try { r = await already(n, r); } catch (e) { console.warn('ginasio', e.message); r = null; } }
+      if (!r) return { retry: true, html: `<span>${q.err && q.err.code ? 'O servidor não aceitou o resultado agora' : 'Sem conexão com o servidor'}: a vitória ainda não foi registrada. <b>A luta fica aberta por 3 horas desde o começo.</b> Se você sair agora, vai precisar vencer ${g.f ? 'a' : 'o'} líder de novo.</span>` };
     } else {
       const d = lload(), run = d._run; delete d._run; let why = null;
       if (!run || run.n !== n) why = 'sem_partida'; else if (Date.now() - run.at < 20000) why = 'rapido';
@@ -136,6 +139,14 @@ const Gym = (() => {
              revanche_paga: `${st}<b>+${r.gained} PokéMoedas</b><span>Prêmio de revanche do dia.${rec}</span>`,
              rapido: 'Vitória rápida demais: esta partida não valeu a insígnia. Tente de novo.',
              sem_partida: 'Esta partida não foi registrada no servidor. Volte ao mapa e desafie o líder de novo.' }[r.reason] || 'Sem insígnia desta vez.';
+  }
+
+  async function already(n, r){
+    const b = (await Rank.api(`pokehub_badges?select=stars,rematch_on&profile_id=eq.${Rank.me.id}&gym=eq.${n}`) || [])[0], old = Y.info.get(n) || {};
+    if (!b) return r;
+    if (!Y.won.has(n)) return { ...r, new_badge: true, gained: prize(n), reason: null, stars: b.stars };
+    if (b.rematch_on !== old.day) return { ...r, gained: again(n), reason: 'revanche_paga', stars: b.stars };
+    return { ...r, reason: 'revanche', stars: b.stars };
   }
 
   // ----- telas: partida livre x mapa
