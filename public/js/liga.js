@@ -110,9 +110,14 @@ const League = (() => {
     const btns = $('#lgbtns');
     const mapBtn = (primary) => `<button class="btn${primary ? ' primary' : ''}" data-lg="map">Voltar ao mapa</button>`;
     if (!won_) { lost(); btns.innerHTML = `<button class="btn primary" data-lg="again">Tentar a Liga de novo</button>${mapBtn()}`; }
-    else won(n).then(r => {
-      const el = $('#lgres'); if (!el || !B.league) return;
-      if (!r || r.err) { el.innerHTML = 'Sem conexão com o servidor. A vitória não foi registrada e a tentativa acabou.'; btns.innerHTML = `<button class="btn primary" data-lg="again">Tentar a Liga de novo</button>${mapBtn()}`; B.league.dead = true; return; }
+    else register();
+    // v104: sem internet a tentativa continua aberta no servidor, então dá para registrar a mesma vitória de novo (como na Torre)
+    function register(){ const el0 = $('#lgres'), L0 = B.league, had = Q.titles; el0.textContent = 'Registrando a vitória...'; btns.innerHTML = ''; won(n).then(async r => {
+      const el = $('#lgres'); if (el !== el0 || B.league !== L0) return;
+      if (!r || r.err) { L0.unsure = true; el.innerHTML = '<span>Sem conexão com o servidor: a vitória ainda não foi registrada. <b>A sua tentativa continua aberta.</b> Se você sair agora, ela acaba.</span>'; btns.innerHTML = `<button class="btn primary" data-lg="retry">Tentar registrar de novo</button>${mapBtn()}`; return; }
+      // a resposta anterior se perdeu, mas a vitória já tinha valido
+      if (L0.unsure && r.reason === 'sem_partida' && (n < 5 ? r.stage === n + 1 : r.titles > had)) { if (r.coins != null) Market.setCoins(r.coins); if (n === 5) { await load(); if ($('#lgres') !== el0) return; } r = { ...r, reason: null, champion: n === 5, gained: 0, late: true }; }
+      L0.unsure = false;
       if (r.reason) {
         el.innerHTML = { rapido: 'Vitória rápida demais: o servidor anulou esta tentativa.', sem_partida: 'Esta tentativa não está mais aberta no servidor (outra começou ou passou de 3 horas).' }[r.reason] || 'A vitória não valeu.';
         B.league.dead = true; btns.innerHTML = `<button class="btn primary" data-lg="again">Tentar a Liga de novo</button>${mapBtn()}`; return;
@@ -124,15 +129,16 @@ const League = (() => {
         return;
       }
       Music.fx('catch');
-      el.innerHTML = `<span class="gymrew-badge">${CUP_ICO}</span><b>HALL DA FAMA!</b><span>Seu time entrou para o Hall da Fama${Q.titles > 1 ? ` (título número ${Q.titles})` : ''}.${r.gained ? ` +${r.gained} PokéMoedas!` : ' (Só 1 título por dia paga PokéMoedas.)'}</span>
+      el.innerHTML = `<span class="gymrew-badge">${CUP_ICO}</span><b>HALL DA FAMA!</b><span>Seu time entrou para o Hall da Fama${Q.titles > 1 ? ` (título número ${Q.titles})` : ''}.${r.late ? ' O título já estava registrado e o seu saldo foi atualizado.' : r.gained ? ` +${r.gained} PokéMoedas!` : ' (Só 1 título por dia paga PokéMoedas.)'}</span>
         <span class="lg-team">${B.league.hand.map(id => `<img src="${S.front[id]}" alt="${esc((S.byId.get(id) || [0, ''])[1])}">`).join('')}</span>`;
       btns.innerHTML = `<button class="btn primary" data-lg="hall">Ver o Hall da Fama</button>${mapBtn()}`;
       B.league.dead = true;
-    });
+    }); }
     btns.onclick = e => {
       const b = e.target.closest('[data-lg]'); if (!b || B.busy) return;
       const a = b.dataset.lg;
       if (a === 'next') { B.league.stage++; newMatch(); }
+      else if (a === 'retry') register();
       else if (a === 'again') { B.league = null; start(); }
       else if (a === 'quit') { lost(); B.league = null; Gym.showMap(); }
       else if (a === 'hall') Rank.openPanel('hall');

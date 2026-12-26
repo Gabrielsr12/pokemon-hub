@@ -120,7 +120,8 @@ const Vil = (() => {
   async function fight(){
     if (V.busy) return; V.busy = true; V.fx = x();
     try {
-      if (online()) { try { V.st = one(await Rank.rpc('pokehub_villain_start', ids())); } catch (e) { if (/sem viloes/.test(e.message)) { await load(); return; } console.warn('viloes', e.message); } }
+      // v104: com conta, a luta só abre se o servidor responder; sem isso a vitória não valeria
+      if (online()) { try { V.st = one(await Rank.rpc('pokehub_villain_start', ids())); } catch (e) { if (/sem viloes/.test(e.message)) { await load(); return 'A Equipe Eclipse já foi embora daqui.'; } console.warn('viloes', e.message); return 'Sem conexão com o servidor. A batalha não começou: tente de novo.'; } }
       await whenIdle();
       B.gym = null; B.league = null; B.duel = null; B.tower = null; B.vil = { round: round(), at: Date.now() };
       Gym.mode = 'villain'; Gym.tabs(); Gym.showBt();

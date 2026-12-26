@@ -182,7 +182,10 @@ const Dig = (() => {
     const c = t.closest('[data-c]'); if (c) { hitCell(+c.dataset.c); return; }
     const tl = t.closest('[data-tool]'); if (tl) { K.tool = tl.dataset.tool; document.querySelectorAll('.dg-tool').forEach(b => b.classList.toggle('on', b.dataset.tool === K.tool)); Music.blip(990, .03); return; }
     if (t.closest('#dgstart')) { start(); return; }
-    if (t.closest('#dgstop')) { finish('stop'); return; }
+    if (t.closest('#dgstop')) {
+      const r = K.run; if (!r || K.phase !== 'dig') return;
+      Quit.ask('Parar de cavar?', `A escavação de hoje já foi gasta. ${r.found.size ? `Você leva o que já achou (${r.found.size} de ${r.items.length}).` : 'Você ainda não achou nada.'}`, 'Parar', () => { if (K.run === r) finish('stop'); }); return;
+    }
     const rv = t.closest('[data-revive]'); if (rv && !rv.disabled) { revive(rv.dataset.revive); return; }
   });
   $('#dgfos').addEventListener('click', () => { if (K.phase === 'lobby') { const el = $('.dg-lab'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });

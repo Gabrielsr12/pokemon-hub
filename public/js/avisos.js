@@ -3,6 +3,15 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '104', data: '2026-12-26', nome: 'A luta certa, o prêmio certo', linhas: [
+    'Liga: se a internet cair depois da vitória, a tentativa continua aberta e dá para tentar registrar de novo.',
+    'Reide: o prêmio só aparece quando o servidor confirma, e dá para tentar de novo se a conexão cair.',
+    'Ginásios, Equipe Eclipse e Modo História: a batalha só começa com o servidor avisado. Nenhuma vitória é jogada à toa.',
+    'Partida livre: sempre abre uma partida nova depois de um duelo, da Torre ou da Liga.',
+    'PC: Doce Raro e evolução conferem no servidor antes de dizer que não deu certo.',
+    'Masmorra, Laço Amigo, Escavação e Concurso de Insetos perguntam antes de você sair no meio e gastar a vez do dia.',
+    'Tela aberta depois da meia-noite: o "Volte amanhã" sai sozinho.',
+  ] },
   { v: '103', data: '2026-12-26', nome: 'Sem medo da internet', linhas: [
     'Torre: se a internet cair na hora de registrar a vitória, a subida fica guardada e dá para tentar registrar de novo.',
     'Batalhas: se a luta não carregar, aparece o botão Tentar de novo. Ela não fica mais presa em "Embaralhando as cartas".',

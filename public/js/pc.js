@@ -143,7 +143,13 @@ const PC = (() => {
         side.querySelectorAll('button').forEach(x => x.disabled = true);
         const from = c.species;
         try { await Evo.evolve(c, to, item); }
-        catch (err) { say(Evo.why(err)); Music.fx('nope'); setTimeout(() => draw(Evo.why(err)), 1400); return; }
+        catch (err) {
+          // v104: sem resposta, a evolução pode ter valido. Olha no servidor antes de dizer que falhou
+          if (err.code) { say(Evo.why(err)); Music.fx('nope'); setTimeout(() => draw(Evo.why(err)), 1400); return; }
+          say('Conferindo a evolução...'); const t = await Market.unsure(err, Safari.load, EvoItems.load), z = Safari.catches.find(k => k.id === c.id);
+          if (P.sel !== c.id || $('#pcview').hidden) return;
+          if (!z || z.species !== to) { Music.fx('nope'); draw(t); return; }
+        }
         await evoAnim(from, c);
         draw(`Que incrível! ${n} evoluiu para ${toName}!`);
       } else if (a === 'rare'){
@@ -156,7 +162,14 @@ const PC = (() => {
           EvoItems.set(r); Safari.patchCatch(c.id, { level: r.level, xp: r.xp });
           Music.fx('item'); lvAnim();
           await rarePanel(c, `${n} subiu do nível ${before} para o ${r.level}!${Evo.ready(c) ? ' Ele já pode evoluir: toque em Evoluir.' : ''}`);
-        } catch (err) { Music.fx('nope'); await rarePanel(c, rareWhy(err)); }
+        } catch (err) {
+          if (err.code) { Music.fx('nope'); await rarePanel(c, rareWhy(err)); return; }
+          // v104: sem resposta, o doce pode ter sido usado. O nível que volta do servidor diz
+          say('Conferindo o Doce Raro...'); const t = await Market.unsure(err, Safari.load, EvoItems.load), z = Safari.catches.find(k => k.id === c.id);
+          if (P.sel !== c.id || $('#pcview').hidden) return;
+          const up = z && z.level > before; Music.fx(up ? 'item' : 'nope');
+          draw(); await rarePanel(z || c, up ? `A resposta demorou, mas deu certo: ${n} subiu do nível ${before} para o ${z.level}!` : t);
+        }
       } else if (a === 'moves'){
         await Golpes.panel(c, $('#pcact'), say);
       } else if (a === 'tmpick'){

@@ -341,13 +341,13 @@ function showMon(side, f){
 }
 async function sendOut(side, f){ Golpe.clearVolatile(f); Hab.leave(f); f.pend = true; Replay.rec.ball = true; showMon(side, f); if (!reduced) await FX.throwBall(side, side === 'you' ? $('#bmy') : $('#bmc')); }
 // v103: a luta não carregou. Nada foi perdido: a Torre, a Liga e o duelo continuam abertos no servidor
-function loadFailed(run){
+function loadFailed(run, e){
   B.failed = run; B.busy = false; B.item = null; B.you = []; B.cpu = []; B.ay = B.ac = null;
   drawAll(); $('#bprompt').textContent = ''; say('A luta não carregou.');
   const out = B.gym ? 'Voltar ao mapa' : B.tower ? 'Voltar à Torre' : B.duel && !B.duel.cup ? 'Voltar aos amigos' : B.vil ? B.vil.story ? 'Voltar à história' : 'Voltar ao mapa' : '';
   const note = B.league ? ' Suas vitórias nesta Liga continuam valendo.' : B.tower ? ' A sua subida está guardada.' : B.duel && B.duel.id ? ' O duelo continua aberto por até 3 horas.' : '';
   const f = $('#bfinal'); f.hidden = false;
-  f.innerHTML = `<div class="final"><h2 style="color:var(--bad)">A luta não carregou</h2><span>A internet falhou ou está muito lenta.${note}</span>
+  f.innerHTML = `<div class="final"><h2 style="color:var(--bad)">A luta não carregou</h2><span>${/ginasio bloqueado/.test(e && e.message || '') ? 'O servidor ainda não registrou a insígnia do ginásio anterior. Vença aquele ginásio de novo.' : 'A internet falhou ou está muito lenta.'}${note}</span>
     <div class="fbtns"><button class="btn primary" id="bretry">Tentar de novo</button>${out ? `<button class="btn" id="bleave">${out}</button>` : ''}</div></div>`;
   $('#bretry').addEventListener('click', () => { if (!B.busy) { TMV.clear(); newMatch(); } });
   const l = $('#bleave'); if (l) l.addEventListener('click', () => $('#bnew').click());
@@ -361,6 +361,7 @@ async function newMatch(){
   ['#bmc', '#bmy', '#bhc', '#bhy'].forEach(s => $(s).hidden = true);
   $('#bfinal').hidden = true; $('#blog').innerHTML = ''; $('#bmoves').innerHTML = ''; say('Embaralhando as cartas…');
   const g = B.gym ? GYMS[B.gym - 1] : null, L = B.league ? LEAGUE[B.league.stage - 1] : null, D = B.duel, TW = B.tower, VL = B.vil;
+  B.free = !g && !L && !D && !TW && !VL;
   B.foeT = g || L || D || TW || VL ? null : FOES[Math.floor(Math.random() * FOES.length)];
   $('#bfoe').innerHTML = foeImg('foespr') + `<span>${esc(pixTxt(foeShort()))}</span>`;
   SPR.setBg($('#bfield'), g ? 'assets/pixellab/fundo-ginasio.png' : L || (TW && Tower.boss(TW.floor)) ? 'assets/pixellab/fundo-liga.png' : VL && VL.story && Story.foe() && Story.foe().bg ? Story.foe().bg : D ? duelBg(D) : VL ? 'assets/pixellab/fundo-captura.png' : TW ? BG_RUINA : Math.random() < .5 ? BG_VULCAO : 'assets/pixellab/fundo-batalha.png');
@@ -396,6 +397,7 @@ async function newMatch(){
         // v85: o time do líder vem primeiro; a sua mão é montada em cima dele (2 cartas com vantagem de tipo e IVs maiores)
         const gn = B.gym; cpu = await Promise.all(Gym.team(gn, new Set()).map(id => fighter(id, Gym.level(gn), null, cpuIv())));
         [you, back] = await Promise.all([Gym.hand(gn, cpu), getBack()]);
+        if (!stale()) await Gym.serverStart(gn);
       } else {
         const yi = randomHand(5, new Set()), ci = randomHand(5, new Set(yi));
         [you, cpu, back] = await Promise.all([Promise.all(yi.map(id => fighter(id))), Promise.all(ci.map(id => fighter(id, 50, null, cpuIv()))), getBack()]);
@@ -404,11 +406,11 @@ async function newMatch(){
   };
   let timer; const slow = new Promise((_, no) => { timer = setTimeout(() => no(new Error('demorou demais')), 20000); });
   try { await Promise.race([build(), slow]); }
-  catch (e) { console.warn('batalha', e.message); if (!stale()) loadFailed(run); return; }
+  catch (e) { console.warn('batalha', e.message); if (!stale()) loadFailed(run, e); return; }
   finally { clearTimeout(timer); }
   if (stale()) return;
   B.you = you; B.cpu = cpu; B.back = back; Replay.rec.start();
-  if (g) Gym.serverStart(B.gym); else if (L) League.stageStart(); else if (D) { Duel.stageStart(); Keep.mark(); } else if (TW) Tower.stageStart(); else if (!VL) Market.battleStart();
+  if (g) { /* o servidor já abriu a luta em build() */ } else if (L) League.stageStart(); else if (D) { Duel.stageStart(); Keep.mark(); } else if (TW) Tower.stageStart(); else if (!VL) Market.battleStart();
   say(g ? `${foe()}: “${g.q}”` : L ? `${foe()} quer batalhar!` : D ? D.train ? D.info.self ? 'Teste da sua defesa!' : `Treino contra o time de ${D.nickname}!` : D.cup ? `Copa dos Amigos: ${D.nickname} quer batalhar!` : `Duelo: ${D.nickname} quer batalhar!` : TW ? `Torre, andar ${TW.floor}: ${foe()} quer batalhar!` : VL ? (VL.story ? `Modo História: ${foe()} desafia você!` : `A ${foe()} quer batalhar! (round ${VL.round} de 3)`) : 'Uma batalha vai começar!');
   if (!reduced && !(VL && VL.vid)) await FX.intro({ cpu: foeImg('itr'), cpuName: g ? g.leader : L ? `${L.title} ${L.name}` : D ? D.nickname : TW || VL ? foe() : B.foeT.name, you: Rank.me ? avatarBody(Rank.me.avatar, 'itr') : '', youName: Rank.me ? Rank.me.nickname : 'Você' });
   if (stale()) return;

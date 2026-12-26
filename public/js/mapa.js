@@ -486,7 +486,7 @@ const Town = (() => {
     if (T.mode === 'cima') { cimaInteract(); return; }
     if (T.busy) return;
     if (T.dlg) { next(); return; }
-    if (typeof Vil !== 'undefined' && !G.inside && Vil.near(T.x)) { T.face = 'rocketgruntf'; say(Vil.lines(), null, { q: 'Batalhar contra a Equipe Eclipse?', yes: 'BATALHAR', go: () => open(() => Vil.fight()) }); return; }
+    if (typeof Vil !== 'undefined' && !G.inside && Vil.near(T.x)) { T.face = 'rocketgruntf'; say(Vil.lines(), null, { q: 'Batalhar contra a Equipe Eclipse?', yes: 'BATALHAR', go: eclipse }); return; }
     const tg = target();
     if (!tg) { const pl = typeof Partner !== 'undefined' && !G.inside && Partner.talk(pzone(T.x)); if (pl) { T.face = null; say(pl); } return; }
     talkTo(tg);
@@ -532,6 +532,8 @@ const Town = (() => {
     T.busy = false; T.back = true; save();
     if (typeof go === 'function') go(); else location.hash = go;
   }
+  // v104: se o servidor não abrir a luta, a tela clareia e o motivo aparece no próprio mapa
+  function eclipse(){ open(async () => { T.busy = true; let m; try { m = await Vil.fight(); } finally { T.busy = false; } if (m && T.active) { T.back = false; Music.fx('nope'); await dark(false); note(m, 'bad'); } }); }
   function goBack(){ location.hash = 'mapa'; }
 
   // ----- andar
@@ -1059,7 +1061,7 @@ const Town = (() => {
     if (C.mv) return;
     const tg = cimaTarget();
     if (!tg) { const pl = typeof Partner !== 'undefined' && C.ptile && C.ptile[0] === T.tx + DX[T.dir] && C.ptile[1] === T.ty + DY[T.dir] && Partner.talk(pzoneTop()); if (pl) { T.face = null; say(pl); } return; }
-    if (tg.vil) { T.face = 'rocketgruntf'; say(Vil.lines(), null, { q: 'Batalhar contra a Equipe Eclipse?', yes: 'BATALHAR', go: () => open(() => Vil.fight()) }); return; }
+    if (tg.vil) { T.face = 'rocketgruntf'; say(Vil.lines(), null, { q: 'Batalhar contra a Equipe Eclipse?', yes: 'BATALHAR', go: eclipse }); return; }
     if (tg.n) C.npcDir[tg.n.face] = T.dir === 0 ? 1 : T.dir === 1 ? 0 : T.dir === 2 ? 3 : 2;   // a pessoa vira para você
     if (tg.n && tg.n.gardener) return;
     talkTo(tg);

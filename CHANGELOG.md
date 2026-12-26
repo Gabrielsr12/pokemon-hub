@@ -9,6 +9,22 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v104 · 2026-12-26 · A luta certa, o prêmio certo
+
+Correção de 9 achados do Jumento (22, 23, 25, 27, 30, 34, 35, 45 e o prêmio do Reide).
+
+- **Reide:** com conta, `finish()` usa `Market.settle`. O prêmio não é mais anunciado quando o servidor não respondeu.
+- **Liga (27):** "Tentar registrar de novo", como na Torre. Se a vitória já tinha valido e só a resposta se perdeu, a Liga segue.
+- **Ginásio, Eclipse e história (30):** a luta espera o `_start` do servidor. Se ele falha, o jogo avisa antes, e não depois da vitória.
+- **Partida livre (45):** `B.free` marca a luta livre; a tela não reaproveita mais o fim de um duelo, da Torre ou da Liga.
+- **Doce Raro e evolução (25):** sem resposta, o jogo recarrega o PC e diz o que aconteceu de verdade.
+- **Quiz (23):** a pergunta só abre com a imagem pronta. Sem ela, "Tentar de novo", e a sequência continua.
+- **Sair de minijogo (34):** `Quit` (`js/navegacao.js`) pergunta no botão de parar, na seta e no voltar do celular.
+- **Virada do dia (35):** `NewDay` (`js/navegacao.js`) recarrega a tela aberta quando muda o dia de Brasília, sem interromper um jogo.
+- **Duelo dobrado (22):** migração 0069, um começo de duelo por vez para cada treinador.
+
+Para desfazer: reverter o PR e rodar `supabase/desfazer/0069_um_duelo_por_vez_desfazer.sql`.
+
 ## v103 · 2026-12-26 · Sem medo da internet
 
 Correção de 5 achados do Jumento (24, 26, 28, 29 e 33).

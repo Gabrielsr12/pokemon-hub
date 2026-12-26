@@ -57,6 +57,63 @@ function setMode(m){
   if (typeof Pop !== 'undefined') Pop.close(true);
 }
 
+// ---------- v104: sair no meio de um minijogo gasta a vez do dia, então o jogo pergunta antes.
+// Vale para o botão de parar, a seta de voltar e o voltar do celular (hold segura a troca de tela até a resposta).
+const Quit = (() => {
+  const LIVE = [
+    ['#mzview', () => Dungeon.phase === 'play', 'Sair da masmorra?', 'A expedição se perde: você não leva as moedas que achou e a ida de hoje já foi gasta.'],
+    ['#lcview', () => Lasso.phase === 'play', 'Sair do Laço Amigo?', 'O Pokémon volta para o mato e a saída de hoje já foi gasta.'],
+    ['#digview', () => Dig.phase === 'dig', 'Sair da escavação?', 'O que você já achou nesta parede se perde e a escavação de hoje já foi gasta. Para levar os achados, use o botão de parar.'],
+    ['#isview', () => Bugs.phase === 'play', 'Sair do Concurso de Insetos?', 'A rodada acaba aqui e já foi gasta.'],
+  ];
+  let ok = false;
+  function ask(title, text, yes, go){
+    const m = Pop.open('quitpop', `<h3>${title}</h3><p class="rw-sub">${text}</p><div class="cf-row qt-row"><button type="button" class="btn primary" data-qt="stay">Continuar jogando</button><button type="button" class="btn" data-qt="go">${yes}</button></div>`, title);
+    m.addEventListener('click', e => { const b = e.target.closest('[data-qt]'); if (!b) return; Pop.close(b.dataset.qt === 'go'); if (b.dataset.qt === 'go') go(); });
+  }
+  function hold(ev){
+    if (ok) { ok = false; return false; }
+    if (!ev || !ev.oldURL || Site.only) return false;
+    const g = LIVE.find(x => !$(x[0]).hidden && x[1]()); if (!g) return false;
+    const to = location.hash || '#menu', from = new URL(ev.oldURL).hash;
+    if (to === from) return false;
+    history.pushState(null, '', from);
+    ask(g[2], g[3], 'Sair mesmo assim', () => { ok = true; location.hash = to; });
+    return true;
+  }
+  return { ask, hold };
+})();
+
+// ---------- v104: a tela que ficou aberta depois da meia-noite (de Brasília, no relógio do servidor) recarrega sozinha,
+// para o "Volte amanhã" sair. Quem está no meio de um jogo não é interrompido: a tela recarrega quando ele acabar.
+const NewDay = (() => {
+  const day = () => new Date(Safari.now()).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const SCREENS = { '#mzview': () => Dungeon, '#lcview': () => Lasso, '#digview': () => Dig, '#isview': () => Bugs, '#pbview': () => Pinball, '#kfview': () => Cafe, '#kiview': () => Amie, '#contestview': () => Contest,
+    '#raidview': () => Raid, '#fishview': () => Fish, '#fotoview': () => Photo, '#pmview': () => Orchard, '#dcview': () => Daycare, '#evview': () => MonthEvent, '#missionview': () => Missions, '#snview': () => Season };
+  let seen = null, busy = false;
+  const mark = () => { seen = day(); };
+  async function check(){
+    if (busy || document.hidden || !Rank.me || Rank.gate || Site.only) return;
+    if (!seen) return mark();
+    const d = day(); if (d === seen) return;
+    if (Pop.el || /^(INPUT|TEXTAREA)$/.test(document.activeElement && document.activeElement.tagName || '')) return;
+    const k = Object.keys(SCREENS).find(s => !$(s).hidden);
+    busy = true;
+    try {
+      if (k) {
+        const m = SCREENS[k]();
+        if (m.phase && !/^(lobby|setup|home)$/.test(m.phase)) return;
+        if (k === '#fishview' || k === '#fotoview') await m.load(); else await m.enter();
+      } else if (!$('#battleview').hidden && Gym.mode === 'duel' && $('#battleview .bt').hidden) await Duel.newDay();
+      seen = d;
+    } catch (e) { console.warn('novo dia', e.message); } finally { busy = false; }
+  }
+  addEventListener('hashchange', () => { if (Rank.me) mark(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(check, 600); });
+  setInterval(check, 30000);
+  return { check };
+})();
+
 // ---------- v3: telas de jogo em tela cheia + dicas no ícone "i"
 // Batalha, Captura, Mapa e Safari fujão ocupam a tela inteira (classe .gfs no contêiner, body.gfull).
 const GFS_SEL = ['#battleview .bt', '#battleview .amenu', '#safariview .sf', '#townview .tw', '#fugaview .fg', '#fishview .fs', '#fotoview .ft', '#contestview .ct', '#raidview .rd', '#digview .dg', '#lcview .lc', '#mzview .mz', '#pmview .pm', '#isview .is', '#pbview .pb', '#kfview .kf', '#kiview .ki', '#dcview .dc', '#evview .ev'];

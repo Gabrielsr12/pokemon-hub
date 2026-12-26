@@ -341,7 +341,7 @@ const Dungeon = (() => {
     if (t.closest('#mzstart')) { start(); return; }
     const mv = t.closest('[data-mv]'); if (mv) { const [dx, dy] = mv.dataset.mv.split(',').map(Number); act(dx, dy); return; }
     const us = t.closest('[data-use]'); if (us && !us.disabled) { use(us.dataset.use); return; }
-    if (t.closest('#mzstop') && K.phase === 'play') { lose('stop'); return; }
+    if (t.closest('#mzstop') && K.phase === 'play') { const r = K.run; Quit.ask('Sair da masmorra?', 'A ida de hoje já foi gasta. Saindo agora, você leva metade das moedas que achou.', 'Sair da masmorra', () => { if (K.run === r && K.phase === 'play') lose('stop'); }); return; }
     if (t.closest('#mzcv') && K.phase === 'play') {   // tocar perto do explorador anda naquela direção
       const b = $('#mzcv').getBoundingClientRect(), cx = (e.clientX - b.left) / b.width * VW, cy = (e.clientY - b.top) / b.height * VH;
       const dx = cx - (VW >> 1) - .5, dy = cy - (VH >> 1) - .5;
@@ -352,7 +352,7 @@ const Dungeon = (() => {
   });
   const KEYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], q: [-1, -1], e: [1, -1], z: [-1, 1], c: [1, 1], ' ': [0, 0] };
   addEventListener('keydown', e => {
-    if (!K.active || K.phase !== 'play' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!K.active || K.phase !== 'play' || Pop.el || e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
     const k = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!k) return;
     e.preventDefault(); act(k[0], k[1]);
