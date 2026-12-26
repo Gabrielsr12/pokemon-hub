@@ -9,6 +9,20 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v106 · 2026-12-26 · Tudo cabe na tela
+
+Correção de 13 achados do Jumento (16 a 21, 32, 39, 40, 42, 43, 44 e 46), sem migração. O visual fica em `css/ajustes-v106.css`.
+
+- **Batalha (20):** o selo de IV vai para a linha da habilidade; nome e nível ficam inteiros no celular em pé.
+- **Pokémon no ar (44):** `data/sprites-base.json`, gerado por `scripts/sprites-base.py`, traz o espaço vazio embaixo de cada sprite do Showdown, que o navegador não deixa medir.
+- **Teclado (40):** o foco volta para LUTAR, ou para o próximo Pokémon, no fim do turno.
+- **Celular deitado (46):** cenas da vila com personagens na escala 2x e na linha do caminho; o seu Pokémon cabe embaixo do cartão de vida.
+- **Cortes no celular (16 a 19, 21, 32, 39):** Masmorra, Pesca, Liga, Copa, Temporada, Creche, e as barras de Reide, Creche e Carinho.
+- **Torre fechada (42):** faltava fechar o cartão claro (`js/torre.js`) e o texto "Próximo andar" ficava ilegível dentro dele.
+- **Passe (43):** preço legível no botão amarelo.
+
+Para desfazer: reverter o PR.
+
 ## v105 · 2026-12-26 · Achei o meu Pokémon
 
 Correção de 5 achados do Jumento (31, 36, 37, 38 e 41), sem migração.

@@ -3,6 +3,13 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '106', data: '2026-12-26', nome: 'Tudo cabe na tela', linhas: [
+    'Batalha: o nome e o nível aparecem inteiros no celular, e o selo de IV foi para a linha da habilidade.',
+    'Batalha: Pokémon das gerações novas não flutuam mais acima do chão.',
+    'Telas pequenas: Masmorra, Pesca, Liga, Copa, Temporada, Creche, Reide, Carinho e Ranking sem textos cortados.',
+    'Cenas com o celular deitado: os personagens ficam no caminho da vila, do tamanho certo.',
+    'Quem joga pelo teclado volta para o botão LUTAR no fim de cada turno.',
+  ] },
   { v: '105', data: '2026-12-26', nome: 'Achei o meu Pokémon', linhas: [
     'Busca igual em todo o jogo: "flabebe", "mr mime" e "ho oh" acham no PC, na Creche, no Concurso, no Reide, nas trocas e ao montar o time.',
     'Carinho e Masmorra ganharam a busca: agora dá para escolher qualquer Pokémon do seu PC.',

@@ -216,6 +216,7 @@ function hudFx(side, f){
   const el = $(side === 'you' ? '#bfxy' : '#bfxc'); if (!el || !f) return;
   const S2 = typeof Golpe !== 'undefined' ? Golpe : null; if (!S2) return;
   const st = f.status && S2.ST[f.status], g = f.stg || {}, bits = [];
+  if (f.iv) bits.push(IV.badge(f.iv, side === 'you' ? 'role="button" tabindex="0" data-ivs' : ''));   // v106: ao lado da habilidade; na 1ª linha, cortava o nome e o nível no celular
   if (f.ab) bits.push(`<button type="button" class="ha-tag" data-ha="${side}" title="Habilidade: ${esc(Hab.text(f.ab))}">${esc(Hab.name(f.ab))}</button>`);
   if (f.it) bits.push(`<button type="button" class="ha-tag sg-tag" data-ha="${side}" title="Item: ${esc(Held.text(f.it))}">${esc(Held.name(f.it))}</button>`);
   if (st) bits.push(`<b class="gp-tag" style="--c:${st.c}" title="${esc(f.name)} está ${st.n}">${st.tag}</b>`);
@@ -334,8 +335,8 @@ function showMon(side, f){
   if (f.hp > 0) f.fainted = false;
   Replay.rec.mon(side, f);
   img.classList.remove('faint', 'hit');
-  if (side === 'you') { const bk = B.back[f.id]; img.src = bk || S.front[f.id]; img.dataset.flip = bk ? '' : '1'; img.style.transform = bk ? '' : 'scaleX(-1)'; $('#bny').textContent = f.name; $('#blvy').innerHTML = `${f.iv ? IV.badge(f.iv, 'role="button" tabindex="0" data-ivs') : ''}Nv. ${f.lv || 50}`; }
-  else { img.src = S.front[f.id]; img.dataset.flip = ''; img.style.transform = ''; $('#bnc').textContent = f.name; $('#blvc').innerHTML = `${f.iv ? IV.badge(f.iv) : ''}Nv. ${f.lv || 50}`; }
+  if (side === 'you') { const bk = B.back[f.id]; img.src = bk || S.front[f.id]; img.dataset.flip = bk ? '' : '1'; img.style.transform = bk ? '' : 'scaleX(-1)'; $('#bny').textContent = f.name; $('#blvy').textContent = `Nv. ${f.lv || 50}`; }
+  else { img.src = S.front[f.id]; img.dataset.flip = ''; img.style.transform = ''; $('#bnc').textContent = f.name; $('#blvc').textContent = `Nv. ${f.lv || 50}`; }
   img.hidden = false; $(side === 'you' ? '#bhy' : '#bhc').hidden = false; setHP(side, f);
   PokeAnim.attach(img, f.id, { back: side === 'you' && !!B.back[f.id], dir: side === 'you' ? -1 : 1 });
 }
@@ -517,14 +518,23 @@ async function afterTurn(){
   }
   if (B.ay.hp <= 0) {
     if (!alive(B.you).length) return endMatch(false);
-    B.phase = 'pick'; B.busy = false; Keep.mark(); say(`${B.ay.name} desmaiou. Escolha o próximo no Disco de Duelo.`); drawAll(); return;
+    B.phase = 'pick'; B.busy = false; Keep.mark(); say(`${B.ay.name} desmaiou. Escolha o próximo no Disco de Duelo.`); drawAll(); keyBack(); return;
   }
   // v74: no 2º turno de Cavar/Voar, ou recarregando, o seu Pokémon age sozinho
   if (B.ay.charging || B.ay.recharge) {
     say(B.ay.charging ? `${B.ay.name} vai terminar ${B.ay.charging.n}!` : `${B.ay.name} precisa recarregar.`); drawAll(); await sleep(700);
     return playTurn(B.ay.charging || B.ay.moves[0]);
   }
-  B.phase = 'move'; B.busy = false; Keep.mark(); say(`O que ${B.ay.name} vai fazer?`); drawAll();
+  B.phase = 'move'; B.busy = false; Keep.mark(); say(`O que ${B.ay.name} vai fazer?`); drawAll(); keyBack();
+}
+// v106: quem joga pelo teclado volta para o menu no fim do turno (o golpe escolhido some e o foco se perdia)
+let byKeys = false; document.addEventListener('click', e => { byKeys = e.isTrusted && e.detail === 0; }, true);
+function keyBack(){
+  if (!byKeys) return;
+  for (const t of [60, 400]) setTimeout(() => {   // a 2ª vez pega o Disco, que se redesenha um pouco depois
+    if (B.busy) return; const a = document.activeElement; if (a && a !== document.body && a.checkVisibility && a.checkVisibility()) return;
+    const el = document.querySelector(B.phase === 'pick' ? '.dd-slot.pick' : '#battleview .bt-menu [data-act="fight"]'); if (el) el.focus({ preventScroll: true });
+  }, t);
 }
 // ---------- v74: motor de golpes como nos jogos (estados, 2 turnos, recarga, atributos, vários golpes, dreno, recuo)
 const sideOf = f => f === B.ay ? 'you' : 'cpu';
