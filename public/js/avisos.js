@@ -3,6 +3,12 @@
 // Trocas e Ovo, mais o estado do Reide e do Evento do mês). As novidades ficam na lista NEWS abaixo; a janela abre
 // sozinha uma vez por versão para quem já jogava, e o que foi visto fica salvo no aparelho.
 const NEWS = [
+  { v: '103', data: '2026-12-26', nome: 'Sem medo da internet', linhas: [
+    'Torre: se a internet cair na hora de registrar a vitória, a subida fica guardada e dá para tentar registrar de novo.',
+    'Batalhas: se a luta não carregar, aparece o botão Tentar de novo. Ela não fica mais presa em "Embaralhando as cartas".',
+    'Minijogos: sem internet no fim da partida, o jogo pergunta se você quer tentar de novo antes de perder o prêmio, e o saldo mostrado é sempre o certo.',
+    'O botão voltar do celular não fica mais preso na Vila depois de uma luta.',
+  ] },
   { v: '102', data: '2026-12-24', nome: 'Presente não se troca', linhas: [
     'O Pokémon que nasce do ovo misterioso da versão beta é só seu: ele não pode mais ser trocado.',
     'Nas trocas, um cadeado mostra quem não pode ser trocado. Todos os outros Pokémon continuam livres.',

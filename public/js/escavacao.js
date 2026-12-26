@@ -144,7 +144,7 @@ const Dig = (() => {
     if (K.run !== r) return;
     const found = [...r.found];
     let res = null;
-    if (!K.st.local) { try { res = one(await Rank.rpc('pokehub_dig_end', { ...ids(), p_found: found })); K.st = res; } catch (e) { console.warn('escavacao', e.message); } }
+    if (!K.st.local) { res = await Market.settle('pokehub_dig_end', { p_found: found }); if (!res.lost) K.st = res; }
     if (!res) { const got = found.map(i => ({ ...r.items[i], i })), c = got.reduce((a, it) => a + (it.k === 'coin' ? it.v : 0), 0); if (c) Market.credit(c, null); res = { got, coins_gained: c, local: true }; }
     else {
       if (res.coins_gained) Market.credit(res.coins_gained, res.coins);
@@ -155,7 +155,7 @@ const Dig = (() => {
   function result(res, why){
     K.phase = 'result';
     const got = res.got || [];
-    const why2 = res.reason === 'rapido' ? 'Escavação rápida demais: não valeu.' : res.reason === 'sem_escavacao' ? 'Esta escavação não estava mais aberta no servidor.' : '';
+    const why2 = res.note || (res.reason === 'rapido' ? 'Escavação rápida demais: não valeu.' : res.reason === 'sem_escavacao' ? 'Esta escavação não estava mais aberta no servidor.' : '');
     Pop.open('dgres', `<h2 class="rw-h">${why === 'fall' ? 'A PAREDE DESABOU!' : 'ESCAVAÇÃO CONCLUÍDA'}</h2>
       <p class="rw-sub">${why2 || (got.length ? `Você levou ${got.length} achado${got.length > 1 ? 's' : ''}:` : 'Desta vez não deu para tirar nada inteiro da parede.')}</p>
       ${got.length && !why2 ? `<ul class="dg-got">${got.map(it => `<li><img src="${IMG(it.code)}" alt=""><span><b>${esc(nameOf(it))}</b><small>${it.k === 'fossil' ? (res.local ? 'Só fica guardado com a conta conectada' : `Leve ao Laboratório para reviver ${esc(Safari.nameOf(FOSSIL[it.code][1]))}`) : it.k === 'stone' ? (it.as_coins ? 'Bolsa cheia: virou 250 PokéMoedas' : res.local ? 'Só fica guardada com a conta conectada' : 'Foi para a sua bolsa de pedras') : `+${it.v} PokéMoedas`}</small></span></li>`).join('')}</ul>` : ''}

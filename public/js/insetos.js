@@ -293,7 +293,7 @@ const Bugs = (() => {
       // a rodada precisa de pelo menos 20 s para valer
       if (r && b) { const wait = 20300 - (Date.now() - r.wall0); if (wait > 0) { say('Os juízes estão medindo o inseto...'); await new Promise(z => setTimeout(z, wait)); } }
       let res = null;
-      if (!K.st.local) { try { res = one(await Rank.rpc('pokehub_bug_end', { ...ids(), p_keep: b ? keep : null })); K.st = Object.assign(K.st, res); } catch (e) { console.warn('insetos', e.message); } }
+      if (!K.st.local) { res = await Market.settle('pokehub_bug_end', { p_keep: b ? keep : null }); if (!res.lost) K.st = Object.assign(K.st, res); }
       if (!res) {
         const c = b ? 10 + Math.floor(b.score / 5) : 0; if (c) Market.credit(c, null);
         if (K.st.local && b) { const d = lload(); d.best = Math.max(d.best, b.score); lsave(d); K.st.best_ever = d.best; }
@@ -307,10 +307,10 @@ const Bugs = (() => {
   }
   function result(res){
     K.phase = 'result';
-    const why = res.reason === 'rapido' ? 'Rodada rápida demais: não valeu.' : res.reason === 'sem_rodada' ? 'Esta rodada não estava mais aberta no servidor.' : '';
+    const why = res.note || (res.reason === 'rapido' ? 'Rodada rápida demais: não valeu.' : res.reason === 'sem_rodada' ? 'Esta rodada não estava mais aberta no servidor.' : '');
     if (res.kept || why) {
       const mine = K.st.mine;
-      Pop.open('isres', `<h2 class="rw-h">${why ? 'NÃO VALEU' : 'INSCRITO!'}</h2>
+      Pop.open('isres', `<h2 class="rw-h">${res.note ? 'RESULTADO' : why ? 'NÃO VALEU' : 'INSCRITO!'}</h2>
         ${!why ? `<div class="lc-res ok"><img src="${spr(res.species, res.shiny)}" alt=""></div>` : ''}
         <p class="rw-sub">${why || `<b>${esc(nm(res.species))}</b>${res.shiny ? ' ★ brilhante' : ''} com força <b>${res.score}</b>${res.local ? '. Com a conta conectada, ele iria para o seu PC.' : ` foi para o seu PC no nível ${res.level}.`}`}</p>
         ${!why && !res.local && mine ? `<p class="rw-sub">${res.week_best ? 'Novo recorde seu na semana! ' : ''}Você está em <b>${mine.pos}º lugar</b> no placar da semana.</p>` : ''}

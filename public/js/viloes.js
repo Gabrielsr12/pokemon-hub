@@ -2,6 +2,16 @@
 // falante que persegue o herói no anime (sem copiar ninguém): Vera, Dante e o Purrloin falante Bigode aparecem em algum
 // ponto da rua com um saco de coisas roubadas da vila. Fale com eles para batalhar; ao vencer, você recupera o saco
 // (o prêmio) e o trio sai voando pelos ares. Até 3 vezes por dia, cada vez mais fortes. Regras no banco: migração 0032.
+// v103: a luta (#viloes) entra no histórico em cima da tela de onde veio, com uma marca. Sair dela volta para essa tela; se
+// empilhasse outra por cima, o botão voltar do celular cairia de novo em #viloes e ficaria preso na Vila.
+function openVil(){ if (location.hash !== '#viloes') { location.hash = 'viloes'; history.replaceState({ luta: 1 }, ''); } }
+// to = tela de destino; vazio = a tela que estiver antes da luta
+function leaveVil(to){
+  if (location.hash !== '#viloes') { location.hash = to || 'mapa'; return; }
+  const put = h => { if (location.hash !== '#' + h) history.replaceState(null, '', '#' + h); };
+  if (history.state && history.state.luta) { if (to) addEventListener('popstate', () => put(to), { once: true }); history.back(); }   // o hashchange que vem depois abre a tela
+  else { put(to || 'mapa'); routeVT(); }
+}
 const Vil = (() => {
   const SPOTS = [490, 1000, 1290, 1960, 2140, 2300];   // longe das portas e das pessoas
   const NAMES = 'Equipe Eclipse';
@@ -116,7 +126,7 @@ const Vil = (() => {
       Gym.mode = 'villain'; Gym.tabs(); Gym.showBt();
       Music.blip(330, .1); setTimeout(() => Music.blip(260, .12), 120);
       newMatch();
-      location.hash = 'viloes';
+      openVil();
     } finally { V.busy = false; }
   }
   function team(){ if (sf()) return Story.team(); const [list, lv] = TEAMS[Math.min(2, round() - 1)]; const L = list.slice(0, 5); if (!L.includes(list[list.length - 1])) L[4] = list[list.length - 1]; return { list: L, lv }; }
@@ -141,7 +151,7 @@ const Vil = (() => {
     const sub = won ? '"Não acredito! A Equipe Eclipse está decolando de novo!" O saco de coisas roubadas ficou para trás.' : 'Eles continuam no mesmo lugar do mapa. Cure-se e tente de novo!';
     box.innerHTML = `<div class="final"><h2 style="color:${won ? 'var(--good)' : 'var(--bad)'}">${title}</h2><span>${sub}</span>
       ${won ? '<div id="vilres" class="gymrew">Abrindo o saco...</div>' : ''}<span class="eggline" id="begg"></span><div class="fbtns"><button class="btn primary" id="vilmap">Voltar ao mapa</button></div></div>`;
-    $('#vilmap').addEventListener('click', () => { B.vil = null; location.hash = 'mapa'; });
+    $('#vilmap').addEventListener('click', () => { B.vil = null; leaveVil('mapa'); });
     if (won) win().then(r => {
       const el = $('#vilres'); if (!el) return;
       if (!r || r.err) { el.textContent = 'Sem conexão com o servidor. O prêmio não foi registrado.'; return; }

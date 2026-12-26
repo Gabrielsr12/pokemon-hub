@@ -9,6 +9,17 @@ A versão aparece no canto do menu principal e no topo da Pokédex. Ela vem de `
 - Em cada atualização, mude o número em três lugares: `VERSAO` em `public/js/versao.js`, `version` em `package.json` (ex.: `26.0.0`) e uma seção nova no topo deste arquivo.
 - Migração nova continua com o número próprio dela (`0025_...sql`); ele não precisa bater com a versão.
 
+## v103 · 2026-12-26 · Sem medo da internet
+
+Correção de 5 achados do Jumento (24, 26, 28, 29 e 33).
+
+- **Torre, vitória sem internet (26):** a tela dizia que a subida tinha acabado e oferecia "Subir de novo", que jogava fora a subida guardada. Agora o botão principal é "Tentar registrar de novo". Se o andar já tinha valido e só a resposta se perdeu, a subida segue para o próximo.
+- **Torre, "Continuar" sem efeito (28):** quando um Pokémon da subida saiu do PC, a tela explica e oferece recomeçar. Ela também mostra o time da subida, e não o atual.
+- **Batalha presa em "Embaralhando as cartas" (24):** se os dados da luta falham ou passam de 20 s, aparece "A luta não carregou" com "Tentar de novo". Vale para todos os modos. `lazy()` (`js/core.js`) guardava a falha para sempre; agora busca de novo.
+- **Fim de minijogo sem internet (29):** Masmorra, Café, Escavação, Insetos, Laço, Pinball, Fotos e Concurso usam `Market.settle`: 3 tentativas e depois a pergunta "Tentar de novo" ou "Sair sem o prêmio". Com conta, `Market.credit` não mostra mais o saldo guardado no aparelho.
+- **Botão voltar preso na Vila (33):** sair de uma luta da Equipe Eclipse ou da história volta no histórico (`openVil` e `leaveVil` em `js/viloes.js`) em vez de empilhar outra tela.
+- Sem migração. Para desfazer: voltar o merge.
+
 ## v102 · 2026-12-24 · Presente não se troca
 
 - **Trocas:** o Pokémon que nasce do ovo misterioso da beta (origem `beta`) não pode mais ser oferecido nem pedido, para ninguém criar outra conta e passar o lendário para a principal. Vale também para quem evoluir depois e para os que já nasceram. Ninguém perde Pokémon: cada um fica com o dono atual. O banco recusa, e a tela mostra um cadeado e explica. O PC também avisa em Trocar e nos dados de captura, e a tela Ovos diz isso quando ele nasce.

@@ -192,7 +192,7 @@ const Cafe = (() => {
     const wait = g.served * 3000 + 400 - (Date.now() - g.wall0);
     if (wait > 0) await new Promise(z => setTimeout(z, wait));
     let res = null;
-    if (!K.st.local) { try { res = one(await Rank.rpc('pokehub_cafe_end', { ...ids(), p_served: g.served, p_perfect: g.perfect })); K.st = res; } catch (e) { console.warn('cafe', e.message); } }
+    if (!K.st.local) { res = await Market.settle('pokehub_cafe_end', { p_served: g.served, p_perfect: g.perfect }); if (!res.lost) K.st = res; }
     if (!res) {
       const c = g.served * 6 + g.perfect * 3; if (c) Market.credit(c, null);
       const d = lload(), rec = g.served > d.best; d.best = Math.max(d.best, g.served); lsave(d); if (K.st.local) K.st.best_served = d.best;
@@ -202,8 +202,8 @@ const Cafe = (() => {
   }
   function result(res){
     K.phase = 'result';
-    const why = res.reason === 'sem_turno' ? 'Este turno não estava mais aberto no servidor.' : '';
-    Pop.open('cfres', `<h2 class="rw-h">${why ? 'NÃO VALEU' : 'CAIXA FECHADO'}</h2>
+    const why = res.note || (res.reason === 'sem_turno' ? 'Este turno não estava mais aberto no servidor.' : '');
+    Pop.open('cfres', `<h2 class="rw-h">${res.note ? 'RESULTADO' : why ? 'NÃO VALEU' : 'CAIXA FECHADO'}</h2>
       ${why ? `<p class="rw-sub">${why}</p>` : `<p class="kf-final num">${res.served}</p><p class="rw-sub kf-pts">${res.record ? '<b>Novo recorde!</b> ' : ''}pedido${res.served === 1 ? '' : 's'} servido${res.served === 1 ? '' : 's'}, ${res.perfect} perfeito${res.perfect === 1 ? '' : 's'}</p>`}
       ${res.coins_gained ? `<p class="dg-coins"><i class="coin" aria-hidden="true"></i> +${res.coins_gained} PokéMoedas</p>` : ''}
       ${res.candy_gained ? `<p class="dg-coins">+${res.candy_gained} doce</p>` : ''}`, 'Resultado do Café');

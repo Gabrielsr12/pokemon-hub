@@ -142,7 +142,7 @@ const Story = (() => {
     await Promise.all([load(), loadTeam()]); if (!S.ch || !open_(S.ch)) S.ch = pickCh(); draw();
     S.msg = '';
   }
-  const reopen = msg => { S.msg = msg || ''; if (location.hash === '#historia') open(); else location.hash = 'historia'; };
+  const reopen = msg => { S.msg = msg || ''; if (location.hash === '#historia') open(); else leaveVil('historia'); };
 
   // ----- jogar uma parte: cena, batalha (se tiver) e prêmio
   async function play(n){
@@ -170,7 +170,7 @@ const Story = (() => {
       Gym.mode = 'villain'; Gym.tabs(); Gym.showBt();
       Music.blip(330, .1); setTimeout(() => Music.blip(260, .12), 120);
       newMatch();
-      location.hash = 'viloes';
+      openVil();
     } finally { S.busy = false; }
   }
   // registra a parte (servidor ou aparelho) e devolve o texto do resultado
@@ -213,7 +213,7 @@ const Story = (() => {
       reopen(msg);
     });
     if (again) again.addEventListener('click', () => { B.vil = null; S.ch = c; fight(n); });
-    if (back) back.addEventListener('click', () => { B.vil = null; location.hash = 'historia'; });
+    if (back) back.addEventListener('click', () => { B.vil = null; leaveVil('historia'); });
     const tm = $('#sttime'); if (tm) tm.addEventListener('click', () => { B.vil = null; location.hash = 'time'; });
     Music.fx(won ? 'catch' : 'escape');
   }

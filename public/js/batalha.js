@@ -23,7 +23,7 @@ const duelVulcao = id => id ? Number(id) % 2 === 0 : Math.random() < .5;   // tr
 const duelBg = D => duelVulcao(D.id) ? BG_VULCAO : 'assets/pixellab/fundo-captura.png';
 const whenIdle = async () => { while (B.busy) await new Promise(r => setTimeout(r, 120)); };
 let backP = null;
-const getBack = () => backP || (backP = lazy('data/back.json').catch(() => ({})));
+const getBack = () => backP || (backP = lazy('data/back.json').catch(() => { backP = null; return {}; }));
 const sleep = ms => new Promise(r => setTimeout(r, ms / (+$('#bspeed').value || 1)));
 // v49: segue o aparelho OU a opção Reduzir animações / Modo economia das Configurações (config.js)
 let reduced = Cfg.calm();
@@ -340,6 +340,18 @@ function showMon(side, f){
   PokeAnim.attach(img, f.id, { back: side === 'you' && !!B.back[f.id], dir: side === 'you' ? -1 : 1 });
 }
 async function sendOut(side, f){ Golpe.clearVolatile(f); Hab.leave(f); f.pend = true; Replay.rec.ball = true; showMon(side, f); if (!reduced) await FX.throwBall(side, side === 'you' ? $('#bmy') : $('#bmc')); }
+// v103: a luta não carregou. Nada foi perdido: a Torre, a Liga e o duelo continuam abertos no servidor
+function loadFailed(run){
+  B.failed = run; B.busy = false; B.item = null; B.you = []; B.cpu = []; B.ay = B.ac = null;
+  drawAll(); $('#bprompt').textContent = ''; say('A luta não carregou.');
+  const out = B.gym ? 'Voltar ao mapa' : B.tower ? 'Voltar à Torre' : B.duel && !B.duel.cup ? 'Voltar aos amigos' : B.vil ? B.vil.story ? 'Voltar à história' : 'Voltar ao mapa' : '';
+  const note = B.league ? ' Suas vitórias nesta Liga continuam valendo.' : B.tower ? ' A sua subida está guardada.' : B.duel && B.duel.id ? ' O duelo continua aberto por até 3 horas.' : '';
+  const f = $('#bfinal'); f.hidden = false;
+  f.innerHTML = `<div class="final"><h2 style="color:var(--bad)">A luta não carregou</h2><span>A internet falhou ou está muito lenta.${note}</span>
+    <div class="fbtns"><button class="btn primary" id="bretry">Tentar de novo</button>${out ? `<button class="btn" id="bleave">${out}</button>` : ''}</div></div>`;
+  $('#bretry').addEventListener('click', () => { if (!B.busy) { TMV.clear(); newMatch(); } });
+  const l = $('#bleave'); if (l) l.addEventListener('click', () => $('#bnew').click());
+}
 async function newMatch(){
   if (!S.dict) return;
   // v12: cada partida tem um número; se outra começar no meio (duas entradas seguidas), esta para e não entra duas vezes
@@ -354,36 +366,46 @@ async function newMatch(){
   SPR.setBg($('#bfield'), g ? 'assets/pixellab/fundo-ginasio.png' : L || (TW && Tower.boss(TW.floor)) ? 'assets/pixellab/fundo-liga.png' : VL && VL.story && Story.foe() && Story.foe().bg ? Story.foe().bg : D ? duelBg(D) : VL ? 'assets/pixellab/fundo-captura.png' : TW ? BG_RUINA : Math.random() < .5 ? BG_VULCAO : 'assets/pixellab/fundo-batalha.png');
   $('#bnew').textContent = g ? 'Mapa dos ginásios' : L ? 'Desistir da Liga' : D ? D.cup ? 'Sair da luta da Copa' : 'Voltar aos amigos' : TW ? 'Desistir da Torre' : VL ? (VL.story ? 'Voltar à história' : 'Voltar ao mapa') : 'Nova partida'; delete $('#bnew').dataset.armed;
   let you, cpu, back;
-  if (L) {
-    // Liga: as mesmas 5 cartas nas 5 lutas, sem curar (a vida e os desmaios continuam)
-    if (!B.league.you) B.league.you = await Promise.all(B.league.hand.map(id => fighter(id, League.YOU_LV)));
-    const ci = League.team(B.league.stage, new Set(B.league.hand));
-    [cpu, back] = await Promise.all([Promise.all(ci.map(id => fighter(id, L.lv, null, cpuIv()))), getBack()]); you = B.league.you;
-  } else if (TW) {
-    // Torre: o time de batalha (curado a cada andar) contra a CPU do andar
-    const ex = new Set(TW.team.map(c => c.species)), ci = Tower.team(TW.floor, ex);
-    [you, cpu, back] = await Promise.all([Tower.fighters(), Promise.all(ci.map(id => fighter(id, Tower.cpuLv(TW.floor), null, cpuIv()))), getBack()]);
-  } else if (VL) {
-    // v36: Equipe Eclipse (o seu lado são 5 cartas sorteadas, como na batalha livre)
-    // v78: no capítulo 3 da história o seu lado é o time de batalha (Story.fighters); v101: contra o Ravi e o Dr. Vulto do capítulo 2, cartas no nível deles, com vantagem
-    const vt = Vil.team(), own = VL.story ? await Story.fighters() : null, yi = own ? [] : randomHand(5, new Set(vt.list));
-    [you, cpu, back] = await Promise.all([own || Promise.all(yi.map(id => fighter(id))), Promise.all(vt.list.map(id => fighter(id, vt.lv, null, cpuIv()))), getBack()]);
-  } else if (D) {
-    const [mm, tm] = await Promise.all([teamMoves(Rank.me && Rank.me.id), teamMoves(D.opp, true)]);
-    const ov = (list, i, sp) => list[i] && list[i].species === sp ? list[i].moves : null, hd = (list, i, sp) => list[i] && list[i].species === sp ? list[i].held : '';
-    // v75: IVs fixos do PC de cada dono (antes da v75: uma semente por jogador e espécie)
-    const ivAt = (cs, i, key) => cs && cs[i] ? IV.ofCatch(cs[i]) : IV.ofKey(key);
-    [you, cpu, back] = await Promise.all([Promise.all(D.my.map((id, i) => fighter(id, 50, ov(mm, i, id), ivAt(D.myC, i, `${Rank.me && Rank.me.id}:${id}`), hd(mm, i, id)))), Promise.all(D.their.map((id, i) => fighter(id, 50, ov(tm, i, id), ivAt(D.theirC, i, `${D.opp}:${id}`), hd(tm, i, id)))), getBack()]);
-  } else {
-    if (g) {
-      // v85: o time do líder vem primeiro; a sua mão é montada em cima dele (2 cartas com vantagem de tipo e IVs maiores)
-      const gn = B.gym; cpu = await Promise.all(Gym.team(gn, new Set()).map(id => fighter(id, Gym.level(gn), null, cpuIv())));
-      [you, back] = await Promise.all([Gym.hand(gn, cpu), getBack()]);
+  // v103: se a internet cai (ou demora demais) aqui, a tela oferece tentar de novo em vez de ficar presa em "Embaralhando"
+  const build = async () => {
+    if (L) {
+      // Liga: as mesmas 5 cartas nas 5 lutas, sem curar (a vida e os desmaios continuam)
+      if (!B.league.you) B.league.you = await Promise.all(B.league.hand.map(id => fighter(id, League.YOU_LV)));
+      const ci = League.team(B.league.stage, new Set(B.league.hand));
+      [cpu, back] = await Promise.all([Promise.all(ci.map(id => fighter(id, L.lv, null, cpuIv()))), getBack()]); you = B.league.you;
+    } else if (TW) {
+      // Torre: o time de batalha (curado a cada andar) contra a CPU do andar
+      const ex = new Set(TW.team.map(c => c.species)), ci = Tower.team(TW.floor, ex);
+      [you, cpu, back] = await Promise.all([Tower.fighters(), Promise.all(ci.map(id => fighter(id, Tower.cpuLv(TW.floor), null, cpuIv()))), getBack()]);
+    } else if (VL) {
+      // v36: Equipe Eclipse (o seu lado são 5 cartas sorteadas, como na batalha livre)
+      // v78: no capítulo 3 da história o seu lado é o time de batalha (Story.fighters); v101: contra o Ravi e o Dr. Vulto do capítulo 2, cartas no nível deles, com vantagem
+      const vt = Vil.team(), own = VL.story ? await Story.fighters() : null, yi = own ? [] : randomHand(5, new Set(vt.list));
+      [you, cpu, back] = await Promise.all([own || Promise.all(yi.map(id => fighter(id))), Promise.all(vt.list.map(id => fighter(id, vt.lv, null, cpuIv()))), getBack()]);
+    } else if (D) {
+      const [mm, tm] = await Promise.all([teamMoves(Rank.me && Rank.me.id), teamMoves(D.opp, true)]);
+      // v103: se a internet caiu quando o duelo abriu, os números dos Pokémon (e os IVs) chegam agora
+      const fit = (l, sp) => l.length === sp.length && l.every((x, i) => x.species === sp[i]) ? l.map(x => x.id) : null;
+      if (!D.myC) D.myC = fit(mm, D.my); if (!D.theirC) D.theirC = fit(tm, D.their);
+      const ov = (list, i, sp) => list[i] && list[i].species === sp ? list[i].moves : null, hd = (list, i, sp) => list[i] && list[i].species === sp ? list[i].held : '';
+      // v75: IVs fixos do PC de cada dono (antes da v75: uma semente por jogador e espécie)
+      const ivAt = (cs, i, key) => cs && cs[i] ? IV.ofCatch(cs[i]) : IV.ofKey(key);
+      [you, cpu, back] = await Promise.all([Promise.all(D.my.map((id, i) => fighter(id, 50, ov(mm, i, id), ivAt(D.myC, i, `${Rank.me && Rank.me.id}:${id}`), hd(mm, i, id)))), Promise.all(D.their.map((id, i) => fighter(id, 50, ov(tm, i, id), ivAt(D.theirC, i, `${D.opp}:${id}`), hd(tm, i, id)))), getBack()]);
     } else {
-      const yi = randomHand(5, new Set()), ci = randomHand(5, new Set(yi));
-      [you, cpu, back] = await Promise.all([Promise.all(yi.map(id => fighter(id))), Promise.all(ci.map(id => fighter(id, 50, null, cpuIv()))), getBack()]);
+      if (g) {
+        // v85: o time do líder vem primeiro; a sua mão é montada em cima dele (2 cartas com vantagem de tipo e IVs maiores)
+        const gn = B.gym; cpu = await Promise.all(Gym.team(gn, new Set()).map(id => fighter(id, Gym.level(gn), null, cpuIv())));
+        [you, back] = await Promise.all([Gym.hand(gn, cpu), getBack()]);
+      } else {
+        const yi = randomHand(5, new Set()), ci = randomHand(5, new Set(yi));
+        [you, cpu, back] = await Promise.all([Promise.all(yi.map(id => fighter(id))), Promise.all(ci.map(id => fighter(id, 50, null, cpuIv()))), getBack()]);
+      }
     }
-  }
+  };
+  let timer; const slow = new Promise((_, no) => { timer = setTimeout(() => no(new Error('demorou demais')), 20000); });
+  try { await Promise.race([build(), slow]); }
+  catch (e) { console.warn('batalha', e.message); if (!stale()) loadFailed(run); return; }
+  finally { clearTimeout(timer); }
   if (stale()) return;
   B.you = you; B.cpu = cpu; B.back = back; Replay.rec.start();
   if (g) Gym.serverStart(B.gym); else if (L) League.stageStart(); else if (D) { Duel.stageStart(); Keep.mark(); } else if (TW) Tower.stageStart(); else if (!VL) Market.battleStart();
@@ -402,6 +424,7 @@ async function newMatch(){
 }
 $('#bnew').addEventListener('click', () => {
   if (B.busy) return;
+  if (B.tower && B.failed === B.run) { B.tower = null; Tower.show(); return; }   // a luta nem começou: sair não encerra a subida
   if (B.gym) Gym.showMap();
   else if (B.league) {
     const b = $('#bnew');
@@ -419,7 +442,7 @@ $('#bnew').addEventListener('click', () => {
     Cup.back();
   }
   else if (B.duel) Duel.show();
-  else if (B.vil) { const st = B.vil.story; B.vil = null; location.hash = st ? 'historia' : 'mapa'; }
+  else if (B.vil) { const st = B.vil.story; B.vil = null; leaveVil(st ? 'historia' : 'mapa'); }
   else newMatch();
 });
 addEventListener('resize', () => { if (B.started && !$('#battleview').hidden) drawHand(); });

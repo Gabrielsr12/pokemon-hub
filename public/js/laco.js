@@ -265,7 +265,7 @@ const Lasso = (() => {
     if (wait > 0) { say((ok ? `<b>${esc(nm(r.sp))}</b> confiou em você! ` : '') + 'Voltando para a trilha...'); await new Promise(z => setTimeout(z, wait)); }
     if (K.run !== r) return;
     let res = null;
-    if (!K.st.local) { try { res = one(await Rank.rpc('pokehub_ranger_end', { ...ids(), p_ok: !!ok, p_loops: ok ? r.loops : need })); K.st = res; } catch (e) { console.warn('laco', e.message); } }
+    if (!K.st.local) { res = await Market.settle('pokehub_ranger_end', { p_ok: !!ok, p_loops: ok ? r.loops : need }); if (!res.lost) K.st = res; }
     if (!res) {
       const c = ok ? r.t.coins : 5 * need; if (c) Market.credit(c, null);
       if (K.st.local && ok) { const d = lload(); d.friends++; lsave(d); K.st.friends = d.friends; }
@@ -278,9 +278,9 @@ const Lasso = (() => {
   }
   function result(res){
     K.phase = 'result';
-    const why = res.reason === 'rapido' ? 'Saída rápida demais: não valeu.' : res.reason === 'sem_saida' ? 'Esta saída não estava mais aberta no servidor.' : '';
+    const why = res.note || (res.reason === 'rapido' ? 'Saída rápida demais: não valeu.' : res.reason === 'sem_saida' ? 'Esta saída não estava mais aberta no servidor.' : '');
     const sp = res.species, img = sp ? spr(sp, res.shiny) : '';
-    Pop.open('lcres', `<h2 class="rw-h">${res.ok ? 'NOVO AMIGO!' : 'ELE FUGIU...'}</h2>
+    Pop.open('lcres', `<h2 class="rw-h">${res.note ? 'RESULTADO' : res.ok ? 'NOVO AMIGO!' : 'ELE FUGIU...'}</h2>
       ${img && !why ? `<div class="lc-res${res.ok ? ' ok' : ''}"><img src="${img}" alt=""></div>` : ''}
       <p class="rw-sub">${why || (res.ok ? `<b>${esc(nm(sp))}</b>${res.shiny ? ' ★ brilhante' : ''} ${res.local ? 'gostou de você! Com a conta conectada, ele iria para o seu PC.' : `foi para o seu PC no nível ${res.level}.`}` : `Você fechou ${res.loops || 0} volta${res.loops === 1 ? '' : 's'}. Na próxima ele confia!`)}</p>
       ${res.coins_gained ? `<p class="dg-coins"><i class="coin" aria-hidden="true"></i> +${res.coins_gained} PokéMoedas</p>` : ''}`, 'Resultado do Laço Amigo');
